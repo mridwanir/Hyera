@@ -1,0 +1,13 @@
+# Hyera Environment & Secrets
+.env
+docs/Oauth/
+docs/Openrouter/
+*.key
+*.token
+
+# n8n runtime state & database
+n8n-data/*
+!n8n-data/.gitkeep
+
+# Logs
+*.log

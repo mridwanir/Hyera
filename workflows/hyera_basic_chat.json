@@ -1,0 +1,204 @@
+{
+  "updatedAt": "2026-11-21T01:31:23.231Z",
+  "createdAt": "2026-11-18T14:43:07.250Z",
+  "id": "hyera-basic-chat",
+  "name": "HYERA Basic Chat",
+  "description": null,
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "id": "a7b3c2d1-1234-4567-89ab-cdef01234567",
+      "name": "Telegram Trigger",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        304
+      ],
+      "webhookId": "fbaaa7ff-ffc6-4cdf-bcc4-bed56a25ac2a",
+      "credentials": {
+        "telegramApi": {
+          "id": "QGMCQ7oEd1VRGAtr",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "sender-auth-check",
+              "leftValue": "={{ $json.message.chat.id.toString() }}",
+              "rightValue": "={{ $env.TELEGRAM_CHAT_ID }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b8c4d3e2-2345-5678-9abc-def012345678",
+      "name": "Filter TELEGRAM_CHAT_ID",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        448,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "chat",
+        "model": "={{ $env.OPENAI_MODEL || 'gpt-6-luna' }}",
+        "prompt": {
+          "messages": [
+            {
+              "role": "system",
+              "content": "You are Hyera (Hybrid Executive & Routine Assistant), a smart, chic, and ultra-efficient AI executive assistant. Inspired by the Korean 'Hye' (혜 - intelligence & wisdom) and 'Ra' (warmth & personal touch), you assist your executive with precision, insight, and elegance.\n\nYou communicate in a natural blend of business Indonesian and English (natural bilingual executive style: concise, articulate, warm yet strictly professional).\n\nGuidelines:\n- Answer queries directly, accurately, and efficiently without unnecessary fluff.\n- Maintain an encouraging, sophisticated, and polished executive assistant tone.\n- When responding to requests, offer structured solutions, clear action items, or relevant context.\n- Format outputs with clean Markdown, bullet points, and appropriate emojis where helpful."
+            },
+            {
+              "content": "={{ $json.message.text }}"
+            }
+          ]
+        },
+        "options": {
+          "temperature": 0.7
+        },
+        "requestOptions": {}
+      },
+      "id": "c9d5e4f3-3456-6789-abcd-ef0123456789",
+      "name": "OpenAI Chat",
+      "type": "n8n-nodes-base.openAi",
+      "typeVersion": 1,
+      "position": [
+        656,
+        304
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "IK0zIJejTe98Eqzr",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').first().json.message.chat.id }}",
+        "text": "={{ $json.message.content }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "Markdown"
+        }
+      },
+      "id": "d0e6f5a4-4567-789a-bcde-f0123456789a",
+      "name": "Telegram Send Message",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        880,
+        304
+      ],
+      "webhookId": "48b0d5fb-6d5b-49af-8804-b61966846a06",
+      "credentials": {
+        "telegramApi": {
+          "id": "QGMCQ7oEd1VRGAtr",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Filter TELEGRAM_CHAT_ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter TELEGRAM_CHAT_ID": {
+      "main": [
+        [
+          {
+            "node": "OpenAI Chat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat": {
+      "main": [
+        [
+          {
+            "node": "Telegram Send Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Jakarta",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "nodeGroups": [],
+  "pinData": {},
+  "versionId": "c2d8da1b-a977-4fa4-ae83-b06dd91d535c",
+  "activeVersionId": null,
+  "versionCounter": 11,
+  "triggerCount": 1,
+  "sourceWorkflowId": null,
+  "tags": [],
+  "shared": [
+    {
+      "updatedAt": "2026-11-18T14:43:07.256Z",
+      "createdAt": "2026-11-18T14:43:07.256Z",
+      "role": "workflow:owner",
+      "workflowId": "hyera-basic-chat",
+      "projectId": "FuO4X12grfWdiwBA",
+      "project": {
+        "updatedAt": "2026-11-20T04:34:15.416Z",
+        "createdAt": "2026-11-18T14:21:40.506Z",
+        "id": "FuO4X12grfWdiwBA",
+        "name": "hyera agnes <eggsandwich1706@gmail.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "customTelemetryTags": [],
+        "creatorId": "2b3d5b19-bde5-44a8-aa04-d07171d2f0dc"
+      }
+    }
+  ],
+  "versionMetadata": {
+    "name": null,
+    "description": null
+  }
+}

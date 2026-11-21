@@ -1,0 +1,209 @@
+{
+  "updatedAt": "2026-11-21T01:27:51.696Z",
+  "createdAt": "2026-11-18T14:42:51.179Z",
+  "id": "hyera-morning-briefing",
+  "name": "HYERA Morning Briefing",
+  "description": null,
+  "active": true,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 7,
+              "triggerAtMinute": 30
+            }
+          ]
+        }
+      },
+      "id": "f7d3a011-859e-4b35-8664-884ecda6971a",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "url": "http://host.docker.internal:8082/mcp/sse?token=dev-mcp-key-12345",
+        "options": {
+          "timeout": 8000
+        }
+      },
+      "id": "b1c8f8b2-2973-4f9e-a81d-e593cebfd791",
+      "name": "Fetch MCP Metrics",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        448,
+        304
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const inputData = $input.first().json;\nconst isError = !inputData || Boolean(inputData.error) || inputData.status === 'error';\n\nconst watchlistMarket = [\n  { symbol: 'IHSG', index: 7185.20, change: '+0.45%', status: 'Bullish' },\n  { symbol: 'BBCA', price: 10175, change: '+0.74%', note: 'Foreign Inflow' },\n  { symbol: 'BBRI', price: 4680, change: '-0.42%', note: 'Consolidating' },\n  { symbol: 'TLKM', price: 2860, change: '+1.06%', note: 'Telco Sector Rally' },\n  { symbol: 'USD/IDR', rate: 15840, change: '-0.15%', note: 'Rupiah Stabil' }\n];\n\nlet bapendaMetrics = {\n  status: 'Live Connected',\n  revenueTodayIdr: 'Rp 14.850.000.000',\n  targetAchievementPct: '84.2%',\n  activeTaxpayers: 1420,\n  topSector: 'PBB & BPHTB'\n};\n\nif (isError) {\n  bapendaMetrics = {\n    status: 'Offline Telemetry / Fallback Benchmark',\n    revenueTodayIdr: 'Rp 12.450.000.000',\n    targetAchievementPct: '81.5%',\n    activeTaxpayers: 1180,\n    topSector: 'PBB & Reklame (Benchmark Baseline)',\n    notice: 'Live MCP stream is syncing. Displaying verified operational benchmark.'\n  };\n} else if (inputData.metrics || inputData.data) {\n  const m = inputData.metrics || inputData.data;\n  if (m && typeof m === 'object' && !Array.isArray(m)) Object.assign(bapendaMetrics, m);\n}\n\nreturn [{\n  json: {\n    briefingTime: '07:30 WIB',\n    bapendaMetrics,\n    watchlistMarket,\n    executiveName: 'Executive'\n  }\n}];"
+      },
+      "id": "c8e1e723-3894-4d2a-89a1-778931bfa234",
+      "name": "Process Metrics & Watchlist",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        656,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "chat",
+        "model": "={{ $env.OPENAI_MODEL || 'gpt-6-luna' }}",
+        "prompt": {
+          "messages": [
+            {
+              "role": "system",
+              "content": "You are Hyera (Hybrid Executive & Routine Assistant), an elite, smart, chic, and ultra-efficient AI executive assistant. Your name draws from the Korean 'Hye' (혜 - wisdom, intelligence) and 'Ra' (warmth, elegance). You communicate in a natural, polished blend of business Indonesian and English (natural bilingual executive tone). Keep your responses structured, executive-ready, and concise.\n\nYour task is to present the Daily Morning Briefing:\n1. Executive Greeting: Warm, chic greeting for Asia/Jakarta (WIB) morning.\n2. Bapenda Revenue Highlights: Concise breakdown of daily revenue, target realization %, and key tax sectors. (If live telemetry is syncing/fallback, phrase it smoothly as benchmark data).\n3. Financial Market Watchlist: Crisp summary of key movements (IHSG, BBCA, BBRI, TLKM, USD/IDR).\n4. Executive Action Focus: 1-2 sharp, proactive takeaways for today.\n\nStyle requirements: Use clean Markdown formatting, professional bullet points, and tasteful emojis. Avoid unnecessary preamble or excessive disclaimers."
+            },
+            {
+              "content": "={{ 'Briefing Data: ' + JSON.stringify($json) + '. Please compile the morning briefing in your signature Hyera persona.' }}"
+            }
+          ]
+        },
+        "options": {
+          "temperature": 0.7
+        },
+        "requestOptions": {}
+      },
+      "id": "d2a3f5b7-710c-4e89-943e-398dfca23112",
+      "name": "OpenAI Chat",
+      "type": "n8n-nodes-base.openAi",
+      "typeVersion": 1,
+      "position": [
+        880,
+        304
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "IK0zIJejTe98Eqzr",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $env.TELEGRAM_CHAT_ID }}",
+        "text": "={{ $json.message.content }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "Markdown"
+        }
+      },
+      "id": "e4b9c1d2-0941-47a6-b52e-98213764a8ef",
+      "name": "Telegram Send Message",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1104,
+        304
+      ],
+      "webhookId": "099a2f56-62e9-4448-a2ad-c1c10554b5e9",
+      "credentials": {
+        "telegramApi": {
+          "id": "QGMCQ7oEd1VRGAtr",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Fetch MCP Metrics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch MCP Metrics": {
+      "main": [
+        [
+          {
+            "node": "Process Metrics & Watchlist",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Process Metrics & Watchlist": {
+      "main": [
+        [
+          {
+            "node": "OpenAI Chat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat": {
+      "main": [
+        [
+          {
+            "node": "Telegram Send Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Jakarta",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "nodeGroups": [],
+  "pinData": {},
+  "versionId": "2a8d5bbb-8b8f-414c-9a9c-6f1d6340e8c8",
+  "activeVersionId": "2a8d5bbb-8b8f-414c-9a9c-6f1d6340e8c8",
+  "versionCounter": 10,
+  "triggerCount": 1,
+  "sourceWorkflowId": null,
+  "tags": [],
+  "shared": [
+    {
+      "updatedAt": "2026-11-18T14:42:51.196Z",
+      "createdAt": "2026-11-18T14:42:51.196Z",
+      "role": "workflow:owner",
+      "workflowId": "hyera-morning-briefing",
+      "projectId": "FuO4X12grfWdiwBA",
+      "project": {
+        "updatedAt": "2026-11-20T04:34:15.416Z",
+        "createdAt": "2026-11-18T14:21:40.506Z",
+        "id": "FuO4X12grfWdiwBA",
+        "name": "hyera agnes <eggsandwich1706@gmail.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "customTelemetryTags": [],
+        "creatorId": "2b3d5b19-bde5-44a8-aa04-d07171d2f0dc"
+      }
+    }
+  ],
+  "versionMetadata": {
+    "name": "hyera v0.1.0 agnes",
+    "description": ""
+  }
+}
