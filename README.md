@@ -29,24 +29,21 @@
 
 Sistem penamaan HYERA mengikuti tata kelola namespace abjad:
 - **Kepala `0.` (v0.x)**: **Namespace A** (Agnes, Alya, Alana, Astrid, Aurel)
-- **Kepala `1.` (v1.x)**: **Namespace B** (Beatrice, Bianca, Bella, Brenda, Belvina, Bridget)
-- **Kepala `2.` (v2.x)**: **Namespace C** (Catrine, Celine, Clara, Chloe, Cordelia, Cassandra)
+- **Kepala `1.` (v1.x)**: **Namespace B** (Beatrice, Bianca, Bella, Brenda, Bridget)
+- **Kepala `2.` (v2.x)**: **Namespace C** (Catrine, Celine, Clara, Chloe, Cassandra)
 - **Kepala `3.` (v3.x)**: **Namespace D** (Danielle, Diana, Daphne)
 
 > 📖 **Dokumentasi Lengkap Sub-Versi:** Lihat spesifikasi komprehensif di [docs/versioning.md](file:///d:/Project/Hyera/docs/versioning.md).
 
 | Version | Codename | Core Capabilities & Milestones |
 | :--- | :--- | :--- |
-| **v0.1.0** *(Current)* | **Agnes** | • **Production Release** on `https://hyera.my.id`.<br>• Proactive Morning Briefing (07:30 WIB cron, Bapenda MCP metrics, GPT-4o).<br>• Personal Assistant with Window Buffer Memory, Inbound Voice Notes (Whisper) & Google Workspace tools (Calendar/Tasks).<br>• Automated SQLite daily backup, Token Cost Guardrails & Evening Wrap-up (20:00 WIB). |
-| **v0.2.0** | **Alya** | • Persistent long-term memory (PostgreSQL / Redis) & Context Isolation (Personal vs Kedinasan).<br>• Modular MCP Server Architecture (`mcp-workspace`, `mcp-database`).<br>• Ad-hoc natural language Bapenda database query via chat. |
-| **v0.3.0** | **Alana** | • Document Intelligence: Ingestion of financial PDF/Excel files in Telegram.<br>• Instant 3-point executive synthesis, anomaly discrepancy check & automated data masking. |
-| **v0.4.0** | **Astrid** | • Executive Schedule Optimization & Meeting Conflict Resolution.<br>• Pre-Meeting Dossier (H-30 min) & Action Delegation buttons. |
-| **v0.5.0** | **Aurel** | • Automated official PDF report generator with agency branding.<br>• Multi-channel dispatch (Telegram, Email SMTP, Slack) & Unified Audit Trail. |
-| **v1.0.0** | **Beatrice** | • The Autonomous Co-Pilot: Outbound Voice Notes (ElevenLabs/OpenAI TTS) & Telegram Mini App BI dashboard. |
-| **v1.4.0** | **Belvina** | • Observability (Langfuse/OpenTelemetry), Token Cost Tracker & Execution Circuit Breakers. |
-| **v2.0.0** | **Catrine** | • Multi-Agent Swarm Orchestration (Chief of Staff directing specialized sub-agents). |
-| **v2.4.0** | **Cordelia** | • Evaluation Suite, Prompt Regression Testing & Agent Benchmark Suite. |
-| **v2.5.0** | **Cassandra** | • 100% Air-Gapped Local Sovereign AI Engine (Ollama/DeepSeek on Ubuntu). |
+| **v0.1.0** *(Current)* | **Agnes** | • Fully portable containerized n8n deployment with relative bind mounts (`./n8n-data`).<br>• **Workflow 1**: Proactive Morning Briefing (07:30 WIB cron, Bapenda MCP metrics integration via SSE, GPT-4o synthesis, Telegram broadcast).<br>• **Workflow 2**: Basic Conversational Chat (Telegram trigger, strict user whitelist, Hyera persona response).<br>• Zero-downtime portability between Windows and Ubuntu Server 24.04. |
+| **v0.2.0** | **Alya** | • Conversational memory buffer (Redis/SQLite) & context retention.<br>• Ad-hoc natural language Bapenda database/MCP query via chat.<br>• Week-over-week revenue variance analysis. |
+| **v0.3.0** | **Alana** | • Document Intelligence: Ingestion of financial PDF/Excel files in Telegram.<br>• Instant 3-point executive synthesis and anomaly discrepancy check. |
+| **v0.4.0** | **Astrid** | • Google / Outlook Calendar synchronization & conflict detector.<br>• Pre-Meeting Dossier (H-30 min) & Evening Executive Wrap-up (20:00 WIB). |
+| **v0.5.0** | **Aurel** | • Automated official PDF report generator with agency branding.<br>• Multi-channel dispatch (Telegram, Email SMTP, Slack) & infrastructure health alerts. |
+| **v1.0.0** | **Beatrice** | • The Autonomous Co-Pilot: Bidirectional Voice Notes (Whisper STT + ElevenLabs/OpenAI TTS).<br>• Telegram Mini App interactive BI dashboard. |
+| **v2.0.0** | **Catrine** | • Multi-Agent Swarm Orchestration (Chief of Staff directing specialized sub-agents).<br>• 100% Air-Gapped Local Sovereign AI Engine (Ollama/DeepSeek on Ubuntu). |
 
 ---
 
