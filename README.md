@@ -37,8 +37,8 @@ Sistem penamaan HYERA mengikuti tata kelola namespace abjad:
 
 | Version | Codename | Core Capabilities & Milestones |
 | :--- | :--- | :--- |
-| **v0.1.0** *(Current)* | **Agnes** | • Fully portable containerized n8n deployment with relative bind mounts (`./n8n-data`).<br>• **Workflow 1**: Proactive Morning Briefing (07:30 WIB cron, Bapenda MCP metrics integration via SSE, GPT-4o synthesis, Telegram broadcast).<br>• **Workflow 2**: Basic Conversational Chat (Telegram trigger, strict user whitelist, Hyera persona response).<br>• Zero-downtime portability between Windows and Ubuntu Server 24.04. |
-| **v0.2.0** | **Alya** | • Conversational memory buffer (Redis/SQLite) & context retention.<br>• Ad-hoc natural language Bapenda database/MCP query via chat.<br>• Week-over-week revenue variance analysis. |
+| **v0.1.0** | **Agnes** | • Fully portable containerized n8n deployment with relative bind mounts (`./n8n-data`).<br>• **Workflow 1**: Proactive Morning Briefing (07:30 WIB cron, Bapenda MCP metrics integration via SSE, GPT-6 Luna synthesis, Telegram broadcast).<br>• **Workflow 2**: Basic Conversational Chat (Telegram trigger, strict user whitelist, Hyera persona response).<br>• Zero-downtime portability between Windows and Ubuntu Server 24.04. |
+| **v0.2.x** *(Current)* | **Alya** | • Persistent conversational memory (Postgres Chat Memory) & context retention, isolated per domain (`session:{domain}:{chatId}`).<br>• Hybrid domain routing (personal vs kedinasan) placed after Whisper transcription.<br>• Modular tool clustering: 2 sub-workflows (Workspace & Notes, Finance & Market).<br>• Ad-hoc natural language Bapenda database/MCP query via chat.<br>• Week-over-week revenue variance analysis. |
 | **v0.3.0** | **Alana** | • Document Intelligence: Ingestion of financial PDF/Excel files in Telegram.<br>• Instant 3-point executive synthesis and anomaly discrepancy check. |
 | **v0.4.0** | **Astrid** | • Google / Outlook Calendar synchronization & conflict detector.<br>• Pre-Meeting Dossier (H-30 min) & Evening Executive Wrap-up (20:00 WIB). |
 | **v0.5.0** | **Aurel** | • Automated official PDF report generator with agency branding.<br>• Multi-channel dispatch (Telegram, Email SMTP, Slack) & infrastructure health alerts. |
@@ -51,16 +51,29 @@ Sistem penamaan HYERA mengikuti tata kelola namespace abjad:
 
 ```
 d:\Project\Hyera/
-├── .env.example              # Sanitized environment template
-├── .env                      # Active operational environment file (ignored in git)
-├── .gitignore                # Git ignore patterns (.env, n8n-data/*)
-├── docker-compose.yml        # Docker compose definition with relative mounts & host gateway
-├── README.md                 # Aesthetic project documentation & runbooks
-├── n8n-data/                 # Relative bind mount for persistent SQLite DB & credentials
+├── .env                                  # Active operational environment file (ignored in git)
+├── .gitignore                            # Git ignore patterns (.env, n8n-data/, backups/, docs/Oauth/)
+├── docker-compose.yml                    # Docker compose definition with relative mounts & host gateway
+├── README.md                             # Project documentation & runbooks
+├── backup_db.sh                          # SQLite backup of n8n-data (7-day retention in ./backups)
+├── push_workflows.sh                     # Export workflows from the n8n container, commit & push
+├── docs/
+│   ├── versioning.md                     # Namespace & semantic versioning roadmap
+│   └── alya/README.md                    # v0.2.x Alya architecture & micro-goals blueprint
+├── n8n-data/                             # Relative bind mount for persistent SQLite DB & credentials
 └── workflows/
-    ├── morning-briefing.json # Proactive morning briefing workflow (07:30 WIB)
-    └── basic-chat.json       # Interactive Telegram conversational workflow
+    ├── hyera_personal_assistant.json     # Main Telegram agent: text/voice (Whisper), domain router, Postgres memory
+    ├── hyera_cluster_workspace_notes.json # Sub-agent: Calendar, Tasks, Gmail, Docs brain dump
+    ├── hyera_cluster_finance_market.json # Sub-agent: cashflow & portfolio (Google Sheets)
+    ├── hyera_morning_briefing.json       # Proactive morning briefing (07:30 WIB)
+    ├── hyera_evening_wrap_up.json        # Evening wrap-up (19:59 WIB)
+    ├── hyera_task_nudge.json             # Pending-task nudges (20:30/21:30/22:30, Sun–Thu)
+    └── hyera_basic_chat.json             # Legacy v0.1 basic chat (inactive)
 ```
+
+### AI Engine & Memory
+- **LLM**: OpenAI `gpt-6-luna` on every agent and chat node (main agent, both cluster sub-agents, and the scheduled briefings). Voice notes are transcribed with OpenAI Whisper before routing.
+- **Conversational memory**: n8n **Postgres Chat Memory** (table `hyera_chat_histories`, 12-message window). The original Alya plan called for Redis; it was replaced by Postgres to support the scale-up roadmap. The Postgres connection is configured as an n8n credential, not in `.env`.
 
 ### Environment Variables (`.env`)
 
@@ -85,10 +98,7 @@ d:\Project\Hyera/
 
 ### Steps
 1. **Configure Environment**:
-   ```powershell
-   Copy-Item .env.example .env
-   # Edit .env with your real Telegram Bot Token and OpenAI API Key
-   ```
+   Create a `.env` file in the project root containing the variables listed in the table above (Telegram Bot Token, OpenAI API Key, etc.).
 2. **Start Docker Desktop Engine** (if not already running):
    ```powershell
    Start-Process "C:\Program Files\Docker\Docker\Docker Desktop.exe"

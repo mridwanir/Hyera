@@ -5,3 +5,6 @@ backups/
 *.deb
 *.log
 .DS_Store
+
+# Google OAuth client secrets
+docs/Oauth/
