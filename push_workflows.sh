@@ -1,0 +1,31 @@
+#!/bin/bash
+set -e
+
+cd /home/hyera-serv/hyera
+
+# 1. Export ke folder sementara di dalam container
+docker exec -u node hyera-n8n rm -rf /tmp/n8n_export
+docker exec -u node hyera-n8n n8n export:workflow --all --separate --output=/tmp/n8n_export
+
+# 2. Salin ke folder staging lalu rename berdasarkan field "name" di dalam JSON
+rm -rf /tmp/n8n_staging && mkdir -p /tmp/n8n_staging
+docker cp hyera-n8n:/tmp/n8n_export/. /tmp/n8n_staging/
+
+rm -f /home/hyera-serv/hyera/workflows/*.json
+
+python3 -c '
+import glob, json, os, re, shutil
+
+for path in glob.glob("/tmp/n8n_staging/*.json"):
+    with open(path, "r", encoding="utf-8") as f:
+        data = json.load(f)
+    name = data.get("name", os.path.basename(path))
+    slug = re.sub(r"[^a-z0-9]+", "_", name.lower()).strip("_") + ".json"
+    shutil.copy(path, os.path.join("/home/hyera-serv/hyera/workflows", slug))
+'
+
+# 3. Commit & Push otomatis
+git add .
+MSG=${1:-"chore(workflows): sync n8n workflows from server"}
+git commit -m "$MSG" || echo "Tidak ada perubahan workflow."
+git push origin main --tags
