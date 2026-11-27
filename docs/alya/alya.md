@@ -245,7 +245,7 @@ Hardening tanpa mengubah ruang lingkup bisnis v0.2.4, tetap di n8n UI editor (Co
 | ALYA-025-01 | Baseline freeze & inventory (export, status aktif, tool, prompt, model, timezone) · ✅ [hasil inventory](v0.2.5-baseline-inventory.md) | P0 |
 | ALYA-025-02 | Idempotent writes: replay/retry tidak membuat transaksi/task/email ganda · ✅ live dan teruji pemilik, Log Cashflow + Create Task + intake dedup ([rancangan & bukti](v0.2.5-design-025-02-03.md#9-status-implementasi)) | P0 |
 | ALYA-025-03 | Check-in reply binding (task ID + Telegram message ID + chat/thread + session key ber-`=`) · ✅ live dan teruji pemilik 27 Nov (reply ke Check-in → task yang tepat lewat id) ([rancangan & bukti](v0.2.5-design-025-02-03.md#97-uji-live-pertama-dan-perbaikan-session-key-27-november-2026)) | P0 |
-| ALYA-025-04 | Basic action policy (konfirmasi untuk aksi eksternal/berisiko) · ⏳ langkah 0–3 live 27 Nov (Update Task Status ber-guard, kosakata adaptif, konfirmasi 3+ task); tersisa uji live konfirmasi dan G1/G2 ([rancangan & bukti](v0.2.5-design-025-04.md#9-status-implementasi)) | P0 |
+| ALYA-025-04 | Basic action policy (konfirmasi untuk aksi eksternal/berisiko) · ⏳ langkah 0–4 live (27–28 Nov: Update Task Status ber-guard, kosakata adaptif, konfirmasi 3+ task, Create Calendar Event tervalidasi, aturan konten tidak tepercaya); tersisa regression, uji live konfirmasi, dan Gmail API (F12) ([rancangan & bukti](v0.2.5-design-025-04.md#9-status-implementasi)) | P0 |
 | ALYA-025-05 | Data failure semantics: error sumber ≠ nol data; parity kedua jalur WoW | P0 |
 | ALYA-025-06 | Telegram safe formatter (evaluasi HTML ter-escape, fallback teks dipertahankan) | P1 |
 | ALYA-025-07 | Error handling & recovery (alert tanpa secret, rate limit, correlation ID) | P1 |
