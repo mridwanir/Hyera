@@ -242,7 +242,7 @@ Hardening tanpa mengubah ruang lingkup bisnis v0.2.4, tetap di n8n UI editor (Co
 
 | ID | Micro-goal | Prioritas |
 | :--- | :--- | :---: |
-| ALYA-025-01 | Baseline freeze & inventory (export, status aktif, tool, prompt, model, timezone) | P0 |
+| ALYA-025-01 | Baseline freeze & inventory (export, status aktif, tool, prompt, model, timezone) · [hasil inventory](v0.2.5-baseline-inventory.md) | P0 |
 | ALYA-025-02 | Idempotent writes: replay/retry tidak membuat transaksi/task/email ganda | P0 |
 | ALYA-025-03 | Check-in reply binding (task ID + Telegram message ID + chat/thread + session key ber-`=`) | P0 |
 | ALYA-025-04 | Basic action policy (konfirmasi untuk aksi eksternal/berisiko) | P0 |
