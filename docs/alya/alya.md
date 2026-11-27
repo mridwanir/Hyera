@@ -243,8 +243,8 @@ Hardening tanpa mengubah ruang lingkup bisnis v0.2.4, tetap di n8n UI editor (Co
 | ID | Micro-goal | Prioritas |
 | :--- | :--- | :---: |
 | ALYA-025-01 | Baseline freeze & inventory (export, status aktif, tool, prompt, model, timezone) · ✅ [hasil inventory](v0.2.5-baseline-inventory.md) | P0 |
-| ALYA-025-02 | Idempotent writes: replay/retry tidak membuat transaksi/task/email ganda · ✅ live, Log Cashflow + Create Task + intake dedup ([rancangan & bukti](v0.2.5-design-025-02-03.md#9-status-implementasi)) | P0 |
-| ALYA-025-03 | Check-in reply binding (task ID + Telegram message ID + chat/thread + session key ber-`=`) · ✅ live, menunggu uji balasan check-in ([rancangan & bukti](v0.2.5-design-025-02-03.md#95-langkah-4--state-check-in-dan-weekly-review--27-november-2026)) | P0 |
+| ALYA-025-02 | Idempotent writes: replay/retry tidak membuat transaksi/task/email ganda · ✅ live dan teruji pemilik, Log Cashflow + Create Task + intake dedup ([rancangan & bukti](v0.2.5-design-025-02-03.md#9-status-implementasi)) | P0 |
+| ALYA-025-03 | Check-in reply binding (task ID + Telegram message ID + chat/thread + session key ber-`=`) · ✅ live; state Check-in 12.00 tercatat, bug session key diperbaiki 27 Nov, menunggu uji balasan check-in ([rancangan & bukti](v0.2.5-design-025-02-03.md#97-uji-live-pertama-dan-perbaikan-session-key-27-november-2026)) | P0 |
 | ALYA-025-04 | Basic action policy (konfirmasi untuk aksi eksternal/berisiko) | P0 |
 | ALYA-025-05 | Data failure semantics: error sumber ≠ nol data; parity kedua jalur WoW | P0 |
 | ALYA-025-06 | Telegram safe formatter (evaluasi HTML ter-escape, fallback teks dipertahankan) | P1 |
