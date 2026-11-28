@@ -25,7 +25,10 @@ for path in glob.glob("/tmp/n8n_staging/*.json"):
 '
 
 # 3. Commit & Push otomatis
-git add .
+# Hanya folder workflows/ yang di-stage; file lain di checkout server tidak ikut.
+git add -A workflows/
 MSG=${1:-"chore(workflows): sync n8n workflows from server"}
 git commit -m "$MSG" || echo "Tidak ada perubahan workflow."
+# Tarik commit docs dari laptop dulu agar push tidak ditolak (server hanya mengubah workflows/).
+git pull --rebase origin main
 git push origin main --tags
