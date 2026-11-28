@@ -15,6 +15,7 @@
 | **Versi saat ini** | **v0.2.4 Alya — Expanded Financial & Proactive Intelligence** · ✅ Verified (11/11 skenario) |
 | **Milestone berikutnya** | **v0.2.5 Alya — Production Reliability Gate & Alya Lock** |
 | **Master roadmap** | [docs/versioning.md](docs/versioning.md) |
+| **Aturan pengembangan** | [docs/aturan-pengembangan.md](docs/aturan-pengembangan.md) (wajib dibaca sebelum melanjutkan proyek) |
 
 ---
 
