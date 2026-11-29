@@ -1176,6 +1176,46 @@ Prioritas micro-goal (P0/P1) di bagian Alya adalah tingkat kepentingan pengerjaa
 
 Roadmap tidak menetapkan estimasi hari kerja atau target tanggal tanpa kapasitas developer, data pengujian dan akses API. Gunakan release gate sebagai dasar sequencing. Jika ada kebutuhan penting, micro-goal berisiko rendah dapat dipercepat dengan ADR tanpa mengubah visi keluarga versi.
 
+### 13.4 Rencana v0.3+ dari operasi v0.2.5 (dicatat 30 Nov 2026)
+
+Dua kebutuhan ini muncul dari pemakaian nyata selama hardening v0.2.5 dan dicatat atas permintaan pemilik. Statusnya **rencana**: nomor sub-versi dan jadwal ditetapkan saat rancangan disetujui (aturan pengembangan §2). Keduanya bukan bagian dari release gate v0.2.5.
+
+#### A. Edit dan hapus data tercatat (aksi R2)
+
+**Pemicu:** 29 Nov pemilik meminta mengganti akun pembayaran dua transaksi yang sudah tercatat. Hyera menolak dengan jujur karena tool hanya bisa menambah. Aturan F11 (025-05) saat ini meminta koreksi dilakukan manual di sheet.
+
+| Aspek | Rencana |
+| :--- | :--- |
+| Cakupan | Transaksi: ubah akun, kategori, nominal, tanggal, keterangan; hapus transaksi. Task: ubah judul atau catatan; hapus task. Undangan pihak lain dan kirim email tetap di luar cakupan (Deny/terpisah). |
+| Kelas | **R2** (perubahan atau penghapusan data yang sudah ada), sesuai §11.1 dan registry 025-04 §2 ("hapus apa pun, ubah transaksi"). |
+| Target | Diidentifikasi deterministik: kolom `Ref` atau nomor baris dari hasil Cashflow Query, `id` task dari List Tasks. Tidak pernah dari pencocokan teks bebas. Target ambigu → klarifikasi. |
+| Konfirmasi | Preview **sebelum → sesudah** per item lewat `hyera_pending_confirmations` (mekanisme 025-04 §4). Satu konfirmasi untuk satu batch; *ya* selalu berarti menjalankan daftar. |
+| Hapus | Transaksi: **soft delete** (kolom status atau dipindah ke sheet arsip), bukan menghapus baris. Semua jalur hitung (WoW, Weekly Review, Check-in, Cashflow Query) wajib mengabaikan baris terhapus dengan aturan yang sama. Task: hapus Google Tasks hanya setelah konfirmasi, dengan snapshot. |
+| Audit & undo | `hyera_action_log` dengan `action_type` baru (`edit_transaction`, `delete_transaction`, `edit_task`, `delete_task`), payload hash, dan snapshot sebelum perubahan. Jendela undo (usulan 24 jam) memulihkan nilai persis dari snapshot. |
+| Keamanan | Hanya atas permintaan pemilik di pesan terbaru; isi data (email, catatan, dokumen) tidak pernah memicu edit/hapus (aturan G1). Idempotent seperti 025-02. |
+
+**Acceptance awal:** edit hanya menyentuh baris target; total WoW/Weekly Review/Cashflow Query konsisten setelah edit; baris terhapus tidak terhitung di jalur mana pun; undo memulihkan nilai identik; replay tidak menggandakan perubahan.
+
+**Dependensi:** 025-02 (action log), 025-04 (pending confirmation), 025-05 (Cashflow Query perlu menyertakan referensi baris), registry R2 diperbarui sebelum tool dipasang.
+
+#### B. Perluasan kategori pengeluaran dan pemasukan
+
+**Pemicu:** Weekly Review 29 Nov menunjukkan **"Lainnya" sebagai kategori pengeluaran terbesar** (lebih dari separuh pengeluaran minggu itu). Sisi pemasukan hanya punya "Gaji & Freelance" dan "Lainnya".
+
+**Kategori saat ini** (validasi `Hyera Tool - Log Cashflow`): Makan & Minum, Transportasi, Tagihan & Utilitas, Belanja, Hiburan, Operasional Project, Gaji & Freelance, Lainnya.
+
+| Aspek | Rencana |
+| :--- | :--- |
+| Taksonomi | Satu sumber kebenaran (tabel atau sheet kategori: tipe, nama, alias, aktif) yang dibaca Log Cashflow, Cashflow Query, WoW, Weekly Review, dan Check-in. Tidak lagi diduplikasi di tiap node. |
+| Kandidat (diputuskan pemilik) | Pengeluaran: Kesehatan, Pendidikan, Rumah & Kost, Langganan & Digital, Keluarga, Perawatan Diri, Donasi & Sosial. Pemasukan: Gaji, Freelance, Bisnis/Ventures, Dividen & Hasil Investasi, Refund, Transfer Masuk. |
+| Pemetaan | Alias dipetakan oleh kode, LLM memilih dari daftar. "Lainnya" wajib disertai keterangan. |
+| Data lama | Tidak ditulis ulang otomatis. Reklasifikasi transaksi lama memakai alur R2 (bagian A) dengan konfirmasi, atau tabel pemetaan lama → baru untuk laporan. |
+| Perbandingan | WoW dan Weekly Review tetap sebanding antar-minggu saat kategori berubah (pemetaan lama → baru diterapkan di kedua periode). |
+
+**Acceptance awal:** porsi "Lainnya" turun dan terukur; data lama tetap terhitung; keempat jalur hitung memakai taksonomi yang sama (uji parity seperti 025-05 P1–P4).
+
+**Dependensi:** bagian A untuk reklasifikasi data lama; regression parity 025-05.
+
 ---
 
 ## 14. Migrasi roadmap dan tata kelola dokumentasi
