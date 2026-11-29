@@ -250,7 +250,7 @@ Hardening tanpa mengubah ruang lingkup bisnis v0.2.4, tetap di n8n UI editor (Co
 | ALYA-025-06 | Telegram safe formatter (evaluasi HTML ter-escape, fallback teks dipertahankan) | P1 |
 | ALYA-025-07 | Error handling & recovery (alert tanpa secret, rate limit, correlation ID) | P1 |
 | ALYA-025-08 | Token, latency & agent-loop audit (p50/p95) | P1 |
-| ALYA-025-09 | Backup & restore drill (termasuk `hyera_chat_histories` byte-for-byte) | P0 |
+| ALYA-025-09 | Backup & restore drill (termasuk `hyera_chat_histories` byte-for-byte) · ✅ **VERIFIED** 29 Nov (SQLite + Supabase `pg_dump` + `.env`/`docker-compose.yml` terenkripsi OpenSSL + `SHA256SUMS`; restore drill B3–B4 lulus: 58 workflow, 418 baris Postgres / 417 ber-`=`, RTO n8n 89s + Postgres 39s, RPO 24j; F5 pin `2.48.7`, F7 `127.0.0.1:5678` + `N8N_SECURE_COOKIE=true`) ([rancangan & bukti](v0.2.5-design-025-09.md#7-status-implementasi)) | P0 |
 | ALYA-025-10 | Regression (11 baseline + ≥30 skenario), dokumentasi & tag `v0.2.5` | P0 |
 
 * **🚫 Anti-Scope:** Drive, OCR, long-term semantic memory, CLI, life telemetry, predictive ML, migrasi runtime, atau integrasi Hermes ke production. Membuka kembali MCP kedinasan juga bukan syarat menutup Alya.
