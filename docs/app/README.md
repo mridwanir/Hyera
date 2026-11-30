@@ -1,0 +1,90 @@
+# 📱 HYERA App — Blueprint Awal `v0.1.x` (Flutter Foundation)
+
+> **Parallel Development Track (`docs/app/README.md`)**  
+> *Android-first, cross-platform by design, native capabilities when needed.*  
+> *Acuan utama: [versioning.md §15](../versioning.md#15-hyera-app--parallel-development-track) & [§13.3](../versioning.md#133-prioritas-terdekat)*
+
+| Atribut | Keterangan |
+| :--- | :--- |
+| Status | **PLANNED (Dokumen Awal & `ADR` Berstatus `Proposed`)** — belum ada kode Flutter, gateway, atau APK |
+| Urutan eksekusi (*single developer*) | Penyusunan dokumen awal dicicil paralel saat ini. **Implementasi teknis (`app-v0.1.0` dst.) baru dimulai setelah Core `v0.3.0 Alana` di-tag**, agar lapisan policy, konfirmasi R1, dan bentuk intake dokumen stabil sebelum kontrak API dikunci. |
+| Tag independen | `app-v0.1.0` s.d. `app-v0.1.5` (tanpa codename; build number Android monotonik terpisah) |
+| Prasyarat sebelum `App v0.2` (chat real) | Seluruh gate **`APP-G01`–`APP-G08`** PASS dan `ADR-APP-001`–`005` berstatus `Accepted`. |
+
+---
+
+## 1. Tujuan & Batasan `App v0.1`
+
+`App v0.1` membangun fondasi aplikasi client Android (Flutter) dan kontrak gateway staging terautentikasi secara bersih sebelum membuka fitur chat real (`App v0.2`). Aplikasi berperan semata sebagai **antarmuka** — identitas, state, policy, idempotency, dan data otoritatif tetap berada di backend HYERA (`n8n` + `PostgreSQL` + Google Workspace/Sheets).
+
+* **Telegram tetap aktif** selama dan sesudah pengembangan sebagai channel utama maupun fallback.
+* **Stack client minimal (`App v0.1–v0.2`):** hanya **Flutter SDK/Dart + Riverpod + GoRouter + Dio + Flutter Secure Storage** (`pubspec.lock` wajib di-commit).
+* **Anti-scope `App v0.1`:** Drift/SQLite lokal, FCM push, custom Kotlin (`VoiceInteractionService`/hotword), Home Assistant, Hermes production, upload attachment/OCR (`app-v0.3.2`), dashboard wealth baru, serta mengekspos webhook production atau n8n editor ke client.
+
+---
+
+## 2. Daftar ADR Awal (`Status: Proposed`)
+
+Seluruh ADR di bawah berstatus **`Proposed`** agar pemilik proyek memiliki waktu meninjau keputusan arsitektur secara bertahap tanpa menunda fokus teknis `v0.3.0`. Pengesahan ADR yang menyentuh kontrak intake, idempotency, dan konfirmasi (**khususnya `ADR-APP-004`**) sengaja **ditunda hingga `v0.3.0 Alana` selesai**.
+
+| ADR | Topik | Status | Ketergantungan |
+| :--- | :--- | :---: | :--- |
+| [ADR-APP-001](ADR-APP-001-flutter-foundation.md) | Flutter-first, stack minimal 5 komponen, strategi tag `app-v`, kriteria native bridge | `Proposed` | Keputusan model HP/Android target |
+| [ADR-APP-002](ADR-APP-002-api-gateway-security.md) | Batas API `/api/v1`, kandidat gateway, HTTPS/LAN/VPN, enrollment & auth, threat model | `Proposed` | Keputusan jaringan (LAN/VPN vs HTTPS), implementasi gateway & auth |
+| [ADR-APP-003](ADR-APP-003-identity-session-mapping.md) | Unified `hyera_user_id`, mapping channel/device, canonical thread & session key `=` | `Proposed` | Keputusan shared vs isolated history awal; kontrak intake `v0.3.0` |
+| [ADR-APP-004](ADR-APP-004-async-jobs-idempotency-confirmation.md) | Kontrak async message/job, idempotency, action log, dan alur konfirmasi R1/R2 | `Proposed` *(Ditunda)* | **Menunggu `v0.3.0` di-tag** (generalisasi guard tulis & bentuk intake dokumen) |
+| [ADR-APP-005](ADR-APP-005-retention-cache-rollback.md) | Retensi data, redaksi log, kebijakan cache client, backup state baru & rollback | `Proposed` | Skema tabel baru & backup server |
+
+---
+
+## 3. Peta Sub-Rilis `App v0.1` & Gerbang Keamanan `APP-G01–G08`
+
+Rincian target `app-v0.1.0` s.d. `app-v0.1.5` mengikuti [versioning.md §15.5](../versioning.md#155-detailed-app-roadmap-v01v05):
+
+| Sub-rilis | Fokus | Catatan Sequencing |
+| :--- | :--- | :--- |
+| `app-v0.1.0` | Init proyek Flutter (`apps/hyera_app/`) di Windows, lint, unit/widget smoke test, Android debug build | Build/test di laptop Windows (bukan server 8 GB). |
+| `app-v0.1.1` | Design system dasar, layout responsif, navigasi GoRouter (Home/Chat/Settings shell), Riverpod, state loading/empty/error | Memakai data shell/mock lokal. |
+| `app-v0.1.2` | Repository layer + Dio client + mock server/fixture sintetis + contract tests `/api/v1` | Bisa dikerjakan paralel dengan finalisasi kontrak setelah `v0.3.0`. |
+| `app-v0.1.3` | Prototipe auth/enrollment HTTPS, Secure Storage, token refresh/revoke/logout | Menguji gate `APP-G01`–`APP-G03` di staging. |
+| `app-v0.1.4` | Adapter unified intake staging (`services/gateway/`), identity resolver, reply mapping, job state, rate limit | **Memakai bentuk intake & policy layer final dari `v0.3.0`**, menguji `APP-G04`–`APP-G07`. |
+| `app-v0.1.5` | Security & foundation gate, backup/rollback staging, compatibility matrix | Mengunci `APP-G01`–`APP-G08` PASS sebelum `App v0.2` diizinkan. |
+
+### Ringkasan Gerbang Wajib (`APP-G01–G08`)
+1. `APP-G01`: Validasi sertifikat HTTPS tanpa bypass TLS; tanpa credential di APK/repo/log.
+2. `APP-G02`: Enrollment *owner-only*; token invalid/expired/revoked ditolak; logout/revoke sisi server terbukti.
+3. `APP-G03`: AuthZ per endpoint; spoofed user/chat/session key & IDOR ditolak; transport gateway → n8n terautentikasi privat.
+4. `APP-G04`: Schema validation, rate limit, batas ukuran body, correlation ID, dan error teredaksi lulus contract test.
+5. `APP-G05`: Lookup `=session:personal:<chatId>` byte-for-byte, isolasi thread, tanpa bocornya catatan internal memory.
+6. `APP-G06`: Idempotency end-to-end (replay/timeout/concurrent/payload mismatch/unknown write reconciliation).
+7. `APP-G07`: Action policy & reply binding Alya/Alana tidak dapat dilewati dari client.
+8. `APP-G08`: Async job polling/timeout/cancellation tanpa write ganda; regression Telegram `11` baseline + gate `v0.2.5`/`v0.3.0` tetap lulus.
+
+---
+
+## 4. Template Compatibility Matrix (Diisi Setiap Rilis App)
+
+```yaml
+app_version: "app-v0.1.0-alpha.1"
+android_build_number: 1
+core_version: "v0.3.0" # atau baseline teruji aktual
+api_contract_version: "/api/v1"
+capabilities:
+  text_chat: false
+  attachments: false
+  push_notifications: false
+test_evidence: "<link-laporan-uji>"
+```
+
+---
+
+## 5. Daftar Keputusan Terbuka Owner (Untuk Dicicil Sambil `v0.3.0` Berjalan)
+
+Daftar ini tidak menghalangi pekerjaan `v0.3.0` dan cukup diputuskan sebelum `app-v0.1.3` / `app-v0.1.4`:
+
+1. **Perangkat Android Target:** model HP, versi Android/API level, serta kondisi OEM aktual untuk uji APK & batasan baterai/izin.
+2. **Akses Jaringan Gateway:** akses privat via **LAN / VPN (mis. Tailscale/WireGuard)** lebih dulu, atau tunnel/reverse proxy HTTPS publik (`hyera.my.id/api/...`) yang terlindungi auth ketat?
+3. **Implementasi Minimal Gateway (`services/gateway/`):** apakah menggunakan service ringan **FastAPI (Python)** terpisah di Docker Ubuntu (dengan memory limit ketat di server 8 GB RAM) atau kandidat lain?
+4. **Mekanisme Enrollment & Token:** one-time pairing token/QR dari CLI/n8n server → JWT short-lived + refresh token terotasi, atau opaque session token di PostgreSQL?
+5. **Strategi Riwayat Awal `App v0.2`:** apakah thread personal Android langsung terhubung ke `=session:personal:<chatId>` Telegram melalui projection table `hyera_messages`, atau dipisah eksplisit pada alpha awal?
+6. **Lokasi Source & Distribusi APK:** monorepo (`apps/hyera_app/` dan `services/gateway/` di repo ini) serta distribusi via sideload APK internal terverifikasi.

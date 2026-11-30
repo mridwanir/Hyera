@@ -123,7 +123,7 @@ Penamaan versi Core mengikuti namespace abjad (`A`–`D`), sedangkan **HYERA App
 
 | Track | Sasaran | Status |
 | :--- | :--- | :--- |
-| **App v0.1** | **Flutter foundation (minimal stack), ADR-APP-001–005, Unified API mock & security gate `APP-G01–G08`** | **Next (paralel dengan Alana)** |
+| **App v0.1** | **Flutter foundation (minimal stack), ADR-APP-001–005 (`Proposed`), Unified API mock & security gate `APP-G01–G08`** | **Next — dokumen paralel; implementasi setelah `v0.3.0` di-tag** |
 | App v0.2 | Conversational interface (text chat, shared/mapped identity, policy & reply binding) | Planned (menunggu gate App v0.1) |
 | App v0.3–v0.5 | Multimodal & voice, proactive notifications, personal command center | Planned |
 | App v1.0 | Sinkron dengan **Beatrice** (signed APK production, cross-channel QA) | Planned |
@@ -139,13 +139,15 @@ Hyera/
 ├── docker-compose.yml                     # Deployment n8n:2.48.7 (terikat ke 127.0.0.1:5678)
 ├── backup_db.sh                           # Backup terenkripsi (SQLite + Supabase pg_dump + config + SHA256SUMS)
 ├── push_workflows.sh                      # Export workflow dari container server, commit & push
-├── .gitignore                             # Mengabaikan .env, .mcp.json, docs/auth/, docs/Oauth/, docs/Openrouter/, n8n-data/, backups/
+├── .gitignore                             # Mengabaikan .env, .mcp.json, .obsidian/, docs/auth/, docs/Oauth/, docs/Openrouter/, n8n-data/, backups/
 ├── db/
 │   └── migrations/                        # Skrip migrasi PostgreSQL v0.2.5 (001_state_tables, 002_action_policy, 003_alert_log)
 ├── docs/
 │   ├── versioning.md                      # Master roadmap, namespace governance & App track (§15)
 │   ├── aturan-pengembangan.md             # SOP perubahan workflow, git, privasi & QA
-│   └── alya/                              # Blueprint v0.2.x, inventory, rancangan 025-02..09 & laporan gate 025-10
+│   ├── alya/                              # Blueprint v0.2.x, inventory, rancangan 025-02..09 & laporan gate 025-10
+│   ├── alana/alana.md                     # Blueprint & File Intake Policy v0.3.x Alana (rancangan v0.3.0)
+│   └── app/                               # Blueprint awal App v0.1.x & ADR-APP-001–005 (Proposed)
 ├── n8n-data/                              # Data persisten n8n (SQLite, credentials) — tidak di-commit
 └── workflows/                             # Export workflow n8n (nama file = slug nama workflow)
     ├── hyera_personal_assistant.json      # Aktif — entrypoint Telegram, intake dedup, router, reply binding, Supervisor

@@ -518,9 +518,9 @@ Idempotency key dibentuk dari identitas event/action yang stabil, bukan hanya no
 
 ### 6.3 📚 v0.3 Alana — Knowledge & Document Intelligence
 
-**Status:** PLANNED. **Dependensi:** Alya lock; file intake dan storage policy.
+**Status:** NEXT. **Blueprint:** [docs/alana/alana.md](alana/alana.md). **Dependensi:** Alya lock; file intake dan storage policy.
 
-Alana memperluas HYERA dari pengelola data terstruktur menjadi asisten yang memahami dokumen dan pengetahuan personal. Brain Dump tidak diganti; ia menjadi salah satu sumber knowledge yang dapat dicari.
+Alana memperluas HYERA dari pengelola data terstruktur menjadi asisten yang memahami dokumen dan pengetahuan personal. Brain Dump tidak diganti; ia menjadi salah satu sumber knowledge yang dapat dicari. *(Pengecualian kebijakan privasi dokumen: lihat `ADR-ALANA-001` di [docs/alana/alana.md](alana/alana.md) dan catatan pada §11.2.)*
 
 | Sub-versi | Micro-goals | Acceptance criteria |
 | :--- | :--- | :--- |
@@ -1127,7 +1127,7 @@ Instruksi eksplisit untuk tindakan rutin dapat dianggap otorisasi hanya dalam po
 - Scope OAuth minimal; konektor read-only jika tidak membutuhkan write; rotasi dan revoke akses.
 - TLS dan akses editor terbatas; tidak membuka editor n8n langsung ke internet tanpa pengamanan yang memadai.
 - Dokumen, email, webhook, tool output dan halaman web adalah **untrusted data**. Instruksi di dalamnya tidak dapat mengubah policy atau memicu action tanpa otorisasi yang sah.
-- Minimisasi data model; redaksi identifier/secrets; klasifikasi data dan provider policy sebelum memproses data sensitif.
+- Minimisasi data model; redaksi identifier/secrets; klasifikasi data dan provider policy sebelum memproses data sensitif. *(Pengecualian resmi `ADR-ALANA-001`, keputusan pemilik proyek 30 November 2026: untuk intake dokumen personal `v0.3.x Alana`, tidak diberlakukan pemblokiran kategori sensitif otomatis; pembatasan pengiriman ke provider LLM mengikuti batas ukuran dokumen, sementara redaksi secret/credential sistem dan pertahanan deterministik untrusted data tetap wajib.)*
 - Retensi berbeda untuk chat, logs, dokumen, lokasi, telemetry, state dan backup. Tetapkan TTL sesuai kebutuhan, bukan menyimpan semua informasi selamanya.
 - Pengguna dapat mengatur atau mencabut sumber data, notifikasi, dan memory. Penghapusan harus memperhitungkan index/cache aktif dan lifecycle backup.
 - Hermes pilot memakai API key tersendiri, private network, toolset allowlist server-side, profile/storage terpisah, tanpa Telegram gateway/cron production paralel. Matikan terminal/file write dan skill/memory write yang tidak direview; jangan mengandalkan system prompt sebagai boundary. Audit exposure MCP dan data minimization.
@@ -1251,10 +1251,12 @@ Prioritas micro-goal (P0/P1) di bagian Alya adalah tingkat kepentingan pengerjaa
 | Prioritas | Pekerjaan | Alasan |
 | :--- | :--- | :--- |
 | P0 / DONE | v0.2.5 Alya release | 10/10 selesai; pertahankan regression baseline. |
-| P0 / NOW | App v0.1: ADR, minimal Flutter shell, Unified API contract dan security gate | Mulai paralel dengan Alana; tidak expose webhook production atau akses tulis sebelum gate. |
-| P1 / NEXT | App v0.2 native chat | Setelah security gate; satu identity dan policy lintas channel. |
+| P0 / NOW | v0.3 Alana (4 Spike + Core v0.3.0 PDF Intake & Policy Hardening) | Eksekusi teknis pertama (keputusan owner 1 Des 2026): blueprint matang, spike kecil, dan mengunci policy/konfirmasi R1 menyeluruh sebelum kontrak API App dibekukan. |
+| P0 / NOW (Dokumen) | App v0.1 dokumen awal & ADR (`docs/app/`, `ADR-APP-001–005` berstatus *Proposed*) | Disiapkan paralel dengan batas waktu; pengesahan ADR intake/idempotensi/konfirmasi ditunda hingga `v0.3.0` di-tag. |
+| P1 / NEXT | App v0.1 implementasi (Flutter shell, gateway staging & security gate) | Eksekusi teknis setelah `v0.3.0` di-tag; tidak expose webhook production atau akses tulis sebelum gate `APP-G01–G08` PASS. |
+| P1 / NEXT | App v0.2 native chat | Setelah security gate `App v0.1` PASS; satu identity dan policy lintas channel. |
 | P2 / DISCOVERY | Android system assistant PoC dan Home Assistant satu perangkat | Terisolasi, opsional; tidak menghalangi chat MVP. |
-| P1 / NEXT | v0.3 Alana document intake dan Google Drive | Perluas personal knowledge; kebutuhan Brain Dump jelas. |
+| P1 / NEXT | v0.3 Alana lanjutan (`v0.3.1–v0.3.5`: XLSX/CSV, OCR, Google Drive, Export, RAG) | Melanjutkan perluasan personal knowledge sesuai readiness & kebutuhan. |
 | P1 / DISCOVERY | Athena Hermes PoC setelah Alya lock | Uji build vs adopt sedini mungkin secara terisolasi; tidak menunda Alana dan tidak mengubah production. |
 | P1 / CONDITIONAL | v0.7 Athena production read-only bridge | Hanya setelah PoC, keamanan, compatibility, benchmark dan rollback lulus. |
 | P1 | v0.4 Astrid goal/project intelligence | Hubungkan rutinitas harian dengan target jangka panjang. |
@@ -1319,7 +1321,7 @@ HYERA/
 │   ├── adr/                    # Architecture Decision Records
 │   ├── alya/alya.md            # Actual v0.2.x implementation blueprint
 │   ├── app/                    # App blueprint, API/security ADR, compatibility matrix
-│   ├── alana/README.md         # Future v0.3.x implementation blueprint
+│   ├── alana/alana.md          # v0.3.x implementation blueprint & file intake policy
 │   ├── athena/README.md        # Future Hermes integration blueprint + benchmark/ADR
 │   └── ...                     # Other codename blueprints when needed
 ├── apps/hyera_app/             # Flutter (planned)

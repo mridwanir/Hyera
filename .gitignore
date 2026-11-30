@@ -7,8 +7,10 @@ backups/
 *.log
 .DS_Store
 
-# Local MCP config & sensitive auth/secrets
+# Local MCP config, editor state & sensitive auth/secrets
 .mcp.json
+docs/.obsidian/
+.obsidian/
 docs/Oauth/
 docs/auth/
 docs/Openrouter/
