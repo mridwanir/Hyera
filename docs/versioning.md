@@ -436,7 +436,7 @@ Peningkatan terkait: reschedule/reopen task, penyatuan konteks pesan terjadwal d
 
 **DoD:** 11/11 acceptance test PASS (lihat bagian 3.5). Jangan mengubah status menjadi pending hanya karena dokumentasi lama belum diperbarui.
 
-#### v0.2.5 — Production Reliability Gate & Alya Lock [NEXT]
+#### v0.2.5 — Production Reliability Gate & Alya Lock [RELEASED · tag `v0.2.5`]
 
 **Tujuan:** hardening tanpa mengubah ruang lingkup bisnis v0.2.4. Gunakan n8n UI editor, Code/IF/Postgres nodes, konfigurasi credential, dan fixture QA; tidak perlu migrasi ke agent framework baru.
 
