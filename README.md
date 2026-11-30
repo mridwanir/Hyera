@@ -3,7 +3,7 @@
 
 > *Understands your context. Anticipates your needs. Acts with your permission.*
 
-![n8n](https://img.shields.io/badge/Platform-n8n-FF6D5A?style=flat-square&logo=n8n)
+![n8n](https://img.shields.io/badge/Platform-n8n_2.48.7-FF6D5A?style=flat-square&logo=n8n)
 ![Telegram](https://img.shields.io/badge/Interface-Telegram-26A5E4?style=flat-square&logo=telegram)
 ![PostgreSQL](https://img.shields.io/badge/Memory-PostgreSQL-4169E1?style=flat-square&logo=postgresql)
 ![Docker Compose](https://img.shields.io/badge/Deploy-Docker_Compose-2496ED?style=flat-square&logo=docker)
@@ -12,44 +12,44 @@
 
 | | |
 | :--- | :--- |
-| **Versi saat ini** | **v0.2.4 Alya — Expanded Financial & Proactive Intelligence** · ✅ Verified (11/11 skenario) |
-| **Milestone berikutnya** | **v0.2.5 Alya — Production Reliability Gate & Alya Lock** |
-| **Master roadmap** | [docs/versioning.md](docs/versioning.md) |
+| **Versi saat ini** | **v0.2.5 Alya — Production Reliability Gate & Alya Lock** · ✅ Released (tag `v0.2.5`; v0.2.4 Verified 11/11) |
+| **Milestone berikutnya** | **Core v0.3 Alana — Knowledge & Document Intelligence + App v0.1 Flutter Foundation (paralel)** |
+| **Master roadmap** | [docs/versioning.md](docs/versioning.md) (disetujui 30 November 2026) |
+| **Riwayat rilis** | [CHANGELOG.md](CHANGELOG.md) |
 | **Aturan pengembangan** | [docs/aturan-pengembangan.md](docs/aturan-pengembangan.md) (wajib dibaca sebelum melanjutkan proyek) |
 
 ---
 
 ## 💡 Tentang HYERA
 
-HYERA adalah asisten kecerdasan **personal** untuk satu pengguna. HYERA membantu mengelola jadwal, tugas, catatan, arus kas, dan keputusan sehari-hari lewat Telegram, dengan sapaan proaktif pada jam-jam tertentu. HYERA bukan produk pemerintahan, sistem intelijen instansi, atau platform enterprise.
+HYERA adalah asisten kecerdasan **personal** untuk satu pengguna. HYERA membantu mengelola jadwal, tugas, catatan, arus kas, dan keputusan sehari-hari lewat Telegram dengan sapaan proaktif pada jam-jam tertentu. Target jangka panjangnya adalah **Personal & Ambient Intelligent Assistant** (satu backend kecerdasan dengan antarmuka Android Flutter-first paralel, Telegram tetap aktif dan menjadi fallback). HYERA bukan produk pemerintahan, sistem intelijen instansi, atau platform enterprise.
 
 ### Makna nama
 - **H — Hybrid:** menggabungkan rutinitas harian (check-in, briefing, review) dengan insight personal (keuangan, produktivitas, pengetahuan).
 - **Y/E — Executive:** membantu mengelola prioritas dan keputusan pengguna, bukan jabatan atau organisasi tertentu.
 - **R — Routine:** berjalan otomatis pada jadwal yang tepat tanpa perlu diminta.
-- **A — Assistant:** partner yang responsif dan bisa diajak bicara kapan saja lewat Telegram.
+- **A — Assistant:** partner yang responsif dan bisa diajak bicara lewat antarmuka personal.
 
 **Hye (혜)** berarti kebijaksanaan dan ketajaman analisis. **Ra (라)** berarti kehangatan dan pesona yang mudah didekati. Persona HYERA memakai bahasa Indonesia yang natural, dengan campuran bahasa Inggris bila relevan.
 
 ### Prinsip utama
-1. **Deterministic First, AI Second.** Angka, tanggal, hari kerja, dan aturan bisnis dihitung oleh kode. Model bahasa memahami intent dan menarasikan hasil.
-2. **n8n First, Not n8n Only.** Utamakan visual editor, node native, dan sub-workflow. Runtime lain hanya diadopsi jika manfaatnya terbukti.
-3. **Proactive, Not Intrusive.** Menyapa ketika relevan, dan balasan pengguna langsung ditindaklanjuti.
+1. **Deterministic First, AI Second.** Angka, tanggal, hari kerja, status sumber, dan aturan bisnis dihitung oleh kode. Model bahasa memahami intent dan menarasikan hasil.
+2. **n8n First, Not n8n Only.** Utamakan visual editor, node native, dan sub-workflow. Runtime lain hanya diadopsi jika manfaatnya terbukti melalui evaluasi.
+3. **One Intelligence, Multiple Interfaces.** Identitas, state, policy, idempotency, dan data otoritatif berada di backend.
 4. **Acts with your permission.** Task hanya ditandai selesai bila pengguna menyatakannya. Tidak ada transaksi keuangan otomatis.
 
 ---
 
-## ✨ Kemampuan v0.2.4 Alya
+## ✨ Kemampuan Saat Ini (Baseline v0.2.5 Alya)
 
 | Area | Kemampuan |
 | :--- | :--- |
-| **Interaksi** | Teks dan voice note (ditranskripsi Whisper). Lokasi, foto, dan stiker dibalas sopan bahwa belum didukung. Fallback ke teks biasa bila format pesan gagal tampil. |
-| **Workspace & Notes** | Google Calendar, Google Tasks (buat, baca, update, reschedule, reopen), Gmail, dan Brain Dump di Google Docs. |
-| **Finance & Market** (7 tools) | Catat dan baca arus kas di Google Sheets, ringkasan portofolio, crypto, saham, market watchlist, dan **WoW Analytics** (pengeluaran/pemasukan minggu ini vs minggu lalu, dihitung kode). Kolom Akun memakai daftar baku. |
-| **Proactive Check-in** | Menanyakan progres task (hari kerja) dan arus kas (setiap hari) pada 12:00, 17:00, 20:00, dan 22:30 WIB. |
-| **Weekly Review** | Rangkuman mingguan setiap Minggu 22:00 WIB: cashflow vs minggu lalu, task, dan agenda minggu depan. |
-| **Memori** | PostgreSQL Chat Memory (12 pesan terakhir). Pesan Check-in dan Weekly Review masuk ke memori yang sama, sehingga balasan pengguna nyambung. |
-| **Keandalan** | Alert error ke Telegram (workflow, node, ringkasan, tautan eksekusi) di Check-in, Personal Assistant, Morning Briefing, dan Weekly Review. |
+| **Interaksi** | Teks dan voice note (transkripsi Whisper). Output HTML Telegram ter-escape dengan pemecahan pesan panjang dan fallback teks biasa bila parsing gagal. Lokasi, foto, dan stiker belum didukung dan dibalas sopan. |
+| **Workspace & Notes** *(9 tools)* | Google Calendar (`Get` & `Create Calendar Event` tervalidasi), Google Tasks (`List Tasks` seluruh halaman + filter tanggal selesai, `Create Task`, `Update Task Status` ber-guard dengan konfirmasi batch 3+ task & reply binding), Gmail (`Get Email`, `Create Email Draft` — tanpa kirim otomatis), dan Google Docs (`Quick Brain Dump`, `Read Brain Dump`). Konten eksternal diperlakukan sebagai data tidak tepercaya. |
+| **Finance & Market** *(8 tools)* | Catat transaksi idempoten (`Log Cashflow to Sheets`), query deterministik (`Cashflow Query`), baca mentah (`Read Cashflow from Sheets`), `Read Portfolio Summary`, `Read Crypto Portfolio`, `Read Saham Portfolio`, `Read Market Watchlist`, dan `Read WoW Analytics` (tanpa LLM). Kolom `Akun` memakai daftar baku. |
+| **Proactive Check-in & Briefing** | Check-in harian pada 12:00, 17:00, 20:00, dan 22:30 WIB; Morning Briefing 07:30 WIB; Weekly Review Minggu 22:00 WIB. Status sumber deterministik (`ok`, `partial`, `empty_source`, `error`) memastikan error baca tidak dianggap nol transaksi/task. |
+| **Memori & State** | PostgreSQL Chat Memory (`hyera_chat_histories`, window 12 pesan, key efektif berawalan literal `=`) serta tabel state v0.2.5 (`hyera_inbound_events`, `hyera_action_log`, `hyera_checkin_state`, `hyera_pending_confirmations`, `hyera_policy_vocabulary`, `hyera_alert_log`). |
+| **Keandalan & Keamanan** | `Hyera Error Alert` v2 (redaksi secret/UUID, pembatas frekuensi 30 menit, degraded alert), image `n8nio/n8n:2.48.7` dipin, editor terikat ke `127.0.0.1:5678` + `N8N_SECURE_COOKIE=true`, dan backup terenkripsi `backup_db.sh` (SQLite + Supabase `pg_dump` + konfigurasi + `SHA256SUMS`). |
 
 ### Jadwal operasional (WIB)
 
@@ -57,11 +57,11 @@ HYERA adalah asisten kecerdasan **personal** untuk satu pengguna. HYERA membantu
 | :--- | :--- |
 | 07:30 setiap hari | Morning Briefing |
 | 12:00 setiap hari | Check-in. Bila kemarin 0 transaksi, Hyera mengonfirmasi apakah memang tidak ada pengeluaran. |
-| 17:00 & 20:00 setiap hari | Check-in progres task dan arus kas |
+| 17:00 & 20:00 setiap hari | Check-in progres task (hari kerja) dan arus kas |
 | 22:30 setiap hari | Penutup pencatatan. Bila besok hari kerja dan belum ada task, Hyera mengingatkan membuat minimal satu. |
-| Minggu 22:00 | Weekly Review |
+| Minggu 22:00 | Weekly Review (kalkulasi mandiri, termasuk trigger manual untuk uji) |
 
-Evening Wrap-Up dan Task Nudge **dinonaktifkan** (tidak dihapus) sejak Check-in aktif.
+`HYERA Evening Wrap-Up` dan `HYERA Task Nudge` **dinonaktifkan** (tidak dihapus) sebagai arsip rollback sejak Check-in aktif.
 
 ---
 
@@ -69,97 +69,104 @@ Evening Wrap-Up dan Task Nudge **dinonaktifkan** (tidak dihapus) sejak Check-in 
 
 ```mermaid
 flowchart TD
-    U[Telegram] --> I[Input validation / Whisper STT]
-    I --> R[Domain Router + session key]
+    U[Telegram] --> G[Intake Gate / Whisper STT / Reply Binding]
+    G --> R[Domain Router + session key]
     R --> S[Personal Supervisor]
     S --> W[Cluster: Workspace & Notes]
     S --> F[Cluster: Finance & Market]
-    W --> G[Calendar / Tasks / Gmail / Brain Dump]
-    F --> H[Cashflow / portfolio / market sheets]
-    F --> V[Tool: WoW Analytics - tanpa LLM]
-    C[Proactive Check-in] --> G
-    C --> H
-    B[Morning Briefing] --> G
-    Q[Weekly Review] --> G
-    Q --> H
-    S <--> P[(PostgreSQL Chat Memory)]
+    W --> WT[Calendar / Tasks / Gmail / Brain Dump + Guarded Tools]
+    F --> FT[Sheets Cashflow & Portfolio + Cashflow Query + WoW Analytics]
+    C[Proactive Check-in] --> WT
+    C --> FT
+    B[Morning Briefing] --> WT
+    Q[Weekly Review] --> WT
+    Q --> FT
+    S <--> P[(PostgreSQL Memory & State)]
+    G <--> P
     C --> P
     Q --> P
-    S --> T[Telegram delivery + fallback teks]
+    S --> T[Telegram HTML Formatter + Text Fallback]
     C --> T
     B --> T
     Q --> T
+    E[Hyera Error Alert v2] --> T
 ```
 
-- **Supervisor–specialist:** agent utama mendelegasikan ke dua cluster (sub-workflow). Max iterations 10 untuk Supervisor, Workspace, dan Finance.
-- **LLM:** OpenAI `gpt-6-luna` di semua agent dan node chat. Model dapat diganti setelah evaluasi; nama model bukan identitas HYERA.
-- **Memori:** tabel `hyera_chat_histories` lewat credential Postgres di n8n (bukan `.env`). Rencana awal memakai Redis, lalu diganti PostgreSQL untuk kebutuhan scale-up.
-- **Session key:** key efektif memiliki awalan literal `=` (contoh `=session:personal:<chatId>`). Pertahankan apa adanya saat backup, restore, dan migrasi.
-- **Legacy:** agent dan domain kedinasan (Bapenda) dari eksperimen awal masih ada di workflow, tetapi bukan bagian target produk. v0.2.3 (MCP kedinasan) berstatus *archived*.
+- **Supervisor–specialist:** `Hyera Personal Assistant` mendelegasikan ke dua cluster (`Workspace & Notes` dan `Finance & Market`) yang memanggil sub-workflow tool tervalidasi dan idempoten. Max iterations 10 untuk agent personal; agent legacy `Bapenda` tetap 5 (routing dimatikan ke `personal`).
+- **LLM:** Seluruh node LLM membaca `$env.OPENAI_MODEL` (default `gpt-6-luna`). Nama model bukan identitas permanen HYERA.
+- **Memori & State:** Tabel `hyera_chat_histories` dan tabel state v0.2.5 memakai credential Postgres (`Supabase PostgreSQL`) dengan RLS aktif untuk role `anon`/`authenticated`.
+- **Session key:** Key efektif memiliki awalan literal `=` (contoh `=session:personal:<chatId>`). Wajib dipertahankan persis saat backup, restore, dan mapping lintas-channel.
+- **Legacy:** `HYERA Basic Chat`, `Hyera Analytics - Weekly Variance`, serta domain/eksperimen `v0.2.3` berstatus *archived* dan bukan bagian target produk.
 
 ---
 
 ## 🗺️ Roadmap
 
-Penamaan versi mengikuti namespace abjad: angka major menentukan huruf awal codename.
+Penamaan versi Core mengikuti namespace abjad (`A`–`D`), sedangkan **HYERA App** berjalan pada jalur rilis paralel independen (`app-vX.Y.Z`). Detail acceptance criteria, dependensi, dan ADR ada di [docs/versioning.md](docs/versioning.md).
 
-| Major | Namespace | Era |
-| :---: | :---: | :--- |
-| `0` | **A** | Reliable Personal Intelligence |
-| `1` | **B** | Context-Aware Personal Co-Pilot |
-| `2` | **C** | Supervised Autonomous Chief of Staff |
-| `3` | **D** | Adaptive Personal Intelligence Ecosystem |
+### Core Roadmap
 
 | Versi | Codename | Sasaran | Status |
 | :--- | :--- | :--- | :--- |
-| v0.1 | Agnes | Personal assistant foundation | Historical |
-| v0.2 | Alya | Memory, modularity, financial analytics, proactive intelligence | v0.2.4 Verified · v0.2.5 Next |
-| v0.3 | Alana | Knowledge & document intelligence | Planned |
+| v0.1 | Agnes | Personal assistant foundation | Historical (`tag v0.1.0`) |
+| v0.2 | Alya | Memory, modularity, financial analytics, proactive & reliability gate | `v0.2.4 Verified` · `v0.2.5 Released` (`tag v0.2.5`) |
+| **v0.3** | **Alana** | **Knowledge & document intelligence (PDF, XLSX/CSV, OCR, Drive read-only, export, retrieval)** | **Next** |
 | v0.4 | Astrid | Goals, projects & productivity | Planned |
 | v0.5 | Aurel | Reliability, reporting & operational resilience | Planned |
 | v0.6 | Amara | Personal finance & wealth planning | Planned |
-| v0.7 | Athena | Hybrid agent runtime (n8n + Hermes) | Conditional |
-| v1.x | Beatrice → Bridget | Multimodal, long-term memory, approval, developer assistant, multi-platform, context awareness, prediksi | Planned / Conditional |
-| v2.x | Catrine → Cassandra | Orkestrasi agent, wealth & research specialist, sekretaris personal, evaluasi & governance, private AI | Planned / Conditional |
-| v3.x | Danielle → Daphne | Self-optimization terkontrol, interoperabilitas data personal, decision intelligence | Planned |
+| v0.7 | Athena | Hybrid agent runtime integration — n8n + Hermes | Conditional |
+| v1.0–v1.8 | Beatrice → Blair | Native Android production, memory, approval gateway, developer/DevOps, hub, telemetry, forecasting, smart home & ambient voice | Planned / Conditional |
+| v2.0–v2.5 | Catrine → Cassandra | Multi-agent orchestration, wealth/research specialist, secretary, evaluation & governance, private AI | Planned / Conditional |
+| v3.0–v3.2 | Danielle → Daphne | Governed self-optimization, personal data interoperability, strategic decision intelligence | Planned |
 
-Detail sub-versi, acceptance criteria, dan dependensi: [docs/versioning.md](docs/versioning.md). Blueprint implementasi Alya: [docs/alya/alya.md](docs/alya/alya.md).
+### HYERA App — Parallel Track (Android-first)
+
+| Track | Sasaran | Status |
+| :--- | :--- | :--- |
+| **App v0.1** | **Flutter foundation (minimal stack), ADR-APP-001–005, Unified API mock & security gate `APP-G01–G08`** | **Next (paralel dengan Alana)** |
+| App v0.2 | Conversational interface (text chat, shared/mapped identity, policy & reply binding) | Planned (menunggu gate App v0.1) |
+| App v0.3–v0.5 | Multimodal & voice, proactive notifications, personal command center | Planned |
+| App v1.0 | Sinkron dengan **Beatrice** (signed APK production, cross-channel QA) | Planned |
 
 ---
 
 ## 📁 Struktur Repository
 
-```
+```text
 Hyera/
-├── README.md                              # Ringkasan produk, kemampuan, dan setup
-├── docker-compose.yml                     # Deployment n8n (bind mount ./n8n-data, host gateway)
-├── backup_db.sh                           # Backup SQLite n8n (retensi 7 hari di ./backups)
-├── push_workflows.sh                      # Export workflow dari container n8n, lalu commit & push (dijalankan di server)
-├── .gitignore                             # .env, n8n-data/, backups/, docs/Oauth/, dll.
+├── README.md                              # Ringkasan produk, baseline v0.2.5, roadmap, dan setup
+├── CHANGELOG.md                           # Riwayat rilis aktual dan catatan migrasi
+├── docker-compose.yml                     # Deployment n8n:2.48.7 (terikat ke 127.0.0.1:5678)
+├── backup_db.sh                           # Backup terenkripsi (SQLite + Supabase pg_dump + config + SHA256SUMS)
+├── push_workflows.sh                      # Export workflow dari container server, commit & push
+├── .gitignore                             # Mengabaikan .env, .mcp.json, docs/auth/, docs/Oauth/, docs/Openrouter/, n8n-data/, backups/
+├── db/
+│   └── migrations/                        # Skrip migrasi PostgreSQL v0.2.5 (001_state_tables, 002_action_policy, 003_alert_log)
 ├── docs/
-│   ├── versioning.md                      # Master roadmap & namespace governance
-│   └── alya/alya.md                       # Blueprint implementasi v0.2.x Alya
+│   ├── versioning.md                      # Master roadmap, namespace governance & App track (§15)
+│   ├── aturan-pengembangan.md             # SOP perubahan workflow, git, privasi & QA
+│   └── alya/                              # Blueprint v0.2.x, inventory, rancangan 025-02..09 & laporan gate 025-10
 ├── n8n-data/                              # Data persisten n8n (SQLite, credentials) — tidak di-commit
 └── workflows/                             # Export workflow n8n (nama file = slug nama workflow)
-    ├── hyera_personal_assistant.json      # Aktif — entrypoint Telegram: teks/voice, router, Supervisor, memori
-    ├── hyera_cluster_workspace_notes.json # Aktif — specialist: Calendar, Tasks, Gmail, Brain Dump
-    ├── hyera_cluster_finance_market.json  # Aktif — specialist: cashflow, portofolio, market, WoW (7 tools)
-    ├── hyera_tool_wow_analytics.json      # Aktif — tool WoW deterministik (tanpa LLM), dipanggil Finance
+    ├── hyera_personal_assistant.json      # Aktif — entrypoint Telegram, intake dedup, router, reply binding, Supervisor
+    ├── hyera_cluster_workspace_notes.json # Aktif — specialist Workspace & Notes (9 tools)
+    ├── hyera_cluster_finance_market.json  # Aktif — specialist Finance & Market (8 tools)
+    ├── hyera_tool_*.json                  # Aktif (7 sub-workflow) — Cashflow Query, Log Cashflow, WoW, List/Create/Update Task, Create Calendar Event
     ├── hyera_check_in_v0_2_4_alya.json    # Aktif — Proactive Check-in 12:00/17:00/20:00/22:30 WIB
     ├── hyera_weekly_review_v0_2_4_alya.json # Aktif — Weekly Review Minggu 22:00 WIB (+ trigger manual)
     ├── hyera_morning_briefing.json        # Aktif — Morning Briefing 07:30 WIB
-    ├── hyera_error_alert.json             # Aktif — error workflow: alert ke Telegram
+    ├── hyera_error_alert.json             # Aktif — Error Alert v2 (redaksi + rate limiter 30 menit)
     ├── hyera_evening_wrap_up.json         # Nonaktif (digantikan Check-in)
     ├── hyera_task_nudge.json              # Nonaktif (digantikan Check-in)
-    ├── hyera_basic_chat.json              # Nonaktif — legacy v0.1
-    ├── hyera_analytics_weekly_variance.json # Nonaktif — kosong (0 node), sisa rancangan awal WoW
-    └── temp_*.json                        # Nonaktif — utilitas diagnosa/perapian manual
+    ├── hyera_basic_chat.json              # Nonaktif / archived — legacy v0.1
+    ├── hyera_analytics_weekly_variance.json # Nonaktif / archived — draf lama 0 node
+    └── temp_*.json                        # Nonaktif — utilitas diagnosa/uji v0.2.5
 ```
 
 ### Alur kerja repository
-- **Server** adalah sumber kebenaran workflow. Workflow diedit di UI n8n, lalu `./push_workflows.sh` mengekspor dan mem-push ke GitHub.
-- **Laptop** dipakai untuk diskusi, dokumentasi, dan evaluasi workflow. Workflow JSON tidak diedit di laptop.
-- Sebelum dokumentasi di-push dari laptop, server push kondisi terbarunya dulu. Setelah itu server menjalankan `git pull` sebelum sinkronisasi berikutnya.
+- **Server** (`hyera.my.id`) adalah sumber kebenaran workflow. Workflow diubah di n8n, lalu `./push_workflows.sh` mengekspor ke `workflows/`, menarik update docs terbaru (`git pull --rebase`), dan push ke GitHub.
+- **Laptop** dipakai untuk diskusi, dokumentasi, dan unit test lokal. `workflows/*.json` tidak diedit di laptop.
+- Sebelum dokumentasi di-push dari laptop, pastikan server sudah mem-push state terbaru, lakukan `git pull --rebase`, lalu push setelah disetujui pemilik proyek.
 
 ---
 
@@ -169,63 +176,32 @@ Hyera/
 
 | Variable | Keterangan | Contoh | Wajib |
 | :--- | :--- | :--- | :---: |
-| `TELEGRAM_BOT_TOKEN` | Token bot dari @BotFather | `7123456789:AAH...` | Ya |
-| `TELEGRAM_CHAT_ID` | Chat ID yang diizinkan berinteraksi dengan Hyera | `123456789` | Ya |
-| `OPENAI_API_KEY` | API key OpenAI | `sk-proj-...` | Ya |
-| `OPENAI_MODEL` | Nama model default | `gpt-6-luna` | Ya |
-| `N8N_ENCRYPTION_KEY` | Kunci enkripsi credential n8n (simpan aman, wajib sama saat restore) | `<random 32+ karakter>` | Ya |
-| `MCP_API_KEY` | *Legacy* — dipakai eksperimen MCP kedinasan yang sudah diarsipkan | – | Tidak |
+| `TELEGRAM_BOT_TOKEN` | Token bot dari `@BotFather` | `7123456789:AAH...` | Ya |
+| `TELEGRAM_CHAT_ID` | Chat ID pemilik yang diizinkan | `123456789` | Ya |
+| `OPENAI_API_KEY` | API key provider model | `sk-proj-...` | Ya |
+| `OPENAI_MODEL` | Nama model default seluruh node LLM | `gpt-6-luna` | Ya |
+| `N8N_ENCRYPTION_KEY` | Kunci enkripsi credential n8n (wajib sama saat restore) | `<random 32+ karakter>` | Ya |
+| `SUPABASE_DB_URL` | Connection string PostgreSQL untuk `backup_db.sh` di server | `postgresql://...` | Ya (server backup) |
+| `MCP_API_KEY` | *Legacy* — sisa eksperimen MCP v0.2.3 yang diarsipkan | – | Tidak |
 
-`TZ` dan `GENERIC_TIMEZONE` sudah diset `Asia/Jakarta` di `docker-compose.yml`. Credential Google Workspace, Google Sheets, dan PostgreSQL dikelola sebagai credential di n8n, bukan di `.env`.
-
----
-
-## 🚀 Quickstart: Deployment Lokal (Windows)
-
-**Prasyarat:** Docker Desktop (backend WSL2), Git, dan PowerShell.
-
-1. Buat file `.env` di root project berisi variabel di tabel atas.
-2. Jalankan Docker Desktop bila belum aktif:
-   ```powershell
-   Start-Process "C:\Program Files\Docker\Docker\Docker Desktop.exe"
-   ```
-3. Jalankan stack:
-   ```powershell
-   docker compose up -d
-   ```
-4. Buka editor n8n di [http://localhost:5678](http://localhost:5678).
+`TZ` dan `GENERIC_TIMEZONE` diset `Asia/Jakarta` di [docker-compose.yml](docker-compose.yml). Credential Google Workspace, Google Sheets, dan PostgreSQL dikelola sebagai credential di n8n.
 
 ---
 
-## 📦 Migrasi ke Ubuntu Server 24.04
+## 🚀 Quickstart & Deployment
 
-HYERA memakai bind mount relatif (`./n8n-data:/home/node/.n8n`), jadi database SQLite, encryption key, dan credential n8n ikut berpindah bersama folder project. Memori percakapan ada di PostgreSQL dan perlu di-backup terpisah.
+### Lingkungan Pengembangan Lokal (Windows)
+- **Dokumentasi & harness lokal:** Git, Node.js, dan Python untuk validasi kode deterministik dan fixture sintetis.
+- **HYERA App track (paralel):** Flutter SDK / Dart, Android SDK, JDK, dan ADB di Windows untuk build/test APK ke perangkat fisik atau emulator (bukan di server RAM 8 GB).
+- **Opsional container lokal:** Docker Desktop (WSL2) + `docker compose up -d` untuk instance n8n staging lokal di `http://127.0.0.1:5678`.
 
-1. **Hentikan instance dengan rapi** agar SQLite menulis seluruh write-ahead log:
-   ```bash
-   docker compose down
-   ```
-2. **Salin folder ke server:**
-   ```bash
-   rsync -avz --exclude '.git' ./ user@ubuntu-server:/home/user/hyera/
-   ```
-3. **Atur permission.** Image n8n berjalan sebagai user `node` (UID/GID 1000). Tanpa langkah ini n8n gagal dengan `EACCES: permission denied`.
-   ```bash
-   cd /home/user/hyera
-   sudo chown -R 1000:1000 ./n8n-data
-   sudo chmod -R 700 ./n8n-data
-   ```
-4. **Buka firewall dan jalankan:**
-   ```bash
-   sudo ufw allow 5678/tcp comment 'Hyera n8n'
-   docker compose up -d
-   ```
-5. **Verifikasi:**
-   ```bash
-   docker compose ps
-   docker compose logs -f n8n
-   ```
-   Status container `Up`, log menampilkan `Timezone: Asia/Jakarta`, dan UI dapat diakses di `http://<ip-server>:5678/`.
+### Server Produksi (Ubuntu)
+Konfigurasi [docker-compose.yml](docker-compose.yml) mengikat port ke `127.0.0.1:5678:5678` dengan `N8N_SECURE_COOKIE=true` dan image tetap `n8nio/n8n:2.48.7`.
+
+1. Jangan membuka port `5678` ke internet publik; ekspos hanya melalui reverse proxy TLS atau tunnel (`cloudflared`) ke `https://hyera.my.id`.
+2. Saat menyalin folder ke server, pastikan ownership `./n8n-data` milik user `node` (`chown -R 1000:1000 ./n8n-data` dan `chmod -R 700 ./n8n-data`).
+3. Jalankan `docker compose up -d` lalu verifikasi status container (`docker compose ps`) dan log timezone (`Asia/Jakarta`).
+4. Jalankan [backup_db.sh](backup_db.sh) secara terjadwal untuk backup terenkripsi SQLite, Supabase Postgres (`hyera_chat_histories` + tabel state v0.2.5), `.env`, dan `docker-compose.yml`.
 
 ---
 
@@ -233,5 +209,8 @@ HYERA memakai bind mount relatif (`./n8n-data:/home/node/.n8n`), jadi database S
 
 | Dokumen | Isi |
 | :--- | :--- |
-| [docs/versioning.md](docs/versioning.md) | Master roadmap, namespace governance, baseline v0.2.4, action policy, QA & release management |
-| [docs/alya/alya.md](docs/alya/alya.md) | Blueprint implementasi v0.2.x Alya: kontrak WoW, Weekly Review, Check-in, dan peta kerja v0.2.5 |
+| [docs/versioning.md](docs/versioning.md) | Master roadmap, namespace governance, kontrak baseline, action policy, QA & App track |
+| [CHANGELOG.md](CHANGELOG.md) | Riwayat rilis aktual (`v0.1.0`, `v0.2.2`, `v0.2.4`, `v0.2.5`) |
+| [docs/aturan-pengembangan.md](docs/aturan-pengembangan.md) | Aturan wajib kontributor, alur Git server-vs-laptop, jebakan n8n 2.48, dan checklist |
+| [docs/alya/alya.md](docs/alya/alya.md) | Blueprint implementasi v0.2.x Alya |
+| [docs/alya/v0.2.5-regression-025-10.md](docs/alya/v0.2.5-regression-025-10.md) | Ringkasan kelulusan gate `v0.2.5` dan backlog menuju `v0.3+` |

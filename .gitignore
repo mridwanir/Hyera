@@ -1,10 +1,14 @@
 .env
 .env.*
+!.env.example
 n8n-data/
 backups/
 *.deb
 *.log
 .DS_Store
 
-# Google OAuth client secrets
+# Local MCP config & sensitive auth/secrets
+.mcp.json
 docs/Oauth/
+docs/auth/
+docs/Openrouter/

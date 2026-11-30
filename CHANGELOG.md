@@ -1,0 +1,105 @@
+# 📋 Changelog — HYERA (하이라)
+
+Seluruh perubahan tercatat mengikuti **HYERA Custom Versioning & Namespace Convention** ([docs/versioning.md §2](docs/versioning.md#2-namespace-dan-versioning-governance)). Hanya rilis, hasil verifikasi, dan keputusan arsitektur aktual yang dicatat di sini; fitur yang masih direncanakan berada di [docs/versioning.md](docs/versioning.md).
+
+---
+
+## [Unreleased] — Persiapan Fase v0.3 Alana & App Track Paralel
+
+### Dokumentasi & Tata Kelola
+- Mengesahkan [docs/versioning.md](docs/versioning.md) (revisi 30 November 2026) sebagai master roadmap resmi pasca-lock `v0.2.5`, mencakup arah **Core v0.3 Alana**, **App Track paralel (`app-v0.1`–`app-v0.5`)**, **Athena v0.7** (*conditional*), serta **Brielle v1.7 / Blair v1.8** (*conditional*).
+- Menyelaraskan [README.md](README.md) dan menambahkan `CHANGELOG.md`.
+- Memperketat [.gitignore](.gitignore) untuk mengabaikan `.mcp.json`, `docs/auth/`, dan `docs/Openrouter/` sambil tetap mengizinkan `.env.example` di masa depan.
+
+---
+
+## [v0.2.5] — 2026-11-30 · Alya — Production Reliability Gate & Alya Lock (`tag: v0.2.5`)
+
+**Status:** `RELEASED` · `10/10` micro-goals ditutup (`ALYA-025-01` s.d. `ALYA-025-10`) · `0` blocker P0/P1.  
+**Laporan gate:** [docs/alya/v0.2.5-regression-025-10.md](docs/alya/v0.2.5-regression-025-10.md).
+
+### Added
+- **Database State & Action Policy (PostgreSQL + RLS):**
+  - [db/migrations/v0.2.5_001_state_tables.sql](db/migrations/v0.2.5_001_state_tables.sql): tabel `hyera_inbound_events` (dedup intake Telegram), `hyera_action_log` (idempotent write), dan `hyera_checkin_state` (binding balasan proaktif dengan `effective_session_key` berawalan `=`).
+  - [db/migrations/v0.2.5_002_action_policy.sql](db/migrations/v0.2.5_002_action_policy.sql): tabel `hyera_pending_confirmations` (approval batch, single-use, kedaluwarsa 30 menit), perluasan `action_type` `'update_task'`, serta tabel `hyera_policy_vocabulary` untuk pembelajaran kosakata persetujuan/penolakan.
+  - [db/migrations/v0.2.5_003_alert_log.sql](db/migrations/v0.2.5_003_alert_log.sql): tabel `hyera_alert_log` untuk pembatas frekuensi alert error (jendela 30 menit, fail-open).
+- **Guarded Sub-Workflow Tools:**
+  - `Hyera Tool - Log Cashflow` (idempoten, validasi input & akun baku).
+  - `Hyera Tool - Create Task` (idempoten).
+  - `Hyera Tool - Update Task Status` (guard status/reschedule/reopen + konfirmasi batch untuk 3+ task + pengaman task baru).
+  - `Hyera Tool - Create Calendar Event` (validasi parameter, tanpa attendee pihak eksternal otomatis).
+  - `Hyera Tool - List Tasks` (menggantikan `Get many tasks` yang terpotong batas default 20; mendukung seluruh halaman dan filter `completed_from`/`completed_to`).
+  - `Hyera Tool - Cashflow Query` (kueri & agregasi deterministik oleh kode dengan status sumber).
+- **Formatter, Error Handling & Operasional:**
+  - HTML Telegram ter-escape dengan pemecahan pesan panjang (≤3.800 karakter) dan fallback ke teks biasa.
+  - `Hyera Error Alert` v2: redaksi secret/UUID, correlation ID, pembatas frekuensi 30 menit, alert degraded, serta pemasangan `errorWorkflow` pada cluster Workspace, Finance, dan WoW Analytics.
+  - Pembaruan [backup_db.sh](backup_db.sh) mencakup SQLite n8n, `pg_dump` Supabase (`hyera_chat_histories` + tabel state dengan key `=` byte-for-byte), enkripsi OpenSSL atas `.env` & `docker-compose.yml`, serta checksum `SHA256SUMS`.
+  - [docs/aturan-pengembangan.md](docs/aturan-pengembangan.md) dan pembaruan [push_workflows.sh](push_workflows.sh) agar hanya men-stage `workflows/` serta melakukan `git pull --rebase` sebelum push.
+
+### Changed
+- **F1 (Routing Legacy):** `Domain Router` mengarahkan seluruh pesan ke domain `personal` (`isBapenda = false`); jalur agent legacy `Bapenda` tetap tersimpan tanpa dihapus dan tidak menerima pesan personal.
+- **Email Policy:** `Send Email` diganti menjadi `Create Email Draft` (Gmail API diaktifkan dan terverifikasi read-only, F12 ditutup); email tidak pernah dikirim otomatis.
+- **Data Failure Semantics:** WoW Analytics, Weekly Review, dan Check-in membedakan status sumber `ok`, `partial`, `empty_source`, dan `error`; aturan kontradiksi data di Supervisor mencegah klaim nol palsu maupun penghapusan otomatis (F11).
+- **Model Consistency (F8):** Seluruh node LLM pada Personal Assistant, kedua Cluster, Check-in, Weekly Review, dan Morning Briefing membaca `$env.OPENAI_MODEL` (terverifikasi `gpt-6-luna`).
+- **Hardening Infrastruktur (F5, F7):** Image pada [docker-compose.yml](docker-compose.yml) dipin ke `n8nio/n8n:2.48.7`, port editor diikat ke `127.0.0.1:5678:5678`, dan `N8N_SECURE_COOKIE=true` diaktifkan.
+
+### Fixed
+- **F15:** Perbaikan filter `List Tasks` untuk pertanyaan tugas selesai menggunakan tanggal penyelesaian (`completed_from`/`completed_to`), bukan tenggat.
+- **F16:** `Get Active Tasks` pada `HYERA Morning Briefing` memakai `returnAll: true` dan perbaikan parameter `temperature` node LLM.
+- **F17:** Penanganan parsing Markdown legacy Telegram dengan HTML ter-escape + fallback.
+- **F18:** `Attach Reply Context` menahan `confirmation_id` dan mencantumkan daftar konfirmasi aktif apabila terdapat lebih dari satu konfirmasi aktif tanpa reply langsung.
+
+### Deferred / Backlog ke v0.3+
+- `F9` (kosmetik deskripsi Weekly Review), `F13` (P3 ditunda pemilik: kualitas salam/tanda tangan draft email), `F14` (P3: sisa penyebutan `"Get many tasks"` pada teks non-eksekusi).
+- Tool edit/hapus transaksi dengan konfirmasi R2 serta perluasan kategori baku cashflow.
+
+---
+
+## [v0.2.4] — 2026-11-27 · Alya — Expanded Financial & Proactive Intelligence (`VERIFIED`)
+
+**Status:** `VERIFIED` (`11/11` skenario acceptance dinyatakan valid oleh pemilik proyek; catatan implementasi di [docs/alya/alya.md](docs/alya/alya.md)).
+
+### Added
+- `Hyera Tool - WoW Analytics`: sub-workflow deterministik (tanpa LLM) untuk perbandingan pengeluaran/pemasukan dan kategori minggu berjalan/lalu dengan kontrak baseline nol berbentuk teks.
+- `Hyera Weekly Review (v0.2.4 Alya)`: ringkasan mingguan otomatis Minggu 22:00 WIB (plus trigger manual) dengan kalkulasi mandiri, agenda minggu depan, status task, dan penyimpanan konteks ke Postgres memory.
+- `Proactive Check-in`: jadwal 12:00, 17:00, 20:00, dan 22:30 WIB dengan aturan hari kerja/akhir pekan dan konfirmasi transaksi kemarin saat nol catatan.
+- Kapabilitas reschedule dan reopen pada Google Tasks; standardisasi kamus kolom `Akun` untuk transaksi Expense dan Income (`Umum` bila tidak disebut).
+- Alert error ke Telegram dengan nama workflow, node, ringkasan error, dan tautan eksekusi.
+
+### Changed
+- Penanganan input foto, lokasi, dan stiker dibalas sopan sebagai belum didukung (tidak lagi dialihkan salah ke jalur voice).
+- `HYERA Evening Wrap-Up` dan `HYERA Task Nudge` dinonaktifkan sebagai arsip rollback setelah Check-in aktif.
+
+---
+
+## [v0.2.3] — Archived / Reserved
+
+**Status:** `ARCHIVED / RESERVED` (keputusan pemilik proyek 25–27 November 2026).
+
+- Eksperimen `Live Interactive MCP Query` untuk konteks kedinasan dihentikan setelah arah produk HYERA ditetapkan sepenuhnya sebagai asisten personal. Nomor `v0.2.3` dicadangkan dan tidak digunakan ulang.
+
+---
+
+## [v0.2.2] — 2026-11-25 · Alya — Modular Tool Clustering (`tag: v0.2.2`)
+
+**Status:** `RELEASED` (`tag: v0.2.2`, commit `126d86e`).
+
+### Changed
+- Memecah tools dari agent tunggal menjadi arsitektur **Supervisor–Specialist** dengan dua sub-workflow cluster: `Hyera Cluster - Workspace & Notes` dan `Hyera Cluster - Finance & Market`.
+- Menempatkan `Domain Router` deterministik setelah penyatuan input teks/transkripsi voice untuk isolasi konteks session (`v0.2.1`).
+
+---
+
+## [v0.2.0 – v0.2.1] — Alya — Persistent Memory & Domain Isolation (`VERIFIED / historical`)
+
+- **v0.2.0:** Migrasi memori percakapan dari window buffer in-memory ke **PostgreSQL Chat Memory** (`hyera_chat_histories`, window 12 pesan) dengan awalan key efektif `=`.
+- **v0.2.1:** Routing deterministik pasca-Whisper dan pemisahan namespace `sessionKey` per domain.
+
+---
+
+## [v0.1.0] — 2026-11-21 · Agnes — Personal Assistant Foundation (`tag: v0.1.0`)
+
+**Status:** `HISTORICAL` (`tag: v0.1.0`, commit `f7a10bd`).
+
+- Rilis produksi awal di `hyera.my.id` menggunakan Docker Compose dan tunnel permanen.
+- Entrypoint chat & voice Telegram (transkripsi Whisper), whitelist `TELEGRAM_CHAT_ID`, Morning Briefing 07:30 WIB, serta integrasi awal Google Workspace (Calendar, Tasks, Gmail, Docs) dan Google Sheets Finance.
