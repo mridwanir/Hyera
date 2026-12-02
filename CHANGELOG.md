@@ -18,8 +18,10 @@ Seluruh perubahan tercatat mengikuti **HYERA Custom Versioning & Namespace Conve
 - **Fase 1 selesai 2 Desember 2026:** ambang `SPIKE-03` ditetapkan `totalNonWs < 10 && maxPageNonWs < 10` (scan = 0, teks pendek sah = 34); `SPIKE-04` membuktikan `Has Document?` sebelum `Has Text?` (dengan/tanpa caption).
 - **Fase 2–5 live 2 Desember 2026** ([laporan](docs/alana/v0.3.0-implementation-fase2-6.md)): modul logika + uji lokal `12/12`; migrasi [v0.3.0_001_document_intake.sql](db/migrations/v0.3.0_001_document_intake.sql) (+ rollback); sub-workflow baru `Extract PDF Document`, `Read Document Pages`, `Quick Brain Dump`, `Create Email Draft`, `Cleanup - Document Cache Daily` (03:15 WIB); guard `has_untrusted_doc` di 6 write tool; PA dengan cabang `Has Document?` dan stub memori.
 - **Fase 6 (sebagian):** uji Telegram owner lulus untuk intake, batas, enkripsi, scan, truncation, injeksi→tahan/batal. **Regresi P0 `F-ALANA-05`:** guard baru membuang `encoded`, sehingga Create Task/Log Cashflow gagal menulis (termasuk "ya" pada konfirmasi). Hotfix sudah live tetapi belum diverifikasi.
-\1
+- **Aksi server selesai 2 Desember 2026 (`F-ALANA-02` ditutup):** pruning eksekusi 7 hari + binary mode `filesystem` aktif (commit `394c137`, terverifikasi eks. `952`); cron `backup_db.sh` dipindah dari 02:00 ke 03:45 WIB agar berjalan setelah cleanup dokumen 03:15.
 - **Verifikasi hotfix `F-ALANA-05` (2 Desember 2026):** tambah task dan catat cashflow lewat teks biasa kembali berhasil (eks. `955`, `958`). **Temuan baru `F-ALANA-08` (P1, memblokir tag):** instruksi dari PDF yang dieksekusi pada pesan lanjutan tidak ditahan guard (draft email uji dibuat tanpa konfirmasi, eks. `968`).
+- **Perbaikan `F-ALANA-08` live (2 Desember 2026):** migrasi [v0.3.0_002_document_guard_window.sql](db/migrations/v0.3.0_002_document_guard_window.sql) menambah `last_read_at`; guard di 6 write tool kini menahan aksi bila ada dokumen `processed` di chat yang sama yang diterima/dibaca dalam 30 menit terakhir. Menunggu uji ulang owner.
+- **Backlog Finance dirinci:** `BL-FIN-01` (kategori otomatis & perluasan kategori baku) dan `BL-FIN-02` (edit/hapus transaksi R2 termasuk metode pembayaran).
 
 ---
 
