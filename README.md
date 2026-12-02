@@ -13,7 +13,7 @@
 | | |
 | :--- | :--- |
 | **Versi saat ini** | **v0.2.5 Alya — Production Reliability Gate & Alya Lock** · ✅ Released (tag `v0.2.5`; v0.2.4 Verified 11/11) |
-| **Milestone berikutnya** | **Core v0.3.0 Alana — Document Intake & PDF Intelligence** *(Fase 0–7 live & teruji, menunggu `DOC-10` 3 Des 03:45 WIB & tag `v0.3.0`)* + **App v0.1 Flutter Foundation** *(dokumen paralel)* |
+| **Milestone berikutnya** | **Core v0.3.0 Alana — Document Intake & PDF Intelligence** *(Fase 0–7 & `DOC-10` lulus, siap Fase 8 menunggu `push_workflows.sh` & OK push/tag `v0.3.0`)* + **App v0.1 Flutter Foundation** *(dokumen paralel)* |
 | **Master roadmap** | [docs/versioning.md](docs/versioning.md) (disetujui 30 November 2026) |
 | **Riwayat rilis** | [CHANGELOG.md](CHANGELOG.md) |
 | **Aturan pengembangan** | [docs/aturan-pengembangan.md](docs/aturan-pengembangan.md) (wajib dibaca sebelum melanjutkan proyek) |
