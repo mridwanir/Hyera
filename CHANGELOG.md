@@ -23,7 +23,8 @@ Seluruh perubahan tercatat mengikuti **HYERA Custom Versioning & Namespace Conve
 - **Perbaikan `F-ALANA-08` live (2 Desember 2026):** migrasi [v0.3.0_002_document_guard_window.sql](db/migrations/v0.3.0_002_document_guard_window.sql) menambah `last_read_at`; guard di 6 write tool kini menahan aksi bila ada dokumen `processed` di chat yang sama yang diterima/dibaca dalam 30 menit terakhir. Menunggu uji ulang owner.
 - **Backlog Finance dirinci:** `BL-FIN-01` (kategori otomatis & perluasan kategori baku) dan `BL-FIN-02` (edit/hapus transaksi R2 termasuk metode pembayaran).
 - **`F-ALANA-08` terverifikasi (2 Desember 2026, 11:35–11:39 WIB):** pesan lanjutan setelah PDF ditahan (eks. `986`), "batal" berfungsi (eks. `983`), dan "ya" mencatat transaksi (eks. `996`), sekaligus menutup jalur "ya" `F-ALANA-05`. Temuan P3 `F-ALANA-09`: perilaku model (Brain Dump ikut terpanggil, upaya konfirmasi sendiri) tertahan gate, tetapi mengganggu UX.
-- **Keputusan owner BL-FIN:** `BL-FIN-01` memakai alur tanya "buat kategori baru atau pilih yang ada"; `BL-FIN-02` dikerjakan langsung setelah tag `v0.3.0`. Usulan: gabung menjadi `v0.3.1` (menunggu persetujuan penomoran).
+- **Keputusan owner BL-FIN:** `BL-FIN-01` memakai alur tanya "buat kategori baru atau pilih yang ada"; `BL-FIN-02` dikerjakan langsung setelah tag `v0.3.0`. Owner menyetujui keduanya digabung menjadi **`v0.3.1 — Cashflow Correction & Category Governance`**; sub-versi Alana lain bergeser +1 (Spreadsheet `v0.3.2` … RAG `v0.3.6`) di `alana.md` §6 dan `versioning.md` §6.3.
+- **Jendela guard dokumen 30 → 10 menit (2 Desember 2026):** atas permintaan owner, di keenam write tool. Sebelumnya kedaluwarsa jendela sudah terbukti live (eks. `1003` ditahan, `1015` langsung jalan), sehingga `F-ALANA-08` ditutup penuh.
 
 ---
 

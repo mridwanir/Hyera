@@ -518,18 +518,19 @@ Idempotency key dibentuk dari identitas event/action yang stabil, bukan hanya no
 
 ### 6.3 📚 v0.3 Alana — Knowledge & Document Intelligence
 
-**Status:** IN PROGRESS — `v0.3.0` Fase 0–5 live per 2 Desember 2026; uji owner Fase 6 menemukan regresi P0 `F-ALANA-05` (hotfix menunggu verifikasi) ([Fase 0–1](alana/v0.3.0-preflight-spike.md), [Fase 2–6](alana/v0.3.0-implementation-fase2-6.md)). **Blueprint:** [docs/alana/alana.md](alana/alana.md). **Dependensi:** Alya lock; file intake dan storage policy.
+**Status:** IN PROGRESS — `v0.3.0` Fase 0–6 live per 2 Desember 2026; `F-ALANA-05` (P0) dan `F-ALANA-08` (P1) ditutup; tersisa `DOC-10` pasca-cleanup, `DOC-05/07` live, dan Fase 7–8 ([Fase 0–1](alana/v0.3.0-preflight-spike.md), [Fase 2–6](alana/v0.3.0-implementation-fase2-6.md)). **Blueprint:** [docs/alana/alana.md](alana/alana.md). **Dependensi:** Alya lock; file intake dan storage policy.
 
 Alana memperluas HYERA dari pengelola data terstruktur menjadi asisten yang memahami dokumen dan pengetahuan personal. Brain Dump tidak diganti; ia menjadi salah satu sumber knowledge yang dapat dicari. *(Pengecualian kebijakan privasi dokumen: lihat `ADR-ALANA-001` di [docs/alana/alana.md](alana/alana.md) dan catatan pada §11.2.)*
 
 | Sub-versi | Micro-goals | Acceptance criteria |
 | :--- | :--- | :--- |
 | v0.3.0 — Document Intake & PDF Intelligence | Terima PDF via Telegram; validasi MIME, ukuran, timeout; ekstraksi teks halaman; ringkas isi, action item, kutip halaman/sumber. Simpan metadata, bukan seluruh lampiran secara default. | PDF valid terbaca; dokumen rusak, kosong, berpassword, terlalu besar ditolak dengan jelas; ringkasan dapat dilacak ke halaman. |
-| v0.3.1 — Spreadsheet Intelligence | Terima XLSX/CSV, baca header dan tipe data, analisis tabel, hitung total/variance dengan kode, tandai formula kosong/error; jangan menjalankan macro. | Hasil cocok dengan fixture, sheet/range disebutkan, formula atau format ambigu dilaporkan. |
-| v0.3.2 — OCR & Image Understanding | Deteksi PDF scan, foto dokumen, kuitansi; fallback OCR/vision; ekstrak kandidat tanggal/nominal dengan confidence dan sumber. | Dokumen scan dapat diproses; nilai tidak jelas meminta klarifikasi; hasil kuitansi tidak otomatis ditulis ke ledger. |
-| v0.3.3 — Google Drive Read-Only | List/search folder/file, baca Docs/PDF/Sheets yang diizinkan, folder allowlist, metadata perubahan, deep link; permission-aware. | Hanya folder yang diizinkan dapat dibaca; hasil kosong dibedakan dari gagal akses; file yang tidak diizinkan tidak terbaca. |
-| v0.3.4 — Document Generation & Export | Hasil ringkasan menjadi PDF, Markdown, XLSX atau format dokumen sesuai kebutuhan; template personal, validasi file sebelum dikirim. | File dapat dibuka, angka identik dengan sumber, nama file dan format benar, tidak menimpa file asal. |
-| v0.3.5 — Personal Knowledge Retrieval | Index dokumen yang diizinkan, chunk + metadata, lexical/semantic retrieval, provenance, reindex dan penghapusan; evaluasi RAG sebelum memilih vector store. | Pertanyaan dijawab dengan sumber relevan; versi lama tidak tertukar; dokumen yang dihapus/izin dicabut tidak lagi ditemukan; jawaban tanpa bukti diberi batasan. |
+| v0.3.1 — Cashflow Correction & Category Governance | Edit/hapus transaksi tercatat lewat `Ref` (termasuk `Akun`/metode pembayaran) dengan preview sebelum/sesudah dan konfirmasi; master kategori yang dapat ditambah; kategori tak dikenal memicu pertanyaan "buat kategori baru atau pilih yang ada", bukan default `Lainnya`. | Koreksi tercatat sekali (idempoten) dan dapat diaudit; baris lain tidak tersentuh; kategori baru hanya dibuat setelah konfirmasi dan langsung terbaca oleh Query/Analytics/Weekly Review. |
+| v0.3.2 — Spreadsheet Intelligence | Terima XLSX/CSV, baca header dan tipe data, analisis tabel, hitung total/variance dengan kode, tandai formula kosong/error; jangan menjalankan macro. | Hasil cocok dengan fixture, sheet/range disebutkan, formula atau format ambigu dilaporkan. |
+| v0.3.3 — OCR & Image Understanding | Deteksi PDF scan, foto dokumen, kuitansi; fallback OCR/vision; ekstrak kandidat tanggal/nominal dengan confidence dan sumber. | Dokumen scan dapat diproses; nilai tidak jelas meminta klarifikasi; hasil kuitansi tidak otomatis ditulis ke ledger. |
+| v0.3.4 — Google Drive Read-Only | List/search folder/file, baca Docs/PDF/Sheets yang diizinkan, folder allowlist, metadata perubahan, deep link; permission-aware. | Hanya folder yang diizinkan dapat dibaca; hasil kosong dibedakan dari gagal akses; file yang tidak diizinkan tidak terbaca. |
+| v0.3.5 — Document Generation & Export | Hasil ringkasan menjadi PDF, Markdown, XLSX atau format dokumen sesuai kebutuhan; template personal, validasi file sebelum dikirim. | File dapat dibuka, angka identik dengan sumber, nama file dan format benar, tidak menimpa file asal. |
+| v0.3.6 — Personal Knowledge Retrieval | Index dokumen yang diizinkan, chunk + metadata, lexical/semantic retrieval, provenance, reindex dan penghapusan; evaluasi RAG sebelum memilih vector store. | Pertanyaan dijawab dengan sumber relevan; versi lama tidak tertukar; dokumen yang dihapus/izin dicabut tidak lagi ditemukan; jawaban tanpa bukti diberi batasan. |
 
 **Arsitektur target:** Telegram/file trigger → validate → extract → deterministic parsing → optional index → Knowledge tool/cluster → Supervisor. Buat specialist cluster hanya jika jumlah tool dan konteks membenarkan.
 
@@ -1220,7 +1221,7 @@ Prioritas micro-goal (P0/P1) di bagian Alya adalah tingkat kepentingan pengerjaa
 | :--- | :--- | :--- |
 | 23 Nov — Membaca total aset dan investasi | Existing capability; enhancement Amara v0.6.2–v0.6.3 | `Read Portfolio Summary` tersedia sejak fondasi Finance. Total aset lintas kas/investasi dan net worth baru dianggap lengkap jika data saldo, valuasi, dan kewajiban mendukung. Jangan ulang pembangunan tool hanya untuk mapping sheet. |
 | 23 Nov — Catatan teknis release v0.1.4 | HISTORICAL | Arsip sebagai release reference; bukan fitur baru. |
-| 24 Nov — Baca folder Google Drive dan jalankan coding CLI | Alana v0.3.3; Athena v0.7.x (pilot); Brianna v1.3.1–v1.3.5 | Pisahkan akses baca dokumen dari eksekusi sistem. Evaluasi reuse Hermes; CLI membutuhkan Bella dan sandbox; Antigravity/CLI/provider pilihan masih conditional. |
+| 24 Nov — Baca folder Google Drive dan jalankan coding CLI | Alana v0.3.4; Athena v0.7.x (pilot); Brianna v1.3.1–v1.3.5 | Pisahkan akses baca dokumen dari eksekusi sistem. Evaluasi reuse Hermes; CLI membutuhkan Bella dan sandbox; Antigravity/CLI/provider pilihan masih conditional. |
 | 24 Nov — Rutin tanya progres dan update Google Tasks | VERIFIED v0.2.4 | Sudah terakomodasi. Astrid memperluas goal/project awareness dan adaptive check-in. |
 | 25 Nov — GitHub dan Google Maps activity | Brianna v1.3.0; Belvina v1.5.x | GitHub read-only lebih dulu; sinyal ke konteks personal sesudah consent dan state. Lokasi opt-in, akses Timeline tidak dijamin. |
 | 25 Nov — Financial awareness / transaksi belum tercatat | VERIFIED v0.2.4 | Check-in sudah tersedia; Amara memperluas data integrity, rekonsiliasi dan budgeting. |
@@ -1256,7 +1257,7 @@ Prioritas micro-goal (P0/P1) di bagian Alya adalah tingkat kepentingan pengerjaa
 | P1 / NEXT | App v0.1 implementasi (Flutter shell, gateway staging & security gate) | Eksekusi teknis setelah `v0.3.0` di-tag; tidak expose webhook production atau akses tulis sebelum gate `APP-G01–G08` PASS. |
 | P1 / NEXT | App v0.2 native chat | Setelah security gate `App v0.1` PASS; satu identity dan policy lintas channel. |
 | P2 / DISCOVERY | Android system assistant PoC dan Home Assistant satu perangkat | Terisolasi, opsional; tidak menghalangi chat MVP. |
-| P1 / NEXT | v0.3 Alana lanjutan (`v0.3.1–v0.3.5`: XLSX/CSV, OCR, Google Drive, Export, RAG) | Melanjutkan perluasan personal knowledge sesuai readiness & kebutuhan. |
+| P1 / NEXT | v0.3 Alana lanjutan (`v0.3.1–v0.3.6`: Cashflow Correction, XLSX/CSV, OCR, Google Drive, Export, RAG) | Melanjutkan perluasan personal knowledge sesuai readiness & kebutuhan. |
 | P1 / DISCOVERY | Athena Hermes PoC setelah Alya lock | Uji build vs adopt sedini mungkin secara terisolasi; tidak menunda Alana dan tidak mengubah production. |
 | P1 / CONDITIONAL | v0.7 Athena production read-only bridge | Hanya setelah PoC, keamanan, compatibility, benchmark dan rollback lulus. |
 | P1 | v0.4 Astrid goal/project intelligence | Hubungkan rutinitas harian dengan target jangka panjang. |
