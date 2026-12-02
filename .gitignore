@@ -7,6 +7,9 @@ backups/
 *.log
 .DS_Store
 
+# Generated synthetic test fixtures (PDFs >10MB, binaries)
+tests/alana/fixtures/
+
 # Local MCP config, editor state & sensitive auth/secrets
 .mcp.json
 docs/.obsidian/
