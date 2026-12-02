@@ -4,14 +4,24 @@ Seluruh perubahan tercatat mengikuti **HYERA Custom Versioning & Namespace Conve
 
 ---
 
-## [Unreleased] — Persiapan Fase v0.3 Alana & App Track Paralel
+## [Unreleased] — Persiapan v0.3.1 Alana & App Track Paralel
 
 ### Dokumentasi & Tata Kelola
 - Mengesahkan [docs/versioning.md](docs/versioning.md) (revisi 30 November 2026) sebagai master roadmap resmi pasca-lock `v0.2.5`, mencakup arah **Core v0.3 Alana**, **App Track paralel (`app-v0.1`–`app-v0.5`)**, **Athena v0.7** (*conditional*), serta **Brielle v1.7 / Blair v1.8** (*conditional*).
 - Menyelaraskan [README.md](README.md) dan menambahkan `CHANGELOG.md`.
 - Memperketat [.gitignore](.gitignore) untuk mengabaikan `.mcp.json`, `docs/auth/`, dan `docs/Openrouter/` sambil tetap mengizinkan `.env.example` di masa depan.
 
-### v0.3.0 Alana — Progres Implementasi (belum rilis)
+---
+
+## [v0.3.0] — 2026-12-03 · Alana — Document Intake & PDF Intelligence (`tag: v0.3.0`)
+
+**Ringkasan rilis:** HYERA dapat menerima PDF lewat Telegram, memvalidasi (MIME, ukuran, halaman, enkripsi, korup, scan), mengekstrak teks per halaman ke cache TTL 24 jam, meringkas dengan rujukan halaman, dan membaca halaman bertahap. Isi dokumen diperlakukan sebagai data tak tepercaya: keenam write tool menahan aksi (konfirmasi "ya"/"batal") bila ada dokumen di pesan yang sama atau dibaca dalam 10 menit terakhir di chat itu. Gate `G0`–`G5` lulus dengan `0` temuan P0/P1 terbuka. Laporan: [Fase 0–1](docs/alana/v0.3.0-preflight-spike.md), [Fase 2–8](docs/alana/v0.3.0-implementation-fase2-6.md).
+
+**Fase 8 (3 Desember 2026):** ekspor server `push_workflows.sh` (`74c9e51`) cocok dengan seluruh versi live; commit di-push dan tag `v0.3.0` dibuat atas persetujuan owner.
+
+**Dibawa ke versi berikutnya:** `v0.3.1 — Cashflow Correction & Category Governance` (`BL-FIN-01` + `BL-FIN-02`, bersama `F-ALANA-06`); backlog `F-ALANA-11` (P2) dan `F-ALANA-12`–`16` (P3).
+
+### Rincian Implementasi
 - Menambahkan brief eksekusi agen [docs/alana/agent-prompt-v0.3.0.md](docs/alana/agent-prompt-v0.3.0.md) (Fase 0–8, kondisi berhenti, urutan slash command).
 - **Fase 0 (Preflight G0) selesai 1 Desember 2026:** lingkungan n8n `2.48.7`/PostgreSQL `17.12`, titik rollback 7 workflow inti, dan status 19 workflow tercatat. Pruning eksekusi serta `N8N_DEFAULT_BINARY_DATA_MODE` ditemukan belum aktif dan dijadwalkan ke aksi server owner ([laporan](docs/alana/v0.3.0-preflight-spike.md)).
 - **Fase 1 (sebagian):** generator fixture PDF sintetis [tests/alana/make_fixtures.py](tests/alana/make_fixtures.py) (output diabaikan `.gitignore`). `SPIKE-01` (terenkripsi vs korup dapat dibedakan) dan `SPIKE-02` (`numpages` tetap jumlah asli saat dipotong `maxPages: 50`) terbukti. `SPIKE-03` membatalkan kandidat ambang `< 40` non-whitespace; ambang final menunggu uji ulang fixture scan. `SPIKE-04` belum dijalankan.
@@ -25,13 +35,12 @@ Seluruh perubahan tercatat mengikuti **HYERA Custom Versioning & Namespace Conve
 - **`F-ALANA-08` terverifikasi (2 Desember 2026, 11:35–11:39 WIB):** pesan lanjutan setelah PDF ditahan (eks. `986`), "batal" berfungsi (eks. `983`), dan "ya" mencatat transaksi (eks. `996`), sekaligus menutup jalur "ya" `F-ALANA-05`. Temuan P3 `F-ALANA-09`: perilaku model (Brain Dump ikut terpanggil, upaya konfirmasi sendiri) tertahan gate, tetapi mengganggu UX.
 - **Keputusan owner BL-FIN:** `BL-FIN-01` memakai alur tanya "buat kategori baru atau pilih yang ada"; `BL-FIN-02` dikerjakan langsung setelah tag `v0.3.0`. Owner menyetujui keduanya digabung menjadi **`v0.3.1 — Cashflow Correction & Category Governance`**; sub-versi Alana lain bergeser +1 (Spreadsheet `v0.3.2` … RAG `v0.3.6`) di `alana.md` §6 dan `versioning.md` §6.3.
 - **Jendela guard dokumen 30 → 10 menit (2 Desember 2026):** atas permintaan owner, di keenam write tool. Sebelumnya kedaluwarsa jendela sudah terbukti live (eks. `1003` ditahan, `1015` langsung jalan), sehingga `F-ALANA-08` ditutup penuh.
-- **Fase 6–7 selesai 2 Desember 2026 (menunggu `DOC-10` 3 Des 03:45 WIB & tag `v0.3.0`):**
+- **Fase 6–7 selesai 2 Desember 2026, `DOC-10` 3 Desember 2026:**
   - `DOC-05` & `DOC-07` terverifikasi live via Telegram (`09_fake_not_pdf.pdf` PA eks. `1041` msg `571`; `05_corrupt_header.pdf` PA eks. `1040` msg `570`).
   - **`F-ALANA-09` ditutup:** prompt Supervisor (`5522ffe4`), Workspace (`4d54c3c3`), Finance (`0d48ac8f`) + `fromAI` `confirmation_id` diperketat (satu domain per aksi; larang self-confirm di giliran sama); verifikasi eks. `1070`/`1071`.
   - **`F-ALANA-07` & `F-ALANA-10` ditutup:** uji tulis jalur biasa + konfirmasi `"ya"` di seluruh **6 write tool** lulus **`13/13`** (eks. `1051`), setelah memperbaiki bug `F-ALANA-10` di `Hyera Tool - Quick Brain Dump` (`cba8dfa2`, `Mark Succeeded` `queryReplacement` `$2`). `F-ALANA-06` masuk backlog pasca-`v0.3.0` atas keputusan owner 3 Des 2026, dikerjakan bersama `v0.3.1` (tool `Update Cashflow` memakai pola konfirmasi yang sama).
   - **Regression, Review Pro & Kebersihan:** `tests/alana/test_alana_core.js` **12/12 PASS**; 11 baseline + matriks §12.3 + guard 10 menit + `744/745` key `=` lulus (eks. `1070`, `Morning Briefing` `895`, `Check-in` `1026`/`1000`, `Weekly Review` `713`, `Error Alert` `1050`); review independen Pro read-only melaporkan **`0` P0/P1** (`1` P2 `F-ALANA-11` dan `6` P3 `F-ALANA-12`–`16` masuk backlog); seluruh **11/11** workflow `TEMP` (8 `v0.3.0` + 3 sisa `v0.2.5`) diarsipkan (`0` tersisa).
   - **`DOC-10` pasca-cleanup terverifikasi (3 Desember 2026, 04:39 WIB):** `Hyera Cleanup - Document Cache Daily` (`EFhKmU17gQbkANNd`) berjalan otomatis pada `2026-12-03 03:15:00 WIB` (eks. `1102`, `success`, 602 ms, `purged_pages: 0`, `purged_logs: 0`, selesai sebelum backup 03:45 WIB), dan `Extract PDF Document` tetap memiliki `0` eksekusi sukses tersimpan (`count=1`, hanya error `866`).
-  - Siap Fase 8: menunggu `push_workflows.sh` server, serta OK push & OK tag `v0.3.0`.
 
 ---
 
