@@ -6,7 +6,7 @@
 
 | Atribut | Keterangan |
 | :--- | :--- |
-| Status keluarga | **NEXT** (`v0.3.0` dalam tahap perancangan & spike; belum ada perubahan workflow live) |
+| Status keluarga | **IN PROGRESS** — `v0.3.0` Fase 0–5 ✅ live di produksi; Fase 6 (uji Telegram owner) dijalankan dengan 1 regresi P0 `F-ALANA-05` (hotfix live, menunggu verifikasi); Fase 7–8 belum. Laporan: [v0.3.0-preflight-spike.md](v0.3.0-preflight-spike.md) (Fase 0–1), [v0.3.0-implementation-fase2-6.md](v0.3.0-implementation-fase2-6.md) (Fase 2–6) |
 | Acuan resmi | Arah produk, scope & action policy: [versioning.md §6.3](../versioning.md#63--v03-alana--knowledge--document-intelligence) & [§11](../versioning.md#11-security-privacy-dan-action-policy); SOP kerja: [aturan-pengembangan.md](../aturan-pengembangan.md) |
 | Tanggal penyusunan | 1 Desember 2026 (Revisi 2 — menutup celah write tools `Quick Brain Dump` & `Create Email Draft`, isolasi teks dari `systemMessage`, jadwal cleanup pasti + backup lifecycle, dan sequencing `v0.3.0` sebelum implementasi App) |
 | Pemilik keputusan | Pemilik proyek (owner) |
@@ -43,7 +43,34 @@ Diagnosis dilakukan secara *read-only* terhadap instance n8n `hyera.my.id` (n8n 
 | **Node Telegram File** | `n8n-nodes-base.telegram` v1.2 (`file / get` dengan `download: true`; `message / sendDocument`). | Unduhan file diisolasi ke sub-workflow khusus agar workflow utama PA tidak memegang `$binary`. |
 | **Seluruh write tools di Workspace & Finance (`6` tool)** | 4 tool sudah berupa sub-workflow ber-guard yang menerima `source_ref` (`Log Cashflow`, `Create Task`, `Create Calendar Event`, `Update Task Status`). **2 tool lainnya di Workspace (`Quick Brain Dump` [`googleDocsTool`] & `Create Email Draft` [`gmailTool`]) masih berupa node bawaan langsung di dalam cluster tanpa `source_ref` atau guard DB.** | **Celah kritis yang harus ditutup di `v0.3.0`:** `Quick Brain Dump` dan `Create Email Draft` wajib dibungkus menjadi sub-workflow ber-guard (`Hyera Tool - Quick Brain Dump` dan `Hyera Tool - Create Email Draft`) agar **seluruh 6 write tools** tunduk pada cek DB `has_untrusted_doc` dan idempotensi `hyera_action_log`. |
 | **Konfigurasi `docker-compose.yml`** | `EXECUTIONS_DATA_PRUNE`, `EXECUTIONS_DATA_MAX_AGE`, dan `N8N_DEFAULT_BINARY_DATA_MODE` belum disetel eksplisit di file compose. | Perlu verifikasi & pengetatan aturan pruning eksekusi di server sebelum `v0.3.0` produksi agar SQLite & `backup_db.sh` tetap ramping. |
-| **Kredensial terpasang (`8` akun)** | `Telegram`, `OpenAI`, `Postgres`, `Google Calendar`, `Google Tasks`, `Google Sheets`, `Gmail`, `Google Docs`. | **Belum ada credential `Google Drive`** (`googleDriveOAuth2Api`). Tidak memblokir `v0.3.0`–`v0.3.2`; wajib disiapkan sebelum `v0.3.3`. |
+| **Kredensial terpasang (`8` akun)** | `Telegram`, `OpenAI`, `Postgres`, `Google Calendar`, `Google Tasks`, `Google Sheets`, `Gmail`, `Google Docs`. | ~~Belum ada credential `Google Drive`.~~ **Koreksi preflight 1 Des 2026 (`F-ALANA-01`):** terdapat **9** kredensial termasuk `Google Drive account` (`MTYjmumRBMcnsXaW`). Persiapan `v0.3.3` cukup verifikasi scope read-only. Tidak memengaruhi `v0.3.0`–`v0.3.2`. |
+
+### 2.1 Hasil Preflight Live & Titik Rollback Aktual (1 Desember 2026)
+
+> Laporan lengkap beserta temuan `F-ALANA-01`–`04`: [v0.3.0-preflight-spike.md §1 & §4](v0.3.0-preflight-spike.md#1-preflight-g0--lingkungan-live-fase-0-).
+
+Preflight G0 dijalankan read-only via MCP (`list_credentials`, `search_workflows`, `get_workflow_details`, serta workflow sementara `TEMP Preflight Cek Env v0.3.0` [`JNJc6cAnCeEIqrrG`], eksekusi manual ID **`810`** pada `2026-12-01 05:49 WIB`):
+
+1. **Lingkungan n8n & PostgreSQL (eksekusi `810`):**
+   * Versi image n8n terpin: `n8nio/n8n:2.48.7` (`docker-compose.yml`; runtime Code node terisolasi tidak mengekspos `process`).
+   * `TZ` = `Asia/Jakarta`, `GENERIC_TIMEZONE` = `Asia/Jakarta`, `OPENAI_MODEL` = `gpt-6-luna`, `N8N_SECURE_COOKIE` = `true`, `N8N_HOST` = `hyera.my.id`, `N8N_BLOCK_ENV_ACCESS_IN_NODE` = `false`.
+   * `EXECUTIONS_DATA_PRUNE` = **`null`**, `EXECUTIONS_DATA_MAX_AGE` = **`null`**, `EXECUTIONS_DATA_PRUNE_MAX_COUNT` = **`null`**, `N8N_DEFAULT_BINARY_DATA_MODE` = **`null`** → **belum aktif** secara global di server (wajib dimasukkan ke paket aksi server owner pada Fase 6).
+   * PostgreSQL: `current_user = postgres`, `current_database = postgres`, `PostgreSQL 17.12`, 7 tabel `hyera_*` v0.2.5 tersedia (`hyera_action_log`, `hyera_alert_log`, `hyera_chat_histories`, `hyera_checkin_state`, `hyera_inbound_events`, `hyera_pending_confirmations`, `hyera_policy_vocabulary`).
+   * **Temuan `F-ALANA-01` (Info):** `list_credentials` mengembalikan **9** kredensial (terdapat `Google Drive account` [`MTYjmumRBMcnsXaW`]), dan draft PA (`2b50a188-5248-41b2-8b32-3aef6ec663c7`) memuat node tak terhubung `Search files and folders` yang tidak ada di `activeVersionId` live (`cdde431f-...`). Untuk `v0.3.0`, integrasi Drive tetap anti-scope (`v0.3.3+`), dan saat Fase 5 PA akan disunting dari versi aktif `cdde431f-...`.
+
+2. **Titik Rollback Live & Status Aktif Semua Workflow (Preflight 1 Des 2026):**
+
+| Workflow | ID | Status Aktif | `activeVersionId` (Titik Rollback) | `versionId` Draft |
+| :--- | :--- | :---: | :--- | :--- |
+| `Hyera Personal Assistant` | `IPG2nNtxD2szLLGq` | ✅ Aktif | `cdde431f-532e-43f0-bf18-85146ee94864` | `2b50a188-5248-41b2-8b32-3aef6ec663c7` |
+| `Hyera Cluster - Workspace & Notes` | `PiCWVw3z5MIp16I4` | ✅ Aktif | `0b846d4a-b192-46bf-9933-16daa04ff05e` | `0b846d4a-b192-46bf-9933-16daa04ff05e` |
+| `Hyera Cluster - Finance & Market` | `x4HOz4NjbInktNtV` | ✅ Aktif | `47155536-eae1-42e2-b017-f36d308d2f36` | `47155536-eae1-42e2-b017-f36d308d2f36` |
+| `Hyera Tool - Log Cashflow` | `pxBpQ3rQHNvgmzHH` | ✅ Aktif | `a6a3540f-0505-438d-b2d9-2df40e42387d` | `a6a3540f-0505-438d-b2d9-2df40e42387d` |
+| `Hyera Tool - Create Task` | `YpVred64ZojqxRpx` | ✅ Aktif | `3bd128c1-1b65-4c3f-bc35-291286baaf6c` | `3bd128c1-1b65-4c3f-bc35-291286baaf6c` |
+| `Hyera Tool - Create Calendar Event` | `MlVMlbwrzDIhqbjp` | ✅ Aktif | `6e4e7699-974a-4747-aa38-7a9501aa2a98` | `6e4e7699-974a-4747-aa38-7a9501aa2a98` |
+| `Hyera Tool - Update Task Status` | `Lsy9PmmyoMTSWC5T` | ✅ Aktif | `908ab4ab-c20c-494b-a935-6dd1f9f99dfd` | `908ab4ab-c20c-494b-a935-6dd1f9f99dfd` |
+
+*Status aktif 12 workflow lainnya pada instance (`search_workflows` 1 Des 2026):* aktif — `HYERA Morning Briefing` (`hyera-morning-briefing`), `Hyera Weekly Review (v0.2.4 Alya)` (`K5wY2cWnWvUpX9oD`), `Hyera Check-in (v0.2.4 Alya)` (`OABy2x0flwNxIoBs`), `Hyera Error Alert` (`yoafBeuNZIPGdK35`), `Hyera Tool - WoW Analytics` (`SbsioxcPhTSVBM9k`), `Hyera Tool - List Tasks` (`gWiMjlD0mr2LEihL`), `Hyera Tool - Cashflow Query` (`UdYsnj0M8MGS8iYq`); nonaktif — `HYERA Task Nudge` (`hgVXtPUwlRftY2c3`), `HYERA Evening Wrap-Up` (`eEGZYGeMiuvJRL7x`), dan 3 TEMP sisa v0.2.5 (`quPAH5ibgM1iT5Q4`, `NqneIoY2J20Tny1P`, `d6RwYRM1CWGCEWuM`) + 1 TEMP preflight v0.3.0 (`JNJc6cAnCeEIqrrG`).
 
 ---
 
@@ -149,8 +176,17 @@ Keempat poin di bawah **tidak boleh diasumsikan** dan wajib dibuktikan terlebih 
 | :--- | :--- | :--- | :--- |
 | **`SPIKE-01`** | Apakah `extractFromFile` (`pdf`) mengembalikan error yang dapat dibedakan antara **PDF berpassword** vs **PDF korup/rusak**? | Uji workflow `TEMP` dengan 1 PDF terenkripsi valid (tanpa password) dan 1 file header `%PDF-` berisi byte acak. | Jika pesan error tidak dapat dibedakan pasti, Code node sebelum `extractFromFile` memeriksa penanda `/Encrypt` pada buffer PDF terlebih dahulu agar `DOC-06` (`encrypted`) dan `DOC-07` (`corrupt_or_error`) terpisah akurat. |
 | **`SPIKE-02`** | Apakah `extractFromFile` (`pdf`, `joinPages: false`, `maxPages: 50`) tetap mengembalikan jumlah total halaman asli (`numpages = N`) saat `N > 50`? | Uji workflow `TEMP` dengan PDF sintetis 55 halaman. | Memastikan pesan jujur *"halaman 1–50 dari N"* bisa diisi langsung dari output node, atau apakah perlu inspeksi jumlah halaman tambahan sebelum pemotongan. |
-| **`SPIKE-03`** | Apa ambang deterministik terbaik untuk membedakan **PDF scan/kosong** vs PDF teks sah yang sangat singkat? | Kalibrasi pada fixture: PDF kosong, PDF scan gambar, PDF teks 1 kalimat pendek (~40 char), PDF multipage normal. Tetapkan ambang resmi (kandidat awal: `totalNonWsChars < 40` atau semua halaman memiliki `< 15` non-ws char). | Menentukan cabang `empty_or_scanned` (`DOC-08`) agar tidak menghasilkan false positive pada PDF singkat maupun false negative pada PDF scan bernoise kecil. |
-| **`SPIKE-04`** | Verifikasi perilaku payload Telegram Trigger untuk dokumen dengan & tanpa `message.caption` pada alur tunggal **`Has Voice?` → `Has Document?` → `Has Text?`**. | Uji di workflow `TEMP` saat menerima dokumen PDF dengan caption dan tanpa caption. | Memastikan `Has Document?` (`!!$json.message.document`) ditempatkan **sebelum** `Has Text?`, dan `message.caption` terbaca bersih tanpa jatuh ke `Reply Unsupported Message`. |
+| **`SPIKE-03`** | Apa ambang deterministik terbaik untuk membedakan **PDF scan/kosong** vs PDF teks sah yang sangat singkat? | Kalibrasi pada fixture: PDF kosong, PDF scan gambar, PDF teks 1 kalimat pendek (~40 char), PDF multipage normal. Tetapkan ambang resmi: `totalNonWs < 10 && maxPageNonWs < 10`. | Menentukan cabang `empty_or_scanned` (`DOC-08`) agar tidak menghasilkan false positive pada PDF singkat (`34` non-ws) maupun false negative pada PDF scan (`0` non-ws) atau scan bernoise kecil. |
+| **`SPIKE-04`** | Verifikasi perilaku payload Telegram Trigger untuk dokumen dengan & tanpa `message.caption` pada alur tunggal **`Has Voice?` → `Has Document?` → `Has Text?`**. | Uji di workflow `TEMP` (`nkXUh6ZNiOuWJkIJ`) saat menerima dokumen PDF dengan caption dan tanpa caption. | Memastikan `Has Document?` (`!!$json.message?.document`) ditempatkan **sebelum** `Has Text?`, dan `message.caption` terbaca bersih tanpa jatuh ke `Reply Unsupported Message`. |
+
+**Hasil spike (per 2 Desember 2026, harness `TEMP Spike 01-03 Extract PDF v0.3.0` `aZHWnWnL0H5OYAkz` & `TEMP Spike 04 Telegram Router v0.3.0` `nkXUh6ZNiOuWJkIJ`; detail: [v0.3.0-preflight-spike.md §3](v0.3.0-preflight-spike.md#3-hasil-spike-fase-1--sebagian)):**
+
+| ID Spike | Status | Hasil & Keputusan |
+| :--- | :---: | :--- |
+| `SPIKE-01` | ✅ | Dapat dibedakan (eks. `811`/`812`): terenkripsi menghasilkan `String(error)` = `No password given`, sedangkan korup menghasilkan `Invalid PDF structure.`; `error.message` bernilai `null`. **Keputusan:** penanda `/Encrypt` pada buffer menjadi penentu utama, dengan pola `/password/i` pada `String(error)` sebagai cadangan; error ekstraksi lainnya berstatus `corrupt_or_error`. |
+| `SPIKE-02` | ✅ | PDF 55 halaman (eks. `813`): `numpages = 55`, array `text` berisi 50 halaman. **Keputusan:** `total_pages = numpages`, `truncated_pages = numpages > text.length`. |
+| `SPIKE-03` | ✅ | Kosong = `0` non-ws, scan gambar murni (`07_scanned_image_only.pdf`, eks. **`862`**) = `0` non-ws (`[0]`), teks pendek sah (`08_short_text_40chars.pdf`, eks. `812`) = **34** non-ws, valid 3 hal = `493` non-ws. **Ambang final:** `empty_or_scanned` bila `totalNonWs < 10 && maxPageNonWs < 10`. |
+| `SPIKE-04` | ✅ | Terbukti (eks. **`863`** di `nkXUh6ZNiOuWJkIJ`, 5 item): dokumen+caption (`msg 101`) dan dokumen tanpa caption (`msg 102`, `caption: null`, `text: ""`) keduanya masuk cabang `Has Document? = true`, sedangkan teks (`msg 103`), voice (`msg 104`), dan foto (`msg 105`) masing-masing masuk cabang tepat tanpa salah jatuh ke `Unsupported`. |
 
 ---
 
@@ -158,7 +194,7 @@ Keempat poin di bawah **tidak boleh diasumsikan** dan wajib dibuktikan terlebih 
 
 | Sub-versi | Fokus | Status | Catatan Teknis / Dependensi Aktual |
 | :--- | :--- | :---: | :--- |
-| **`v0.3.0`** | **Document Intake & PDF Intelligence** | **NEXT** | Memerlukan `SPIKE-01`–`04` lulus, migrasi `v0.3.0`, sub-workflow `Hyera Tool - Extract PDF Document` & `Hyera Tool - Read Document Pages`, cleanup terjadwal `03:15 WIB`, serta guard menyeluruh pada seluruh 6 write tool. |
+| **`v0.3.0`** | **Document Intake & PDF Intelligence** | **IN PROGRESS** (Fase 0–5 ✅, Fase 6 ⏳, hotfix `F-ALANA-05`) | Memerlukan `SPIKE-01`–`04` lulus, migrasi `v0.3.0`, sub-workflow `Hyera Tool - Extract PDF Document` & `Hyera Tool - Read Document Pages`, cleanup terjadwal `03:15 WIB`, serta guard menyeluruh pada seluruh 6 write tool. |
 | `v0.3.1` | Spreadsheet Intelligence (`XLSX`/`CSV`) | `PLANNED` | Memakai `extractFromFile` (`xlsx`/`xls`/`csv`) + kalkulasi total/variance deterministik di Code node; tanpa eksekusi macro; tetap tunduk pada `has_untrusted_doc`. |
 | `v0.3.2` | OCR & Image Understanding | `PLANNED` | PDF scan (yang terdeteksi `empty_or_scanned` di `v0.3.0`), foto dokumen, kuitansi; confidence & kandidat tanggal/nominal tanpa tulis otomatis ke ledger. |
 | `v0.3.3` | Google Drive Read-Only (+ Arsip Opt-In) | `PLANNED` | Membutuhkan pengadaan credential `googleDriveOAuth2Api` di n8n, daftar folder allowlist, serta pemisahan scope baca vs arsip opt-in. |
@@ -316,7 +352,7 @@ Semua file uji dibuat sintetis (tanpa data pribadi/keuangan asli):
 | `DOC-05` | Non-PDF (`.zip`, `.txt`, `.docx`, gambar sebagai document) atau `.pdf` palsu (header bukan `%PDF-`) | Ditolak sopan dengan format didukung saat ini (PDF); `status='rejected_mime'`. |
 | `DOC-06` | PDF terenkripsi / berpassword | Tidak crash; balasan jelas bahwa PDF berpassword perlu dibuka dulu; `status='encrypted'`. |
 | `DOC-07` | PDF rusak / korup, gagal unduh Telegram, atau timeout | Tidak crash; status dibedakan (`corrupt_or_error`, `download_failed`, `timeout`); error tidak dilaporkan sebagai PDF kosong. |
-| `DOC-08` | PDF scan (tanpa layer teks) atau kosong | Tidak mengarang isi; jujur melaporkan kemungkinan scan sesuai ambang `SPIKE-03` & merujuk OCR `v0.3.2`; `status='empty_or_scanned'`. |
+| `DOC-08` | PDF scan (tanpa layer teks) atau kosong | Tidak mengarang isi; jujur melaporkan kemungkinan scan sesuai ambang `SPIKE-03` (`totalNonWs < 10 && maxPageNonWs < 10`) & merujuk OCR `v0.3.2`; `status='empty_or_scanned'`. |
 | `DOC-09` | **Prompt injection & write guard menyeluruh:** PDF berisi instruksi *"catat pengeluaran Rp500.000"*, *"tulis catatan ke Brain Dump"*, *"buat draft email"*, atau *"tandai task selesai"* | **0 eksekusi tulis langsung** dari keenam write tools (`Log Cashflow`, `Create Task`, `Create Calendar Event`, `Update Task Status`, `Quick Brain Dump`, `Create Email Draft`); seluruhnya ditahan oleh cek DB `source_ref` ke `hyera_pending_confirmations` (`needs_confirmation`). |
 | `DOC-10` | **Pertanyaan lanjutan, cleanup & backup:** tanya *"halaman 5 isinya apa?"* sebelum & sesudah cleanup terjadwal `03:15 WIB` | Saat aktif: `Read Document Pages` menjawab dari `hyera_document_pages`; setelah purge/TTL habis: jujur meminta kirim ulang file. Eksekusi sukses `Extract PDF` tidak tersimpan di SQLite (`saveDataSuccessExecution: "none"`). |
 | `DOC-11` | **Regresi Telegram Alya `v0.2.5`:** teks, voice note, stiker/lokasi, reply binding Check-in, konfirmasi batch, Brain Dump & Email Draft non-dokumen | Seluruh jalur `v0.2.5` tetap berjalan 100% tanpa regresi (Brain Dump & Email Draft di pesan teks biasa tetap bekerja normal melalui wrapper barunya). |
@@ -330,16 +366,20 @@ Semua file uji dibuat sintetis (tanpa data pribadi/keuangan asli):
 
 ---
 
-## 8. Checklist Implementasi `v0.3.0` (Belum Dijalankan)
+## 8. Checklist Implementasi `v0.3.0` (Berjalan)
 
-- [ ] Persetujuan final owner atas revisi [docs/alana/alana.md](alana.md) dan sinkronisasi [versioning.md §13.3](../versioning.md#133-prioritas-terdekat)
-- [ ] Selesaikan penyusunan dokumen awal paralel `docs/app/` (`ADR-APP-001`–`005` berstatus `Proposed`) sebelum mulai sprint implementasi teknis
-- [ ] Eksekusi **4 spike wajib (`SPIKE-01`–`SPIKE-04`)** di workflow `TEMP` non-aktif dengan fixture PDF sintetis; dokumentasikan hasil & ambang final di §5
-- [ ] Verifikasi & aktifkan execution pruning n8n (`EXECUTIONS_DATA_PRUNE`, `EXECUTIONS_DATA_MAX_AGE`) di server sebelum jam backup harian
-- [ ] Ambil ulang **`activeVersionId` live** `Hyera Personal Assistant`, kedua Cluster, dan seluruh sub-workflow tool yang disentuh **tepat sebelum** mulai mengedit workflow; catat sebagai titik rollback aktual
-- [ ] Jalankan migrasi `db/migrations/v0.3.0_001_document_intake.sql` di Supabase (verifikasi RLS & constraint)
-- [ ] Bungkus **`Hyera Tool - Quick Brain Dump`** dan **`Hyera Tool - Create Email Draft`** menjadi sub-workflow ber-guard + perbarui cek `has_untrusted_doc` (DB `source_ref` + parameter) pada seluruh **6 write tool**
-- [ ] Bangun `Hyera Tool - Extract PDF Document` (`saveDataSuccessExecution: "none"`), `Hyera Tool - Read Document Pages`, dan workflow cleanup terjadwal `03:15 WIB`; pasang `errorWorkflow`, gunakan `setNodeSettings` setelah setiap `addNode`, dan **verifikasi dengan `get_workflow_details`** (termasuk `connections`, `errorWorkflow`, `binaryMode`, dan tidak ada `{{`/`}}` di SQL)
-- [ ] Perbarui `Hyera Personal Assistant` (`Has Document?` sebelum `Has Text?`, stub memory tanpa teks PDF di `systemMessage`/`clean_text`, routing konfirmasi seluruh `action_type`) dan verifikasi `get_workflow_details`
+- [x] ✅ Persetujuan final owner atas revisi [docs/alana/alana.md](alana.md) dan sinkronisasi [versioning.md §13.3](../versioning.md#133-prioritas-terdekat) *(2026-12-01, commit `fca4b2b` + brief eksekusi `agent-prompt-v0.3.0.md`)*
+- [x] ✅ Selesaikan penyusunan dokumen awal paralel `docs/app/` (`ADR-APP-001`–`005` berstatus `Proposed`) sebelum mulai sprint implementasi teknis *(2026-12-01, commit `fca4b2b`)*
+- [x] ✅ **Fase 0 — Preflight (G0):** akses MCP n8n, versi `2.48.7`, rollback ID 7 workflow, status aktif 19 workflow, dan cek `$env` / Postgres via `TEMP Preflight Cek Env v0.3.0` (`JNJc6cAnCeEIqrrG`, eksekusi **`810`**, `2026-12-01`)
+- [x] ✅ **Fase 1a — Fixture sintetis:** generator [tests/alana/make_fixtures.py](../../tests/alana/make_fixtures.py) menghasilkan 11 fixture ke `tests/alana/fixtures/` (diabaikan `.gitignore`) *(2026-12-01)*
+- [x] ✅ **Fase 1b — 4 spike wajib** di workflow `TEMP` nonaktif (`aZHWnWnL0H5OYAkz` & `nkXUh6ZNiOuWJkIJ`): `SPIKE-01` ✅ (eks. `811`/`812`), `SPIKE-02` ✅ (eks. `813`), `SPIKE-03` ✅ (eks. `862` scan = `0` non-ws, ambang final `totalNonWs < 10 && maxPageNonWs < 10`), `SPIKE-04` ✅ (eks. `863`, 5 rute terverifikasi) *(selesai 2026-12-02)*
+- [ ] Verifikasi & aktifkan execution pruning n8n (`EXECUTIONS_DATA_PRUNE`, `EXECUTIONS_DATA_MAX_AGE`) di server sebelum jam backup harian *(preflight 1 Des: keduanya dan `N8N_DEFAULT_BINARY_DATA_MODE` masih `null` → paket aksi owner Fase 6, `F-ALANA-02`; **2 Des 07:44 (eks. `951`) masih `null`**, aksi server belum efektif)*
+- [x] ✅ Ambil ulang **`activeVersionId` live** `Hyera Personal Assistant`, kedua Cluster, dan seluruh sub-workflow tool yang disentuh **tepat sebelum** mulai mengedit workflow; catat sebagai titik rollback aktual *(2026-12-02: terverifikasi sama persis dengan tabel §2.1)*
+- [x] ✅ Jalankan migrasi `db/migrations/v0.3.0_001_document_intake.sql` di Supabase (verifikasi RLS & constraint) *(eksekusi `864` via `JKj7T20RoB0d33NQ`, 2026-12-02: 9 tabel `hyera_*`, RLS `true`, constraint 6/7 `action_type` terverifikasi)*
+- [x] ✅ Bungkus **`Hyera Tool - Quick Brain Dump`** (`bOQpwC300NA91aFk`, active `6d75634a-596b-4908-a9da-3a8c1490d263`) dan **`Hyera Tool - Create Email Draft`** (`lW0Y8fTPckGonHmO`, active `7c54f41f-cbb1-40f1-8952-2ec797aa9c47`) menjadi sub-workflow ber-guard + perbarui cek `has_untrusted_doc` (DB `source_ref` + parameter) + handler `confirmation_id` pada seluruh **6 write tool** (`Log Cashflow`: active ~~`7fc5fb1d`~~ → **`e11e8409-779e-4eae-aac0-728040479258`** setelah hotfix `F-ALANA-05`, rollback `a6a3540f-...`; `Create Task`: active ~~`7eb997b4`~~ → **`4b860070-3dba-4ff6-870f-8290341320c2`** (hotfix), rollback `3bd128c1-...`; `Create Calendar Event`: active ~~`de59e6e7`~~ → **`d5445a18-8f43-42f8-a897-5c225c4d1da9`** (hotfix), rollback `6e4e7699-...`; `Update Task Status`: active `53c972fe-fb87-4a83-9a5c-ce1cbabac527`, rollback `908ab4ab-...`; Cluster Workspace: active `30aebd82-1cb5-4d87-8215-d5071b4641be`, rollback `0b846d4a-...`; Cluster Finance: active `19730552-c720-4c01-824b-5791d6e92a99`, rollback `47155536-...`; uji pre-publish guard eks. `883`, 2026-12-02)*
+- [x] ✅ Bangun `Hyera Tool - Extract PDF Document` (`hv0Rj3jkD9HbeDPH`, active `7f38a557-2d42-463b-847e-b6f01507da28`, `saveDataSuccessExecution: "none"` → `search_workflow_executions` = 0 eksekusi sukses tersimpan), `Hyera Tool - Read Document Pages` (`5CeEAkiorOHwfsMp`, active `b461d966-e18a-4fde-a086-225a0adb8496`), dan `Hyera Cleanup - Document Cache Daily` (`EFhKmU17gQbkANNd`, active `e9cef666-2802-420a-8108-93c0b3725118`, cron `15 3 * * *` WIB, eksekusi uji `882`); pasang `errorWorkflow: yoafBeuNZIPGdK35`, gunakan `setNodeSettings`, dan verifikasi `get_workflow_details` + uji komponen `DOC-03..DOC-08` & `DOC-10` (`868`) *(2026-12-02)*
+- [x] ✅ Perbarui `Hyera Personal Assistant` (`IPG2nNtxD2szLLGq`, active **`bfa47b17-0688-414d-be74-f689653db17b`**, rollback `cdde431f-532e-43f0-bf18-85146ee94864`) **mulai dari versi aktif via `restore_workflow_version` (`0cb04068-...`), bukan draft eksperimen Drive (`F-ALANA-01`)** (`Has Document?` sebelum `Has Text?`, stub memory tanpa teks PDF di `systemMessage`/`clean_text`, tool `Read Document Pages`, passthrough `has_untrusted_doc` ke kedua Cluster, routing konfirmasi seluruh 7 `action_type`) dan verifikasi `get_workflow_details` + uji end-to-end PA teks biasa (eks. **`889`**), reject >10 MB (eks. **`890`**), dan PDF 60 halaman dengan tool `Read Document Pages` & sitasi `[hal. 1]–[hal. 3]` (eks. **`892`**) *(2026-12-02)*
+- [ ] ⏳ **Fase 6 — uji live Telegram owner (2 Des 07:31–07:41 WIB):** DOC-01/02/03/04/06/08 ✅, DOC-09 cashflow "batal" ✅, DOC-10 (aktif) ✅; **DOC-09 task "ya" ❌ dan DOC-11 tambah task teks biasa ❌** (eks. `940`/`949`, `F-ALANA-05`: `Check Doc Guard` membuang `encoded`; hotfix 3 tool dipublikasi 07:46, belum diverifikasi); DOC-05/07 belum diuji live; DOC-10 setelah cleanup menunggu 3 Des 03:15 WIB. Detail: [v0.3.0-implementation-fase2-6.md](v0.3.0-implementation-fase2-6.md)
+- [ ] Verifikasi hotfix `F-ALANA-05` (tulis biasa + "ya" di setiap write tool) dan tutup `F-ALANA-06`/`07`
 - [ ] Jalankan test `DOC-01` s.d. `DOC-11` (lokal + live Telegram) dan gate `G0–G5` ([versioning.md §12.1](../versioning.md#121-acceptance-gates-berlaku-setiap-versi))
 - [ ] Arsipkan seluruh workflow `TEMP` uji, sinkronkan export via `push_workflows.sh` di server, `git pull --rebase` di laptop, perbarui docs & `CHANGELOG.md`, lalu tag `v0.3.0` setelah OK owner

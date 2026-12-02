@@ -518,7 +518,7 @@ Idempotency key dibentuk dari identitas event/action yang stabil, bukan hanya no
 
 ### 6.3 📚 v0.3 Alana — Knowledge & Document Intelligence
 
-**Status:** NEXT. **Blueprint:** [docs/alana/alana.md](alana/alana.md). **Dependensi:** Alya lock; file intake dan storage policy.
+**Status:** IN PROGRESS — `v0.3.0` Fase 0–5 live per 2 Desember 2026; uji owner Fase 6 menemukan regresi P0 `F-ALANA-05` (hotfix menunggu verifikasi) ([Fase 0–1](alana/v0.3.0-preflight-spike.md), [Fase 2–6](alana/v0.3.0-implementation-fase2-6.md)). **Blueprint:** [docs/alana/alana.md](alana/alana.md). **Dependensi:** Alya lock; file intake dan storage policy.
 
 Alana memperluas HYERA dari pengelola data terstruktur menjadi asisten yang memahami dokumen dan pengetahuan personal. Brain Dump tidak diganti; ia menjadi salah satu sumber knowledge yang dapat dicari. *(Pengecualian kebijakan privasi dokumen: lihat `ADR-ALANA-001` di [docs/alana/alana.md](alana/alana.md) dan catatan pada §11.2.)*
 

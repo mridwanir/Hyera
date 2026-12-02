@@ -11,6 +11,14 @@ Seluruh perubahan tercatat mengikuti **HYERA Custom Versioning & Namespace Conve
 - Menyelaraskan [README.md](README.md) dan menambahkan `CHANGELOG.md`.
 - Memperketat [.gitignore](.gitignore) untuk mengabaikan `.mcp.json`, `docs/auth/`, dan `docs/Openrouter/` sambil tetap mengizinkan `.env.example` di masa depan.
 
+### v0.3.0 Alana — Progres Implementasi (belum rilis)
+- Menambahkan brief eksekusi agen [docs/alana/agent-prompt-v0.3.0.md](docs/alana/agent-prompt-v0.3.0.md) (Fase 0–8, kondisi berhenti, urutan slash command).
+- **Fase 0 (Preflight G0) selesai 1 Desember 2026:** lingkungan n8n `2.48.7`/PostgreSQL `17.12`, titik rollback 7 workflow inti, dan status 19 workflow tercatat. Pruning eksekusi serta `N8N_DEFAULT_BINARY_DATA_MODE` ditemukan belum aktif dan dijadwalkan ke aksi server owner ([laporan](docs/alana/v0.3.0-preflight-spike.md)).
+- **Fase 1 (sebagian):** generator fixture PDF sintetis [tests/alana/make_fixtures.py](tests/alana/make_fixtures.py) (output diabaikan `.gitignore`). `SPIKE-01` (terenkripsi vs korup dapat dibedakan) dan `SPIKE-02` (`numpages` tetap jumlah asli saat dipotong `maxPages: 50`) terbukti. `SPIKE-03` membatalkan kandidat ambang `< 40` non-whitespace; ambang final menunggu uji ulang fixture scan. `SPIKE-04` belum dijalankan.
+- **Fase 1 selesai 2 Desember 2026:** ambang `SPIKE-03` ditetapkan `totalNonWs < 10 && maxPageNonWs < 10` (scan = 0, teks pendek sah = 34); `SPIKE-04` membuktikan `Has Document?` sebelum `Has Text?` (dengan/tanpa caption).
+- **Fase 2–5 live 2 Desember 2026** ([laporan](docs/alana/v0.3.0-implementation-fase2-6.md)): modul logika + uji lokal `12/12`; migrasi [v0.3.0_001_document_intake.sql](db/migrations/v0.3.0_001_document_intake.sql) (+ rollback); sub-workflow baru `Extract PDF Document`, `Read Document Pages`, `Quick Brain Dump`, `Create Email Draft`, `Cleanup - Document Cache Daily` (03:15 WIB); guard `has_untrusted_doc` di 6 write tool; PA dengan cabang `Has Document?` dan stub memori.
+- **Fase 6 (sebagian):** uji Telegram owner lulus untuk intake, batas, enkripsi, scan, truncation, injeksi→tahan/batal. **Regresi P0 `F-ALANA-05`:** guard baru membuang `encoded`, sehingga Create Task/Log Cashflow gagal menulis (termasuk "ya" pada konfirmasi). Hotfix sudah live tetapi belum diverifikasi. Aksi server (pruning/binary mode) belum efektif.
+
 ---
 
 ## [v0.2.5] — 2026-11-30 · Alya — Production Reliability Gate & Alya Lock (`tag: v0.2.5`)
