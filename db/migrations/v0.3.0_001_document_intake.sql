@@ -32,7 +32,7 @@ CREATE TABLE IF NOT EXISTS public.hyera_document_logs (
                             'timeout'
                           )),
   error_code              TEXT,
-  archive_drive_file_id   TEXT,                              -- disiapkan untuk v0.3.3+ opt-in
+  archive_drive_file_id   TEXT,                              -- disiapkan untuk v0.3.4+ opt-in
   expires_at              TIMESTAMPTZ NOT NULL DEFAULT (now() + interval '30 days'),
   created_at              TIMESTAMPTZ NOT NULL DEFAULT now(),
   CONSTRAINT hyera_document_logs_source_ref_key UNIQUE (source_ref),

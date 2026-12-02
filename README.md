@@ -13,7 +13,7 @@
 | | |
 | :--- | :--- |
 | **Versi saat ini** | **v0.2.5 Alya — Production Reliability Gate & Alya Lock** · ✅ Released (tag `v0.2.5`; v0.2.4 Verified 11/11) |
-| **Milestone berikutnya** | **Core v0.3 Alana — Knowledge & Document Intelligence + App v0.1 Flutter Foundation (paralel)** |
+| **Milestone berikutnya** | **Core v0.3.0 Alana — Document Intake & PDF Intelligence** *(Fase 0–7 live & teruji, menunggu `DOC-10` 3 Des 03:45 WIB & tag `v0.3.0`)* + **App v0.1 Flutter Foundation** *(dokumen paralel)* |
 | **Master roadmap** | [docs/versioning.md](docs/versioning.md) (disetujui 30 November 2026) |
 | **Riwayat rilis** | [CHANGELOG.md](CHANGELOG.md) |
 | **Aturan pengembangan** | [docs/aturan-pengembangan.md](docs/aturan-pengembangan.md) (wajib dibaca sebelum melanjutkan proyek) |
@@ -141,13 +141,15 @@ Hyera/
 ├── push_workflows.sh                      # Export workflow dari container server, commit & push
 ├── .gitignore                             # Mengabaikan .env, .mcp.json, .obsidian/, docs/auth/, docs/Oauth/, docs/Openrouter/, n8n-data/, backups/
 ├── db/
-│   └── migrations/                        # Skrip migrasi PostgreSQL v0.2.5 (001_state_tables, 002_action_policy, 003_alert_log)
+│   └── migrations/                        # Skrip migrasi PostgreSQL v0.2.5 (001–003) & v0.3.0 (001_document_intake, 002_document_guard_window + rollback)
 ├── docs/
 │   ├── versioning.md                      # Master roadmap, namespace governance & App track (§15)
 │   ├── aturan-pengembangan.md             # SOP perubahan workflow, git, privasi & QA
 │   ├── alya/                              # Blueprint v0.2.x, inventory, rancangan 025-02..09 & laporan gate 025-10
-│   ├── alana/alana.md                     # Blueprint & File Intake Policy v0.3.x Alana (rancangan v0.3.0)
+│   ├── alana/                             # Blueprint v0.3.x Alana, laporan preflight/spike & implementasi Fase 2–7
 │   └── app/                               # Blueprint awal App v0.1.x & ADR-APP-001–005 (Proposed)
+├── tests/
+│   └── alana/                             # Logika deterministik alana_core.js, unit test (12/12) & generator fixture PDF sintetis
 ├── n8n-data/                              # Data persisten n8n (SQLite, credentials) — tidak di-commit
 └── workflows/                             # Export workflow n8n (nama file = slug nama workflow)
     ├── hyera_personal_assistant.json      # Aktif — entrypoint Telegram, intake dedup, router, reply binding, Supervisor
@@ -216,3 +218,5 @@ Konfigurasi [docker-compose.yml](docker-compose.yml) mengikat port ke `127.0.0.1
 | [docs/aturan-pengembangan.md](docs/aturan-pengembangan.md) | Aturan wajib kontributor, alur Git server-vs-laptop, jebakan n8n 2.48, dan checklist |
 | [docs/alya/alya.md](docs/alya/alya.md) | Blueprint implementasi v0.2.x Alya |
 | [docs/alya/v0.2.5-regression-025-10.md](docs/alya/v0.2.5-regression-025-10.md) | Ringkasan kelulusan gate `v0.2.5` dan backlog menuju `v0.3+` |
+| [docs/alana/alana.md](docs/alana/alana.md) | Blueprint implementasi, kebijakan file intake & checklist `v0.3.0` Alana |
+| [docs/alana/v0.3.0-implementation-fase2-6.md](docs/alana/v0.3.0-implementation-fase2-6.md) | Laporan progres & bukti verifikasi `v0.3.0` Fase 2–7 |

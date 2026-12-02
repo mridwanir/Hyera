@@ -1,7 +1,7 @@
 -- HYERA Core v0.3.0 (Alana) — F-ALANA-08: jendela guard dokumen tingkat chat.
 -- Guard has_untrusted_doc pada write tool tidak lagi hanya mencocokkan source_ref pesan saat ini,
 -- tetapi juga dokumen 'processed' di chat yang sama yang diterima ATAU dibaca (Read Document Pages)
--- dalam 30 menit terakhir. Kolom last_read_at diperbarui oleh Hyera Tool - Read Document Pages.
+-- dalam 10 menit terakhir (semula 30 menit, dipersempit atas keputusan owner 2 Des 2026). Kolom last_read_at diperbarui oleh Hyera Tool - Read Document Pages.
 -- Aditif dan aman dijalankan ulang. Tanpa kurung kurawal ganda di teks SQL.
 
 BEGIN;
@@ -23,5 +23,5 @@ COMMIT;
 --        OR ($1 LIKE 'tg:%'
 --            AND d.chat_id::text = split_part($1, ':', 2)
 --            AND d.status = 'processed'
---            AND GREATEST(d.created_at, COALESCE(d.last_read_at, d.created_at)) > now() - interval '30 minutes')
+--            AND GREATEST(d.created_at, COALESCE(d.last_read_at, d.created_at)) > now() - interval '10 minutes')
 --   ) AS db_has_untrusted_doc
