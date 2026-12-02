@@ -3,7 +3,7 @@
 > Dokumen ini adalah **brief** yang dibaca agen. Owner tidak menyalinnya utuh; owner cukup mengetik slash command di bawah (workspace `D:\Project\Hyera`).
 > Brief ini sudah memuat persetujuan owner untuk semua langkah yang disebut di bagian **Wewenang**. Hal di luar itu tetap harus ditanyakan.
 
-> **Status per 2 Desember 2026:** Fase 0–5 ✅ live. Fase 6: hotfix `F-ALANA-05` ✅ terverifikasi (jalur tulis biasa); aksi server ✅ (`F-ALANA-02` ditutup); **`F-ALANA-08` (P1) sudah diperbaiki 2 Des 11:27 WIB (guard tingkat chat 30 menit, migrasi `v0.3.0_002`), menunggu uji ulang owner; jangan ubah query guard tanpa memperbarui laporan §4b.** Bila melanjutkan, **jangan ulangi Fase 0–5**; mulai dari [v0.3.0-implementation-fase2-6.md §8 "Titik Lanjut"](v0.3.0-implementation-fase2-6.md#8-titik-lanjut-urutan). Hemat konteks (`F-ALANA-04`): jangan menempelkan base64 atau output eksekusi penuh ke konteks; ambil node tertentu saja (`nodeNames`).
+> **Status per 2 Desember 2026:** Fase 0–5 ✅ live. Fase 6: hotfix `F-ALANA-05` ✅ terverifikasi (jalur tulis biasa); aksi server ✅ (`F-ALANA-02` ditutup); `F-ALANA-08` ✅ diperbaiki dan terverifikasi (2 Des 11:35–11:39 WIB). Sisa sebelum Fase 7: skenario kedaluwarsa 30 menit, DOC-05/07 live, DOC-10 setelah cleanup; perketat prompt untuk `F-ALANA-09` (P3) di Fase 7. Bila melanjutkan, **jangan ulangi Fase 0–5**; mulai dari [v0.3.0-implementation-fase2-6.md §8 "Titik Lanjut"](v0.3.0-implementation-fase2-6.md#8-titik-lanjut-urutan). Hemat konteks (`F-ALANA-04`): jangan menempelkan base64 atau output eksekusi penuh ke konteks; ambil node tertentu saja (`nodeNames`).
 
 ## Cara menjalankan (diketik owner di chat Antigravity)
 

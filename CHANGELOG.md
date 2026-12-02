@@ -22,6 +22,8 @@ Seluruh perubahan tercatat mengikuti **HYERA Custom Versioning & Namespace Conve
 - **Verifikasi hotfix `F-ALANA-05` (2 Desember 2026):** tambah task dan catat cashflow lewat teks biasa kembali berhasil (eks. `955`, `958`). **Temuan baru `F-ALANA-08` (P1, memblokir tag):** instruksi dari PDF yang dieksekusi pada pesan lanjutan tidak ditahan guard (draft email uji dibuat tanpa konfirmasi, eks. `968`).
 - **Perbaikan `F-ALANA-08` live (2 Desember 2026):** migrasi [v0.3.0_002_document_guard_window.sql](db/migrations/v0.3.0_002_document_guard_window.sql) menambah `last_read_at`; guard di 6 write tool kini menahan aksi bila ada dokumen `processed` di chat yang sama yang diterima/dibaca dalam 30 menit terakhir. Menunggu uji ulang owner.
 - **Backlog Finance dirinci:** `BL-FIN-01` (kategori otomatis & perluasan kategori baku) dan `BL-FIN-02` (edit/hapus transaksi R2 termasuk metode pembayaran).
+- **`F-ALANA-08` terverifikasi (2 Desember 2026, 11:35–11:39 WIB):** pesan lanjutan setelah PDF ditahan (eks. `986`), "batal" berfungsi (eks. `983`), dan "ya" mencatat transaksi (eks. `996`), sekaligus menutup jalur "ya" `F-ALANA-05`. Temuan P3 `F-ALANA-09`: perilaku model (Brain Dump ikut terpanggil, upaya konfirmasi sendiri) tertahan gate, tetapi mengganggu UX.
+- **Keputusan owner BL-FIN:** `BL-FIN-01` memakai alur tanya "buat kategori baru atau pilih yang ada"; `BL-FIN-02` dikerjakan langsung setelah tag `v0.3.0`. Usulan: gabung menjadi `v0.3.1` (menunggu persetujuan penomoran).
 
 ---
 
