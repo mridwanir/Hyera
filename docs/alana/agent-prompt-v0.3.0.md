@@ -3,7 +3,7 @@
 > Dokumen ini adalah **brief** yang dibaca agen. Owner tidak menyalinnya utuh; owner cukup mengetik slash command di bawah (workspace `D:\Project\Hyera`).
 > Brief ini sudah memuat persetujuan owner untuk semua langkah yang disebut di bagian **Wewenang**. Hal di luar itu tetap harus ditanyakan.
 
-> **Status per 2 Desember 2026:** Fase 0–5 ✅ live. Fase 6: uji Telegram owner sudah dijalankan, dengan regresi P0 `F-ALANA-05` (hotfix live, **belum diverifikasi**); aksi server ✅ selesai 2 Des (`F-ALANA-02` ditutup). Bila melanjutkan, **jangan ulangi Fase 0–5**; mulai dari [v0.3.0-implementation-fase2-6.md §8 "Titik Lanjut"](v0.3.0-implementation-fase2-6.md#8-titik-lanjut-urutan). Hemat konteks (`F-ALANA-04`): jangan menempelkan base64 atau output eksekusi penuh ke konteks; ambil node tertentu saja (`nodeNames`).
+> **Status per 2 Desember 2026:** Fase 0–5 ✅ live. Fase 6: hotfix `F-ALANA-05` ✅ terverifikasi (jalur tulis biasa); aksi server ✅ (`F-ALANA-02` ditutup); **`F-ALANA-08` (P1) terbuka: guard dokumen dapat dilewati lewat pesan lanjutan, wajib diperbaiki sebelum Fase 7.** Bila melanjutkan, **jangan ulangi Fase 0–5**; mulai dari [v0.3.0-implementation-fase2-6.md §8 "Titik Lanjut"](v0.3.0-implementation-fase2-6.md#8-titik-lanjut-urutan). Hemat konteks (`F-ALANA-04`): jangan menempelkan base64 atau output eksekusi penuh ke konteks; ambil node tertentu saja (`nodeNames`).
 
 ## Cara menjalankan (diketik owner di chat Antigravity)
 
