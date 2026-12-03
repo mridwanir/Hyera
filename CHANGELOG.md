@@ -6,7 +6,12 @@ Seluruh perubahan tercatat mengikuti **HYERA Custom Versioning & Namespace Conve
 
 ## [Unreleased] — Persiapan v0.3.2 Alana & App Track Paralel
 
-### v0.3.2 Alana — Rancangan
+### v0.3.2 Alana — Spreadsheet Intelligence (Fase 0–7 selesai, menunggu tag)
+- **Ringkasan:** HYERA kini menerima `.xlsx`, `.xls`, dan `.csv` lewat Telegram, meringkas sheet/kolom, dan menghitung total, rata-rata, per kelompok, serta anggaran vs realisasi secara deterministik dengan menyebut sheet dan range sumber. File ber-macro ditolak; isi sel diperlakukan sebagai data tidak tepercaya; impor baris ke cashflow belum tersedia (D5).
+- Migrasi [db/migrations/v0.3.2_001_spreadsheet_intake.sql](db/migrations/v0.3.2_001_spreadsheet_intake.sql) (+ rollback): `doc_kind`, `sheet_count`, status `rejected_macro`, tabel cache `hyera_document_sheets` (TTL 24 jam, RLS aktif).
+- Modul [tests/alana/sheet_core.js](tests/alana/sheet_core.js) (pembaca ZIP/DEFLATE JavaScript murni karena `zlib` diblokir di Code node) + [test_sheet_core.js](tests/alana/test_sheet_core.js) **34/34 PASS**.
+- Workflow baru `Hyera Tool - Extract Spreadsheet Document` (`z87jultbuVLNJhn0`, `667b302b`, harness 13/13) dan `Hyera Tool - Analyze Spreadsheet` (`Q5PFkMLnGfPL0RoP`, `b22b3baa`, harness 13/13); PA `8bcd965c` (router PDF/spreadsheet, tool Analyze, prompt bagian 9; rollback `92c0128a`); Cleanup `666c5255` (purge cache sheet).
+- Uji Telegram owner (4 Desember 2026, eks. `1364`–`1395`) **8/8 lulus**, regression PDF dan guard 10 menit lulus, 6 workflow `TEMP` diarsipkan, `0` P0/P1. Dibawa: `F-ALANA-17` (P3, sel error `.xlsx` terbaca kosong), `F-ALANA-18` (P2, `inlineStr` non-standar). Rincian: [docs/alana/v0.3.2-design.md §12](docs/alana/v0.3.2-design.md#12-status-implementasi).
 - Menambahkan [docs/alana/v0.3.2-design.md](docs/alana/v0.3.2-design.md) (3 Desember 2026): router dokumen PDF/spreadsheet, `Hyera Tool - Extract Spreadsheet Document` (validasi, tolak macro, normalisasi tabel), cache `hyera_document_sheets` TTL 24 jam, tool R0 `Hyera Tool - Analyze Spreadsheet` (describe/rows/aggregate/group/compare dengan rujukan sheet dan range), 5 spike, 12 skenario uji, dan 7 keputusan owner (D1–D7).
 
 ### HYERA App — app-v0.1.0 s.d. app-v0.1.2 (Flutter Foundation, client + mock)
