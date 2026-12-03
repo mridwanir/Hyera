@@ -6,7 +6,7 @@
 
 | Atribut | Keterangan |
 | :--- | :--- |
-| Status | **PLANNED (Dokumen Awal & `ADR` Berstatus `Proposed`)** — belum ada kode Flutter, gateway, atau APK |
+| Status | **READY TO START** (3 Des 2026) — Core `v0.3.0` sudah di-tag, sehingga syarat mulai terpenuhi. Belum ada kode Flutter, gateway, atau APK; `ADR` masih `Proposed`. Brief eksekusi `app-v0.1.0`–`app-v0.1.2`: [agent-prompt-app-v0.1.md](agent-prompt-app-v0.1.md) |
 | Urutan eksekusi (*single developer*) | Penyusunan dokumen awal dicicil paralel saat ini. **Implementasi teknis (`app-v0.1.0` dst.) baru dimulai setelah Core `v0.3.0 Alana` di-tag**, agar lapisan policy, konfirmasi R1, dan bentuk intake dokumen stabil sebelum kontrak API dikunci. |
 | Tag independen | `app-v0.1.0` s.d. `app-v0.1.5` (tanpa codename; build number Android monotonik terpisah) |
 | Prasyarat sebelum `App v0.2` (chat real) | Seluruh gate **`APP-G01`–`APP-G08`** PASS dan `ADR-APP-001`–`005` berstatus `Accepted`. |
