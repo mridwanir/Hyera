@@ -41,19 +41,26 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final textChat = ref.watch(meProvider).value?.capabilities.textChat;
+    final me = ref.watch(meProvider);
+    final textChat = me.value?.capabilities.textChat;
     if (textChat != true) {
       // Server belum mendukung chat (gateway-v0.1.0: text_chat false).
       return Scaffold(
         appBar: AppBar(title: const Text('Chat')),
-        body: EmptyView(
-          icon: Icons.chat_bubble_outline,
-          title: textChat == null ? 'Memuat…' : 'Chat belum tersedia',
-          message: textChat == null
-              ? null
-              : 'Server HYERA belum membuka chat untuk aplikasi. Gunakan '
+        body: me.isLoading && !me.hasValue
+            ? const LoadingView()
+            : me.hasError && !me.hasValue
+            ? ErrorView(
+                message: 'Status chat belum bisa dimuat.',
+                onRetry: () => ref.invalidate(meProvider),
+              )
+            : const EmptyView(
+                icon: Icons.chat_bubble_outline,
+                title: 'Chat belum tersedia',
+                message:
+                    'Server HYERA belum membuka chat untuk aplikasi. Gunakan '
                     'Telegram untuk sementara.',
-        ),
+              ),
       );
     }
     final entries = ref.watch(chatControllerProvider);

@@ -205,7 +205,8 @@ ADR-APP-002 s.d. 005 tetap `Proposed`. Keputusan README §5 no. 2–5 belum dimi
 # `app-v0.1.3` — Auth & Enrollment
 
 > Brief: [agent-prompt-app-v0.1.3.md](agent-prompt-app-v0.1.3.md). Kontrak server: [gateway-v0.1-design.md](gateway-v0.1-design.md) §5–§6.
-> Branch kerja: `claude/hyera-app-v0-1-3` (worktree), dibuat dari `main` lokal `96d368f`.
+> Branch kerja: `claude/hyera-app-v0-1-3` (worktree), dibuat dari `main` lokal `96d368f`, di-rebase ke `main` lokal `6029270`.
+> Catatan: Fase 1–3 sempat dikerjakan ganda di branch `claude/eloquent-nightingale-0b3501`. Atas arahan owner branch itu dibuang; satu perbaikan diambil darinya (Chat menampilkan loading / ErrorView + coba lagi saat `me` belum termuat atau gagal).
 
 ## Fase 0 — Preflight ✅ (4 Desember 2026)
 
@@ -248,7 +249,7 @@ ADR-APP-002 s.d. 005 tetap `Proposed`. Keputusan README §5 no. 2–5 belum dimi
 | Layar Pairing | Tombol **Pindai QR** membuka layar pemindai (kamera hanya hidup di layar itu dan dihentikan begitu kode valid terbaca). Hanya teks `hyera-pair:v1:<8 Crockford>` yang diterima; QR lain menampilkan "QR ini bukan kode pairing HYERA" dan tidak pernah dibuka. Izin kamera ditolak → pesan untuk mengetik manual. Cadangan input manual `XXXX-XXXX` (huruf besar, buang spasi/strip, I/L → 1, O → 0). Nama perangkat 1–40 karakter (default `HP Android`). Pesan error aman per `code`, `429` dengan waktu tunggu. Mode mock: tombol "Buat kode" (meniru CLI). |
 | Router | `/start` (memeriksa token) → tanpa token `/pairing`, dengan token Home. `401` atau logout langsung mengarahkan ke `/pairing` dengan pesan. |
 | Settings | Nama perangkat, `device_id` pendek, tanggal berlaku; **Logout** dengan konfirmasi (server lalu hapus token; bila server tak terjangkau, token tetap dihapus dan muncul instruksi `python -m gateway revoke`). Mode mock: "Cabut perangkat ini (meniru CLI revoke)". |
-| Chat | Hanya aktif bila `me.capabilities.text_chat` = `true` (mock demo). Server `gateway-v0.1.0` mengirim `false`, sehingga Chat menampilkan "Chat belum tersedia" dan tidak pernah mengirim pesan ke server sungguhan. |
+| Chat | Hanya aktif bila `me.capabilities.text_chat` = `true` (mock demo). Server `gateway-v0.1.0` mengirim `false`, sehingga Chat menampilkan "Chat belum tersedia" dan tidak pernah mengirim pesan ke server sungguhan. Saat `me` dimuat → loading; `me` gagal → ErrorView + coba lagi. |
 | Versi | `0.1.3+4` (`AppConfig.appVersion = app-v0.1.3`) |
 
 **Bukti:**
