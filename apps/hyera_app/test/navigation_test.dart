@@ -1,0 +1,80 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hyera_app/app/app.dart';
+import 'package:hyera_app/app/router.dart';
+
+Future<ProviderContainer> _pumpApp(WidgetTester tester) async {
+  final container = ProviderContainer();
+  addTearDown(container.dispose);
+  await tester.pumpWidget(
+    UncontrolledProviderScope(container: container, child: const HyeraApp()),
+  );
+  await tester.pumpAndSettle();
+  return container;
+}
+
+void main() {
+  testWidgets('navigasi Home -> Chat -> Settings -> Home', (tester) async {
+    await _pumpApp(tester);
+    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.text('Selamat datang'), findsOneWidget);
+
+    await tester.tap(find.text('Chat').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Belum ada pesan'), findsOneWidget);
+
+    await tester.tap(find.text('Settings').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Tema'), findsOneWidget);
+
+    await tester.tap(find.text('Home').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Selamat datang'), findsOneWidget);
+  });
+
+  testWidgets('kartu "Buka Chat" di Home pindah ke Chat', (tester) async {
+    await _pumpApp(tester);
+    await tester.tap(find.text('Buka Chat'));
+    await tester.pumpAndSettle();
+    expect(find.text('Belum ada pesan'), findsOneWidget);
+  });
+
+  testWidgets('rute tidak dikenal menampilkan 404 dan bisa kembali', (
+    tester,
+  ) async {
+    final container = await _pumpApp(tester);
+    container.read(routerProvider).go('/tidak-ada');
+    await tester.pumpAndSettle();
+    expect(find.text('Halaman tidak ditemukan'), findsWidgets);
+
+    await tester.tap(find.text('Coba lagi'));
+    await tester.pumpAndSettle();
+    expect(find.text('Selamat datang'), findsOneWidget);
+  });
+
+  testWidgets('layar lebar memakai NavigationRail', (tester) async {
+    tester.view.physicalSize = const Size(1200, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await _pumpApp(tester);
+    expect(find.byType(NavigationRail), findsOneWidget);
+    expect(find.byType(NavigationBar), findsNothing);
+  });
+
+  testWidgets('pilihan tema Gelap mengubah themeMode', (tester) async {
+    await _pumpApp(tester);
+    await tester.tap(find.text('Settings').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Gelap'));
+    await tester.pumpAndSettle();
+    final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    expect(app.themeMode, ThemeMode.dark);
+  });
+
+  testWidgets('target sentuh navigasi minimal 48dp', (tester) async {
+    await _pumpApp(tester);
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+  });
+}

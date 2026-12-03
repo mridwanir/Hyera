@@ -3,7 +3,7 @@ description: "HYERA App: client Android (Flutter) untuk HYERA. Hanya antarmuka; 
 publish_to: 'none'
 
 # versionName+versionCode (android_build_number monotonik, ADR-APP-001).
-version: 0.1.0+1
+version: 0.1.1+2
 
 environment:
   sdk: ^3.11.4
@@ -11,6 +11,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_riverpod: ^3.3.2
+  go_router: ^17.5.0
 
 dev_dependencies:
   flutter_test:

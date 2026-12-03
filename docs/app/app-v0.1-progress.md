@@ -61,3 +61,39 @@ $ flutter build apk --debug
 ```
 
 Uji pemasangan di HP target dilakukan owner di STOP Fase 3, dengan APK terbaru.
+
+---
+
+## Fase 2 — `app-v0.1.1` Shell UI ✅ (3 Desember 2026)
+
+| Item | Hasil |
+| :--- | :--- |
+| Dependensi baru | `flutter_riverpod 3.3.2`, `go_router 17.5.0` (versi dari `pubspec.lock`) |
+| Design system | `lib/core/theme/`: token warna (seed Material 3), spacing, radius, ukuran sentuh 48 dp, breakpoint 840 dp; tema light/dark; pilihan tema Sistem/Terang/Gelap di Settings, disimpan in-memory saja (tanpa penyimpanan lokal, ADR-APP-005) |
+| Navigasi | GoRouter `StatefulShellRoute.indexedStack`: `/` Home, `/chat` Chat, `/settings` Settings. Rute tak dikenal menampilkan `NotFoundScreen` (404) dengan tombol kembali ke Home. |
+| Layout responsif | `NavigationBar` di HP; `NavigationRail` di layar ≥ 840 dp; lebar konten maksimum 720 dp |
+| Struktur | Feature-first: `lib/features/{home,chat,settings}/presentation`, `lib/core/{config,theme,widgets}`, `lib/app/{app,router}.dart` |
+| State reusable | `LoadingView`, `EmptyView`, `ErrorView` (pesan aman + "Coba lagi"), `AsyncValueView` (memetakan `AsyncValue` Riverpod ke tiga state; detail exception tidak pernah ditampilkan) |
+| Aksesibilitas | `Semantics` live region pada loading/error, `semanticLabel` pada ikon state, `MaterialTapTargetSize.padded`, uji guideline `androidTapTargetGuideline`, `labeledTapTargetGuideline`, `textContrastGuideline` (light & dark) |
+| Versi | `0.1.1+2` |
+
+**Bukti:**
+
+```text
+$ flutter analyze
+No issues found! (ran in 8.4s)
+
+$ flutter test
+00:02 +17: All tests passed!
+# navigation_test (6): Home→Chat→Settings→Home, kartu Buka Chat, 404 + kembali,
+#   NavigationRail di layar lebar, tema Gelap, target sentuh 48dp
+# state_views_test (8): loading/empty/error, onRetry, kontras light/dark,
+#   AsyncValueView loading/empty/error-tanpa-detail/data
+# + app_config_test (2), smoke_test (1)
+
+$ flutter build apk --debug
+√ Built build\app\outputs\flutter-apk\app-debug.apk   # 147.570.368 byte
+package: name='id.my.hyera.app' versionCode='2' versionName='0.1.1'
+```
+
+Navigasi tiga layar sudah diverifikasi lewat widget test. Uji langsung di HP target digabung ke STOP Fase 3.
