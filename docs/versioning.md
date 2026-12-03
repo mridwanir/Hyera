@@ -189,7 +189,7 @@ Sumber: Google Sheets `Hyera Personal Cashflow`, sheet `Transactions`.
 | :--- | :--- |
 | `Tanggal` | Tanggal transaksi; normalisasi ke `YYYY-MM-DD`, WIB. |
 | `Tipe` | `Expense` atau `Income`. |
-| `Kategori` | Makan & Minum, Transportasi, Tagihan & Utilitas, Belanja, Hiburan, Operasional Project, Gaji & Freelance, Lainnya (daftar blueprint awal; audit jika berubah). |
+| `Kategori` | Seed awal: Makan & Minum, Transportasi, Tagihan & Utilitas, Belanja, Hiburan, Operasional Project, Gaji & Freelance, Lainnya; sumber kebenaran = tabel Postgres `hyera_finance_dictionary` (dapat ditambah kategori baru lewat konfirmasi `v0.3.1`). |
 | `Nominal` | Nilai rupiah numerik; arah ditentukan oleh `Tipe`. |
 | `Keterangan` | Deskripsi transaksi. |
 | `Akun` | Daftar baku per tipe transaksi, atau `Umum` jika tidak disebutkan. |
@@ -518,7 +518,7 @@ Idempotency key dibentuk dari identitas event/action yang stabil, bukan hanya no
 
 ### 6.3 📚 v0.3 Alana — Knowledge & Document Intelligence
 
-**Status:** IN PROGRESS (keluarga) — **`v0.3.0` ✅ RELEASED 3 Desember 2026 (tag `v0.3.0`)**: gate `G0`–`G5` lulus, `0` P0/P1; `F-ALANA-06` dibawa ke `v0.3.1`, `F-ALANA-11`–`16` backlog. Berikutnya `v0.3.1 — Cashflow Correction & Category Governance` ([Fase 0–1](alana/v0.3.0-preflight-spike.md), [Fase 2–7](alana/v0.3.0-implementation-fase2-6.md)). **Blueprint:** [docs/alana/alana.md](alana/alana.md). **Dependensi:** Alya lock; file intake dan storage policy.
+**Status:** IN PROGRESS (keluarga) — **`v0.3.0` ✅ RELEASED 3 Desember 2026 (tag `v0.3.0`)**: gate `G0`–`G5` lulus, `0` P0/P1. **`v0.3.1` IMPLEMENTED (3 Desember 2026, menunggu `push_workflows.sh` & OK tag)**: `BL-FIN-01`, `BL-FIN-02`, dan `F-ALANA-06` Finance selesai; `F-ALANA-06b` (4 write tool non-Finance) dan `F-ALANA-11`–`16` di backlog ([rancangan & bukti v0.3.1](alana/v0.3.1-design.md)). **Blueprint:** [docs/alana/alana.md](alana/alana.md). **Dependensi:** Alya lock; file intake dan storage policy.
 
 Alana memperluas HYERA dari pengelola data terstruktur menjadi asisten yang memahami dokumen dan pengetahuan personal. Brain Dump tidak diganti; ia menjadi salah satu sumber knowledge yang dapat dicari. *(Pengecualian kebijakan privasi dokumen: lihat `ADR-ALANA-001` di [docs/alana/alana.md](alana/alana.md) dan catatan pada §11.2.)*
 
