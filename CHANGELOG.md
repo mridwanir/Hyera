@@ -10,6 +10,9 @@ Seluruh perubahan tercatat mengikuti **HYERA Custom Versioning & Namespace Conve
 - Menambahkan [docs/alana/v0.3.1-design.md](docs/alana/v0.3.1-design.md) (3 Desember 2026): kamus kategori/akun di Postgres, alur `unknown_category` "buat baru atau pilih yang ada", tool baru `Hyera Tool - Update Cashflow` (edit/hapus satu baris, selalu konfirmasi), perbaikan `F-ALANA-06` untuk tool Finance, 16 skenario uji, dan 7 keputusan owner (D1–D7). Kesimpulan: tidak dikerjakan paralel oleh 2 agen karena berbagi Cluster Finance, kamus, migrasi, dan instance produksi.
 - Rancangan `v0.3.1` **disetujui owner** (3 Desember 2026): D1–D6 sesuai usulan; D7 diganti dengan alur kerja seperti `v0.3.0`. Brief eksekusi tunggal: [docs/alana/agent-prompt-v0.3.1.md](docs/alana/agent-prompt-v0.3.1.md).
 
+### HYERA App — app-v0.1.0 s.d. app-v0.1.2 (Flutter Foundation, client + mock)
+- `app-v0.1.0`–`app-v0.1.2` (3 Desember 2026): proyek Flutter `apps/hyera_app/` (`id.my.hyera.app`, `minSdk` 26), shell UI Home/Chat/Settings, repository + Dio + mock sintetis, dan 29 contract test `/api/v1` (62/62 test lulus). Belum terhubung ke backend; APK debug `0.1.2` diuji owner di HP. `ADR-APP-001` `Accepted`. Rincian: [docs/app/app-v0.1-progress.md](docs/app/app-v0.1-progress.md).
+
 ### Dokumentasi & Tata Kelola
 - Mengesahkan [docs/versioning.md](docs/versioning.md) (revisi 30 November 2026) sebagai master roadmap resmi pasca-lock `v0.2.5`, mencakup arah **Core v0.3 Alana**, **App Track paralel (`app-v0.1`–`app-v0.5`)**, **Athena v0.7** (*conditional*), serta **Brielle v1.7 / Blair v1.8** (*conditional*).
 - Menyelaraskan [README.md](README.md) dan menambahkan `CHANGELOG.md`.
