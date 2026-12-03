@@ -12,8 +12,8 @@
 
 | | |
 | :--- | :--- |
-| **Versi saat ini** | **v0.3.1 Alana — Cashflow Correction & Category Governance** · ✅ Released 3 Desember 2026 (tag `v0.3.1`; sebelumnya `v0.3.0` Document Intake & PDF Intelligence) · App `app-v0.1.2` (client + mock) |
-| **Milestone berikutnya** | **Core v0.3.2 Alana — Spreadsheet Intelligence** (baca & analisis XLSX/CSV) + **App `app-v0.1.3`** (auth/enrollment, butuh keputusan jaringan & gateway) |
+| **Versi saat ini** | **v0.3.2 Alana — Spreadsheet Intelligence** · ✅ Released 4 Desember 2026 (tag `v0.3.2`; sebelumnya `v0.3.1` Cashflow Correction & `v0.3.0` Document Intake & PDF Intelligence) · App `app-v0.1.2` (client + mock) |
+| **Milestone berikutnya** | **Gateway App `gateway-v0.1.0`** ([rancangan](docs/app/gateway-v0.1-design.md)) + **App `app-v0.1.3`** (auth/enrollment) · Core `v0.3.3` Alana (OCR) |
 | **Master roadmap** | [docs/versioning.md](docs/versioning.md) (disetujui 30 November 2026) |
 | **Riwayat rilis** | [CHANGELOG.md](CHANGELOG.md) |
 | **Aturan pengembangan** | [docs/aturan-pengembangan.md](docs/aturan-pengembangan.md) (wajib dibaca sebelum melanjutkan proyek) |
