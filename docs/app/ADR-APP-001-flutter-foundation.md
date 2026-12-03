@@ -2,7 +2,7 @@
 
 | Atribut | Keterangan |
 | :--- | :--- |
-| **Status** | **`Proposed`** *(menunggu keputusan perangkat target & konfirmasi owner sebelum implementasi `app-v0.1.0`)* |
+| **Status** | **`Accepted`** (3 Desember 2026, keputusan owner di STOP Fase 0 brief [agent-prompt-app-v0.1.md](agent-prompt-app-v0.1.md)) |
 | **Tanggal** | 1 Desember 2026 |
 | **Acuan** | [versioning.md §2.1](../versioning.md#21-aturan-penamaan), [§4.1](../versioning.md#41-engineering-principles), [§15.2](../versioning.md#152-minimal-stack-progressive-adoption) |
 
@@ -31,4 +31,11 @@ HYERA menargetkan pengalaman *One Intelligence, Multiple Interfaces* dengan Andr
 
 ## Konsekuensi & Hal yang Dilarang di `v0.1–v0.2`
 * **Dilarang menambah:** ORM/DB lokal (`Drift`/SQLite), code generation berat, `FCM`, custom Kotlin service/hotword, maupun logic bisnis Finance/Workspace di sisi Dart.
-* **Keputusan terbuka untuk owner:** konfirmasi model HP/versi Android target serta persetujuan struktur monorepo (`apps/hyera_app/`).
+* ~~**Keputusan terbuka untuk owner:** konfirmasi model HP/versi Android target serta persetujuan struktur monorepo (`apps/hyera_app/`).~~ Dijawab owner, lihat bagian di bawah.
+
+## Keputusan Owner (3 Desember 2026)
+1. **Perangkat target uji:** Tecno Camon 40 Pro (owner menulis "Techno Camon 40 Pro (TechonCM7)"), Android 16 (API 36).
+2. **`minSdk`:** 26 (Android 8.0), sesuai usulan di STOP Fase 0. Owner tidak meminta nilai lain, dan HP target jauh di atasnya.
+3. **Lokasi source:** monorepo di `apps/hyera_app/` disetujui.
+4. **Package name / applicationId:** `id.my.hyera.app` disetujui.
+5. **Status ADR ini** diubah menjadi `Accepted` atas persetujuan owner. ADR-APP-002 s.d. 005 tetap `Proposed`.
