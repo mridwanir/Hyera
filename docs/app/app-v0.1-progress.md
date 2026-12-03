@@ -209,9 +209,10 @@ ADR-APP-002 s.d. 005 tetap `Proposed`. Keputusan README §5 no. 2–5 belum dimi
 
 ## Fase 0 — Preflight ✅ (4 Desember 2026)
 
-- `main` lokal memuat `origin/main` (`a1442e1`) plus commit owner yang belum di-push, termasuk `96d368f` (rancangan gateway + brief ini). Working tree bersih.
+- `main` lokal memuat `origin/main` (`a1442e1`) plus commit owner yang belum di-push, termasuk `96d368f` (rancangan gateway + brief ini) dan `a5f5cdd` (keputusan gateway, pairing QR). Branch di-rebase ke `a5f5cdd`. Working tree bersih.
+- Sesuai rancangan gateway §11, agen App memperbarui README App §5 no. 2–6 (terjawab), ADR-APP-002 → `Accepted`, dan mencatat GW4 di ADR-APP-003 (tetap `Proposed` sampai pemetaan diuji di `gateway-v0.2.0`).
 - Baseline: `flutter analyze` → `No issues found!`; `flutter test` → `00:04 +62: All tests passed!`.
-- **Keputusan owner GW1–GW8 (dijawab di chat, 4 Desember 2026):** "akses jaringan via tailscale" (GW1); "gateway FastApi di docker dengan batas memori 256MB" (GW2); "one-tim Pairing via QR" (GW3, lihat F-APP-08); "Riwayat chat: 1 memori dengan telegram" (GW4); "keputusan lainnya juga saya setuju dengan usulan yang ada di dokumen" (GW5–GW8).
+- **Keputusan owner GW1–GW8 (dijawab di chat, 4 Desember 2026):** "akses jaringan via tailscale" (GW1); "gateway FastApi di docker dengan batas memori 256MB" (GW2); "one-tim Pairing via QR" (GW3; rancangan gateway dan brief diperbarui di `a5f5cdd` menjadi QR `hyera-pair:v1:<KODE>` + kode teks cadangan, dengan `mobile_scanner` + izin `CAMERA` disetujui); "Riwayat chat: 1 memori dengan telegram" (GW4); "keputusan lainnya juga saya setuju dengan usulan yang ada di dokumen" (GW5–GW8).
 
 ## Fase 1 — Manifest & jaringan ✅ (4 Desember 2026)
 

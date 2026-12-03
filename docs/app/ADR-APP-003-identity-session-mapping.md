@@ -2,7 +2,7 @@
 
 | Atribut | Keterangan |
 | :--- | :--- |
-| **Status** | **`Proposed`** *(bagian pemetaan ke proyeksi intake menunggu finalisasi struktur `v0.3.0`)* |
+| **Status** | **`Proposed`** *(mode riwayat diputuskan owner 4 Des 2026; implementasi dan uji pemetaan di `gateway-v0.2.0` sebelum `Accepted`)* |
 | **Tanggal** | 1 Desember 2026 |
 | **Acuan** | [versioning.md §3.8](../versioning.md#38-session-key-compatibility--awalan-), [§15.3](../versioning.md#153-unified-api-shared-identity-dan-staging-architecture) |
 
@@ -27,3 +27,6 @@ HYERA saat ini menyimpan riwayat percakapan Telegram di tabel PostgreSQL `hyera_
 
 ## Keputusan Terbuka yang Membutuhkan Masukan Owner
 * **Mode riwayat awal `App v0.2`:** apakah thread default Android langsung berbagi percakapan dengan `=session:personal:<TELEGRAM_CHAT_ID>` sejak awal (melalui sinkronisasi `hyera_messages`), atau dipisahkan ke thread tersendiri pada rilis alpha pertama sampai uji lintas-channel `APP-Q02` lulus?
+
+## Keputusan Owner (4 Desember 2026)
+* **Mode riwayat awal (GW4):** "Riwayat chat: 1 memori dengan telegram". Thread default Android (`personal-default`) memakai `=session:personal:<TELEGRAM_CHAT_ID>` yang sama secara byte-for-byte. Diterapkan di `gateway-v0.2.0` ([gateway-v0.1-design.md §10](gateway-v0.1-design.md#10-garis-besar-gateway-v020-untuk-app-v014-dirinci-terpisah)); belum ada pesan yang mengalir di `app-v0.1.3`.

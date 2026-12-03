@@ -2,7 +2,7 @@
 
 | Atribut | Keterangan |
 | :--- | :--- |
-| **Status** | **`Proposed`** *(membutuhkan keputusan owner tentang jaringan LAN/VPN vs HTTPS publik, implementasi gateway, dan mekanisme auth sebelum `app-v0.1.3`)* |
+| **Status** | **`Accepted`** (4 Desember 2026, keputusan owner GW1–GW3, GW6 di [gateway-v0.1-design.md §11](gateway-v0.1-design.md#11-keputusan-owner)) |
 | **Tanggal** | 1 Desember 2026 |
 | **Acuan** | [versioning.md §15.3](../versioning.md#153-unified-api-shared-identity-dan-staging-architecture), [§15.4](../versioning.md#154-proposed-api-contract-v1-dan-security-gate) |
 
@@ -24,8 +24,18 @@ Client Android tidak boleh mengakses langsung editor n8n (`127.0.0.1:5678`), dat
 4. **Otorisasi sisi server:**
    * Setiap endpoint conversation/job/action memverifikasi kepemilikan di server (`APP-G03`); nilai `user_id`, `chat_id`, maupun `effective_session_key` dari body request client diabaikan/ditolak.
 
-## Keputusan Terbuka yang Membutuhkan Masukan Owner
+## ~~Keputusan Terbuka yang Membutuhkan Masukan Owner~~ (terjawab, lihat bagian berikut)
 1. **Topologi jaringan awal:** akses via **VPN privat (Tailscale/WireGuard) / LAN** lebih dulu, atau langsung lewat **HTTPS tunnel (`cloudflared`)** dengan subdomain terpisah dari editor n8n?
 2. **Pilihan teknologi gateway:** setuju memakai **FastAPI** di container terpisah, atau opsi lain?
 3. **Skema token:** short-lived JWT + rotating refresh token di Postgres, atau opaque bearer token dengan lookup/revoke di `hyera_devices`?
 4. **Batas memori container gateway** pada server Ubuntu 8 GB RAM (mis. cap 256–512 MB).
+
+## Keputusan Owner (4 Desember 2026)
+Dijawab owner di chat dan dirinci di [gateway-v0.1-design.md §11](gateway-v0.1-design.md#11-keputusan-owner):
+1. **Topologi jaringan (GW1):** Tailscale + Tailscale Serve HTTPS `*.ts.net`. Tidak lewat `hyera.my.id`/cloudflared.
+2. **Teknologi gateway (GW2):** FastAPI di container `hyera-gateway` (`services/gateway/`).
+3. **Skema token (GW3):** pairing sekali pakai via **QR** (owner menulis "one-tim Pairing via QR"; QR berisi `hyera-pair:v1:<KODE>` + kode teks cadangan) → token opaque dengan lookup/revoke di `hyera_devices`; idle 30 hari, maks 90 hari, maks 2 perangkat, tanpa refresh token.
+4. **Batas memori (GW2):** 256 MB.
+5. **Role database (GW6):** role khusus `hyera_gateway` dengan hak minimum; password diisi owner.
+
+Bagian G03 "transport gateway → n8n terautentikasi" baru diterapkan dan diuji di `gateway-v0.2.0`.
