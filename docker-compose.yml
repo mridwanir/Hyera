@@ -30,6 +30,33 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
 
+  # HYERA Gateway gateway-v0.1.0 (docs/app/gateway-v0.1-design.md).
+  # Hanya mendengar di loopback host; akses luar hanya lewat Tailscale Serve.
+  hyera-gateway:
+    build: ./services/gateway
+    image: hyera-gateway:0.1.0
+    container_name: hyera-gateway
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8088:8080"
+    environment:
+      - GATEWAY_DB_URL=${GATEWAY_DB_URL}
+      - GATEWAY_TOKEN_PEPPER=${GATEWAY_TOKEN_PEPPER}
+      - TZ=Asia/Jakarta
+    read_only: true
+    tmpfs:
+      - /tmp
+    mem_limit: 256m
+    cpus: 0.5
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - hyera-net
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
 networks:
   hyera-net:
     driver: bridge

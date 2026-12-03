@@ -10,6 +10,9 @@ Seluruh perubahan tercatat mengikuti **HYERA Custom Versioning & Namespace Conve
 - [docs/alana/v0.3.3-design.md](docs/alana/v0.3.3-design.md) (4 Desember 2026): OCR foto/gambar dan PDF scan lewat model vision, teks per halaman dengan sitasi, kandidat kuitansi tervalidasi (tanpa tulis otomatis ke ledger), 6 spike, 12 skenario uji, keputusan D1–D8.
 - [docs/app/gateway-v0.1-design.md](docs/app/gateway-v0.1-design.md) (4 Desember 2026, disetujui owner): gateway App lewat Tailscale, pairing QR sekali pakai, token sesi yang bisa dicabut; brief [agent-prompt-app-v0.1.3.md](docs/app/agent-prompt-app-v0.1.3.md).
 
+### HYERA Gateway — gateway-v0.1.0 (dalam pengerjaan)
+- Fase 1–2 (4 Desember 2026): service FastAPI [services/gateway/](services/gateway/) (`health`, `auth/enroll`, `me`, `auth/logout`; pairing QR `hyera-pair:v1:<KODE>`; token `hyr_` ber-hash; CLI `init-owner`/`pair`/`devices`/`revoke`), service `hyera-gateway` (256 MB, `127.0.0.1:8088`), migrasi `gateway_v0.1_001` + rollback. pytest 106 lulus di laptop. Belum di-deploy; langkah owner: [docs/app/gateway-v0.1-deploy.md](docs/app/gateway-v0.1-deploy.md).
+
 ### HYERA App — app-v0.1.0 s.d. app-v0.1.2 (Flutter Foundation, client + mock)
 - `app-v0.1.0`–`app-v0.1.2` (3 Desember 2026): proyek Flutter `apps/hyera_app/` (`id.my.hyera.app`, `minSdk` 26), shell UI Home/Chat/Settings, repository + Dio + mock sintetis, dan 29 contract test `/api/v1` (62/62 test lulus). Belum terhubung ke backend; APK debug `0.1.2` diuji owner di HP. `ADR-APP-001` `Accepted`. Rincian: [docs/app/app-v0.1-progress.md](docs/app/app-v0.1-progress.md).
 

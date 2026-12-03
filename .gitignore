@@ -17,3 +17,8 @@ docs/.obsidian/
 docs/Oauth/
 docs/auth/
 docs/Openrouter/
+
+# Python (services/gateway)
+__pycache__/
+.pytest_cache/
+.venv/

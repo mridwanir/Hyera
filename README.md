@@ -186,6 +186,8 @@ Hyera/
 | `OPENAI_MODEL` | Nama model default seluruh node LLM | `gpt-6-luna` | Ya |
 | `N8N_ENCRYPTION_KEY` | Kunci enkripsi credential n8n (wajib sama saat restore) | `<random 32+ karakter>` | Ya |
 | `SUPABASE_DB_URL` | Connection string PostgreSQL untuk `backup_db.sh` di server | `postgresql://...` | Ya (server backup) |
+| `GATEWAY_DB_URL` | Connection string role `hyera_gateway` untuk `hyera-gateway` ([deploy](docs/app/gateway-v0.1-deploy.md)) | `postgresql://hyera_gateway:...` | Ya (gateway) |
+| `GATEWAY_TOKEN_PEPPER` | Pepper hash token/kode pairing gateway, min. 32 karakter acak | `<openssl rand -hex 32>` | Ya (gateway) |
 | `MCP_API_KEY` | *Legacy* — sisa eksperimen MCP v0.2.3 yang diarsipkan | – | Tidak |
 
 `TZ` dan `GENERIC_TIMEZONE` diset `Asia/Jakarta` di [docker-compose.yml](docker-compose.yml). Credential Google Workspace, Google Sheets, dan PostgreSQL dikelola sebagai credential di n8n.

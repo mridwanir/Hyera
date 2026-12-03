@@ -1,0 +1,6 @@
+# HYERA Gateway gateway-v0.1.0 — dependensi runtime (versi dipin, design §8).
+fastapi==0.165.1
+uvicorn==0.55.0
+psycopg[binary,pool]==3.3.9
+psycopg-pool==3.3.3
+qrcode==8.2
