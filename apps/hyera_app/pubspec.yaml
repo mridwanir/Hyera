@@ -1,0 +1,21 @@
+name: hyera_app
+description: "HYERA App: client Android (Flutter) untuk HYERA. Hanya antarmuka; data otoritatif di backend."
+publish_to: 'none'
+
+# versionName+versionCode (android_build_number monotonik, ADR-APP-001).
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.11.4
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
