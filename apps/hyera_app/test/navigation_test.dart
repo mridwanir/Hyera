@@ -4,8 +4,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hyera_app/app/app.dart';
 import 'package:hyera_app/app/router.dart';
 
+import 'helpers/test_overrides.dart';
+
 Future<ProviderContainer> _pumpApp(WidgetTester tester) async {
-  final container = ProviderContainer();
+  final container = ProviderContainer(overrides: TestBackend().overrides);
   addTearDown(container.dispose);
   await tester.pumpWidget(
     UncontrolledProviderScope(container: container, child: const HyeraApp()),

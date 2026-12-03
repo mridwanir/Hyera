@@ -1,0 +1,1 @@
+{"api_contract_version":"v1","job_id":"job-demo-001","status":"failed","error":{"code":"upstream_failed","safe_message":"HYERA gagal memproses pesan.","correlation_id":"corr-demo-002","retryable":false}}

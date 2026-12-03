@@ -20,37 +20,47 @@ class _StateLayout extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 420),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              leading,
-              const SizedBox(height: AppSpacing.md),
-              Text(
-                title,
-                style: textTheme.titleMedium,
-                textAlign: TextAlign.center,
-              ),
-              if (message != null) ...[
-                const SizedBox(height: AppSpacing.sm),
-                Text(
-                  message!,
-                  style: textTheme.bodyMedium,
-                  textAlign: TextAlign.center,
-                ),
-              ],
-              if (action != null) ...[
-                const SizedBox(height: AppSpacing.lg),
-                action!,
-              ],
-            ],
+    final content = ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 420),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          leading,
+          const SizedBox(height: AppSpacing.md),
+          Text(
+            title,
+            style: textTheme.titleMedium,
+            textAlign: TextAlign.center,
           ),
-        ),
+          if (message != null) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              message!,
+              style: textTheme.bodyMedium,
+              textAlign: TextAlign.center,
+            ),
+          ],
+          if (action != null) ...[
+            const SizedBox(height: AppSpacing.lg),
+            action!,
+          ],
+        ],
       ),
+    );
+    // Di area tinggi terbatas (layar penuh): tengah + bisa digulir.
+    // Di dalam list (tinggi tak terbatas): ukuran mengikuti isi.
+    return LayoutBuilder(
+      builder: (context, constraints) => constraints.hasBoundedHeight
+          ? Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(AppSpacing.lg),
+                child: content,
+              ),
+            )
+          : Padding(
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              child: Center(child: content),
+            ),
     );
   }
 }

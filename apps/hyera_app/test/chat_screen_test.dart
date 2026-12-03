@@ -1,0 +1,86 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hyera_app/app/app.dart';
+import 'package:hyera_app/core/backend/mock_hyera_repository.dart';
+
+import 'helpers/test_overrides.dart';
+
+Future<TestBackend> _openChat(WidgetTester tester) async {
+  final backend = TestBackend();
+  await tester.pumpWidget(
+    ProviderScope(overrides: backend.overrides, child: const HyeraApp()),
+  );
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Chat').last);
+  await tester.pumpAndSettle();
+  return backend;
+}
+
+void main() {
+  testWidgets('kirim pesan mock sampai balasan tampil', (tester) async {
+    await _openChat(tester);
+    expect(find.text('Belum ada pesan'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'Tampilkan task hari ini');
+    await tester.pump();
+    await tester.tap(find.byTooltip('Kirim'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Tampilkan task hari ini'), findsOneWidget);
+    expect(find.textContaining('balasan demo'), findsOneWidget);
+    expect(find.text('Selesai'), findsOneWidget);
+  });
+
+  testWidgets('tombol Kirim nonaktif untuk teks kosong', (tester) async {
+    await _openChat(tester);
+    final button = tester.widget<IconButton>(
+      find.widgetWithIcon(IconButton, Icons.send),
+    );
+    expect(button.onPressed, isNull);
+  });
+
+  testWidgets('jaringan gagal → pesan error aman + Kirim ulang', (
+    tester,
+  ) async {
+    final backend = await _openChat(tester);
+    backend.scenario = MockScenario.networkError;
+
+    await tester.enterText(find.byType(TextField), 'Halo');
+    await tester.pump();
+    await tester.tap(find.byTooltip('Kirim'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Gagal'), findsOneWidget);
+    expect(find.textContaining('Tidak dapat terhubung'), findsOneWidget);
+
+    backend.scenario = MockScenario.normal;
+    await tester.tap(find.text('Kirim ulang'));
+    await tester.pumpAndSettle();
+    expect(find.text('Selesai'), findsOneWidget);
+    expect(backend.repo.storedMessageCount, 1);
+  });
+
+  testWidgets('Home menampilkan versi kontrak dari mock', (tester) async {
+    final backend = TestBackend();
+    await tester.pumpWidget(
+      ProviderScope(overrides: backend.overrides, child: const HyeraApp()),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Kontrak API: v1'), findsOneWidget);
+  });
+
+  testWidgets('Home: respons rusak → error aman + coba lagi', (tester) async {
+    final backend = TestBackend()..scenario = MockScenario.malformedResponse;
+    await tester.pumpWidget(
+      ProviderScope(overrides: backend.overrides, child: const HyeraApp()),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Status layanan belum bisa dimuat.'), findsOneWidget);
+
+    backend.scenario = MockScenario.normal;
+    await tester.tap(find.text('Coba lagi'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Kontrak API: v1'), findsOneWidget);
+  });
+}

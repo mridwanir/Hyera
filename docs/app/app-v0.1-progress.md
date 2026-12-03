@@ -97,3 +97,52 @@ package: name='id.my.hyera.app' versionCode='2' versionName='0.1.1'
 ```
 
 Navigasi tiga layar sudah diverifikasi lewat widget test. Uji langsung di HP target digabung ke STOP Fase 3.
+
+---
+
+## Fase 3 — `app-v0.1.2` Repository, Dio, mock, contract test ⏳ (3 Desember 2026; menunggu uji HP owner)
+
+| Item | Hasil |
+| :--- | :--- |
+| Dependensi baru | `dio 5.11.1`, `flutter_secure_storage 11.2.0` (versi dari `pubspec.lock`) |
+| Model kontrak | `lib/core/backend/models.dart`: `HealthStatus`, `Me`, `SubmitMessageRequest`, `JobAccepted`, `Job`, `JobStatus`. Parser ketat (`JsonReader`); versi kontrak dideteksi dari `api_contract_version`. |
+| Dio + interceptor | `lib/core/api/dio_client.dart`: `X-Correlation-ID` per request, `Idempotency-Key` stabil per pesan (submit tanpa key ditolak sebelum keluar), timeout 10/10/15 s, `ErrorRedactionInterceptor` → `ApiFailure` teredaksi. Tanpa `badCertificateCallback` dan tanpa logging. |
+| Token | `TokenStore` + `SecureTokenStore` (Flutter Secure Storage) disiapkan, **tidak dipakai dan tidak berisi**. |
+| Repository | Antarmuka `HyeraRepository` dengan dua implementasi: `MockHyeraRepository` (default; in-memory, fixture sintetis, latensi 400 ms, skenario simulasi) dan `HttpHyeraRepository` (hanya diuji dengan adapter palsu). Implementasi dipilih di `hyeraRepositoryProvider` (`--dart-define=HYERA_REPOSITORY=mock\|http`, default `mock`). UI hanya bergantung pada antarmuka. |
+| Chat | Kirim → `queued` → poll (`retry_after_ms`/backoff) → `Selesai`/`Gagal`. "Kirim ulang" hanya muncul bila gagal sebelum job diterima, dengan `Idempotency-Key` yang sama. |
+| Skenario mock (Settings) | Normal, Jaringan gagal, Respons kirim hilang (timeout), Job gagal, Respons rusak |
+| Home/Settings | Home menampilkan status layanan dan versi kontrak dari `health`/`me`; Settings menampilkan versi app, sumber data, versi kontrak, dan pilihan skenario mock |
+| Retry otomatis | Auto-retry bawaan Riverpod 3 dimatikan (`ProviderScope(retry: …)`); request hanya diulang lewat "Coba lagi" atau "Kirim ulang" |
+| Draft kontrak | [api-v1-contract-draft.md](api-v1-contract-draft.md) |
+| Versi | `0.1.2+3` |
+
+**Bukti:**
+
+```text
+$ flutter analyze
+No issues found! (ran in 3.9s)
+
+$ flutter test
+00:04 +62: All tests passed!
+#  contract/api_v1_contract_test   29  valid health/me/submit/job; header Idempotency-Key &
+#                                      X-Correlation-ID; tanpa Authorization/user_id/chat_id;
+#                                      field hilang, tipe salah, versi hilang/tak dikenal,
+#                                      JSON rusak, body array/kosong; 409 body aman; 500 HTML
+#                                      tidak bocor; 401/403/404/413/422/429/503; timeout;
+#                                      offline; TLS; submit tanpa key ditolak
+#  chat_controller_test            11  queued→running→done; ack hilang + kirim ulang key sama
+#                                      = 1 pesan; offline; job gagal; respons rusak; replay
+#                                      key sama = job sama; payload beda = 409; PollPolicy
+#  chat_screen_test                 5  kirim sampai balasan, tombol nonaktif, offline + kirim
+#                                      ulang, versi kontrak di Home, respons rusak + coba lagi
+#  navigation_test 6, state_views_test 8, app_config_test 2, smoke_test 1
+
+$ flutter build apk --debug
+√ Built build\app\outputs\flutter-apk\app-debug.apk   # 156.061.080 byte
+package: name='id.my.hyera.app' versionCode='3' versionName='0.1.2'  sdkVersion:'26'
+sha1 5ae4a8278eb4d6d3e6eb4ae0e41705fb0d34ce2d
+```
+
+Pemindaian source (`hyera.my.id`, email, bearer, API key, password, `badCertificateCallback`, `print(`) di `lib/`, `test/`, dan `android/`: tidak ada temuan selain komentar yang menyatakan `badCertificateCallback` tidak dipakai.
+
+**Uji HP owner:** menunggu (STOP Fase 3).
