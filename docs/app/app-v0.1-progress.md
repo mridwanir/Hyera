@@ -100,7 +100,7 @@ Navigasi tiga layar sudah diverifikasi lewat widget test. Uji langsung di HP tar
 
 ---
 
-## Fase 3 — `app-v0.1.2` Repository, Dio, mock, contract test ⏳ (3 Desember 2026; menunggu uji HP owner)
+## Fase 3 — `app-v0.1.2` Repository, Dio, mock, contract test ✅ (3 Desember 2026)
 
 | Item | Hasil |
 | :--- | :--- |
@@ -145,4 +145,57 @@ sha1 5ae4a8278eb4d6d3e6eb4ae0e41705fb0d34ce2d
 
 Pemindaian source (`hyera.my.id`, email, bearer, API key, password, `badCertificateCallback`, `print(`) di `lib/`, `test/`, dan `android/`: tidak ada temuan selain komentar yang menyatakan `badCertificateCallback` tidak dipakai.
 
-**Uji HP owner:** menunggu (STOP Fase 3).
+**Uji HP owner (3 Desember 2026):** owner memasang APK `0.1.2` (sha1 `5ae4a827…`) di Tecno Camon 40 Pro (Android 16) dan menjalankan daftar uji STOP Fase 3: buka aplikasi, navigasi tiga layar, kirim pesan mock, mode pesawat, skenario jaringan gagal + kirim ulang. Laporan owner: "sudah saya uji di hp saya dan semuanya berjalan lancar".
+
+Catatan uji mode pesawat: mock tidak memakai jaringan sama sekali, jadi mode pesawat membuktikan aplikasi tidak menghubungi jaringan dan pesan tetap selesai. Jalur error jaringan diuji lewat skenario mock "Jaringan gagal" (F-APP-02).
+
+---
+
+## Fase 4 — Penutupan (3 Desember 2026)
+
+### Ringkasan per sub-rilis
+
+| Sub-rilis | Commit | Versi APK | Bukti |
+| :--- | :--- | :--- | :--- |
+| `app-v0.1.0` | `9e18522` + `c5e4981` | `0.1.0` / versionCode 1 | analyze 0 issue, 3/3 test, APK debug terbentuk |
+| `app-v0.1.1` | `6d5967a` | `0.1.1` / versionCode 2 | analyze 0 issue, 17/17 test, APK debug terbentuk |
+| `app-v0.1.2` | `3cbc2f3` + commit penutupan ini | `0.1.2` / versionCode 3 | analyze 0 issue, 62/62 test, APK diuji owner di HP |
+
+Tag belum dibuat dan branch belum di-push; keduanya menunggu OK owner.
+
+### Dependensi (`pubspec.lock`)
+
+| Paket | Versi | Jenis |
+| :--- | :--- | :--- |
+| Flutter SDK / Dart | 3.41.6 / 3.11.4 | SDK |
+| `flutter_riverpod` (+ `riverpod`) | 3.3.2 | runtime |
+| `go_router` | 17.5.0 | runtime |
+| `dio` | 5.11.1 | runtime |
+| `flutter_secure_storage` | 11.2.0 | runtime (belum dipakai) |
+| `flutter_lints` | ^6.0.0 | dev |
+| `flutter_test` | SDK | dev |
+
+Tidak ada dependensi di luar daftar brief. `cupertino_icons` bawaan template dihapus. Tidak ada Kotlin custom: `MainActivity.kt` adalah boilerplate `flutter create` tanpa perubahan.
+
+### Keputusan owner yang tercatat
+
+1. Perangkat target Tecno Camon 40 Pro, Android 16 (3 Des 2026)
+2. `minSdk` 26 sesuai usulan, tanpa keberatan owner (3 Des 2026)
+3. Monorepo `apps/hyera_app/` dan package `id.my.hyera.app` disetujui (3 Des 2026)
+4. ADR-APP-001 → `Accepted` disetujui (3 Des 2026)
+5. Kerja di branch tersendiri, bukan `main` (3 Des 2026)
+6. Uji HP `app-v0.1.2` lancar (3 Des 2026)
+
+ADR-APP-002 s.d. 005 tetap `Proposed`. Keputusan README §5 no. 2–5 belum diminta dan tidak dibutuhkan di rentang ini.
+
+### Temuan
+
+| ID | Temuan | Status |
+| :--- | :--- | :--- |
+| F-APP-01 | versioning.md §15.4 belum menetapkan cara mendeteksi versi kontrak. Client mengusulkan field top-level `api_contract_version` di setiap respons; respons tanpa field ini ditolak. | open, diputuskan di ADR-APP-002/004 sebelum kontrak dibekukan |
+| F-APP-02 | Uji manual brief "mode pesawat → error aman" tidak berlaku untuk mock tanpa jaringan. Diganti skenario mock "Jaringan gagal"; mode pesawat tetap diuji sebagai bukti tanpa jaringan. | resolved (deviasi dicatat) |
+| F-APP-03 | Konflik kecil di brief: perintah `flutter create --org id.my.hyera --project-name hyera_app` menghasilkan `id.my.hyera.hyera_app`, padahal package yang disetujui `id.my.hyera.app`. `applicationId` diset ke `id.my.hyera.app`; `namespace` Gradle dan package `MainActivity.kt` dibiarkan `id.my.hyera.hyera_app` agar boilerplate Kotlin tidak diubah. Tidak berpengaruh pada identitas aplikasi di HP. | deferred (opsional dirapikan kelak) |
+| F-APP-04 | Build type `release` masih ditandatangani debug key (bawaan template). Perlu signing config dan keystore di luar repo sebelum signed internal build (`app-v0.1.5`). | open |
+| F-APP-05 | `AndroidManifest.xml` utama belum memuat izin `INTERNET`; izin itu hanya ada di manifest debug/profile bawaan Flutter. Wajib ditambah, beserta kebijakan cleartext (HTTPS saja), saat `HttpHyeraRepository` dipakai di `app-v0.1.3`. | open |
+| F-APP-06 | Riverpod 3 secara default mengulang provider yang gagal secara otomatis. Fitur ini dimatikan global agar request ke backend hanya diulang atas aksi pengguna. | resolved |
+| F-APP-07 | Branch worktree tidak punya upstream, jadi `git pull --rebase` diganti `git fetch` + rebase ke `origin/main` sebelum tiap commit. `origin/main` tetap di `93e9f44` selama sesi, tanpa konflik dengan pekerjaan Core `v0.3.1`. | resolved |

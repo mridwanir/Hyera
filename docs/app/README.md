@@ -6,7 +6,7 @@
 
 | Atribut | Keterangan |
 | :--- | :--- |
-| Status | **READY TO START** (3 Des 2026) — Core `v0.3.0` sudah di-tag, sehingga syarat mulai terpenuhi. Belum ada kode Flutter, gateway, atau APK; `ADR` masih `Proposed`. Brief eksekusi `app-v0.1.0`–`app-v0.1.2`: [agent-prompt-app-v0.1.md](agent-prompt-app-v0.1.md) |
+| Status | **`app-v0.1.0`–`app-v0.1.2` selesai dikerjakan (3 Des 2026), menunggu OK push/tag owner.** Proyek Flutter ada di [`apps/hyera_app/`](../../apps/hyera_app/), client + mock saja (belum ada gateway atau backend sungguhan). APK debug `0.1.2` (versionCode 3) sudah diuji owner di HP target dan berjalan lancar. `ADR-APP-001` `Accepted`; ADR-APP-002 s.d. 005 masih `Proposed`. Progres dan bukti: [app-v0.1-progress.md](app-v0.1-progress.md). Draft kontrak: [api-v1-contract-draft.md](api-v1-contract-draft.md). Brief: [agent-prompt-app-v0.1.md](agent-prompt-app-v0.1.md). |
 | Urutan eksekusi (*single developer*) | Penyusunan dokumen awal dicicil paralel saat ini. **Implementasi teknis (`app-v0.1.0` dst.) baru dimulai setelah Core `v0.3.0 Alana` di-tag**, agar lapisan policy, konfirmasi R1, dan bentuk intake dokumen stabil sebelum kontrak API dikunci. |
 | Tag independen | `app-v0.1.0` s.d. `app-v0.1.5` (tanpa codename; build number Android monotonik terpisah) |
 | Prasyarat sebelum `App v0.2` (chat real) | Seluruh gate **`APP-G01`–`APP-G08`** PASS dan `ADR-APP-001`–`005` berstatus `Accepted`. |
@@ -23,13 +23,13 @@
 
 ---
 
-## 2. Daftar ADR Awal (`Status: Proposed`)
+## 2. Daftar ADR Awal
 
-Seluruh ADR di bawah berstatus **`Proposed`** agar pemilik proyek memiliki waktu meninjau keputusan arsitektur secara bertahap tanpa menunda fokus teknis `v0.3.0`. Pengesahan ADR yang menyentuh kontrak intake, idempotency, dan konfirmasi (**khususnya `ADR-APP-004`**) sengaja **ditunda hingga `v0.3.0 Alana` selesai**.
+ADR di bawah awalnya berstatus **`Proposed`** agar pemilik proyek memiliki waktu meninjau keputusan arsitektur secara bertahap tanpa menunda fokus teknis `v0.3.0`. `ADR-APP-001` disahkan owner pada 3 Desember 2026. Pengesahan ADR yang menyentuh kontrak intake, idempotency, dan konfirmasi (**khususnya `ADR-APP-004`**) sengaja **ditunda hingga `v0.3.0 Alana` selesai**.
 
 | ADR | Topik | Status | Ketergantungan |
 | :--- | :--- | :---: | :--- |
-| [ADR-APP-001](ADR-APP-001-flutter-foundation.md) | Flutter-first, stack minimal 5 komponen, strategi tag `app-v`, kriteria native bridge | `Proposed` | Keputusan model HP/Android target |
+| [ADR-APP-001](ADR-APP-001-flutter-foundation.md) | Flutter-first, stack minimal 5 komponen, strategi tag `app-v`, kriteria native bridge | **`Accepted`** (3 Des 2026) | Terjawab: Tecno Camon 40 Pro / Android 16, `minSdk` 26, monorepo, `id.my.hyera.app` |
 | [ADR-APP-002](ADR-APP-002-api-gateway-security.md) | Batas API `/api/v1`, kandidat gateway, HTTPS/LAN/VPN, enrollment & auth, threat model | `Proposed` | Keputusan jaringan (LAN/VPN vs HTTPS), implementasi gateway & auth |
 | [ADR-APP-003](ADR-APP-003-identity-session-mapping.md) | Unified `hyera_user_id`, mapping channel/device, canonical thread & session key `=` | `Proposed` | Keputusan shared vs isolated history awal; kontrak intake `v0.3.0` |
 | [ADR-APP-004](ADR-APP-004-async-jobs-idempotency-confirmation.md) | Kontrak async message/job, idempotency, action log, dan alur konfirmasi R1/R2 | `Proposed` *(Ditunda)* | **Menunggu `v0.3.0` di-tag** (generalisasi guard tulis & bentuk intake dokumen) |
@@ -62,7 +62,9 @@ Rincian target `app-v0.1.0` s.d. `app-v0.1.5` mengikuti [versioning.md §15.5](.
 
 ---
 
-## 4. Template Compatibility Matrix (Diisi Setiap Rilis App)
+## 4. Compatibility Matrix (Diisi Setiap Rilis App)
+
+Template:
 
 ```yaml
 app_version: "app-v0.1.0-alpha.1"
@@ -76,15 +78,29 @@ capabilities:
 test_evidence: "<link-laporan-uji>"
 ```
 
+`app-v0.1.2` (3 Desember 2026, menunggu tag):
+
+```yaml
+app_version: "app-v0.1.2"
+android_build_number: 3
+core_version: "v0.3.0" # belum terhubung; client + mock saja
+api_contract_version: "/api/v1" # draft client: docs/app/api-v1-contract-draft.md (belum ada di server)
+capabilities:
+  text_chat: false # chat di App hanya demo mock sintetis
+  attachments: false
+  push_notifications: false
+test_evidence: "docs/app/app-v0.1-progress.md (flutter analyze 0 issue, flutter test 62/62, uji HP owner 3 Des 2026)"
+```
+
 ---
 
 ## 5. Daftar Keputusan Terbuka Owner (Untuk Dicicil Sambil `v0.3.0` Berjalan)
 
 Daftar ini tidak menghalangi pekerjaan `v0.3.0` dan cukup diputuskan sebelum `app-v0.1.3` / `app-v0.1.4`:
 
-1. **Perangkat Android Target:** model HP, versi Android/API level, serta kondisi OEM aktual untuk uji APK & batasan baterai/izin.
+1. ~~**Perangkat Android Target:** model HP, versi Android/API level, serta kondisi OEM aktual untuk uji APK & batasan baterai/izin.~~ **Terjawab (3 Des 2026):** Tecno Camon 40 Pro, Android 16 (API 36); `minSdk` 26. Lihat ADR-APP-001.
 2. **Akses Jaringan Gateway:** akses privat via **LAN / VPN (mis. Tailscale/WireGuard)** lebih dulu, atau tunnel/reverse proxy HTTPS publik (`hyera.my.id/api/...`) yang terlindungi auth ketat?
 3. **Implementasi Minimal Gateway (`services/gateway/`):** apakah menggunakan service ringan **FastAPI (Python)** terpisah di Docker Ubuntu (dengan memory limit ketat di server 8 GB RAM) atau kandidat lain?
 4. **Mekanisme Enrollment & Token:** one-time pairing token/QR dari CLI/n8n server → JWT short-lived + refresh token terotasi, atau opaque session token di PostgreSQL?
 5. **Strategi Riwayat Awal `App v0.2`:** apakah thread personal Android langsung terhubung ke `=session:personal:<chatId>` Telegram melalui projection table `hyera_messages`, atau dipisah eksplisit pada alpha awal?
-6. **Lokasi Source & Distribusi APK:** monorepo (`apps/hyera_app/` dan `services/gateway/` di repo ini) serta distribusi via sideload APK internal terverifikasi.
+6. **Lokasi Source & Distribusi APK:** monorepo (`apps/hyera_app/` dan `services/gateway/` di repo ini) serta distribusi via sideload APK internal terverifikasi. *Sebagian terjawab (3 Des 2026):* monorepo `apps/hyera_app/` disetujui owner. Lokasi `services/gateway/` dan distribusi APK belum diputuskan.
