@@ -1,3 +1,4 @@
+import '../api/api_failure.dart';
 import '../api/json_reader.dart';
 
 /// Model kontrak `/api/v1` (draft: docs/app/api-v1-contract-draft.md).
@@ -36,10 +37,34 @@ class Capabilities {
   final bool pushNotifications;
 }
 
+/// Perangkat yang sedang login (dari `me`).
+class DeviceInfo {
+  const DeviceInfo({
+    required this.deviceId,
+    required this.deviceName,
+    required this.enrolledAt,
+    required this.expiresAt,
+  });
+
+  factory DeviceInfo._fromReader(JsonReader r) => DeviceInfo(
+    deviceId: r.string('device_id'),
+    deviceName: r.string('device_name'),
+    enrolledAt: r.dateTime('enrolled_at'),
+    expiresAt: r.dateTime('expires_at'),
+  );
+
+  final String deviceId;
+  final String deviceName;
+  final DateTime enrolledAt;
+  final DateTime expiresAt;
+}
+
+/// Respons `GET /api/v1/me` (gateway-v0.1-design.md §6).
 class Me {
   const Me({
     required this.apiContractVersion,
     required this.displayName,
+    required this.device,
     required this.capabilities,
   });
 
@@ -48,13 +73,84 @@ class Me {
     return Me(
       apiContractVersion: r.contractVersion(),
       displayName: r.object('user').string('display_name'),
+      device: DeviceInfo._fromReader(r.object('device')),
       capabilities: Capabilities._fromReader(r.object('capabilities')),
     );
   }
 
   final String apiContractVersion;
   final String displayName;
+  final DeviceInfo device;
   final Capabilities capabilities;
+}
+
+/// Body `POST /api/v1/auth/enroll`. Tidak memuat identitas pengguna.
+class EnrollRequest {
+  const EnrollRequest({
+    required this.pairingCode,
+    required this.deviceName,
+    required this.appVersion,
+  });
+
+  /// 8 karakter Crockford yang sudah dinormalisasi (tanpa strip).
+  final String pairingCode;
+  final String deviceName;
+  final String appVersion;
+
+  Map<String, Object?> toJson() => {
+    'pairing_code': pairingCode,
+    'device_name': deviceName,
+    'platform': 'android',
+    'app_version': appVersion,
+  };
+}
+
+/// Respons `POST /api/v1/auth/enroll`. [accessToken] hanya boleh disimpan
+/// ke `TokenStore`; tidak pernah dicetak.
+class EnrollResult {
+  const EnrollResult({
+    required this.apiContractVersion,
+    required this.accessToken,
+    required this.deviceId,
+    required this.expiresAt,
+  });
+
+  factory EnrollResult.fromJson(Map<String, Object?> json) {
+    final r = JsonReader(json);
+    final version = r.contractVersion();
+    if (r.string('token_type') != 'Bearer') {
+      throw ApiFailure.invalidResponse();
+    }
+    return EnrollResult(
+      apiContractVersion: version,
+      accessToken: r.string('access_token'),
+      deviceId: r.string('device_id'),
+      expiresAt: r.dateTime('expires_at'),
+    );
+  }
+
+  final String apiContractVersion;
+  final String accessToken;
+  final String deviceId;
+  final DateTime expiresAt;
+
+  /// Sengaja tidak memuat token.
+  @override
+  String toString() => 'EnrollResult(device_id: $deviceId)';
+}
+
+/// Respons `POST /api/v1/auth/logout`.
+class LogoutResult {
+  const LogoutResult({required this.apiContractVersion});
+
+  factory LogoutResult.fromJson(Map<String, Object?> json) {
+    final r = JsonReader(json);
+    final version = r.contractVersion();
+    if (r.string('status') != 'logged_out') throw ApiFailure.invalidResponse();
+    return LogoutResult(apiContractVersion: version);
+  }
+
+  final String apiContractVersion;
 }
 
 /// Body `POST /api/v1/messages`. Identitas, channel, dan session key

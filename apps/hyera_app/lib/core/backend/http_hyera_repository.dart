@@ -7,8 +7,8 @@ import '../api/dio_client.dart';
 import 'hyera_repository.dart';
 import 'models.dart';
 
-/// Implementasi HTTP `/api/v1`. Di app-v0.1.2 **belum dipakai** aplikasi
-/// (belum ada gateway); hanya diuji dengan adapter palsu di contract test.
+/// Implementasi HTTP `/api/v1` untuk gateway HYERA (gateway-v0.1-design.md).
+/// Token dipasang oleh `AuthInterceptor`, bukan oleh repository ini.
 class HttpHyeraRepository implements HyeraRepository {
   HttpHyeraRepository(this._dio);
 
@@ -19,7 +19,23 @@ class HttpHyeraRepository implements HyeraRepository {
       _get('/api/v1/health', HealthStatus.fromJson);
 
   @override
+  Future<EnrollResult> enroll(EnrollRequest request) => _send(
+    () => _dio.post<String>(
+      '/api/v1/auth/enroll',
+      data: request.toJson(),
+      options: Options(contentType: Headers.jsonContentType),
+    ),
+    EnrollResult.fromJson,
+  );
+
+  @override
   Future<Me> me() => _get('/api/v1/me', Me.fromJson);
+
+  @override
+  Future<LogoutResult> logout() => _send(
+    () => _dio.post<String>('/api/v1/auth/logout'),
+    LogoutResult.fromJson,
+  );
 
   @override
   Future<JobAccepted> submitMessage(SubmitMessageRequest request) => _send(

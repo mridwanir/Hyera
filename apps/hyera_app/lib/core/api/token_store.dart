@@ -1,7 +1,7 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
-/// Antarmuka penyimpanan token. Di app-v0.1.2 **belum dipakai**: belum ada
-/// enrollment/auth (app-v0.1.3, ADR-APP-002). Tidak ada token yang ditulis.
+/// Penyimpanan token sesi perangkat (ADR-APP-002, gateway §5). Token tidak
+/// pernah dicetak, di-log, atau ditampilkan.
 abstract interface class TokenStore {
   Future<String?> readAccessToken();
   Future<void> writeAccessToken(String token);
@@ -26,4 +26,19 @@ class SecureTokenStore implements TokenStore {
 
   @override
   Future<void> clear() => _storage.delete(key: _accessTokenKey);
+}
+
+/// Penyimpanan in-memory untuk mode mock: token demo tidak pernah ditulis
+/// ke Keystore, dan hilang saat aplikasi ditutup.
+class InMemoryTokenStore implements TokenStore {
+  String? _token;
+
+  @override
+  Future<String?> readAccessToken() async => _token;
+
+  @override
+  Future<void> writeAccessToken(String token) async => _token = token;
+
+  @override
+  Future<void> clear() async => _token = null;
 }

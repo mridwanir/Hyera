@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hyera_app/core/api/api_failure.dart';
 import 'package:hyera_app/core/api/dio_client.dart';
+import 'package:hyera_app/core/api/token_store.dart';
 import 'package:hyera_app/core/backend/http_hyera_repository.dart';
 import 'package:hyera_app/core/backend/models.dart';
 import 'package:hyera_app/core/config/app_config.dart';
@@ -14,8 +15,10 @@ const _jobPath = 'GET /api/v1/jobs/job-demo-001';
   Map<String, Object Function(RequestOptions)> routes,
 ) {
   final server = FakeServerAdapter(routes);
+  final tokens = InMemoryTokenStore()..writeAccessToken('hyr_tokenUjiSintetis');
   final dio = buildHyeraDio(
-    const AppConfig(apiBaseUrl: 'http://localhost'),
+    const AppConfig(apiBaseUrl: 'https://gw.example.test'),
+    tokenStore: tokens,
     adapter: server,
   );
   return (repo: HttpHyeraRepository(dio), server: server);
@@ -42,6 +45,8 @@ void main() {
       expect(me.displayName, 'Owner Demo');
       expect(me.capabilities.textChat, isFalse);
       expect(me.capabilities.attachments, isFalse);
+      expect(me.device.deviceName, 'HP Demo');
+      expect(me.device.expiresAt, DateTime.utc(2027, 3, 4, 3));
     });
 
     test('submit pesan: 202 → job queued, header dan body benar', () async {
@@ -61,7 +66,7 @@ void main() {
       final req = s.server.requests.single;
       expect(req.headers['Idempotency-Key'], 'msg-demo-001');
       expect(req.headers['X-Correlation-ID'], startsWith('corr-'));
-      expect(req.headers.containsKey('Authorization'), isFalse);
+      expect(req.headers['Authorization'], 'Bearer hyr_tokenUjiSintetis');
       expect(req.data, {
         'client_message_id': 'msg-demo-001',
         'conversation_id': 'personal-default',
@@ -247,7 +252,8 @@ void main() {
         'POST /api/v1/messages': _ok('message_accepted.json', 202),
       });
       final dio = buildHyeraDio(
-        const AppConfig(apiBaseUrl: 'http://localhost'),
+        const AppConfig(apiBaseUrl: 'https://gw.example.test'),
+        tokenStore: InMemoryTokenStore(),
         adapter: s.server,
       );
       await expectLater(

@@ -7,10 +7,11 @@ import 'package:dio/dio.dart';
 String fixture(String name) => File('test/fixtures/$name').readAsStringSync();
 
 class FakeReply {
-  const FakeReply(this.status, this.body);
+  const FakeReply(this.status, this.body, {this.headers = const {}});
 
   final int status;
   final String body;
+  final Map<String, String> headers;
 }
 
 /// Adapter Dio palsu: tidak ada request jaringan sungguhan. Setiap request
@@ -40,6 +41,7 @@ class FakeServerAdapter implements HttpClientAdapter {
       r.status,
       headers: {
         Headers.contentTypeHeader: ['application/json'],
+        for (final h in r.headers.entries) h.key: [h.value],
       },
     );
   }

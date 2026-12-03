@@ -12,8 +12,9 @@ void main() {
   late TestBackend backend;
   late ProviderContainer container;
 
-  setUp(() {
+  setUp(() async {
     backend = TestBackend();
+    await backend.signIn();
     container = ProviderContainer(overrides: backend.overrides);
   });
   tearDown(() => container.dispose());

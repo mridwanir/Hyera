@@ -7,7 +7,9 @@ import 'package:hyera_app/app/router.dart';
 import 'helpers/test_overrides.dart';
 
 Future<ProviderContainer> _pumpApp(WidgetTester tester) async {
-  final container = ProviderContainer(overrides: TestBackend().overrides);
+  final backend = TestBackend();
+  await tester.runAsync(backend.signIn);
+  final container = ProviderContainer(overrides: backend.overrides);
   addTearDown(container.dispose);
   await tester.pumpWidget(
     UncontrolledProviderScope(container: container, child: const HyeraApp()),

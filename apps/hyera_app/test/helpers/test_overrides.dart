@@ -1,21 +1,45 @@
 import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:hyera_app/core/api/token_store.dart';
 import 'package:hyera_app/core/backend/mock_hyera_repository.dart';
+import 'package:hyera_app/core/backend/models.dart';
 import 'package:hyera_app/core/backend/repository_providers.dart';
+import 'package:hyera_app/core/session/pairing_code.dart';
 import 'package:hyera_app/features/chat/presentation/chat_controller.dart';
 
-/// Mock tanpa latensi dengan skenario yang bisa diubah dari test.
+/// Mock gateway tanpa latensi dengan skenario yang bisa diubah dari test.
 class TestBackend {
+  TestBackend({DateTime Function()? now}) : _now = now;
+
+  final DateTime Function()? _now;
   MockScenario scenario = MockScenario.normal;
+  final tokens = InMemoryTokenStore();
   late final MockHyeraRepository repo = MockHyeraRepository(
+    tokenStore: tokens,
     latency: Duration.zero,
     scenario: () => scenario,
+    now: _now,
   );
   int _next = 0;
 
   String nextId() => 'msg-demo-${(++_next).toString().padLeft(3, '0')}';
 
+  /// Meniru pairing yang sudah dilakukan: token tersimpan di [tokens].
+  Future<EnrollResult> signIn({String deviceName = 'HP Uji'}) async {
+    final code = repo.issuePairingCode();
+    final result = await repo.enroll(
+      EnrollRequest(
+        pairingCode: PairingCode.normalize(code)!,
+        deviceName: deviceName,
+        appVersion: 'test',
+      ),
+    );
+    await tokens.writeAccessToken(result.accessToken);
+    return result;
+  }
+
   List<Override> get overrides => [
-    hyeraRepositoryProvider.overrideWithValue(repo),
+    baseRepositoryProvider.overrideWithValue(repo),
+    tokenStoreProvider.overrideWithValue(tokens),
     pollPolicyProvider.overrideWithValue(
       const PollPolicy(initialDelay: Duration.zero, maxDelay: Duration.zero),
     ),

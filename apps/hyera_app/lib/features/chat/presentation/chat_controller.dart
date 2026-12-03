@@ -6,6 +6,7 @@ import '../../../core/api/api_failure.dart';
 import '../../../core/api/ids.dart';
 import '../../../core/backend/models.dart';
 import '../../../core/backend/repository_providers.dart';
+import '../../../core/session/session_controller.dart';
 import '../domain/chat_entry.dart';
 
 /// Kebijakan polling job (bisa di-override di test).
@@ -41,7 +42,14 @@ final clientMessageIdFactoryProvider = Provider<String Function()>(
 /// State percakapan in-memory (tanpa cache lokal, ADR-APP-005).
 class ChatController extends Notifier<List<ChatEntry>> {
   @override
-  List<ChatEntry> build() => const [];
+  List<ChatEntry> build() {
+    // Percakapan in-memory dikosongkan saat sesi berakhir
+    // (logout / sesi dicabut).
+    ref.listen(sessionProvider.select((s) => s.status), (_, next) {
+      if (next == SessionStatus.signedOut) state = const [];
+    });
+    return const [];
+  }
 
   /// Kirim pesan baru dengan `client_message_id` baru.
   Future<void> send(String text) async {

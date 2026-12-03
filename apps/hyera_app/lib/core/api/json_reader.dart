@@ -29,6 +29,13 @@ extension type JsonReader(Map<String, Object?> json) {
     throw ApiFailure.invalidResponse();
   }
 
+  /// Waktu ISO 8601 (mis. `2026-12-04T10:00:00Z`).
+  DateTime dateTime(String key) {
+    final parsed = DateTime.tryParse(string(key));
+    if (parsed == null) throw ApiFailure.invalidResponse();
+    return parsed;
+  }
+
   bool boolean(String key) {
     final v = json[key];
     if (v is bool) return v;

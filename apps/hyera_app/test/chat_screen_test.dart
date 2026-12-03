@@ -8,6 +8,7 @@ import 'helpers/test_overrides.dart';
 
 Future<TestBackend> _openChat(WidgetTester tester) async {
   final backend = TestBackend();
+  await tester.runAsync(backend.signIn);
   await tester.pumpWidget(
     ProviderScope(overrides: backend.overrides, child: const HyeraApp()),
   );
@@ -63,6 +64,7 @@ void main() {
 
   testWidgets('Home menampilkan versi kontrak dari mock', (tester) async {
     final backend = TestBackend();
+    await tester.runAsync(backend.signIn);
     await tester.pumpWidget(
       ProviderScope(overrides: backend.overrides, child: const HyeraApp()),
     );
@@ -71,7 +73,9 @@ void main() {
   });
 
   testWidgets('Home: respons rusak → error aman + coba lagi', (tester) async {
-    final backend = TestBackend()..scenario = MockScenario.malformedResponse;
+    final backend = TestBackend();
+    await tester.runAsync(backend.signIn);
+    backend.scenario = MockScenario.malformedResponse;
     await tester.pumpWidget(
       ProviderScope(overrides: backend.overrides, child: const HyeraApp()),
     );

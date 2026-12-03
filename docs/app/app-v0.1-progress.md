@@ -223,3 +223,19 @@ ADR-APP-002 s.d. 005 tetap `Proposed`. Keputusan README §5 no. 2–5 belum dimi
 | `AppConfig` | Mode ditentukan oleh `HYERA_API_BASE_URL`: kosong → mock (tanpa jaringan); terisi → server. Server wajib `https://` + host, tanpa kredensial, path, query, atau fragment. Selain itu aplikasi menampilkan layar "Konfigurasi build tidak valid" dan tidak membuat client jaringan. `--dart-define=HYERA_REPOSITORY` dihapus. |
 
 **Bukti:** `flutter analyze` → `No issues found!`; `flutter test` → `00:04 +72: All tests passed!` (baru: 8 uji `AppConfig`, 2 uji file konfigurasi Android, 1 widget test layar config tidak valid).
+
+## Fase 2 — Auth di repository dan Dio ✅ (4 Desember 2026)
+
+| Item | Hasil |
+| :--- | :--- |
+| Model | `EnrollRequest`/`EnrollResult` (wajib `token_type: "Bearer"`, `expires_at` ISO 8601; `toString` tanpa token), `Me` bentuk baru dengan `device` (`device_id`, `device_name`, `enrolled_at`, `expires_at`), `LogoutResult` (`status: "logged_out"`) |
+| Error | `pairing_invalid`, `device_limit`, `unauthorized`, `rate_limited` + `Retry-After` (detik → `ApiFailure.retryAfter`). `code` dari server dipakai bila termasuk daftar kode §6; selain itu dipetakan dari status HTTP. |
+| `AuthInterceptor` | Memasang `Authorization: Bearer` hanya untuk path ber-auth (semua `/api/v1/*` kecuali `health` dan `auth/enroll`) dan hanya bila origin request sama dengan base URL. Header `Authorization` dari pemanggil di endpoint publik dibuang. Endpoint ber-auth tanpa token ditolak sebelum request keluar. `ErrorRedactionInterceptor` membuang header `Authorization` dan body dari error. |
+| `401` | `SessionAwareRepository` → `SessionController.onUnauthorized()`: token lokal dihapus, sesi `signedOut` dengan pesan "pairing ulang". Tanpa retry otomatis. |
+| `TokenStore` | Mode server: `SecureTokenStore` (Flutter Secure Storage). Mode mock: `InMemoryTokenStore`, sehingga token demo tidak pernah ditulis ke Keystore. |
+| Mock gateway | Meniru §5–§6: kode sekali pakai 10 menit, 5 percobaan salah → hangus, maks 2 perangkat (`409`), logout/revoke → `401`, token 90 hari, enroll > 10 per 15 menit → `429` + `Retry-After`. Ada juga skenario Settings "Rate limit (429)", plus `issuePairingCode()`/`revokeDevice()` yang meniru CLI. Pesan/job mock kini juga ber-auth. |
+| Chat | Riwayat in-memory dikosongkan saat sesi berakhir |
+
+**Bukti:** `flutter analyze` → `No issues found!`; `flutter test` → `00:04 +129: All tests passed!`. Uji baru:
+- `contract/auth_contract_test` (24): enroll valid/401/409/429±Retry-After/field hilang/tipe salah/versi tak dikenal; `me` valid/`device` hilang/tanggal rusak/401/tanpa token; logout valid/status salah/401; Bearer tidak ke `health`, tidak ke host lain, header palsu dibuang, error tanpa header Authorization
+- `mock_gateway_test` (11), `session_test` (7), `pairing_code_test` (19)

@@ -10,6 +10,8 @@ abstract final class ApiErrorCode {
   static const tlsError = 'tls_error';
   static const cancelled = 'cancelled';
   static const unauthorized = 'unauthorized';
+  static const pairingInvalid = 'pairing_invalid';
+  static const deviceLimit = 'device_limit';
   static const forbidden = 'forbidden';
   static const notFound = 'not_found';
   static const conflict = 'conflict';
@@ -33,6 +35,7 @@ class ApiFailure implements Exception {
     this.correlationId,
     this.retryable = false,
     this.httpStatus,
+    this.retryAfter,
   });
 
   factory ApiFailure.invalidResponse({String? correlationId}) => ApiFailure(
@@ -87,6 +90,7 @@ class ApiFailure implements Exception {
           response?.statusCode ?? 0,
           response?.data,
           requestCorrelationId: corr,
+          retryAfterHeader: response?.headers.value('retry-after'),
         );
       case DioExceptionType.unknown:
         return ApiFailure.fromCode(
@@ -98,14 +102,19 @@ class ApiFailure implements Exception {
 
   /// Memetakan respons non-2xx. Body error yang valid
   /// (`{code, safe_message, correlation_id, retryable}`) dipakai; body lain
-  /// (HTML, stacktrace, JSON rusak) diabaikan seluruhnya.
+  /// (HTML, stacktrace, JSON rusak) diabaikan seluruhnya. `code` dari server
+  /// dipakai hanya bila termasuk kode yang dikenal client.
   factory ApiFailure.fromHttpError(
     int status,
     Object? body, {
     String? requestCorrelationId,
+    String? retryAfterHeader,
   }) {
-    final code = _codeForStatus(status);
     final parsed = _parseErrorBody(body);
+    final serverCode = parsed?['code'];
+    final code = serverCode is String && _serverCodes.contains(serverCode)
+        ? serverCode
+        : _codeForStatus(status);
     final serverMessage = parsed?['safe_message'];
     final serverCorr = parsed?['correlation_id'];
     final serverRetryable = parsed?['retryable'];
@@ -121,6 +130,7 @@ class ApiFailure implements Exception {
           ? serverRetryable
           : _retryableByDefault.contains(code),
       httpStatus: status,
+      retryAfter: _parseRetryAfter(retryAfterHeader),
     );
   }
 
@@ -131,6 +141,27 @@ class ApiFailure implements Exception {
   final String? correlationId;
   final bool retryable;
   final int? httpStatus;
+
+  /// Dari header `Retry-After` (detik) pada `429`, bila ada.
+  final Duration? retryAfter;
+
+  static Duration? _parseRetryAfter(String? header) {
+    final seconds = int.tryParse(header?.trim() ?? '');
+    if (seconds == null || seconds < 0 || seconds > 86400) return null;
+    return Duration(seconds: seconds);
+  }
+
+  /// Kode server yang dikenal client (gateway-v0.1-design.md §6).
+  static const _serverCodes = {
+    ApiErrorCode.unauthorized,
+    ApiErrorCode.pairingInvalid,
+    ApiErrorCode.deviceLimit,
+    ApiErrorCode.invalidRequest,
+    ApiErrorCode.payloadTooLarge,
+    ApiErrorCode.rateLimited,
+    ApiErrorCode.notFound,
+    ApiErrorCode.serverError,
+  };
 
   static String _codeForStatus(int status) => switch (status) {
     401 => ApiErrorCode.unauthorized,
@@ -170,7 +201,13 @@ class ApiFailure implements Exception {
     ApiErrorCode.timeout: 'Server terlalu lama merespons. Coba lagi.',
     ApiErrorCode.tlsError: 'Koneksi aman tidak dapat diverifikasi.',
     ApiErrorCode.cancelled: 'Permintaan dibatalkan.',
-    ApiErrorCode.unauthorized: 'Sesi tidak valid. Silakan masuk kembali.',
+    ApiErrorCode.unauthorized:
+        'Sesi berakhir atau perangkat dicabut. Silakan pairing ulang.',
+    ApiErrorCode.pairingInvalid:
+        'Kode pairing tidak valid, kedaluwarsa, atau sudah dipakai.',
+    ApiErrorCode.deviceLimit:
+        'Sudah ada 2 perangkat terdaftar. Cabut salah satu lewat CLI server, '
+        'lalu coba lagi.',
     ApiErrorCode.forbidden: 'Akses ke data ini tidak diizinkan.',
     ApiErrorCode.notFound: 'Data tidak ditemukan.',
     ApiErrorCode.conflict:
