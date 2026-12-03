@@ -1,6 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- app-v0.1.3: akses gateway HYERA (HTTPS saja, lihat network_security_config). -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="HYERA"
+        android:networkSecurityConfig="@xml/network_security_config"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

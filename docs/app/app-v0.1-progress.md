@@ -199,3 +199,26 @@ ADR-APP-002 s.d. 005 tetap `Proposed`. Keputusan README §5 no. 2–5 belum dimi
 | F-APP-05 | `AndroidManifest.xml` utama belum memuat izin `INTERNET`; izin itu hanya ada di manifest debug/profile bawaan Flutter. Wajib ditambah, beserta kebijakan cleartext (HTTPS saja), saat `HttpHyeraRepository` dipakai di `app-v0.1.3`. | open |
 | F-APP-06 | Riverpod 3 secara default mengulang provider yang gagal secara otomatis. Fitur ini dimatikan global agar request ke backend hanya diulang atas aksi pengguna. | resolved |
 | F-APP-07 | Branch worktree tidak punya upstream, jadi `git pull --rebase` diganti `git fetch` + rebase ke `origin/main` sebelum tiap commit. `origin/main` tetap di `93e9f44` selama sesi, tanpa konflik dengan pekerjaan Core `v0.3.1`. | resolved |
+
+---
+
+# `app-v0.1.3` — Auth & Enrollment
+
+> Brief: [agent-prompt-app-v0.1.3.md](agent-prompt-app-v0.1.3.md). Kontrak server: [gateway-v0.1-design.md](gateway-v0.1-design.md) §5–§6.
+> Branch kerja: `claude/hyera-app-v0-1-3` (worktree), dibuat dari `main` lokal `96d368f`.
+
+## Fase 0 — Preflight ✅ (4 Desember 2026)
+
+- `main` lokal memuat `origin/main` (`a1442e1`) plus commit owner yang belum di-push, termasuk `96d368f` (rancangan gateway + brief ini). Working tree bersih.
+- Baseline: `flutter analyze` → `No issues found!`; `flutter test` → `00:04 +62: All tests passed!`.
+- **Keputusan owner GW1–GW8 (dijawab di chat, 4 Desember 2026):** "akses jaringan via tailscale" (GW1); "gateway FastApi di docker dengan batas memori 256MB" (GW2); "one-tim Pairing via QR" (GW3, lihat F-APP-08); "Riwayat chat: 1 memori dengan telegram" (GW4); "keputusan lainnya juga saya setuju dengan usulan yang ada di dokumen" (GW5–GW8).
+
+## Fase 1 — Manifest & jaringan ✅ (4 Desember 2026)
+
+| Item | Hasil |
+| :--- | :--- |
+| `INTERNET` | Ditambahkan ke `src/main/AndroidManifest.xml` (menutup F-APP-05 bagian izin) |
+| `network_security_config.xml` | `base-config cleartextTrafficPermitted="false"`, trust anchor hanya `system`, tanpa `debug-overrides`; berlaku untuk debug dan release |
+| `AppConfig` | Mode ditentukan oleh `HYERA_API_BASE_URL`: kosong → mock (tanpa jaringan); terisi → server. Server wajib `https://` + host, tanpa kredensial, path, query, atau fragment. Selain itu aplikasi menampilkan layar "Konfigurasi build tidak valid" dan tidak membuat client jaringan. `--dart-define=HYERA_REPOSITORY` dihapus. |
+
+**Bukti:** `flutter analyze` → `No issues found!`; `flutter test` → `00:04 +72: All tests passed!` (baru: 8 uji `AppConfig`, 2 uji file konfigurasi Android, 1 widget test layar config tidak valid).

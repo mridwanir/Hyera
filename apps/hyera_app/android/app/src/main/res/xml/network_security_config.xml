@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  HYERA App (APP-G01): HTTPS saja, hanya CA sistem.
+  - Cleartext HTTP ditolak untuk semua host, di build debug maupun release.
+  - Tidak ada trust anchor tambahan (CA user/custom) dan tidak ada debug-overrides.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

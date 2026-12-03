@@ -32,7 +32,7 @@ final tokenStoreProvider = Provider<TokenStore>((ref) => SecureTokenStore());
 final hyeraRepositoryProvider = Provider<HyeraRepository>((ref) {
   final config = ref.watch(appConfigProvider);
   switch (config.repositoryMode) {
-    case RepositoryMode.http:
+    case RepositoryMode.server:
       final dio = buildHyeraDio(config);
       ref.onDispose(dio.close);
       return HttpHyeraRepository(dio);
