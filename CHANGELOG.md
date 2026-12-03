@@ -6,6 +6,9 @@ Seluruh perubahan tercatat mengikuti **HYERA Custom Versioning & Namespace Conve
 
 ## [Unreleased] — Persiapan v0.3.2 Alana & App Track Paralel
 
+### v0.3.2 Alana — Rancangan
+- Menambahkan [docs/alana/v0.3.2-design.md](docs/alana/v0.3.2-design.md) (3 Desember 2026): router dokumen PDF/spreadsheet, `Hyera Tool - Extract Spreadsheet Document` (validasi, tolak macro, normalisasi tabel), cache `hyera_document_sheets` TTL 24 jam, tool R0 `Hyera Tool - Analyze Spreadsheet` (describe/rows/aggregate/group/compare dengan rujukan sheet dan range), 5 spike, 12 skenario uji, dan 7 keputusan owner (D1–D7).
+
 ### HYERA App — app-v0.1.0 s.d. app-v0.1.2 (Flutter Foundation, client + mock)
 - `app-v0.1.0`–`app-v0.1.2` (3 Desember 2026): proyek Flutter `apps/hyera_app/` (`id.my.hyera.app`, `minSdk` 26), shell UI Home/Chat/Settings, repository + Dio + mock sintetis, dan 29 contract test `/api/v1` (62/62 test lulus). Belum terhubung ke backend; APK debug `0.1.2` diuji owner di HP. `ADR-APP-001` `Accepted`. Rincian: [docs/app/app-v0.1-progress.md](docs/app/app-v0.1-progress.md).
 
