@@ -32,7 +32,7 @@ Jika brief ini bertentangan dengan rancangan gateway, ikuti rancangan gateway da
 
 - Menjalankan `flutter analyze`, `flutter test`, `flutter build apk --debug`, `flutter pub get` di laptop.
 - Mengubah kode di `apps/hyera_app/` dan dokumen di `docs/app/` (kecuali `gateway-v0.1-design.md`, milik sesi gateway; temuan untuk kontrak ditulis di laporan dan `app-v0.1-progress.md`).
-- Dependensi tetap lima komponen inti (`flutter_riverpod`, `go_router`, `dio`, `flutter_secure_storage` + bawaan). **Tidak** menambah paket QR/kamera; kode pairing diketik manual.
+- Dependensi lima komponen inti (`flutter_riverpod`, `go_router`, `dio`, `flutter_secure_storage` + bawaan) **ditambah `mobile_scanner`** untuk pairing QR (disetujui owner 4 Des 2026, GW3) beserta izin `CAMERA`. Dependensi lain tetap wajib ditanyakan.
 - Commit lokal dengan stage eksplisit (`apps/hyera_app/**`, `docs/app/**` kecuali file rancangan gateway).
 
 **Tidak termasuk wewenang (wajib tanya owner):** `git push`, tag, n8n/MCP n8n, Postgres, `services/`, `db/`, `workflows/`, `docker-compose.yml`, server, Tailscale, membuat kode pairing, menyimpan URL `*.ts.net` di repo, Kotlin custom, dependensi tambahan, mengubah `CHANGELOG.md`/`README.md` root/`docs/versioning.md`.
@@ -44,7 +44,7 @@ Jika brief ini bertentangan dengan rancangan gateway, ikuti rancangan gateway da
 - **Token hanya di `TokenStore`** (Secure Storage). Tidak dicetak, tidak masuk `ApiFailure`, tidak masuk log, tidak ditampilkan di UI (boleh menampilkan `device_id` dan masa berlaku).
 - **TLS tanpa bypass; HTTPS saja** untuk build yang memakai server sungguhan.
 - **Client tidak pernah mengirim** `user_id`, `chat_id`, `effective_session_key` (gateway menolaknya dengan `422`).
-- **Anti-scope:** kirim pesan ke server sungguhan, polling job server, riwayat, attachment, FCM, Drift, QR scanner, Kotlin custom.
+- **Anti-scope:** kirim pesan ke server sungguhan, polling job server, riwayat, attachment, FCM, Drift, Kotlin custom. Kamera hanya dipakai di layar pairing dan dilepas setelah QR terbaca.
 
 ## 3. Rencana kerja dan kriteria selesai
 
@@ -67,7 +67,7 @@ Catat progres dan bukti (output perintah, tanggal absolut) di `docs/app/app-v0.1
 - Contract test baru untuk semua respons dan error di atas (field hilang, tipe salah, versi tidak dikenal).
 
 ### Fase 3 — UI pairing dan sesi
-- Layar **Pairing**: input `XXXX-XXXX` (normalisasi huruf besar, buang spasi/strip, alfabet Crockford), nama perangkat (default model HP, bisa diubah, 1–40 karakter), tombol hubungkan, pesan error aman per `code`.
+- Layar **Pairing**: tombol **Pindai QR** (`mobile_scanner`) yang hanya menerima teks berformat `hyera-pair:v1:<8 karakter Crockford>`; QR lain ditolak dengan pesan "QR ini bukan kode pairing HYERA" dan tidak pernah dibuka sebagai URL. Cadangan: input manual `XXXX-XXXX` (normalisasi huruf besar, buang spasi/strip). Izin kamera ditolak → tetap bisa ketik manual. Nama perangkat (default model HP, bisa diubah, 1–40 karakter), tombol hubungkan, pesan error aman per `code`.
 - Router: tanpa token → Pairing; dengan token → Home (Home memanggil `me`).
 - **Settings:** info perangkat (nama, `device_id` pendek, berlaku sampai), tombol **Logout** (panggil server lalu hapus token; bila server tak terjangkau, hapus token lokal dan beri tahu bahwa pencabutan server perlu dilakukan lewat CLI owner).
 - Widget test: alur pairing sukses/gagal, logout, sesi dicabut (`401`) kembali ke Pairing.
@@ -76,8 +76,8 @@ Catat progres dan bukti (output perintah, tanggal absolut) di `docs/app/app-v0.1
 - Tunggu konfirmasi owner bahwa `gateway-v0.1.0` Fase 3 (deploy) selesai.
 - Siapkan untuk owner: perintah build APK debug dengan `--dart-define=HYERA_API_BASE_URL=<diisi owner>` (owner yang mengetik URL-nya) dan daftar uji di HP:
   1. Tailscale aktif → Home menampilkan status `ok` dari `health`.
-  2. Kode pairing salah → pesan "kode tidak valid".
-  3. Kode benar (owner membuat lewat CLI) → masuk Home, nama owner tampil dari `me`.
+  2. Kode pairing salah (ketik manual) → pesan "kode tidak valid"; QR acak (mis. QR situs web) → ditolak.
+  3. Pindai QR dari terminal CLI owner → masuk Home, nama owner tampil dari `me`.
   4. Tutup dan buka app → tetap masuk (token tersimpan).
   5. Logout → kembali ke Pairing; owner cek `python -m gateway devices` menunjukkan perangkat dicabut.
   6. Pairing ulang, lalu owner `revoke` dari CLI → app kembali ke Pairing pada request berikutnya.

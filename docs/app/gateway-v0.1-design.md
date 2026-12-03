@@ -2,7 +2,7 @@
 
 | Atribut | Keterangan |
 | :--- | :--- |
-| Status | **DESIGN** (4 Desember 2026); menunggu persetujuan owner atas keputusan §11 |
+| Status | **DISETUJUI** owner 4 Desember 2026 (GW1–GW8; GW3 diubah owner menjadi pairing **QR**). Tailscale sudah terpasang di server dan HP. Progres di §12. |
 | Pasangan App | `app-v0.1.3` (auth/enrollment, gate `APP-G01`–`G03`) |
 | Lanjutan | `gateway-v0.2.0` untuk `app-v0.1.4` (kirim pesan ke Core, job, idempotency; garis besar di §10) |
 | Acuan | [README App §3, §5](README.md), [ADR-APP-002](ADR-APP-002-api-gateway-security.md), [ADR-APP-003](ADR-APP-003-identity-session-mapping.md), [ADR-APP-005](ADR-APP-005-retention-cache-rollback.md), [api-v1-contract-draft.md](api-v1-contract-draft.md), [versioning.md §15.3–15.5](../versioning.md#153-unified-api-shared-identity-dan-staging-architecture) |
@@ -74,7 +74,7 @@ Additive saja, dengan rollback terpisah. RLS aktif dan `REVOKE ALL ... FROM anon
 
 | Item | Aturan |
 | :--- | :--- |
-| Kode pairing | Dibuat owner: `docker exec -it hyera-gateway python -m gateway pair`. 8 karakter alfabet Crockford (tampil `XXXX-XXXX`), berlaku **10 menit**, sekali pakai, maks **5 percobaan salah** per kode lalu hangus. Disimpan sebagai hash. |
+| Kode pairing (QR) | Dibuat owner: `docker exec -it hyera-gateway python -m gateway pair`. CLI mencetak **QR code di terminal SSH** berisi teks `hyera-pair:v1:<KODE>`, ditambah kodenya dalam teks `XXXX-XXXX` sebagai cadangan ketik manual. Kode 8 karakter alfabet Crockford, berlaku **10 menit**, sekali pakai, maks **5 percobaan salah** per kode lalu hangus. Disimpan sebagai hash. QR hanya memuat kode; base URL tidak ikut di QR (tetap dari konfigurasi build) agar QR palsu tidak bisa mengarahkan app ke server lain. |
 | Token sesi | Opaque, `hyr_` + 32 byte acak (base64url). Disimpan sebagai `SHA-256(pepper ‖ token)`; `pepper` = `GATEWAY_TOKEN_PEPPER` di `.env` server. |
 | Masa berlaku | Habis bila **30 hari tidak dipakai** atau **90 hari sejak pairing**, mana yang lebih dulu. Setelah itu pairing ulang. Tidak ada refresh token (cukup satu token yang bisa dicabut; mengikuti opsi "opaque token dengan lookup/revoke" di §15.4). |
 | Batas perangkat | Maks **2** perangkat aktif (HP + emulator). Pairing ke-3 ditolak `409 device_limit` sampai satu dicabut. |
@@ -118,7 +118,7 @@ Semua respons 2xx memuat `api_contract_version: "v1"` (menutup **F-APP-01** deng
 | Item | Nilai |
 | :--- | :--- |
 | Lokasi | `services/gateway/` (monorepo): `gateway/app.py`, `auth.py`, `db.py`, `ratelimit.py`, `cli.py`, `__main__.py`; `tests/`; `Dockerfile`; `requirements.txt` (versi dipin) |
-| Dependensi | `fastapi`, `uvicorn`, `psycopg[binary]` (pool), `pytest` + `httpx` untuk uji. Tidak ada lainnya tanpa persetujuan. |
+| Dependensi | `fastapi`, `uvicorn`, `psycopg[binary]` (pool), `qrcode` (cetak QR ASCII di CLI, tanpa Pillow), `pytest` + `httpx` untuk uji. Tidak ada lainnya tanpa persetujuan. |
 | Container | `python:3.12-slim`, user non-root, `read_only: true`, `mem_limit: 256m`, `cpus: 0.5`, `ports: 127.0.0.1:8088:8080`, jaringan `hyera-net`, healthcheck ke `/api/v1/health`, `restart: unless-stopped` |
 | Env baru di `.env` server | `GATEWAY_DB_URL`, `GATEWAY_TOKEN_PEPPER` (32 byte acak). Ditambahkan ke daftar env di README root tanpa nilai. |
 | Log | JSON per baris: waktu, route, status, durasi, `correlation_id`, `device_id`. Tanpa header Authorization, token, kode pairing, atau body. |
@@ -155,15 +155,16 @@ Agen App boleh mulai `app-v0.1.3` **sekarang**, paralel dengan Fase 1–4, memak
 | :---: | :--- | :--- |
 | GW1 | Akses jaringan (README §5 no. 2) | **Tailscale** + Tailscale Serve HTTPS `*.ts.net`; tidak lewat `hyera.my.id`. |
 | GW2 | Teknologi gateway (no. 3) | **FastAPI** di container `hyera-gateway`, `mem_limit` 256 MB, di `services/gateway/`. |
-| GW3 | Enrollment & token (no. 4) | **Kode pairing sekali pakai** (10 menit) dari CLI server → **token opaque** di Postgres; idle 30 hari, maks 90 hari, maks 2 perangkat, tanpa refresh token. |
+| GW3 | Enrollment & token (no. 4) | **Disetujui dengan perubahan owner: pairing sekali pakai via QR** (10 menit; QR di terminal + kode teks cadangan) dari CLI server → **token opaque** di Postgres; idle 30 hari, maks 90 hari, maks 2 perangkat, tanpa refresh token. App memakai pemindai QR (`mobile_scanner`, izin kamera). |
 | GW4 | Riwayat chat (no. 5) | **Satu memori dengan Telegram** (`=session:personal:<chatId>`); diterapkan di `gateway-v0.2.0`. |
 | GW5 | Distribusi APK (no. 6, sisa) | Sideload APK langsung ke HP owner; signed build saat `app-v0.1.5` (F-APP-04). |
 | GW6 | Role database | Role khusus `hyera_gateway` dengan hak minimum; password diisi owner sendiri. |
 | GW7 | Pelaksana | Gateway dikerjakan **Claude Code** di sesi ini (kode, migrasi, smoke test); `app-v0.1.3` dikerjakan agen App dengan brief [agent-prompt-app-v0.1.3.md](agent-prompt-app-v0.1.3.md); owner menjalankan langkah server dan uji HP. |
 | GW8 | Penamaan tag | `gateway-v0.1.0`, independen dari Core dan App. |
 
-Setelah disetujui: README App §5 no. 2–6 ditandai terjawab, ADR-APP-002 menjadi `Accepted`, dan ADR-APP-003 mencatat keputusan GW4.
+**Disetujui owner 4 Desember 2026** (semua usulan, GW3 dengan QR). README App §5, ADR-APP-002, dan ADR-APP-003 diperbarui oleh agen App di `app-v0.1.3` Fase 0/5 agar tidak bentrok dengan worktree-nya.
 
 ## 12. Status implementasi
 
-Belum dimulai.
+- **Fase 0 (4 Des 2026):** keputusan disetujui; Tailscale terpasang di server dan HP. Sisa: aktifkan **MagicDNS** dan **HTTPS Certificates** di admin console Tailscale, dan pastikan nama mesin server generik (`hyera-gw`).
+- Fase 1 belum dimulai.
