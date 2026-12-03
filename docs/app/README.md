@@ -96,7 +96,10 @@ test_evidence: "docs/app/app-v0.1-progress.md (flutter analyze 0 issue, flutter 
 
 ## 5. Daftar Keputusan Terbuka Owner (Untuk Dicicil Sambil `v0.3.0` Berjalan)
 
-Daftar ini tidak menghalangi pekerjaan `v0.3.0` dan cukup diputuskan sebelum `app-v0.1.3` / `app-v0.1.4`:
+Daftar ini tidak menghalangi pekerjaan `v0.3.0` dan cukup diputuskan sebelum `app-v0.1.3` / `app-v0.1.4`.
+
+> **4 Desember 2026:** jawaban usulan untuk no. 2–6 dirumuskan sebagai keputusan GW1–GW8 di [gateway-v0.1-design.md §11](gateway-v0.1-design.md#11-keputusan-owner), menunggu persetujuan owner. Brief App berikutnya: [agent-prompt-app-v0.1.3.md](agent-prompt-app-v0.1.3.md).
+
 
 1. ~~**Perangkat Android Target:** model HP, versi Android/API level, serta kondisi OEM aktual untuk uji APK & batasan baterai/izin.~~ **Terjawab (3 Des 2026):** Tecno Camon 40 Pro, Android 16 (API 36); `minSdk` 26. Lihat ADR-APP-001.
 2. **Akses Jaringan Gateway:** akses privat via **LAN / VPN (mis. Tailscale/WireGuard)** lebih dulu, atau tunnel/reverse proxy HTTPS publik (`hyera.my.id/api/...`) yang terlindungi auth ketat?
