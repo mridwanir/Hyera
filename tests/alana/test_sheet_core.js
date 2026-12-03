@@ -26,6 +26,16 @@ t('daftar sheet xlsx (2 sheet)', () => {
   const r = S.detectFileKind(rd('01_dua_sheet.xlsx'), '01_dua_sheet.xlsx');
   eq(r.status, 'ok'); eq(r.kind, 'xlsx'); eq(r.sheets.map(s => s.name), ['Penjualan', 'Biaya']);
 });
+t('dimensi sheet & range baca', () => {
+  const r = S.detectFileKind(rd('01_dua_sheet.xlsx'), '01_dua_sheet.xlsx');
+  eq(r.sheets.map(s => s.dim), [{ start_col: 'A', start_row: 1, end_col: 'E', end_row: 11 }, { start_col: 'A', start_row: 1, end_col: 'D', end_row: 15 }]);
+  eq(r.sheets.map(s => S.readRangeFor(s)), ['A1:E11', 'A1:D15']);
+  eq(S.readRangeFor({ dim: { end_col: 'BZ', end_row: 90000 } }), 'A1:AX5021');
+});
+t('inflate stopAt berhenti lebih awal', () => {
+  const s = Buffer.from('x'.repeat(100000));
+  ok(S.inflateRaw(zlib.deflateRawSync(s), 0, 4096).length < 100000);
+});
 t('nama sheet dengan spasi', () => eq(S.detectFileKind(rd('02_anggaran.xlsx'), 'a.xlsx').sheets[0].name, 'Anggaran 2026'));
 t('xlsm ditolak (ekstensi)', () => eq(S.detectFileKind(rd('03_macro.xlsm'), '03_macro.xlsm').status, 'rejected_macro'));
 t('xlsx berisi vbaProject ditolak', () => eq(S.detectFileKind(rd('04_macro_renamed.xlsx'), 'x.xlsx').error_code, 'VBA_PROJECT_FOUND'));

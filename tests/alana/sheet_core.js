@@ -12,8 +12,10 @@ const DBASE = [1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 3
 const DEXT = [0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13];
 const CLORDER = [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15];
 
-function inflateRaw(src, maxOut) {
+// stopAt: berhenti lebih awal setelah keluaran mencapai jumlah byte ini (untuk membaca awal XML saja).
+function inflateRaw(src, maxOut, stopAt) {
   const limit = maxOut || 16777216;
+  const stop = stopAt || 0;
   let pos = 0, bitbuf = 0, bitcnt = 0;
   const out = [];
   const bits = (n) => {
@@ -55,6 +57,7 @@ function inflateRaw(src, maxOut) {
       pos += 4;
       if (pos + len > src.length) throw new Error('inflate: stored terpotong');
       for (let i = 0; i < len; i++) out.push(src[pos++]);
+      if (stop && out.length >= stop) return Buffer.from(out);
     } else if (type === 1 || type === 2) {
       let lh, dh;
       if (type === 1) {
@@ -103,6 +106,7 @@ function inflateRaw(src, maxOut) {
           for (let i = 0; i < len; i++) out.push(out[out.length - dist]);
         }
         if (out.length > limit) throw new Error('inflate: keluaran terlalu besar');
+        if (stop && out.length >= stop) return Buffer.from(out);
       }
     } else throw new Error('inflate: tipe blok tidak valid');
   }
@@ -133,12 +137,12 @@ function readZipEntries(buf) {
   return entries;
 }
 
-function readZipEntry(buf, e) {
+function readZipEntry(buf, e, stopAt) {
   if (buf.readUInt32LE(e.local) !== 0x04034b50) throw new Error('zip: local header rusak');
   const start = e.local + 30 + buf.readUInt16LE(e.local + 26) + buf.readUInt16LE(e.local + 28);
   const raw = buf.slice(start, start + e.csize);
-  if (e.method === 0) return raw;
-  if (e.method === 8) return inflateRaw(raw, Math.max(e.usize, 1) + 1024);
+  if (e.method === 0) return stopAt ? raw.slice(0, stopAt) : raw;
+  if (e.method === 8) return inflateRaw(raw, Math.max(e.usize, 1) + 1024, stopAt);
   throw new Error('zip: metode kompresi tidak didukung');
 }
 
@@ -160,9 +164,41 @@ function listXlsxSheets(buf, entries) {
     const nm = /\bname="([^"]*)"/.exec(attrs);
     if (!nm) continue;
     const st = /\bstate="([^"]*)"/.exec(attrs);
-    out.push({ name: xmlDecode(nm[1]), hidden: !!(st && st[1] !== 'visible') });
+    const rid = /\br:id="([^"]*)"/.exec(attrs);
+    out.push({ name: xmlDecode(nm[1]), hidden: !!(st && st[1] !== 'visible'), rid: rid ? rid[1] : null, dim: null });
   }
+  // Dimensi tiap sheet: baca rels lalu ~4 KB awal XML sheet (tidak perlu mengurai seluruh sheet).
+  try {
+    const relE = ents.find(e => e.name === 'xl/_rels/workbook.xml.rels');
+    const rels = relE ? readZipEntry(buf, relE).toString('utf8') : '';
+    const map = {};
+    const rr = /<Relationship\b([^>]*)\/?>/g;
+    let r;
+    while ((r = rr.exec(rels))) {
+      const id = /\bId="([^"]*)"/.exec(r[1]), tg = /\bTarget="([^"]*)"/.exec(r[1]);
+      if (id && tg) map[id[1]] = tg[1].charAt(0) === '/' ? tg[1].slice(1) : 'xl/' + tg[1];
+    }
+    out.forEach(s => {
+      const target = s.rid ? map[s.rid] : null;
+      const se = target ? ents.find(e => e.name === target) : null;
+      if (!se) return;
+      const head = readZipEntry(buf, se, 4096).toString('utf8');
+      const dm = /<(?:\w+:)?dimension\b[^>]*\bref="([A-Z]+)(\d+)(?::([A-Z]+)(\d+))?"/.exec(head);
+      if (dm) s.dim = { start_col: dm[1], start_row: Number(dm[2]), end_col: dm[3] || dm[1], end_row: Number(dm[4] || dm[2]) };
+    });
+  } catch (e) { /* dimensi opsional */ }
   return out;
+}
+
+function colIndex(letters) { let n = 0; for (const ch of String(letters)) n = n * 26 + (ch.charCodeAt(0) - 64); return n - 1; }
+
+// Range baca extractFromFile: dijangkar di A1 agar nomor baris Excel tepat, dibatasi kolom & baris maksimum.
+function readRangeFor(sheet, limits) {
+  const L = limits || LIMITS;
+  if (!sheet || !sheet.dim) return null;
+  const endCol = Math.min(colIndex(sheet.dim.end_col), L.MAX_COLS - 1);
+  const endRow = Math.min(sheet.dim.end_row, L.MAX_ROWS + L.MAX_HEADER_SCAN + 1);
+  return 'A1:' + colLetter(Math.max(endCol, 0)) + Math.max(endRow, 1);
 }
 
 // BIFF8 BOUNDSHEET (0x0085) — pemindaian heuristik pada buffer OLE.
@@ -588,5 +624,5 @@ function analyze(doc, p) {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { LIMITS, inflateRaw, readZipEntries, readZipEntry, listXlsxSheets, listXlsSheets, detectFileKind, detectCsv, parseLocaleNumber, excelSerialToDate, parseDateText, normalizeTable, rowsFromExtract, analyze, colLetter, isValidUtf8 };
+  module.exports = { readRangeFor, colIndex, LIMITS, inflateRaw, readZipEntries, readZipEntry, listXlsxSheets, listXlsSheets, detectFileKind, detectCsv, parseLocaleNumber, excelSerialToDate, parseDateText, normalizeTable, rowsFromExtract, analyze, colLetter, isValidUtf8 };
 }

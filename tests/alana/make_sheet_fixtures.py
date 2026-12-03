@@ -39,6 +39,9 @@ def col_letter(i: int) -> str:
     return s
 
 
+SST: dict = {}  # shared strings per workbook (meniru Excel)
+
+
 def cell_xml(ref: str, v) -> str:
     """v: str | int | float | ('f', formula, cached) | ('e', '#DIV/0!') | ('d', serial)."""
     if isinstance(v, tuple):
@@ -56,7 +59,8 @@ def cell_xml(ref: str, v) -> str:
         return ""
     if isinstance(v, (int, float)):
         return f'<c r="{ref}"><v>{v}</v></c>'
-    return f'<c r="{ref}" t="inlineStr"><is><t>{escape(str(v))}</t></is></c>'
+    sst = SST.setdefault(str(v), len(SST))
+    return f'<c r="{ref}" t="s"><v>{sst}</v></c>'
 
 
 def sheet_xml(rows) -> str:
@@ -72,7 +76,9 @@ def sheet_xml(rows) -> str:
 
 
 def write_xlsx(path: Path, sheets: dict, macro: bool = False) -> None:
+    SST.clear()
     names = list(sheets)
+    sheet_bodies = [sheet_xml(sheets[n]) for n in names]
     with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
         overrides = "".join(
             f'<Override PartName="/xl/worksheets/sheet{i}.xml" '
@@ -86,6 +92,7 @@ def write_xlsx(path: Path, sheets: dict, macro: bool = False) -> None:
                    + ('<Default Extension="bin" ContentType="application/vnd.ms-office.vbaProject"/>' if macro else '')
                    + f'<Override PartName="/xl/workbook.xml" ContentType="{CT_WBM if macro else CT_WB}"/>'
                    '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'
+                   '<Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/>'
                    + overrides + '</Types>')
         z.writestr("_rels/.rels",
                    '<?xml version="1.0" encoding="UTF-8"?>'
@@ -102,6 +109,7 @@ def write_xlsx(path: Path, sheets: dict, macro: bool = False) -> None:
             f'<Relationship Id="rId{i}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet{i}.xml"/>'
             for i in range(1, len(names) + 1))
         rels += (f'<Relationship Id="rId{len(names) + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>')
+        rels += (f'<Relationship Id="rId{len(names) + 3}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/sharedStrings" Target="sharedStrings.xml"/>')
         if macro:
             rels += (f'<Relationship Id="rId{len(names) + 2}" Type="http://schemas.microsoft.com/office/2006/relationships/vbaProject" Target="vbaProject.bin"/>')
         z.writestr("xl/_rels/workbook.xml.rels",
@@ -116,7 +124,12 @@ def write_xlsx(path: Path, sheets: dict, macro: bool = False) -> None:
                    '<cellXfs count="2"><xf numFmtId="0"/><xf numFmtId="14" applyNumberFormat="1"/></cellXfs>'
                    '</styleSheet>')
         for i, n in enumerate(names, 1):
-            z.writestr(f"xl/worksheets/sheet{i}.xml", sheet_xml(sheets[n]))
+            z.writestr(f"xl/worksheets/sheet{i}.xml", sheet_bodies[i - 1])
+        items = sorted(SST.items(), key=lambda kv: kv[1])
+        z.writestr("xl/sharedStrings.xml",
+                   '<?xml version="1.0" encoding="UTF-8"?>'
+                   f'<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" count="{len(items)}" uniqueCount="{len(items)}">'
+                   + "".join(f'<si><t xml:space="preserve">{escape(s)}</t></si>' for s, _ in items) + '</sst>')
         if macro:
             z.writestr("xl/vbaProject.bin", b"\xd0\xcf\x11\xe0SINTETIS-BUKAN-MACRO-ASLI")
 
