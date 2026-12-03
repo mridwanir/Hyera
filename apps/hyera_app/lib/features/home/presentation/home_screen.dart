@@ -97,7 +97,7 @@ class _ServiceStatusCard extends ConsumerWidget {
             leading: const Icon(Icons.cloud_done_outlined),
             title: Text('Layanan: ${d.$1.status}'),
             subtitle: Text(
-              'Halo, ${d.$2.displayName}\n'
+              'Halo, ${d.$2.displayName} (${d.$2.device.deviceName})\n'
               'Kontrak API: ${d.$1.apiContractVersion}',
             ),
             isThreeLine: true,

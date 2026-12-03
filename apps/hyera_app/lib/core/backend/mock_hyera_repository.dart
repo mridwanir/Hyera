@@ -34,6 +34,7 @@ class MockHyeraRepository implements HyeraRepository {
     this.latency = const Duration(milliseconds: 400),
     DateTime Function()? now,
     Random? random,
+    this.textChat = true,
   }) : _tokenStore = tokenStore,
        _scenario = scenario ?? (() => MockScenario.normal),
        _now = now ?? DateTime.now,
@@ -52,6 +53,10 @@ class MockHyeraRepository implements HyeraRepository {
   final DateTime Function() _now;
   final Random _random;
   final Duration latency;
+
+  /// Nilai `capabilities.text_chat` di `me`. Mock menyalakan chat demo;
+  /// gateway-v0.1.0 sungguhan mengirim `false`.
+  final bool textChat;
 
   final Map<String, _MockCode> _codes = {};
   final Map<String, _MockDevice> _devicesByToken = {};
@@ -155,9 +160,8 @@ class MockHyeraRepository implements HyeraRepository {
         'enrolled_at': device.enrolledAt.toUtc().toIso8601String(),
         'expires_at': device.expiresAt.toUtc().toIso8601String(),
       },
-      // Mock menyalakan chat demo; gateway-v0.1.0 sungguhan mengirim false.
       'capabilities': {
-        'text_chat': true,
+        'text_chat': textChat,
         'attachments': false,
         'push_notifications': false,
       },

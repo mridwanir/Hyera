@@ -8,9 +8,10 @@ import 'package:hyera_app/features/chat/presentation/chat_controller.dart';
 
 /// Mock gateway tanpa latensi dengan skenario yang bisa diubah dari test.
 class TestBackend {
-  TestBackend({DateTime Function()? now}) : _now = now;
+  TestBackend({DateTime Function()? now, this.textChat = true}) : _now = now;
 
   final DateTime Function()? _now;
+  final bool textChat;
   MockScenario scenario = MockScenario.normal;
   final tokens = InMemoryTokenStore();
   late final MockHyeraRepository repo = MockHyeraRepository(
@@ -18,6 +19,7 @@ class TestBackend {
     latency: Duration.zero,
     scenario: () => scenario,
     now: _now,
+    textChat: textChat,
   );
   int _next = 0;
 

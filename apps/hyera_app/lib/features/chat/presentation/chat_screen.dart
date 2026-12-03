@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/backend/repository_providers.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/app_shell.dart';
 import '../../../core/widgets/state_views.dart';
@@ -40,6 +41,21 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final textChat = ref.watch(meProvider).value?.capabilities.textChat;
+    if (textChat != true) {
+      // Server belum mendukung chat (gateway-v0.1.0: text_chat false).
+      return Scaffold(
+        appBar: AppBar(title: const Text('Chat')),
+        body: EmptyView(
+          icon: Icons.chat_bubble_outline,
+          title: textChat == null ? 'Memuat…' : 'Chat belum tersedia',
+          message: textChat == null
+              ? null
+              : 'Server HYERA belum membuka chat untuk aplikasi. Gunakan '
+                    'Telegram untuk sementara.',
+        ),
+      );
+    }
     final entries = ref.watch(chatControllerProvider);
     return Scaffold(
       appBar: AppBar(title: const Text('Chat (demo)')),

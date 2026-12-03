@@ -2,19 +2,51 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/backend/mock_hyera_repository.dart';
+import '../../../core/backend/models.dart';
 import '../../../core/backend/repository_providers.dart';
 import '../../../core/config/app_config.dart';
+import '../../../core/session/session_controller.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/theme/theme_mode_provider.dart';
+import '../../../core/util/date_format.dart';
 import '../../../core/widgets/app_shell.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
+  Future<void> _logout(BuildContext context, WidgetRef ref, Me? me) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Logout dari HP ini?'),
+        content: const Text(
+          'Perangkat ini akan dicabut di server. Untuk masuk lagi perlu '
+          'kode pairing baru.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Logout'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    await ref
+        .read(sessionProvider.notifier)
+        .logout(deviceId: me?.device.deviceId);
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final mode = ref.watch(themeModeProvider);
     final config = ref.watch(appConfigProvider);
+    final me = ref.watch(meProvider).value;
+    final base = ref.watch(baseRepositoryProvider);
     final contract = ref
         .watch(healthProvider)
         .whenOrNull(data: (h) => h.apiContractVersion);
@@ -25,6 +57,26 @@ class SettingsScreen extends ConsumerWidget {
         child: ListView(
           padding: const EdgeInsets.all(AppSpacing.md),
           children: [
+            Text('Perangkat', style: titleStyle),
+            ListTile(
+              leading: const Icon(Icons.smartphone),
+              title: Text(me?.device.deviceName ?? 'Memuat…'),
+              subtitle: Text(
+                me == null
+                    ? ''
+                    : 'ID ${me.device.deviceId.split('-').first} · berlaku '
+                          'sampai ${formatDate(me.device.expiresAt)}',
+              ),
+            ),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: OutlinedButton.icon(
+                onPressed: () => _logout(context, ref, me),
+                icon: const Icon(Icons.logout),
+                label: const Text('Logout'),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.lg),
             Text('Tema', style: titleStyle),
             const SizedBox(height: AppSpacing.sm),
             SegmentedButton<ThemeMode>(
@@ -49,7 +101,7 @@ class SettingsScreen extends ConsumerWidget {
               onSelectionChanged: (s) =>
                   ref.read(themeModeProvider.notifier).set(s.first),
             ),
-            if (config.repositoryMode == RepositoryMode.mock) ...[
+            if (base is MockHyeraRepository) ...[
               const SizedBox(height: AppSpacing.lg),
               Text('Simulasi mock', style: titleStyle),
               const SizedBox(height: AppSpacing.sm),
@@ -68,6 +120,20 @@ class SettingsScreen extends ConsumerWidget {
                     ..invalidate(meProvider);
                 },
               ),
+              const SizedBox(height: AppSpacing.sm),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: me == null
+                      ? null
+                      : () {
+                          base.revokeDevice(me.device.deviceId);
+                          ref.invalidate(meProvider);
+                        },
+                  icon: const Icon(Icons.block),
+                  label: const Text('Cabut perangkat ini (meniru CLI revoke)'),
+                ),
+              ),
             ],
             const SizedBox(height: AppSpacing.lg),
             Text('Tentang', style: titleStyle),
@@ -82,7 +148,7 @@ class SettingsScreen extends ConsumerWidget {
               subtitle: Text(
                 config.repositoryMode == RepositoryMode.mock
                     ? 'Mock sintetis (tanpa jaringan)'
-                    : 'HTTP ${config.apiBaseUrl}',
+                    : 'Gateway HYERA (HTTPS)',
               ),
             ),
             ListTile(

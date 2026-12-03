@@ -239,3 +239,35 @@ ADR-APP-002 s.d. 005 tetap `Proposed`. Keputusan README §5 no. 2–5 belum dimi
 **Bukti:** `flutter analyze` → `No issues found!`; `flutter test` → `00:04 +129: All tests passed!`. Uji baru:
 - `contract/auth_contract_test` (24): enroll valid/401/409/429±Retry-After/field hilang/tipe salah/versi tak dikenal; `me` valid/`device` hilang/tanggal rusak/401/tanpa token; logout valid/status salah/401; Bearer tidak ke `health`, tidak ke host lain, header palsu dibuang, error tanpa header Authorization
 - `mock_gateway_test` (11), `session_test` (7), `pairing_code_test` (19)
+
+## Fase 3 — UI pairing dan sesi ✅ (4 Desember 2026)
+
+| Item | Hasil |
+| :--- | :--- |
+| Dependensi baru | `mobile_scanner 7.5.0` (disetujui di brief untuk QR, GW3). Izin `CAMERA` + `uses-feature camera required=false`. |
+| Layar Pairing | Tombol **Pindai QR** membuka layar pemindai (kamera hanya hidup di layar itu dan dihentikan begitu kode valid terbaca). Hanya teks `hyera-pair:v1:<8 Crockford>` yang diterima; QR lain menampilkan "QR ini bukan kode pairing HYERA" dan tidak pernah dibuka. Izin kamera ditolak → pesan untuk mengetik manual. Cadangan input manual `XXXX-XXXX` (huruf besar, buang spasi/strip, I/L → 1, O → 0). Nama perangkat 1–40 karakter (default `HP Android`). Pesan error aman per `code`, `429` dengan waktu tunggu. Mode mock: tombol "Buat kode" (meniru CLI). |
+| Router | `/start` (memeriksa token) → tanpa token `/pairing`, dengan token Home. `401` atau logout langsung mengarahkan ke `/pairing` dengan pesan. |
+| Settings | Nama perangkat, `device_id` pendek, tanggal berlaku; **Logout** dengan konfirmasi (server lalu hapus token; bila server tak terjangkau, token tetap dihapus dan muncul instruksi `python -m gateway revoke`). Mode mock: "Cabut perangkat ini (meniru CLI revoke)". |
+| Chat | Hanya aktif bila `me.capabilities.text_chat` = `true` (mock demo). Server `gateway-v0.1.0` mengirim `false`, sehingga Chat menampilkan "Chat belum tersedia" dan tidak pernah mengirim pesan ke server sungguhan. |
+| Versi | `0.1.3+4` (`AppConfig.appVersion = app-v0.1.3`) |
+
+**Bukti:**
+
+```text
+$ flutter analyze
+No issues found! (ran in 4.5s)
+
+$ flutter test
+00:08 +146: All tests passed!
+# pairing_flow_test (17): tanpa token → Pairing; pairing manual sukses → Home + nama dari me;
+#   kode salah; rate limit + waktu tunggu; kode tidak lengkap; mode demo; logout online;
+#   logout offline + instruksi CLI; revoke (401) → Pairing; text_chat false → Chat nonaktif;
+#   evaluateQrValues (4); sessionRedirect (3)
+
+$ flutter build apk --debug          # tanpa HYERA_API_BASE_URL → mode mock
+√ Built build\app\outputs\flutter-apk\app-debug.apk   # 174.838.985 byte
+package: name='id.my.hyera.app' versionCode='4' versionName='0.1.3'  sdkVersion:'26'
+uses-permission: INTERNET, CAMERA, ACCESS_NETWORK_STATE (transitif, F-APP-11)
+```
+
+Pemindaian source (`ts.net`, `hyera.my.id`, email, API key, password, `badCertificateCallback`, `print`/`log`): tidak ada temuan. Satu-satunya awalan `hyr_` di `lib/` adalah token mock sintetis `hyr_mock_<acak>`.

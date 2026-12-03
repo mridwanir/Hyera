@@ -2,7 +2,7 @@
 
 | Atribut | Keterangan |
 | :--- | :--- |
-| Status | **DRAFT**: belum dibekukan dan **belum diimplementasikan di server** |
+| Status | **DRAFT**. `app-v0.1.3` (4 Des 2026) menambah `auth/enroll`, `me` baru, dan `auth/logout` sesuai [gateway-v0.1-design.md §5–§6](gateway-v0.1-design.md) yang **mengikat** untuk endpoint itu. `messages`/`jobs` tetap usulan untuk `gateway-v0.2.0`. |
 | Tanggal | 3 Desember 2026 |
 | Acuan | [versioning.md §15.4](../versioning.md#154-proposed-api-contract-v1-dan-security-gate), [ADR-APP-002](ADR-APP-002-api-gateway-security.md), [ADR-APP-003](ADR-APP-003-identity-session-mapping.md), [ADR-APP-004](ADR-APP-004-async-jobs-idempotency-confirmation.md), [ADR-APP-005](ADR-APP-005-retention-cache-rollback.md) |
 | Implementasi client | `apps/hyera_app/lib/core/backend/models.dart`, `http_hyera_repository.dart`, `lib/core/api/` |
@@ -167,3 +167,53 @@ Redaksi di client:
 - Bentuk `status_url` absolut vs relatif; client v0.1 tidak mengikutinya.
 - Skema auth, refresh, dan revoke (`app-v0.1.3`).
 - Batas ukuran `text` (server menegakkan `413`; client belum membatasi).
+
+---
+
+## 5. Tambahan `app-v0.1.3` — Auth & Enrollment
+
+Sumber mengikat: [gateway-v0.1-design.md §5–§6](gateway-v0.1-design.md). Bagian ini hanya mencatat apa yang dibaca/dikirim client.
+
+### Auth di client
+
+| Aturan | Perilaku |
+| :--- | :--- |
+| Endpoint publik | `GET /api/v1/health`, `POST /api/v1/auth/enroll`. Tanpa header `Authorization` (header dari pemanggil dibuang). |
+| Endpoint ber-auth | Semua `/api/v1/*` lainnya. `Authorization: Bearer <token>` dari `TokenStore`, hanya bila origin request sama dengan `HYERA_API_BASE_URL`. Tanpa token → ditolak di client (`unauthorized`) sebelum request keluar. |
+| `401` di endpoint ber-auth | Token lokal dihapus, kembali ke layar Pairing. Tanpa retry otomatis. |
+| Base URL | Wajib `https://` + host saja; selain itu aplikasi menolak berjalan. Cleartext diblokir juga oleh `network_security_config` (hanya CA sistem). |
+
+### `POST /api/v1/auth/enroll`
+
+| Field request | Nilai dari client |
+| :--- | :--- |
+| `pairing_code` | 8 karakter Crockford kanonik **tanpa strip** (huruf besar; I/L → 1, O → 0). Dari QR `hyera-pair:v1:<KODE>` atau ketik manual. Lihat F-APP-09. |
+| `device_name` | 1–40 karakter, default `HP Android` (F-APP-10) |
+| `platform` | `android` |
+| `app_version` | `app-v0.1.3` |
+
+| Field respons | Tipe | Wajib | Dipakai untuk |
+| :--- | :--- | :---: | :--- |
+| `api_contract_version` | string | ✅ | Versi (`v1`) |
+| `access_token` | string | ✅ | Disimpan ke `TokenStore` saja |
+| `token_type` | string | ✅ | Harus `Bearer`, selain itu `invalid_response` |
+| `device_id` | string | ✅ | Dibaca |
+| `expires_at` | string ISO 8601 | ✅ | Dibaca |
+
+### `GET /api/v1/me` (bentuk baru)
+
+Tambahan wajib di atas §2: `device.device_id`, `device.device_name`, `device.enrolled_at` (ISO 8601), `device.expires_at` (ISO 8601). Ditampilkan di Settings: nama, 8 karakter pertama `device_id`, tanggal berlaku. `capabilities.text_chat: false` → layar Chat menampilkan "Chat belum tersedia".
+
+### `POST /api/v1/auth/logout`
+
+Respons `{ api_contract_version, status: "logged_out" }`; status lain → `invalid_response`. Client selalu menghapus token lokal. Bila server tidak terjangkau, aplikasi menampilkan instruksi `python -m gateway revoke`.
+
+### Kode error tambahan
+
+| HTTP | `code` | Ditampilkan |
+| :---: | :--- | :--- |
+| 401 | `pairing_invalid` | `safe_message` server (fallback: kode tidak valid/kedaluwarsa/terpakai) |
+| 409 | `device_limit` | `safe_message` server (fallback: cabut salah satu lewat CLI) |
+| 429 | `rate_limited` | `safe_message` + "Coba lagi dalam N detik/menit" dari `Retry-After` (detik, 0–86400) |
+
+`code` dari body dipakai hanya bila termasuk daftar §6 gateway; kode lain (mis. `idempotency_conflict`) dipetakan dari status HTTP.
