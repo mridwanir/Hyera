@@ -4,17 +4,7 @@ Seluruh perubahan tercatat mengikuti **HYERA Custom Versioning & Namespace Conve
 
 ---
 
-## [Unreleased] — Persiapan v0.3.1 Alana & App Track Paralel
-
-### v0.3.1 Alana — Cashflow Correction & Category Governance (Menunggu `push_workflows.sh` & OK Tag)
-- **Fase 0–5 live (3 Desember 2026):**
-  - Migrasi [db/migrations/v0.3.1_001_finance_dictionary.sql](db/migrations/v0.3.1_001_finance_dictionary.sql) (+ [rollback](db/migrations/v0.3.1_001_rollback.sql)): tabel `hyera_finance_dictionary` (seed 8 kategori + alias awal, 10 akun Expense, 5 akun Income, RLS aktif), kolom `attempts` di `hyera_pending_confirmations`, dan perluasan `CHECK action_type`.
-  - Modul deterministik [tests/alana/finance_core.js](tests/alana/finance_core.js) + [test_finance_core.js](tests/alana/test_finance_core.js) (**7/7 PASS**); `test_alana_core.js` tetap **12/12 PASS**.
-  - `Hyera Tool - Log Cashflow` (`pxBpQ3rQHNvgmzHH`, versi `e7ba3a7c`): validasi fail-closed berbasis kamus Postgres, cabang `unknown_category` (`log_cashflow_category`), `Create Category`, dan `F-ALANA-06` (`attempts < 3`).
-  - `Hyera Tool - Update Cashflow` (`Bfau5aLpc9GhtWVB`, versi `914fd82f`): tool baru R2 untuk edit/hapus satu baris (lewat `Ref` atau `row_number` + sidik jari anti-stale, audit before/after di `hyera_action_log`, dan `F-ALANA-06`).
-  - `Hyera Tool - Cashflow Query` (`UdYsnj0M8MGS8iYq`, versi `5306eae1`): mengembalikan `ref` dan `row_number` di `transaksi[]`.
-  - `Hyera Cluster - Finance & Market` (`x4HOz4NjbInktNtV`, versi `8d1cec2c`) & `Hyera Personal Assistant` (`IPG2nNtxD2szLLGq`, versi `92c0128a`): wiring `Update Cashflow in Sheets` serta routing konfirmasi `log_cashflow_category`, `update_cashflow`, dan `delete_cashflow`.
-- **Fase 6–7 (3 Desember 2026):** uji harness `FIN-01..06` (`1141`, 6/6), `FIN-07..14` (`1185`, 8/8), `FIN-15..16` + smoke (`1204`, 3/3), uji Telegram live owner (`FIN-01..05`, `07..09`, diverifikasi via `1280`), regression (`1282`, 3/3), `7/7` workflow `TEMP` diarsipkan (`0` tersisa), dan `0` temuan P0/P1. `F-ALANA-06b` (4 write tool non-Finance) dicatat di backlog.
+## [Unreleased] — Persiapan v0.3.2 Alana & App Track Paralel
 
 ### HYERA App — app-v0.1.0 s.d. app-v0.1.2 (Flutter Foundation, client + mock)
 - `app-v0.1.0`–`app-v0.1.2` (3 Desember 2026): proyek Flutter `apps/hyera_app/` (`id.my.hyera.app`, `minSdk` 26), shell UI Home/Chat/Settings, repository + Dio + mock sintetis, dan 29 contract test `/api/v1` (62/62 test lulus). Belum terhubung ke backend; APK debug `0.1.2` diuji owner di HP. `ADR-APP-001` `Accepted`. Rincian: [docs/app/app-v0.1-progress.md](docs/app/app-v0.1-progress.md).
@@ -23,6 +13,26 @@ Seluruh perubahan tercatat mengikuti **HYERA Custom Versioning & Namespace Conve
 - Mengesahkan [docs/versioning.md](docs/versioning.md) (revisi 30 November 2026) sebagai master roadmap resmi pasca-lock `v0.2.5`, mencakup arah **Core v0.3 Alana**, **App Track paralel (`app-v0.1`–`app-v0.5`)**, **Athena v0.7** (*conditional*), serta **Brielle v1.7 / Blair v1.8** (*conditional*).
 - Menyelaraskan [README.md](README.md) dan menambahkan `CHANGELOG.md`.
 - Memperketat [.gitignore](.gitignore) untuk mengabaikan `.mcp.json`, `docs/auth/`, dan `docs/Openrouter/` sambil tetap mengizinkan `.env.example` di masa depan.
+
+---
+
+## [v0.3.1] — 2026-12-03 · Alana — Cashflow Correction & Category Governance (`tag: v0.3.1`)
+
+**Ringkasan rilis:** kategori di luar kamus tidak lagi diam-diam menjadi `Lainnya`; HYERA bertanya "buat kategori baru atau pilih yang ada". Transaksi yang sudah tercatat kini bisa diubah (termasuk `Akun`/metode pembayaran) atau dihapus lewat chat, satu baris per konfirmasi "ya", dengan pengecekan baris basi dan audit sebelum/sesudah. Konfirmasi di tool Finance tidak lagi hangus saat penulisan gagal (`F-ALANA-06`). Gate `G0`–`G5` lulus dengan `0` P0/P1. Rancangan & bukti: [docs/alana/v0.3.1-design.md](docs/alana/v0.3.1-design.md).
+
+**Fase 8 (3 Desember 2026):** ekspor server `a6edd90` cocok dengan kelima versi live; data hasil uji Telegram (transaksi dan kategori `Obat`/`Kesehatan`) dipertahankan atas keputusan owner; push dan tag `v0.3.1` atas persetujuan owner.
+
+**Dibawa ke versi berikutnya:** `F-ALANA-06b` (P2), `F-ALANA-11` (P2), `F-ALANA-12`–`16` (P3). Berikutnya `v0.3.2 — Spreadsheet Intelligence`.
+
+### Rincian Implementasi
+- **Fase 0–5 live (3 Desember 2026):**
+  - Migrasi [db/migrations/v0.3.1_001_finance_dictionary.sql](db/migrations/v0.3.1_001_finance_dictionary.sql) (+ [rollback](db/migrations/v0.3.1_001_rollback.sql)): tabel `hyera_finance_dictionary` (seed 8 kategori + alias awal, 10 akun Expense, 5 akun Income, RLS aktif), kolom `attempts` di `hyera_pending_confirmations`, dan perluasan `CHECK action_type`.
+  - Modul deterministik [tests/alana/finance_core.js](tests/alana/finance_core.js) + [test_finance_core.js](tests/alana/test_finance_core.js) (**7/7 PASS**); `test_alana_core.js` tetap **12/12 PASS**.
+  - `Hyera Tool - Log Cashflow` (`pxBpQ3rQHNvgmzHH`, versi `e7ba3a7c`): validasi fail-closed berbasis kamus Postgres, cabang `unknown_category` (`log_cashflow_category`), `Create Category`, dan `F-ALANA-06` (`attempts < 3`).
+  - `Hyera Tool - Update Cashflow` (`Bfau5aLpc9GhtWVB`, versi `914fd82f`): tool baru R2 untuk edit/hapus satu baris (lewat `Ref` atau `row_number` + sidik jari anti-stale, audit before/after di `hyera_action_log`, dan `F-ALANA-06`).
+  - `Hyera Tool - Cashflow Query` (`UdYsnj0M8MGS8iYq`, versi `5306eae1`): mengembalikan `ref` dan `row_number` di `transaksi[]`.
+  - `Hyera Cluster - Finance & Market` (`x4HOz4NjbInktNtV`, versi `8d1cec2c`) & `Hyera Personal Assistant` (`IPG2nNtxD2szLLGq`, versi `92c0128a`): wiring `Update Cashflow in Sheets` serta routing konfirmasi `log_cashflow_category`, `update_cashflow`, dan `delete_cashflow`.
+- **Fase 6–7 (3 Desember 2026):** uji harness `FIN-01..06` (`1141`, 6/6), `FIN-07..14` (`1185`, 8/8), `FIN-15..16` + smoke (`1204`, 3/3), uji Telegram live owner (`FIN-01..05`, `07..09`, diverifikasi via `1280`), regression (`1282`, 3/3), `7/7` workflow `TEMP` diarsipkan (`0` tersisa), dan `0` temuan P0/P1. `F-ALANA-06b` (4 write tool non-Finance) dicatat di backlog.
 
 ---
 

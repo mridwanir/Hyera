@@ -518,7 +518,7 @@ Idempotency key dibentuk dari identitas event/action yang stabil, bukan hanya no
 
 ### 6.3 📚 v0.3 Alana — Knowledge & Document Intelligence
 
-**Status:** IN PROGRESS (keluarga) — **`v0.3.0` ✅ RELEASED 3 Desember 2026 (tag `v0.3.0`)**: gate `G0`–`G5` lulus, `0` P0/P1. **`v0.3.1` IMPLEMENTED (3 Desember 2026, menunggu `push_workflows.sh` & OK tag)**: `BL-FIN-01`, `BL-FIN-02`, dan `F-ALANA-06` Finance selesai; `F-ALANA-06b` (4 write tool non-Finance) dan `F-ALANA-11`–`16` di backlog ([rancangan & bukti v0.3.1](alana/v0.3.1-design.md)). **Blueprint:** [docs/alana/alana.md](alana/alana.md). **Dependensi:** Alya lock; file intake dan storage policy.
+**Status:** IN PROGRESS (keluarga) — **`v0.3.0` ✅ RELEASED 3 Desember 2026 (tag `v0.3.0`)**: gate `G0`–`G5` lulus, `0` P0/P1. **`v0.3.1` ✅ RELEASED 3 Desember 2026 (tag `v0.3.1`)**: `BL-FIN-01`, `BL-FIN-02`, dan `F-ALANA-06` Finance selesai; `F-ALANA-06b` (4 write tool non-Finance) dan `F-ALANA-11`–`16` di backlog ([rancangan & bukti v0.3.1](alana/v0.3.1-design.md)). **Blueprint:** [docs/alana/alana.md](alana/alana.md). **Dependensi:** Alya lock; file intake dan storage policy.
 
 Alana memperluas HYERA dari pengelola data terstruktur menjadi asisten yang memahami dokumen dan pengetahuan personal. Brain Dump tidak diganti; ia menjadi salah satu sumber knowledge yang dapat dicari. *(Pengecualian kebijakan privasi dokumen: lihat `ADR-ALANA-001` di [docs/alana/alana.md](alana/alana.md) dan catatan pada §11.2.)*
 
