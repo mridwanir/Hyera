@@ -50,6 +50,12 @@ def test_pair_prints_qr_and_backup_code(env: Env, monkeypatch):
     assert code.encode() not in stored
 
 
+def test_pair_no_qr_does_not_mention_qr(env: Env):
+    env.init_owner()
+    rc, out = env.cli("pair", "--no-qr")
+    assert rc == 0 and "QR" not in out and "█" not in out
+
+
 def test_render_qr_is_scannable_text():
     qr = cli.render_qr("hyera-pair:v1:ABCDEFGH")
     lines = qr.strip("\n").splitlines()

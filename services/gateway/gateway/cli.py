@@ -77,7 +77,9 @@ def cmd_pair(store: Store, args, out: TextIO, clock: Clock, pepper: bytes) -> in
     if not args.no_qr:
         out.write(render_qr(auth.pairing_qr_payload(code)))
         out.write("\n")
-    out.write("Pindai QR di atas dari aplikasi HYERA, atau ketik kode cadangan:\n\n")
+        out.write("Pindai QR di atas dari aplikasi HYERA, atau ketik kode cadangan:\n\n")
+    else:
+        out.write("Ketik kode ini di aplikasi HYERA:\n\n")
     out.write(f"    {auth.format_pairing_code(code)}\n\n")
     out.write(
         f"Berlaku sampai {_local(expires_at)} (10 menit), sekali pakai, "
