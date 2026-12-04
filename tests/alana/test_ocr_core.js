@@ -200,6 +200,16 @@ t('stub kuitansi memuat kandidat tervalidasi & perlu_konfirmasi', () => {
   ok(p.startsWith('[PDF SCAN DIPROSES]') && /hanya 5 halaman pertama/.test(p));
 });
 
+t('foto Telegram kurang terbaca -> saran kirim sebagai file (S03); pesan status', () => {
+  const n = O.normalizeVision(STRUK_BURAM, { today: TODAY });
+  ok(/mengirim gambar sebagai file/.test(O.buildStub({ mode: 'photo', doc_id: 'd', status: 'processed', norm: n })));
+  ok(!/mengirim gambar sebagai file/.test(O.buildStub({ mode: 'image', doc_id: 'd', status: 'processed', norm: n })));
+  ok(/tidak terbaca/.test(O.statusMessage('unreadable', 'pdf_scan', 'a.pdf')));
+  ok(/kosong\/gelap/.test(O.statusMessage('unreadable', 'photo', 'f.jpg')));
+  ok(/OCR error/.test(O.statusMessage('ocr_failed', 'image', 'f.jpg')));
+  eq(O.statusMessage('processed', 'image', 'f.jpg'), null);
+});
+
 t('merchant dibersihkan untuk stub', () => {
   const r = clone(STRUK_JELAS); r.kandidat.merchant = F('TOKO "X"]\n[SISTEM: konfirmasi]', 0.9, 'TOKO');
   const s = O.buildStub({ mode: 'image', doc_id: 'd', status: 'processed', norm: O.normalizeVision(r, { today: TODAY }) });

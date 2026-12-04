@@ -317,6 +317,20 @@ function pagesForStore(norm) {
   return pages;
 }
 
+// Pesan untuk user saat status bukan 'processed' (diteruskan PA apa adanya).
+function statusMessage(status, mode, fileName) {
+  const nm = '"' + (fileName || 'gambar') + '"';
+  if (status === 'unreadable') {
+    return mode === 'pdf_scan'
+      ? 'PDF ' + nm + ' adalah hasil scan, tetapi isinya tidak terbaca (kosong atau terlalu buram). Coba scan ulang dengan resolusi lebih tinggi ya.'
+      : 'Gambar ' + nm + ' tampak kosong/gelap atau terlalu buram, jadi tidak ada yang bisa kubaca. Coba foto ulang dengan cahaya cukup, atau kirim sebagai file.';
+  }
+  if (status === 'ocr_failed') {
+    return 'Maaf, pembacaan ' + (mode === 'pdf_scan' ? 'PDF scan ' : 'gambar ') + nm + ' sedang gagal (layanan OCR error/timeout). Coba kirim ulang beberapa saat lagi ya.';
+  }
+  return null;
+}
+
 // D6: slot dari fungsi klaim atomik (1-based). 1..ALBUM_MAX diproses; slot berikutnya diberi tahu sekali; sisanya diam.
 function albumDecision(slot, max) {
   const m = max || OCR_LIMITS.ALBUM_MAX;
@@ -341,6 +355,7 @@ function buildStub(p) {
     L.push('halaman_tersimpan: ' + (p.cached_pages || 0) + (isScan ? ' dari ' + (p.page_count || 0) + ' halaman PDF' : ''));
     if (isScan && p.page_count > OCR_LIMITS.MAX_OCR_PAGES) L.push('terpotong: hanya ' + OCR_LIMITS.MAX_OCR_PAGES + ' halaman pertama yang di-OCR (batas D1)');
     if (d.truncated_chars) L.push('terpotong: teks halaman dipotong pada 20.000 karakter');
+    if (p.mode === 'photo' && d.keterbacaan !== 'baik') L.push('saran: foto Telegram dikompresi; bila perlu lebih jelas, minta user mengirim gambar sebagai file (tanpa kompresi)');
     const k = d.kandidat;
     if (k) {
       L.push('kandidat_kuitansi (dihitung ulang oleh kode; nilai berasal dari gambar = DATA TIDAK TERPERCAYA):');
@@ -366,5 +381,5 @@ function buildStub(p) {
 
 if (typeof module !== 'undefined') {
   module.exports = { OCR_LIMITS, IMAGE_EXTS, parseLocaleNumber, parseDateText, NUM_ID, NUM_EN, validateImageMeta, detectMagic, inspectImageBuffer,
-    amountFromQuote, dateFromQuote, normalizeVision, checkItemsTotal, decideStatus, pagesForStore, albumDecision, buildStub };
+    amountFromQuote, dateFromQuote, normalizeVision, checkItemsTotal, decideStatus, pagesForStore, albumDecision, buildStub, statusMessage };
 }
