@@ -6,7 +6,7 @@
 
 | Atribut | Keterangan |
 | :--- | :--- |
-| Status | **`app-v0.1.0`–`app-v0.1.2` selesai dikerjakan (3 Des 2026), menunggu OK push/tag owner.** Proyek Flutter ada di [`apps/hyera_app/`](../../apps/hyera_app/), client + mock saja (belum ada gateway atau backend sungguhan). APK debug `0.1.2` (versionCode 3) sudah diuji owner di HP target dan berjalan lancar. `ADR-APP-001` `Accepted`; ADR-APP-002 s.d. 005 masih `Proposed`. Progres dan bukti: [app-v0.1-progress.md](app-v0.1-progress.md). Draft kontrak: [api-v1-contract-draft.md](api-v1-contract-draft.md). Brief: [agent-prompt-app-v0.1.md](agent-prompt-app-v0.1.md). |
+| Status | **`app-v0.1.3` selesai (4 Des 2026), di-tag.** Proyek Flutter ada di [`apps/hyera_app/`](../../apps/hyera_app/). Pairing QR sekali pakai + token opaque ke [`gateway-v0.1.0`](gateway-v0.1-design.md) lewat Tailscale (HTTPS saja), Settings/Logout, dan sesi teruji di HP owner. Chat ke Core belum dibuka (`text_chat: false`, menunggu `gateway-v0.2.0` + `app-v0.1.4`). `ADR-APP-001` dan `ADR-APP-002` `Accepted`; ADR-APP-003 s.d. 005 masih `Proposed`. Progres dan bukti: [app-v0.1-progress.md](app-v0.1-progress.md). Kontrak: [api-v1-contract-draft.md](api-v1-contract-draft.md). Brief: [agent-prompt-app-v0.1.3.md](agent-prompt-app-v0.1.3.md). |
 | Urutan eksekusi (*single developer*) | Penyusunan dokumen awal dicicil paralel saat ini. **Implementasi teknis (`app-v0.1.0` dst.) baru dimulai setelah Core `v0.3.0 Alana` di-tag**, agar lapisan policy, konfirmasi R1, dan bentuk intake dokumen stabil sebelum kontrak API dikunci. |
 | Tag independen | `app-v0.1.0` s.d. `app-v0.1.5` (tanpa codename; build number Android monotonik terpisah) |
 | Prasyarat sebelum `App v0.2` (chat real) | Seluruh gate **`APP-G01`–`APP-G08`** PASS dan `ADR-APP-001`–`005` berstatus `Accepted`. |
@@ -78,7 +78,7 @@ capabilities:
 test_evidence: "<link-laporan-uji>"
 ```
 
-`app-v0.1.2` (3 Desember 2026, menunggu tag):
+`app-v0.1.2` (3 Desember 2026, tag `app-v0.1.2`):
 
 ```yaml
 app_version: "app-v0.1.2"
@@ -90,6 +90,21 @@ capabilities:
   attachments: false
   push_notifications: false
 test_evidence: "docs/app/app-v0.1-progress.md (flutter analyze 0 issue, flutter test 62/62, uji HP owner 3 Des 2026)"
+```
+
+`app-v0.1.3` (4 Desember 2026, tag `app-v0.1.3`):
+
+```yaml
+app_version: "app-v0.1.3"
+android_build_number: 4
+core_version: "v0.3.2" # tag Core terbaru; App belum memanggil Core
+gateway_version: "gateway-v0.1.0"
+api_contract_version: "/api/v1" # health, auth/enroll, me, auth/logout (gateway-v0.1-design.md §6)
+capabilities:
+  text_chat: false # dikirim gateway-v0.1.0; layar Chat menampilkan "Chat belum tersedia"
+  attachments: false
+  push_notifications: false
+test_evidence: "docs/app/app-v0.1-progress.md (flutter analyze 0 issue, flutter test 146/146, smoke test gateway 31/31, uji HP owner 4 Des 2026)"
 ```
 
 ---

@@ -192,11 +192,11 @@ ADR-APP-002 s.d. 005 tetap `Proposed`. Keputusan README §5 no. 2–5 belum dimi
 
 | ID | Temuan | Status |
 | :--- | :--- | :--- |
-| F-APP-01 | versioning.md §15.4 belum menetapkan cara mendeteksi versi kontrak. Client mengusulkan field top-level `api_contract_version` di setiap respons; respons tanpa field ini ditolak. | open, diputuskan di ADR-APP-002/004 sebelum kontrak dibekukan |
+| F-APP-01 | versioning.md §15.4 belum menetapkan cara mendeteksi versi kontrak. Client mengusulkan field top-level `api_contract_version` di setiap respons; respons tanpa field ini ditolak. | resolved (`app-v0.1.3`: gateway-v0.1.0 mengirim `api_contract_version` di setiap respons, §6). Semula: open, diputuskan di ADR-APP-002/004 sebelum kontrak dibekukan |
 | F-APP-02 | Uji manual brief "mode pesawat → error aman" tidak berlaku untuk mock tanpa jaringan. Diganti skenario mock "Jaringan gagal"; mode pesawat tetap diuji sebagai bukti tanpa jaringan. | resolved (deviasi dicatat) |
 | F-APP-03 | Konflik kecil di brief: perintah `flutter create --org id.my.hyera --project-name hyera_app` menghasilkan `id.my.hyera.hyera_app`, padahal package yang disetujui `id.my.hyera.app`. `applicationId` diset ke `id.my.hyera.app`; `namespace` Gradle dan package `MainActivity.kt` dibiarkan `id.my.hyera.hyera_app` agar boilerplate Kotlin tidak diubah. Tidak berpengaruh pada identitas aplikasi di HP. | deferred (opsional dirapikan kelak) |
 | F-APP-04 | Build type `release` masih ditandatangani debug key (bawaan template). Perlu signing config dan keystore di luar repo sebelum signed internal build (`app-v0.1.5`). | open |
-| F-APP-05 | `AndroidManifest.xml` utama belum memuat izin `INTERNET`; izin itu hanya ada di manifest debug/profile bawaan Flutter. Wajib ditambah, beserta kebijakan cleartext (HTTPS saja), saat `HttpHyeraRepository` dipakai di `app-v0.1.3`. | open |
+| F-APP-05 | `AndroidManifest.xml` utama belum memuat izin `INTERNET`; izin itu hanya ada di manifest debug/profile bawaan Flutter. Wajib ditambah, beserta kebijakan cleartext (HTTPS saja), saat `HttpHyeraRepository` dipakai di `app-v0.1.3`. | resolved (`app-v0.1.3`: `INTERNET` di manifest utama + `network_security_config` tanpa cleartext) |
 | F-APP-06 | Riverpod 3 secara default mengulang provider yang gagal secara otomatis. Fitur ini dimatikan global agar request ke backend hanya diulang atas aksi pengguna. | resolved |
 | F-APP-07 | Branch worktree tidak punya upstream, jadi `git pull --rebase` diganti `git fetch` + rebase ke `origin/main` sebelum tiap commit. `origin/main` tetap di `93e9f44` selama sesi, tanpa konflik dengan pekerjaan Core `v0.3.1`. | resolved |
 
@@ -272,3 +272,32 @@ uses-permission: INTERNET, CAMERA, ACCESS_NETWORK_STATE (transitif, F-APP-11)
 ```
 
 Pemindaian source (`ts.net`, `hyera.my.id`, email, API key, password, `badCertificateCallback`, `print`/`log`): tidak ada temuan. Satu-satunya awalan `hyr_` di `lib/` adalah token mock sintetis `hyr_mock_<acak>`.
+
+## Fase 4 — Uji di HP owner ✅ (4 Desember 2026)
+
+Server: `gateway-v0.1.0` (tag di `fbe9c3e`) ter-deploy di server lewat Tailscale. APK debug dibuild owner dengan `--dart-define=HYERA_API_BASE_URL=<alamat https tailnet>`; alamatnya tidak dicatat di repo.
+
+| Uji | Hasil | Bukti |
+| :--- | :--- | :--- |
+| Smoke test gateway lewat tailnet (health, TLS valid, enroll salah `401`, 5× salah → kode hangus, `409 device_limit`, logout → token `401`, revoke CLI → `401`, `429` + `Retry-After`) | PASS 31/31 | Sesi gateway, [gateway-v0.1-design.md §12](gateway-v0.1-design.md) Fase 4 |
+| Pairing dari HP (QR / kode `pair`) → Home | PASS | Laporan owner; HP terdaftar sebagai perangkat aktif saat uji `device_limit` |
+| Settings menampilkan nama perangkat dan tanggal berlaku | PASS | Laporan owner |
+| Logout → Pairing; `python -m gateway devices` menunjukkan `dicabut (logout)`; pairing ulang | PASS | Laporan owner |
+| Tailscale HP mati → pesan error jaringan aman, tanpa crash | PASS | Laporan owner (juga terlihat sebelum gateway ada: "Tidak dapat terhubung. Periksa koneksi lalu coba lagi.") |
+| Revoke dari CLI → app kembali ke Pairing | PASS sebagian | Server: token dicabut langsung `401` (smoke test). Client: `401` → Pairing teruji di widget test `pairing_flow_test`. Tidak diuji terpisah di HP. |
+
+## Fase 5 — Penutupan ✅ (4 Desember 2026)
+
+- Branch `claude/hyera-app-v0-1-3` di-rebase ke `main` lokal `73a2248` (sudah memuat `gateway-v0.1.0` dan tag `v0.3.2`), lalu di-merge fast-forward ke `main`.
+- Gate untuk lingkup `app-v0.1.3`: `APP-G01` (HTTPS saja, CA sistem, tanpa cleartext), `APP-G02` (pairing sekali pakai, token opaque di Secure Storage, logout/revoke), `APP-G03` (Bearer hanya ke origin gateway, client tidak mengirim `user_id`/`chat_id`/session key) **PASS untuk lingkup gateway-v0.1** bersama gateway. AuthZ endpoint chat dan transport gateway → n8n diuji di `gateway-v0.2.0` / `app-v0.1.4`.
+- README §4 compatibility matrix `app-v0.1.3`; ADR-APP-002 `Accepted`.
+
+### Temuan `app-v0.1.3`
+
+| ID | Temuan | Status |
+| :--- | :--- | :--- |
+| F-APP-08 | Brief awal menyebut pairing via kode teks, owner memilih QR. Diselesaikan di `a5f5cdd`: QR `hyera-pair:v1:<KODE>` + `mobile_scanner` + `CAMERA`, input manual tetap ada. | resolved |
+| F-APP-09 | Client mengirim `pairing_code` 8 karakter kanonik tanpa strip. `gateway-v0.1.0` menormalisasi kode (`auth.normalize_pairing_code`) dan pairing dari HP berhasil. | resolved |
+| F-APP-10 | Model HP tidak terbaca tanpa plugin tambahan, jadi nama perangkat default "HP Android" (bisa diubah). | accepted |
+| F-APP-11 | APK meminta `ACCESS_NETWORK_STATE` dari dependensi transitif (bukan langsung dari `mobile_scanner`/`flutter_secure_storage`). Tidak berbahaya; ditelusuri sebelum signed build `app-v0.1.5`. | open |
+| F-APP-12 | Fase 1–3 sempat dikerjakan ganda di branch `claude/eloquent-nightingale-0b3501`; branch itu dibuang atas arahan owner, satu perbaikan Chat diambil. | resolved |
