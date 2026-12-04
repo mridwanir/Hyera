@@ -2,7 +2,7 @@
 
 | Atribut | Keterangan |
 | :--- | :--- |
-| Status | **DISETUJUI** owner 4 Desember 2026 (GW1–GW8; GW3 diubah owner menjadi pairing **QR**). Tailscale sudah terpasang di server dan HP. Progres di §12. |
+| Status | **RILIS** `gateway-v0.1.0` 4 Desember 2026 (Fase 0–6 selesai, §12). Disetujui owner 4 Desember 2026 (GW1–GW8; GW3 diubah owner menjadi pairing **QR**). |
 | Pasangan App | `app-v0.1.3` (auth/enrollment, gate `APP-G01`–`G03`) |
 | Lanjutan | `gateway-v0.2.0` untuk `app-v0.1.4` (kirim pesan ke Core, job, idempotency; garis besar di §10) |
 | Acuan | [README App §3, §5](README.md), [ADR-APP-002](ADR-APP-002-api-gateway-security.md), [ADR-APP-003](ADR-APP-003-identity-session-mapping.md), [ADR-APP-005](ADR-APP-005-retention-cache-rollback.md), [api-v1-contract-draft.md](api-v1-contract-draft.md), [versioning.md §15.3–15.5](../versioning.md#153-unified-api-shared-identity-dan-staging-architecture) |
@@ -177,5 +177,5 @@ Agen App boleh mulai `app-v0.1.3` **sekarang**, paralel dengan Fase 1–4, memak
   - CLI `revoke --reason smoke_test` → token `401` (1).
   - Kode 3 (7): 5× salah `401`, kode benar sesudahnya `401` (hangus), lalu `429 rate_limited` dengan `Retry-After` 890 detik (batas 10/15 menit per IP). Kegagalan global tetap di bawah 20/jam, jadi enroll HP tidak terkunci.
   - Perangkat uji `Laptop smoke` tercatat dicabut (`logout`, `smoke_test`); token uji di laptop sudah dihapus. Temuan: `pair --no-qr` masih mencetak "Pindai QR di atas" → diperbaiki (uji pytest 107 lulus).
-- **Fase 5 (sebagian):** HP owner (`app-v0.1.3`) berhasil pairing; `devices` menampilkan 1/2 aktif. Backup: `backup_db.sh` menjalankan `pg_dump` seluruh database, jadi keempat tabel ikut; karena `--no-privileges` dan role bersifat cluster-level, setelah restore jalankan ulang migrasi (idempoten) dan `\password hyera_gateway`. Sisa uji owner di HP: tampilan `me` di Settings, logout dari app (lalu `devices` menunjukkan `dicabut (logout)`), dan Tailscale dimatikan → app menampilkan error jaringan yang aman.
-- **Fase 6:** menunggu OK owner untuk push dan tag `gateway-v0.1.0`.
+- **Fase 5 (4 Des 2026) PASS menurut owner:** HP owner (`app-v0.1.3`) pairing, tampilan `me` di Settings, logout dari app, pairing ulang, dan Tailscale dimatikan → error jaringan aman; `APP-G01`–`G03` PASS untuk lingkup gateway-v0.1. Backup: `backup_db.sh` menjalankan `pg_dump` seluruh database, jadi keempat tabel ikut; karena `--no-privileges` dan role bersifat cluster-level, setelah restore jalankan ulang migrasi (idempoten) dan `\password hyera_gateway`. 
+- **Fase 6 (4 Des 2026):** atas OK owner, push `main` dan tag `gateway-v0.1.0`. Server perlu `git pull` + `docker compose up -d --build hyera-gateway` untuk perbaikan teks `pair --no-qr`. Berikutnya: `gateway-v0.2.0` (§10) untuk `app-v0.1.4`.
