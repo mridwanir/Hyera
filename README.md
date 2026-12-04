@@ -12,8 +12,8 @@
 
 | | |
 | :--- | :--- |
-| **Versi saat ini** | **v0.3.2 Alana — Spreadsheet Intelligence** · ✅ Released 4 Desember 2026 (tag `v0.3.2`; sebelumnya `v0.3.1` Cashflow Correction & `v0.3.0` Document Intake & PDF Intelligence) · App `app-v0.1.2` (client + mock) |
-| **Milestone berikutnya** | **Gateway `gateway-v0.2.0`** + **App `app-v0.1.4`** (kirim pesan ke Core; `gateway-v0.1.0` auth/enrollment ✅ Released 4 Desember 2026, [rancangan](docs/app/gateway-v0.1-design.md)) · Core `v0.3.3` Alana (OCR) |
+| **Versi saat ini** | **v0.3.3 Alana — OCR & Image Understanding** · ✅ Released 5 Desember 2026 (tag `v0.3.3`; sebelumnya `v0.3.2` Spreadsheet, `v0.3.1` Cashflow Correction, `v0.3.0` Document Intake & PDF) · App `app-v0.1.3` (pairing ke gateway) |
+| **Milestone berikutnya** | **Gateway `gateway-v0.2.0`** + **App `app-v0.1.4`** (kirim pesan ke Core; `gateway-v0.1.0` auth/enrollment ✅ Released 4 Desember 2026, [rancangan](docs/app/gateway-v0.1-design.md)) · Core `v0.3.4` Alana (Google Drive Read-Only, [rancangan](docs/alana/v0.3.4-design.md)) |
 | **Master roadmap** | [docs/versioning.md](docs/versioning.md) (disetujui 30 November 2026) |
 | **Riwayat rilis** | [CHANGELOG.md](CHANGELOG.md) |
 | **Aturan pengembangan** | [docs/aturan-pengembangan.md](docs/aturan-pengembangan.md) (wajib dibaca sebelum melanjutkan proyek) |

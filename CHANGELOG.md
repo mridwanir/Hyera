@@ -7,6 +7,7 @@ Seluruh perubahan tercatat mengikuti **HYERA Custom Versioning & Namespace Conve
 ## [Unreleased] — Gateway App & App Track Paralel
 
 ### Rancangan
+- [docs/alana/v0.3.4-design.md](docs/alana/v0.3.4-design.md) (5 Desember 2026, menunggu keputusan D1–D9): Google Drive read-only dengan credential `drive.readonly` baru, folder allowlist dicek di kode, status kosong/tidak diizinkan/gagal akses dibedakan, perbaikan `F-ALANA-14` dan `F-ALANA-23`, aturan kunci PA dengan `gateway-v0.2.0`; brief [agent-prompt-v0.3.4.md](docs/alana/agent-prompt-v0.3.4.md).
 - [docs/alana/v0.3.3-design.md](docs/alana/v0.3.3-design.md) (4 Desember 2026): OCR foto/gambar dan PDF scan lewat model vision, teks per halaman dengan sitasi, kandidat kuitansi tervalidasi (tanpa tulis otomatis ke ledger), 6 spike, 12 skenario uji, keputusan D1–D8.
 - [docs/app/gateway-v0.1-design.md](docs/app/gateway-v0.1-design.md) (4 Desember 2026, disetujui owner): gateway App lewat Tailscale, pairing QR sekali pakai, token sesi yang bisa dicabut; brief [agent-prompt-app-v0.1.3.md](docs/app/agent-prompt-app-v0.1.3.md).
 
@@ -22,11 +23,15 @@ Seluruh perubahan tercatat mengikuti **HYERA Custom Versioning & Namespace Conve
 - Menyelaraskan [README.md](README.md) dan menambahkan `CHANGELOG.md`.
 - Memperketat [.gitignore](.gitignore) untuk mengabaikan `.mcp.json`, `docs/auth/`, dan `docs/Openrouter/` sambil tetap mengizinkan `.env.example` di masa depan.
 
-### Core v0.3.3 — Alana OCR & Image Understanding (implementasi selesai 4 Desember 2026, menunggu tag `v0.3.3`)
+---
+
+## [v0.3.3] — 2026-12-05 · Alana — OCR & Image Understanding (`tag: v0.3.3`)
+
 - **Ringkasan:** HYERA membaca foto dan gambar (`.jpg`/`.png`/`.webp`, foto Telegram, album maks 5 foto) serta PDF scan (OCR maks 5 halaman) lewat model vision OpenAI, menjawab dengan sitasi `[hal. X]`, dan menampilkan kandidat kuitansi yang diverifikasi ulang oleh kode (nilai dengan confidence < 0,8 ditandai "perlu dicek"). Kuitansi tidak pernah dicatat ke ledger tanpa perintah user dan konfirmasi. Gambar tidak disimpan; teks OCR dan kandidat dihapus setelah 24 jam.
 - Migrasi [db/migrations/v0.3.3_001_ocr_image.sql](db/migrations/v0.3.3_001_ocr_image.sql) (+ rollback); modul [tests/alana/ocr_core.js](tests/alana/ocr_core.js) + [test_ocr_core.js](tests/alana/test_ocr_core.js) **21/21 PASS**.
 - Workflow baru `Hyera Tool - Extract Image Document` (`b997aa13`); Extract PDF `ec0a9c65` (cabang OCR PDF scan; rollback `7f38a557`); Cleanup `08de8081` (rollback `666c5255`); PA `b3f674e9` (jalur foto, router 3 arah, gerbang album, prompt bagian 10; rollback `8bcd965c`).
 - Harness: Extract Image 16/16 (`1402`), Extract PDF OCR 3/3 (`1419`, `1450`), jalur gambar PA 14/14 (`1427`). Uji Telegram owner (eks. `1455`–`1519`): OCR-01/02/03/05/06/09/10/11, album 6 foto, regression DOC-01/SHEET-02/guard lulus; `F-ALANA-23` (P2, `confirmation_id` lama dari memori chat, bawaan sebelum `v0.3.3`) tercatat. `0` P0/P1. Ditutup: `F-ALANA-13`, `F-ALANA-19`. Dibawa: `F-ALANA-20`–`25`. Rincian: [docs/alana/v0.3.3-design.md §12](docs/alana/v0.3.3-design.md#12-status-implementasi).
+- **Fase 8 (5 Desember 2026):** ekspor server `804e2ef` cocok dengan keempat versi live; diverifikasi ulang dari data n8n (versi live, TEMP diarsipkan, album eks. `1492`/`1500`, unit test 74/74). Push `main` ke `543256b` dan tag `v0.3.3` atas persetujuan owner.
 
 ---
 
