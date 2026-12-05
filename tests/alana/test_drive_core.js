@@ -254,6 +254,15 @@ t('lingkup folder (DRV-11)', () => {
   eq(D.resolveScopeFolder(tree, 'tidak ada').status, 'no_results');
 });
 
+t('link tanpa query (F-ALANA-27)', () => {
+  eq(D.cleanLink('https://docs.google.com/document/d/AbC_123/edit?usp=drivesdk&ouid=999&rtpof=true'), 'https://docs.google.com/document/d/AbC_123/edit');
+  eq(D.cleanLink('https://drive.google.com/file/d/XyZ-9/view?usp=drivesdk#x'), 'https://drive.google.com/file/d/XyZ-9/view');
+  eq(D.cleanLink('https://evil.example.com/a?b=1'), '');
+  eq(D.cleanLink(null), '');
+  const r = D.rankSearchResults([{ id: 'q1', name: 'a', mimeType: 'text/plain', modifiedTime: '2026-12-01T00:00:00Z', parents: [UJI], webViewLink: 'https://docs.google.com/document/d/q1/edit?ouid=123' }], tree, 5);
+  ok(r.results[0].web_link.indexOf('ouid') < 0, 'ouid harus dibuang');
+});
+
 t('drive_core.js aman untuk Code node (tanpa kurung kurawal ganda, tanpa require)', () => {
   const src = fs.readFileSync(path.join(__dirname, 'drive_core.js'), 'utf8');
   ok(src.indexOf('{' + '{') < 0 && src.indexOf('}' + '}') < 0, 'ada kurung kurawal ganda');

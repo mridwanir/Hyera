@@ -423,6 +423,12 @@ function sanitizeFileMeta(f) {
   return o;
 }
 
+// F-ALANA-27: webViewLink membawa query (mis. ouid = id akun pemilik). Keluaran tool hanya memuat path link.
+function cleanLink(u) {
+  const m = /^https:\/\/(?:docs|drive)\.google\.com\/[^?#\s]*/.exec(String(u || ''));
+  return m ? m[0] : '';
+}
+
 function kindLabel(mimeType, name) {
   if (mimeType === FOLDER_MIME) return 'Folder';
   const k = mimeToKind(mimeType, name);
@@ -447,7 +453,7 @@ function rankSearchResults(files, tree, limit) {
       kind: kindLabel(f.mimeType, f.name),
       modified_time: f.modifiedTime || null,
       folder_path: folderPath(tree, parent),
-      web_link: f.webViewLink || ''
+      web_link: cleanLink(f.webViewLink)
     });
   }
   rows.sort((a, b) => String(b.modified_time || '').localeCompare(String(a.modified_time || '')));
@@ -472,6 +478,6 @@ const api = {
   buildHyeraTree, treeIds, folderPath, isUnder, subtreeIds, checkAncestry, extOf, mimeToKind, checkSize,
   httpToStatus, splitTextPages, wibParts, safeFileName, archiveName, archiveMonth, detectSaveIntent,
   detectUserCategory, chooseCategory, safeTitle, buildSaveName, resolveNameCollision, checkMoveAllowed,
-  escapeQ, buildSearchQueries, sanitizeFileMeta, kindLabel, rankSearchResults, resolveScopeFolder
+  escapeQ, buildSearchQueries, sanitizeFileMeta, cleanLink, kindLabel, rankSearchResults, resolveScopeFolder
 };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
