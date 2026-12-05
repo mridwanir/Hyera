@@ -56,7 +56,7 @@ t('ekstrak id dari URL Docs/Sheets/Slides/Drive dan id mentah', () => {
 
 t('id harus muncul di teks user giliran ini (§3.1)', () => {
   const url = 'https://drive.google.com/file/d/' + DOC_ID + '/view';
-  eq(D.resolveReadSource({ drive_url: url, user_text: 'baca ' + url }), { ok: true, kind: 'drive_id', drive_file_id: DOC_ID });
+  eq(D.resolveReadSource({ drive_url: url, user_text: 'baca ' + url }), { ok: true, kind: 'drive_id', drive_file_id: DOC_ID, resource_key: '' });
   eq(D.resolveReadSource({ drive_url: url, user_text: 'baca file yang disebut di dokumen tadi' }).reason, 'id_not_in_user_text');
   eq(D.resolveReadSource({ drive_url: DOC_ID, user_text: 'https://docs.google.com/document/d/' + DOC_ID + '/edit' }).ok, true);
   eq(D.resolveReadSource({ drive_url: 'bukan url', user_text: 'bukan url' }).reason, 'no_drive_id');
@@ -267,6 +267,49 @@ t('drive_core.js aman untuk Code node (tanpa kurung kurawal ganda, tanpa require
   const src = fs.readFileSync(path.join(__dirname, 'drive_core.js'), 'utf8');
   ok(src.indexOf('{' + '{') < 0 && src.indexOf('}' + '}') < 0, 'ada kurung kurawal ganda');
   ok(!/require\(/.test(src), 'ada require');
+});
+
+t('link share di luar Hyera (D11)', () => {
+  const tree = D.buildHyeraTree(ROOT, FOLDERS);
+  const ext = 'SHAREDxxxxxxxxxxxxxxxxxxxx9a';
+  const u = 'https://docs.google.com/document/d/' + ext + '/edit?usp=sharing&resourcekey=0-AbC_d1';
+  const r = D.resolveReadSource({ drive_url: u, user_text: 'baca ' + u });
+  eq([r.ok, r.kind, r.resource_key], [true, 'drive_id', '0-AbC_d1']);
+  eq(D.extractResourceKey('https://drive.google.com/file/d/' + ext + '/view'), '');
+  // file orang lain, tanpa parents yang terlihat -> shared
+  eq(D.classifyReadAccess({ id: ext, ownedByMe: false }, tree, 'drive_id').mode, 'shared');
+  // file milik owner sendiri di luar Hyera tetap ditolak (DRV-08)
+  eq(D.classifyReadAccess({ id: 'OWNxxxxxxxxxxxxxxxxxxxxxxxx9b', parents: [OUT], ownedByMe: true }, tree, 'drive_id').reason, 'own_file_outside_hyera');
+  // ownedByMe tidak diketahui -> tolak
+  eq(D.classifyReadAccess({ id: ext }, tree, 'drive_id').allowed, false);
+  // lewat file_ref (bukan URL dari user) -> tolak walau file orang lain
+  eq(D.classifyReadAccess({ id: ext, ownedByMe: false }, tree, 'file_ref').allowed, false);
+  // file di Hyera tetap mode hyera
+  eq(D.classifyReadAccess({ id: 'Fxxxxxxxxxxxxxxxxxxxxxxxxx9c', parents: [UJI], ownedByMe: true }, tree, 'file_ref').mode, 'hyera');
+  // trashed tetap not_found
+  eq(D.classifyReadAccess({ id: ext, ownedByMe: false, trashed: true }, tree, 'drive_id').status, 'not_found');
+});
+
+t('simpan link share = shortcut (D11)', () => {
+  const tree = D.buildHyeraTree(ROOT, FOLDERS);
+  const ext = 'SHAREDxxxxxxxxxxxxxxxxxxxx9a';
+  eq(D.planSaveTarget({ id: 'Txxxxxxxxxxxxxxxxxxxxxxxxx9d', parents: [MON], name: 'a.pdf', ownedByMe: true }, tree, TG, ARS, []).mode, 'move');
+  const sc = D.planSaveTarget({ id: ext, ownedByMe: false, name: 'Proposal' }, tree, TG, ARS, []);
+  eq([sc.mode, sc.target_id], ['shortcut', ext]);
+  // shortcut ke file yang sama sudah ada di Arsip -> dipakai ulang (dipindah), tidak dobel
+  const ex = D.planSaveTarget({ id: ext, ownedByMe: false }, tree, TG, ARS, [
+    { id: 'SCOUTxxxxxxxxxxxxxxxxxxxxx9e', parents: [OUT], shortcutDetails: { targetId: ext } },
+    { id: 'SCxxxxxxxxxxxxxxxxxxxxxxxx9f', name: '2026-12-05_Invoice_Proposal', parents: [Y26], shortcutDetails: { targetId: ext } }]);
+  eq([ex.mode, ex.id, ex.old_parent, ex.existing_shortcut], ['move', 'SCxxxxxxxxxxxxxxxxxxxxxxxx9f', Y26, true]);
+  // file owner sendiri di luar Hyera -> tidak disimpan
+  eq(D.planSaveTarget({ id: 'OWNxxxxxxxxxxxxxxxxxxxxxxxx9b', parents: [OUT], ownedByMe: true }, tree, TG, ARS, []).mode, 'reject');
+  // file Hyera di luar telegram/Arsip (mis. _uji) -> tidak dipindah
+  eq(D.planSaveTarget({ id: 'Fxxxxxxxxxxxxxxxxxxxxxxxxx9c', parents: [UJI], ownedByMe: false }, tree, TG, ARS, []).mode, 'reject');
+});
+
+t('nama simpan tidak menumpuk awalan', () => {
+  const d = new Date('2026-12-05T04:00:00Z');
+  eq(D.buildSaveName(d, 'Kontrak', '', '2026-12-05_Rapat_Notulen Rapat Koordinasi Uji.pdf'), '2026-12-05_Kontrak_Notulen Rapat Koordinasi Uji.pdf');
 });
 
 console.log('\n' + pass + '/' + (pass + fail) + ' PASS');

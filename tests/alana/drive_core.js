@@ -59,6 +59,12 @@ function makeFileRef(randomFn) {
   return 'f_' + s.slice(0, 8);
 }
 
+// D11: file lama yang dibagikan lewat link bisa butuh resourcekey (parameter di URL).
+function extractResourceKey(url) {
+  const m = /[?&]resourcekey=([A-Za-z0-9_-]{1,100})/i.exec(String(url || ''));
+  return m ? m[1] : '';
+}
+
 // Sumber read_drive_file (§3.1). Model boleh memberi file_ref atau URL/id;
 // id hanya diterima bila muncul persis di teks pesan user giliran ini.
 function resolveReadSource(input) {
@@ -74,7 +80,7 @@ function resolveReadSource(input) {
     if (!ids.length) return { ok: false, status: 'not_allowed', reason: 'no_drive_id' };
     const id = ids[0];
     if (!idInUserText(id, i.user_text)) return { ok: false, status: 'not_allowed', reason: 'id_not_in_user_text' };
-    return { ok: true, kind: 'drive_id', drive_file_id: id };
+    return { ok: true, kind: 'drive_id', drive_file_id: id, resource_key: extractResourceKey(url) };
   }
   return { ok: false, status: 'invalid', reason: 'missing_source' };
 }
@@ -152,6 +158,19 @@ function checkAncestry(meta, tree) {
     return { allowed: false, status: 'not_allowed', reason: deep ? 'depth_exceeded' : 'outside_hyera' };
   }
   return { allowed: true, status: 'ok', folder_id: hit };
+}
+
+// D11: file di luar Hyera boleh dibaca HANYA bila URL/id-nya ditempel user giliran ini
+// dan file itu milik orang lain yang dibagikan ke owner (ownedByMe === false).
+// File milik owner sendiri di luar Hyera tetap ditolak (DRV-08).
+function classifyReadAccess(meta, tree, sourceKind) {
+  const a = checkAncestry(meta, tree);
+  if (a.allowed) return { allowed: true, mode: 'hyera', status: 'ok', folder_id: a.folder_id };
+  if (a.reason !== 'outside_hyera') return a;
+  const m = meta || {};
+  if (sourceKind !== 'drive_id') return { allowed: false, status: 'not_allowed', reason: 'outside_hyera' };
+  if (m.ownedByMe === false) return { allowed: true, mode: 'shared', status: 'ok', folder_id: null };
+  return { allowed: false, status: 'not_allowed', reason: m.ownedByMe === true ? 'own_file_outside_hyera' : 'outside_hyera' };
 }
 
 // ---------- 3. Jenis file (D3) ----------
@@ -362,6 +381,8 @@ function safeTitle(title, fallbackName) {
     s = String(fallbackName || '').replace(/^.*[\\/]/, '');
     s = s.replace(/\.[A-Za-z0-9]{1,8}$/, '');
     s = s.replace(/^\d{4}-\d{2}-\d{2}_[0-9a-f]{8}_/, '');
+    // Nama hasil simpan sebelumnya (YYYY-MM-DD_Kategori_Judul): jangan menumpuk awalan.
+    s = s.replace(/^\d{4}-\d{2}-\d{2}_[A-Za-z]{3,20}_/, '');
   }
   s = s.replace(/[\u0000-\u001f\u007f]/g, '').replace(/[^A-Za-z0-9 ()\-]/g, ' ').replace(/\s+/g, ' ').trim();
   if (s.length > 60) s = s.slice(0, 60).trim();
@@ -393,6 +414,23 @@ function checkMoveAllowed(currentParents, tree, telegramId, arsipId) {
   if (isUnder(tree, p, telegramId)) return { allowed: true, from: 'telegram' };
   if (isUnder(tree, p, arsipId)) return { allowed: true, from: 'arsip' };
   return { allowed: false, reason: 'outside_save_scope' };
+}
+
+// D11: target simpan. File Telegram/Arsip dipindah seperti biasa. File orang lain di luar Hyera
+// (ownedByMe === false) TIDAK dipindah: dibuat shortcut di Arsip; bila shortcut ke file itu sudah
+// ada di Arsip, shortcut itu yang dipakai (dipindah/diganti nama), tidak dibuat ganda.
+const SHORTCUT_MIME = 'application/vnd.google-apps.shortcut';
+function planSaveTarget(meta, tree, telegramId, arsipId, shortcuts) {
+  const m = meta || {};
+  const mv = checkMoveAllowed(m.parents, tree, telegramId, arsipId);
+  if (mv.allowed) return { mode: 'move', id: m.id, from: mv.from, old_parent: m.parents[0], old_name: m.name || '' };
+  const ps = Array.isArray(m.parents) ? m.parents : [];
+  const insideHyera = ps.some((p) => tree.nodes[p]) || m.id === tree.root;
+  if (insideHyera || m.ownedByMe !== false) return { mode: 'reject', reason: mv.reason || 'outside_save_scope' };
+  const hit = (shortcuts || []).find((f) => f && f.shortcutDetails && f.shortcutDetails.targetId === m.id &&
+    Array.isArray(f.parents) && f.parents.length === 1 && isUnder(tree, f.parents[0], arsipId));
+  if (hit) return { mode: 'move', id: hit.id, from: 'arsip', old_parent: hit.parents[0], old_name: hit.name || '', target_id: m.id, existing_shortcut: true };
+  return { mode: 'shortcut', target_id: m.id, from: 'shared', old_name: m.name || '' };
 }
 
 // ---------- 8. Pencarian ----------
@@ -478,6 +516,7 @@ const api = {
   buildHyeraTree, treeIds, folderPath, isUnder, subtreeIds, checkAncestry, extOf, mimeToKind, checkSize,
   httpToStatus, splitTextPages, wibParts, safeFileName, archiveName, archiveMonth, detectSaveIntent,
   detectUserCategory, chooseCategory, safeTitle, buildSaveName, resolveNameCollision, checkMoveAllowed,
-  escapeQ, buildSearchQueries, sanitizeFileMeta, cleanLink, kindLabel, rankSearchResults, resolveScopeFolder
+  escapeQ, buildSearchQueries, sanitizeFileMeta, cleanLink, kindLabel, rankSearchResults, resolveScopeFolder,
+  extractResourceKey, classifyReadAccess, SHORTCUT_MIME, planSaveTarget
 };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;

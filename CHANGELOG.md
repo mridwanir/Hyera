@@ -25,6 +25,15 @@ Seluruh perubahan tercatat mengikuti **HYERA Custom Versioning & Namespace Conve
 
 ---
 
+## [v0.3.4] — 2026-12-05 · Alana — Google Drive `Hyera` (menunggu tag)
+
+- **Ringkasan:** HYERA mencari dan membaca file di folder Google Drive `Hyera` lewat nama atau URL (Docs, Sheets, Slides, PDF, gambar/scan via OCR, `.xlsx`/`.csv`, `.txt`/`.md`), membedakan "tidak ada hasil", "tidak diizinkan", dan "Drive tidak bisa diakses", mengarsip otomatis file Telegram ke `Hyera/telegram/<YYYY-MM>/`, dan "simpan file …" langsung merapikan ke `Hyera/Arsip/<Kategori>/<YYYY>/`. D11 (permintaan owner saat uji): link share dari orang lain dibaca bila ditempel, dan "simpan" membuat shortcut di `Hyera/Arsip` tanpa menyalin file aslinya. Tidak ada jalur hapus, bagikan, salin, atau ubah isi.
+- Migrasi `v0.3.4_001` (+ rollback); modul [tests/alana/drive_core.js](tests/alana/drive_core.js) + [test_drive_core.js](tests/alana/test_drive_core.js) **23/23 PASS** (total suite 97/97).
+- Workflow baru: `Hyera Tool - Drive Search`, `Drive Read File` (`756a2858`), `Drive Save File` (`56a9aa4f`), `Archive To Drive`; arsip di tiga extractor; Cleanup purge hasil cari; PA `bb48e789` (tiga tool Drive, prompt bagian 11, Repair Memory). Perbaikan: `F-ALANA-14`, `F-ALANA-23` (pengikatan konfirmasi), `F-ALANA-27` (link tanpa `ouid`), `F-ALANA-28` (P1, memori macet sesudah album paralel), `F-ALANA-30`.
+- Harness H1–H3, H2a–H2d, F-28, H11 lulus; uji Telegram owner (DRV, ARC, SAV, regression DOC/SHEET/OCR) lulus; `0` P0/P1. Dibawa: `F-ALANA-20`–`22`, `24`–`26`, `29`, `31`. Rincian: [docs/alana/v0.3.4-design.md §13](docs/alana/v0.3.4-design.md#13-status-implementasi).
+
+---
+
 ## [v0.3.3] — 2026-12-05 · Alana — OCR & Image Understanding (`tag: v0.3.3`)
 
 - **Ringkasan:** HYERA membaca foto dan gambar (`.jpg`/`.png`/`.webp`, foto Telegram, album maks 5 foto) serta PDF scan (OCR maks 5 halaman) lewat model vision OpenAI, menjawab dengan sitasi `[hal. X]`, dan menampilkan kandidat kuitansi yang diverifikasi ulang oleh kode (nilai dengan confidence < 0,8 ditandai "perlu dicek"). Kuitansi tidak pernah dicatat ke ledger tanpa perintah user dan konfirmasi. Gambar tidak disimpan; teks OCR dan kandidat dihapus setelah 24 jam.
