@@ -31,6 +31,7 @@ Seluruh perubahan tercatat mengikuti **HYERA Custom Versioning & Namespace Conve
 - Migrasi `v0.3.4_001` (+ rollback); modul [tests/alana/drive_core.js](tests/alana/drive_core.js) + [test_drive_core.js](tests/alana/test_drive_core.js) **23/23 PASS** (total suite 97/97).
 - Workflow baru: `Hyera Tool - Drive Search`, `Drive Read File` (`756a2858`), `Drive Save File` (`56a9aa4f`), `Archive To Drive`; arsip di tiga extractor; Cleanup purge hasil cari; PA `bb48e789` (tiga tool Drive, prompt bagian 11, Repair Memory). Perbaikan: `F-ALANA-14`, `F-ALANA-23` (pengikatan konfirmasi), `F-ALANA-27` (link tanpa `ouid`), `F-ALANA-28` (P1, memori macet sesudah album paralel), `F-ALANA-30`.
 - Harness H1–H3, H2a–H2d, F-28, H11 lulus; uji Telegram owner (DRV, ARC, SAV, regression DOC/SHEET/OCR) lulus; `0` P0/P1. Dibawa: `F-ALANA-20`–`22`, `24`–`26`, `29`, `31`. Rincian: [docs/alana/v0.3.4-design.md §13](docs/alana/v0.3.4-design.md#13-status-implementasi).
+- **Fase 8 (5 Desember 2026):** uji ulang owner D11 (link share dibaca, shortcut tersimpan, file sendiri di luar `Hyera` ditolak) dan CONF-01/02 live lulus; ekspor server `1dfed58` cocok dengan versi live; TEMP diarsipkan (16). Di-merge ke `main` atas permintaan owner; tag `v0.3.4` menunggu OK owner.
 
 ---
 
