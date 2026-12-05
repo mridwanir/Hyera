@@ -7,7 +7,7 @@ Seluruh perubahan tercatat mengikuti **HYERA Custom Versioning & Namespace Conve
 ## [Unreleased] — Gateway App & App Track Paralel
 
 ### Rancangan
-- [docs/alana/v0.3.4-design.md](docs/alana/v0.3.4-design.md) (5 Desember 2026, disetujui owner): Google Drive folder `Hyera` sebagai lemari HYERA — cari dan baca file lewat nama atau URL (Docs, Sheets, Slides, PDF, gambar/scan via OCR), batas folder dicek di kode, status kosong/tidak diizinkan/gagal akses dibedakan, arsip otomatis file Telegram ke `Hyera/telegram`, perintah "simpan file …" yang langsung merapikan ke folder kategori (rapat, undangan, invoice, …), perbaikan `F-ALANA-14` dan `F-ALANA-23`; agen App mulai `gateway-v0.2.0` setelah `v0.3.4` ditutup; brief [agent-prompt-v0.3.4.md](docs/alana/agent-prompt-v0.3.4.md).
+- [docs/alana/v0.3.4-design.md](docs/alana/v0.3.4-design.md) (5 Desember 2026, disetujui owner): Google Drive folder `Hyera` sebagai lemari HYERA — cari dan baca file lewat nama atau URL (Docs, Sheets, Slides, PDF, gambar/scan via OCR), batas folder dicek di kode, status kosong/tidak diizinkan/gagal akses dibedakan, arsip otomatis file Telegram ke `Hyera/telegram`, perintah "simpan file …" yang langsung merapikan ke folder kategori (rapat, undangan, invoice, …), perbaikan `F-ALANA-14` dan `F-ALANA-23`; dirilis 5 Desember 2026 (tag `v0.3.4`); brief [agent-prompt-v0.3.4.md](docs/alana/agent-prompt-v0.3.4.md).
 - [docs/alana/v0.3.3-design.md](docs/alana/v0.3.3-design.md) (4 Desember 2026): OCR foto/gambar dan PDF scan lewat model vision, teks per halaman dengan sitasi, kandidat kuitansi tervalidasi (tanpa tulis otomatis ke ledger), 6 spike, 12 skenario uji, keputusan D1–D8.
 - [docs/app/gateway-v0.1-design.md](docs/app/gateway-v0.1-design.md) (4 Desember 2026, disetujui owner): gateway App lewat Tailscale, pairing QR sekali pakai, token sesi yang bisa dicabut; brief [agent-prompt-app-v0.1.3.md](docs/app/agent-prompt-app-v0.1.3.md).
 
@@ -25,7 +25,7 @@ Seluruh perubahan tercatat mengikuti **HYERA Custom Versioning & Namespace Conve
 
 ---
 
-## [v0.3.4] — 2026-12-05 · Alana — Google Drive `Hyera` (menunggu tag)
+## [v0.3.4] — 2026-12-05 · Alana — Google Drive `Hyera`
 
 - **Ringkasan:** HYERA mencari dan membaca file di folder Google Drive `Hyera` lewat nama atau URL (Docs, Sheets, Slides, PDF, gambar/scan via OCR, `.xlsx`/`.csv`, `.txt`/`.md`), membedakan "tidak ada hasil", "tidak diizinkan", dan "Drive tidak bisa diakses", mengarsip otomatis file Telegram ke `Hyera/telegram/<YYYY-MM>/`, dan "simpan file …" langsung merapikan ke `Hyera/Arsip/<Kategori>/<YYYY>/`. D11 (permintaan owner saat uji): link share dari orang lain dibaca bila ditempel, dan "simpan" membuat shortcut di `Hyera/Arsip` tanpa menyalin file aslinya. Tidak ada jalur hapus, bagikan, salin, atau ubah isi.
 - Migrasi `v0.3.4_001` (+ rollback); modul [tests/alana/drive_core.js](tests/alana/drive_core.js) + [test_drive_core.js](tests/alana/test_drive_core.js) **23/23 PASS** (total suite 97/97).
@@ -33,6 +33,7 @@ Seluruh perubahan tercatat mengikuti **HYERA Custom Versioning & Namespace Conve
 - Harness H1–H3, H2a–H2d, F-28, H11 lulus; uji Telegram owner (DRV, ARC, SAV, regression DOC/SHEET/OCR) lulus; `0` P0/P1. Dibawa: `F-ALANA-20`–`22`, `24`–`26`, `29`, `31`. Rincian: [docs/alana/v0.3.4-design.md §13](docs/alana/v0.3.4-design.md#13-status-implementasi).
 - **Fase 8 (5 Desember 2026):** uji ulang owner D11 (link share dibaca, shortcut tersimpan, file sendiri di luar `Hyera` ditolak) dan CONF-01/02 live lulus; ekspor server `1dfed58` cocok dengan versi live; TEMP diarsipkan (16). Di-merge ke `main` atas permintaan owner; tag `v0.3.4` menunggu OK owner.
 
+- **Rilis (5 Desember 2026):** laporan agen diverifikasi ulang secara independen: versi live di n8n sama dengan ekspor `1dfed58`, tidak ada eksekusi `error`/`crashed` sejak publish D11, unit test 97/97 dijalankan ulang, pindai jalur tulis Drive (hanya buat folder, unggah arsip, shortcut, dan PATCH pindah/ubah nama), dan folder id `Hyera` tidak ada di repo. Tag `v0.3.4` → `3a95050`. Agen App boleh mulai `gateway-v0.2.0` + `app-v0.1.4`; kontrak inti PA yang harus dijaga dicatat di [gateway-v0.1-design.md §10](docs/app/gateway-v0.1-design.md).
 ---
 
 ## [v0.3.3] — 2026-12-05 · Alana — OCR & Image Understanding (`tag: v0.3.3`)

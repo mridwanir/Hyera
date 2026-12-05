@@ -148,6 +148,12 @@ Agen App boleh mulai `app-v0.1.3` **sekarang**, paralel dengan Fase 1–4, memak
 - **Konfirmasi:** karena memori sama, balasan "ya"/"batal" dari app memakai `hyera_pending_confirmations` yang sama; tidak ada jalur yang melewati policy (`APP-G07`).
 - **Risiko utama yang di-spike lebih dulu:** mengekstrak inti PA dari trigger Telegram tanpa regresi, dan urutan tulis memori bila Telegram dan app aktif bersamaan.
 - Perubahan Core untuk adapter ini dirilis sebagai versi Core tersendiri yang disepakati, tidak menyisip ke tag yang sudah ada (§15.1).
+- **Kontrak inti PA sejak Core `v0.3.4` (baseline PA `bb48e789`, rollback `83e7f097`; rincian [v0.3.4-design.md §13](../alana/v0.3.4-design.md#13-status-implementasi)).** Ekstraksi inti PA dan `Hyera App Intake` wajib mempertahankan hal berikut, dan harness ekstraksi wajib mengujinya ulang:
+  - `user_text` untuk `search_drive`, `read_drive_file`, dan `save_drive_file` diambil dari teks pesan user pada giliran itu, bukan dari model. Kata kerja "simpan" dan URL/id Drive yang boleh dibaca hanya dicari di teks itu. Intake app harus mengisi field yang sama dengan teks asli dari app.
+  - Pengikatan konfirmasi `F-ALANA-23` memakai `bound_ref = tg:<chat>:<message_id>` dan id pesan yang dibalas. "Pindahkan yang tadi" (SAV-04) juga memakai `reply_to_message_id`. App membutuhkan skema ref sendiri, misalnya `app:<message_id>`, plus pemetaan reply. Tanpa itu, pengikatan hanya jalan bila ada satu konfirmasi aktif.
+  - `Archive To Drive` hanya mengarsip sumber `tg:`/`test:`. File dari app tidak diarsip ke `Hyera/telegram` kecuali diputuskan lain.
+  - Node `Repair Memory` (fail-open, sesudah `Attach Reply Context`) merapikan pasangan tool call/hasil di riwayat sesi. Bukti `F-ALANA-28`: tulis paralel ke `hyera_chat_histories` bisa membuat sesi macet. Risiko "Telegram dan app aktif bersamaan" di atas adalah kasus yang sama, jadi wajib di-spike.
+  - Guard dokumen 10 menit dan `hyera_pending_confirmations` berlaku per chat, jadi dokumen yang dikirim lewat Telegram juga menahan tindakan tulis dari app, begitu juga sebaliknya.
 
 ## 11. Keputusan owner
 
