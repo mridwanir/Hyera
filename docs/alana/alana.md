@@ -204,6 +204,14 @@ Keempat poin di bawah **tidak boleh diasumsikan** dan wajib dibuktikan terlebih 
 
 ### Backlog Pasca-`v0.3.0` / Pasca-`v0.2.5`
 * **Batch `action_type` untuk multi-aksi dari dokumen (baru, pasca-`v0.3.0`):** mendukung `log_cashflow_batch` / `multi_action_batch` (mengikuti pola `update_task_batch`) agar permintaan seperti *"catat 3 tagihan dari PDF ini"* dapat dikonfirmasi dalam 1 putaran, menggantikan batas 1 konfirmasi per `source_ref` di `v0.3.0`.
+* **`BL-TASK-01` Hapus task yang salah input (R2, baru 5 Des 2026, permintaan owner):** HYERA belum bisa menghapus Google Task. `Update Task Status` hanya menandai selesai, menggeser tenggat, atau membuka kembali. Contohnya empat task `UJI CONF-*` dari uji `v0.3.4` yang harus dihapus manual. Target: tool `Delete Task` ber-guard mengikuti pola `BL-FIN-02` (`Update Cashflow`):
+  * Mencari target lewat penanda `[ref:action_id]`, atau judul + tenggat di daftar task HYERA.
+  * Menampilkan preview task yang akan dihapus, lalu wajib konfirmasi "ya" lewat `hyera_pending_confirmations`. Pengikatan konfirmasi memakai `F-ALANA-23`.
+  * Idempoten, dengan audit sebelum/sesudah di `hyera_action_log` (`action_type` `delete_task`).
+  * Satu task per konfirmasi. Hapus massal (mis. "hapus semua task UJI") ditampilkan sebagai daftar dan dikonfirmasi satu kali per daftar.
+  * Tunduk pada guard dokumen 10 menit, karena perintah hapus di dalam dokumen tidak pernah dieksekusi.
+  * Penghapusan Google Task tidak bisa dibatalkan, jadi tidak ada jalur tanpa konfirmasi.
+  * Empat task `UJI CONF-*` dibiarkan sebagai data uji pertama fitur ini.
 * **`F14` (P3):** membersihkan sisa teks `"Get many tasks"` di `memoryContext` Check-in/Weekly Review dan pesan `invalid` `Hyera Tool - Update Task Status`.
 * **`F9` (kosmetik):** deskripsi node/workflow Weekly Review.
 * **`F13` (P3 deferred):** kualitas salam/tanda tangan draft email (tetap ditunda sesuai keputusan owner 28 Nov 2026).

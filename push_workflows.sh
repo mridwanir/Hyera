@@ -19,9 +19,15 @@ import glob, json, os, re, shutil
 for path in glob.glob("/tmp/n8n_staging/*.json"):
     with open(path, "r", encoding="utf-8") as f:
         data = json.load(f)
+    # Workflow yang diarsip (TEMP, uji, versi lama) tidak dipakai lagi: tidak diekspor.
+    if data.get("isArchived"):
+        continue
+    # Metadata project n8n (nama project memuat email akun) tidak ikut ke repo (F-ALANA-31).
+    data.pop("shared", None)
     name = data.get("name", os.path.basename(path))
     slug = re.sub(r"[^a-z0-9]+", "_", name.lower()).strip("_") + ".json"
-    shutil.copy(path, os.path.join("/home/hyera-serv/hyera/workflows", slug))
+    with open(os.path.join("/home/hyera-serv/hyera/workflows", slug), "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
 '
 
 # 3. Commit & Push otomatis
