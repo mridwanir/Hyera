@@ -7,7 +7,7 @@ Seluruh perubahan tercatat mengikuti **HYERA Custom Versioning & Namespace Conve
 ## [Unreleased] — Gateway App & App Track Paralel
 
 ### Rancangan
-- [docs/alana/v0.3.4-design.md](docs/alana/v0.3.4-design.md) (5 Desember 2026, menunggu keputusan D1–D9): Google Drive read-only dengan credential `drive.readonly` baru, folder allowlist dicek di kode, status kosong/tidak diizinkan/gagal akses dibedakan, perbaikan `F-ALANA-14` dan `F-ALANA-23`, aturan kunci PA dengan `gateway-v0.2.0`; brief [agent-prompt-v0.3.4.md](docs/alana/agent-prompt-v0.3.4.md).
+- [docs/alana/v0.3.4-design.md](docs/alana/v0.3.4-design.md) (5 Desember 2026, disetujui owner): Google Drive folder `Khyera` sebagai lemari HYERA — cari dan baca file lewat nama atau URL (Docs, Sheets, Slides, PDF, gambar/scan via OCR), batas folder dicek di kode, status kosong/tidak diizinkan/gagal akses dibedakan, arsip otomatis file Telegram ke `Khyera/telegram`, perbaikan `F-ALANA-14` dan `F-ALANA-23`; agen App mulai `gateway-v0.2.0` setelah `v0.3.4` ditutup; brief [agent-prompt-v0.3.4.md](docs/alana/agent-prompt-v0.3.4.md).
 - [docs/alana/v0.3.3-design.md](docs/alana/v0.3.3-design.md) (4 Desember 2026): OCR foto/gambar dan PDF scan lewat model vision, teks per halaman dengan sitasi, kandidat kuitansi tervalidasi (tanpa tulis otomatis ke ledger), 6 spike, 12 skenario uji, keputusan D1–D8.
 - [docs/app/gateway-v0.1-design.md](docs/app/gateway-v0.1-design.md) (4 Desember 2026, disetujui owner): gateway App lewat Tailscale, pairing QR sekali pakai, token sesi yang bisa dicabut; brief [agent-prompt-app-v0.1.3.md](docs/app/agent-prompt-app-v0.1.3.md).
 
