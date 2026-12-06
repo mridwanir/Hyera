@@ -50,114 +50,189 @@ class SettingsScreen extends ConsumerWidget {
     final contract = ref
         .watch(healthProvider)
         .whenOrNull(data: (h) => h.apiContractVersion);
-    final titleStyle = Theme.of(context).textTheme.titleSmall;
+    final scheme = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(title: const Text('Settings')),
+      backgroundColor: Colors.transparent,
+      appBar: AppBar(title: const Text('Pengaturan')),
       body: ContentWidth(
         child: ListView(
-          padding: const EdgeInsets.all(AppSpacing.md),
+          padding: const EdgeInsets.fromLTRB(
+            SanctuarySpacing.screen,
+            SanctuarySpacing.xs,
+            SanctuarySpacing.screen,
+            SanctuarySpacing.lg,
+          ),
           children: [
-            Text('Perangkat', style: titleStyle),
-            ListTile(
-              leading: const Icon(Icons.smartphone),
-              title: Text(me?.device.deviceName ?? 'Memuat…'),
-              subtitle: Text(
-                me == null
-                    ? ''
-                    : 'ID ${me.device.deviceId.split('-').first} · berlaku '
-                          'sampai ${formatDate(me.device.expiresAt)}',
-              ),
-            ),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: OutlinedButton.icon(
-                onPressed: () => _logout(context, ref, me),
-                icon: const Icon(Icons.logout),
-                label: const Text('Logout'),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            Text('Tema', style: titleStyle),
-            const SizedBox(height: AppSpacing.sm),
-            SegmentedButton<ThemeMode>(
-              segments: const [
-                ButtonSegment(
-                  value: ThemeMode.system,
-                  label: Text('Sistem'),
-                  icon: Icon(Icons.brightness_auto),
-                ),
-                ButtonSegment(
-                  value: ThemeMode.light,
-                  label: Text('Terang'),
-                  icon: Icon(Icons.light_mode),
-                ),
-                ButtonSegment(
-                  value: ThemeMode.dark,
-                  label: Text('Gelap'),
-                  icon: Icon(Icons.dark_mode),
+            _Group(
+              title: 'Tampilan',
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(SanctuarySpacing.md),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Tema',
+                        style: Theme.of(context).textTheme.bodyLarge,
+                      ),
+                      const SizedBox(height: SanctuarySpacing.xs),
+                      SizedBox(
+                        width: double.infinity,
+                        child: SegmentedButton<ThemeMode>(
+                          segments: const [
+                            ButtonSegment(
+                              value: ThemeMode.system,
+                              label: Text('Sistem'),
+                              icon: Icon(Icons.brightness_auto),
+                            ),
+                            ButtonSegment(
+                              value: ThemeMode.light,
+                              label: Text('Terang'),
+                              icon: Icon(Icons.light_mode),
+                            ),
+                            ButtonSegment(
+                              value: ThemeMode.dark,
+                              label: Text('Gelap'),
+                              icon: Icon(Icons.dark_mode),
+                            ),
+                          ],
+                          selected: {mode},
+                          onSelectionChanged: (s) =>
+                              ref.read(themeModeProvider.notifier).set(s.first),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ],
-              selected: {mode},
-              onSelectionChanged: (s) =>
-                  ref.read(themeModeProvider.notifier).set(s.first),
             ),
-            if (base is MockHyeraRepository) ...[
-              const SizedBox(height: AppSpacing.lg),
-              Text('Simulasi mock', style: titleStyle),
-              const SizedBox(height: AppSpacing.sm),
-              DropdownButtonFormField<MockScenario>(
-                initialValue: ref.watch(mockScenarioProvider),
-                decoration: const InputDecoration(labelText: 'Skenario'),
-                items: [
-                  for (final s in MockScenario.values)
-                    DropdownMenuItem(value: s, child: Text(s.label)),
-                ],
-                onChanged: (s) {
-                  if (s == null) return;
-                  ref.read(mockScenarioProvider.notifier).set(s);
-                  ref
-                    ..invalidate(healthProvider)
-                    ..invalidate(meProvider);
-                },
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton.icon(
-                  onPressed: me == null
-                      ? null
-                      : () {
-                          base.revokeDevice(me.device.deviceId);
-                          ref.invalidate(meProvider);
-                        },
-                  icon: const Icon(Icons.block),
-                  label: const Text('Cabut perangkat ini (meniru CLI revoke)'),
+            _Group(
+              title: 'Perangkat',
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.smartphone),
+                  title: Text(me?.device.deviceName ?? 'Memuat…'),
+                  subtitle: Text(
+                    me == null
+                        ? ''
+                        : 'ID ${me.device.deviceId.split('-').first} · berlaku '
+                              'sampai ${formatDate(me.device.expiresAt)}',
+                  ),
                 ),
-              ),
-            ],
-            const SizedBox(height: AppSpacing.lg),
-            Text('Tentang', style: titleStyle),
-            const ListTile(
-              leading: Icon(Icons.info_outline),
-              title: Text('Versi aplikasi'),
-              subtitle: Text('${AppConfig.appVersion} (debug)'),
+              ],
             ),
-            ListTile(
-              leading: const Icon(Icons.storage_outlined),
-              title: const Text('Sumber data'),
-              subtitle: Text(
-                config.repositoryMode == RepositoryMode.mock
-                    ? 'Mock sintetis (tanpa jaringan)'
-                    : 'Gateway HYERA (HTTPS)',
+            if (base is MockHyeraRepository)
+              _Group(
+                title: 'Simulasi mock (mode demo)',
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.all(SanctuarySpacing.md),
+                    child: DropdownButtonFormField<MockScenario>(
+                      initialValue: ref.watch(mockScenarioProvider),
+                      isExpanded: true,
+                      decoration: const InputDecoration(labelText: 'Skenario'),
+                      items: [
+                        for (final s in MockScenario.values)
+                          DropdownMenuItem(value: s, child: Text(s.label)),
+                      ],
+                      onChanged: (s) {
+                        if (s == null) return;
+                        ref.read(mockScenarioProvider.notifier).set(s);
+                        ref
+                          ..invalidate(healthProvider)
+                          ..invalidate(meProvider);
+                      },
+                    ),
+                  ),
+                  ListTile(
+                    enabled: me != null,
+                    leading: const Icon(Icons.block),
+                    title: const Text('Cabut perangkat ini'),
+                    subtitle: const Text('Meniru CLI revoke'),
+                    minTileHeight: AppSizes.minTouchTarget,
+                    onTap: me == null
+                        ? null
+                        : () {
+                            base.revokeDevice(me.device.deviceId);
+                            ref.invalidate(meProvider);
+                          },
+                  ),
+                ],
               ),
+            _Group(
+              title: 'Tentang dan sistem',
+              children: [
+                const ListTile(
+                  leading: Icon(Icons.info_outline),
+                  title: Text('Versi aplikasi'),
+                  subtitle: Text('${AppConfig.appVersion} (debug)'),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.storage_outlined),
+                  title: const Text('Sumber data'),
+                  subtitle: Text(
+                    config.repositoryMode == RepositoryMode.mock
+                        ? 'Mock sintetis (tanpa jaringan)'
+                        : 'Gateway HYERA (HTTPS)',
+                  ),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.description_outlined),
+                  title: const Text('Kontrak API'),
+                  subtitle: Text(contract ?? 'belum terdeteksi'),
+                ),
+              ],
             ),
-            ListTile(
-              leading: const Icon(Icons.description_outlined),
-              title: const Text('Kontrak API'),
-              subtitle: Text(contract ?? 'belum terdeteksi'),
+            const SizedBox(height: SanctuarySpacing.xs),
+            OutlinedButton.icon(
+              onPressed: () => _logout(context, ref, me),
+              icon: const Icon(Icons.logout),
+              label: const Text('Logout'),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: scheme.error,
+                side: BorderSide(color: scheme.error),
+              ),
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Grup pengaturan: judul seksi + kartu berisi baris.
+class _Group extends StatelessWidget {
+  const _Group({required this.title, required this.children});
+
+  final String title;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: SanctuarySpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              SanctuarySpacing.xs,
+              SanctuarySpacing.xs,
+              SanctuarySpacing.xs,
+              SanctuarySpacing.xs,
+            ),
+            child: Semantics(
+              header: true,
+              child: Text(
+                title,
+                // Teks di atas gradient memakai warna teks utama (kontras
+                // `textMuted` di atas `sky` hanya 4,24 < 4,5).
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
+            ),
+          ),
+          Card(child: Column(children: children)),
+        ],
       ),
     );
   }

@@ -5,6 +5,7 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 import '../../../core/session/pairing_code.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/state_views.dart';
+import 'qr_scanner_frame.dart';
 
 /// Hasil membaca satu batch nilai QR.
 sealed class QrOutcome {
@@ -99,22 +100,36 @@ class _QrScanScreenState extends State<QrScanScreen> {
               ),
             ),
           ),
+          QrScannerFrame(onManual: () => context.pop()),
           if (_showRejected)
             Positioned(
               left: AppSpacing.md,
               right: AppSpacing.md,
-              bottom: AppSpacing.xl,
+              top: AppSpacing.md,
               child: Semantics(
                 liveRegion: true,
                 child: Card(
                   color: Theme.of(context).colorScheme.errorContainer,
                   child: Padding(
                     padding: const EdgeInsets.all(AppSpacing.md),
-                    child: Text(
-                      'QR ini bukan kode pairing HYERA.',
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.onErrorContainer,
-                      ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.error_outline,
+                          color: Theme.of(context).colorScheme.onErrorContainer,
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        Expanded(
+                          child: Text(
+                            'QR ini bukan kode pairing HYERA.',
+                            style: TextStyle(
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.onErrorContainer,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),

@@ -86,6 +86,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Konfigurasi build tidak valid'), findsOneWidget);
     expect(find.textContaining('wajib HTTPS'), findsOneWidget);
-    expect(find.text('Selamat datang'), findsNothing);
+    expect(find.textContaining('Selamat '), findsNothing);
   });
 }

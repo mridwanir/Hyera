@@ -8,7 +8,19 @@ import '../../../core/backend/repository_providers.dart';
 import '../../../core/config/app_config.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/app_shell.dart';
+import '../../../core/widgets/hyera_persona.dart';
 import '../../../core/widgets/state_views.dart';
+
+/// Jam lokal untuk sapaan. Dapat di-override di test agar deterministik.
+final homeClockProvider = Provider<DateTime Function()>((_) => DateTime.now);
+
+/// Sapaan menurut jam lokal (bukan inferensi suasana hati).
+String greetingForHour(int hour) {
+  if (hour >= 4 && hour < 11) return 'Selamat pagi';
+  if (hour >= 11 && hour < 15) return 'Selamat siang';
+  if (hour >= 15 && hour < 18) return 'Selamat sore';
+  return 'Selamat malam';
+}
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -17,51 +29,145 @@ class HomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final textTheme = Theme.of(context).textTheme;
     final mode = ref.watch(appConfigProvider).repositoryMode;
+    final me = ref.watch(meProvider).value;
+    final greeting = greetingForHour(ref.watch(homeClockProvider)().hour);
+    final name = me?.displayName;
     return Scaffold(
-      appBar: AppBar(title: const Text('HYERA')),
-      body: ContentWidth(
-        child: ListView(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          children: [
-            Text('Selamat datang', style: textTheme.headlineSmall),
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              'HYERA App masih tahap fondasi. Telegram tetap menjadi '
-              'channel utama.',
-              style: textTheme.bodyMedium,
+      backgroundColor: Colors.transparent,
+      body: SafeArea(
+        bottom: false,
+        child: ContentWidth(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(
+              SanctuarySpacing.screen,
+              SanctuarySpacing.md,
+              SanctuarySpacing.screen,
+              SanctuarySpacing.lg,
             ),
-            const SizedBox(height: AppSpacing.lg),
-            if (mode == RepositoryMode.mock)
-              const Card(
-                child: ListTile(
-                  leading: Icon(Icons.science_outlined),
-                  title: Text('Mode demo'),
-                  subtitle: Text(
-                    'Belum terhubung ke backend HYERA. Semua data di '
-                    'aplikasi ini sintetis.',
-                  ),
-                  minTileHeight: AppSizes.minTouchTarget,
+            children: [
+              const _Header(),
+              const SizedBox(height: SanctuarySpacing.lg),
+              Semantics(
+                header: true,
+                child: Text(
+                  name == null || name.isEmpty ? greeting : '$greeting, $name',
+                  style: textTheme.headlineMedium,
                 ),
               ),
-            const SizedBox(height: AppSpacing.sm),
-            const _ServiceStatusCard(),
-            const SizedBox(height: AppSpacing.sm),
-            Card(
-              child: ListTile(
-                leading: const Icon(Icons.chat_bubble_outline),
-                title: const Text('Buka Chat'),
-                trailing: const Icon(Icons.chevron_right),
-                minTileHeight: AppSizes.minTouchTarget,
-                onTap: () => context.go(AppRoutes.chat),
+              const SizedBox(height: SanctuarySpacing.xs),
+              const SizedBox(
+                height: SanctuarySizes.heroRegion,
+                child: Center(child: HyeraPersona.hero()),
               ),
-            ),
-          ],
+              const SizedBox(height: SanctuarySpacing.md),
+              _ChatEntry(capabilities: me?.capabilities),
+              const SizedBox(height: SanctuarySpacing.sm),
+              const _ServiceStatusCard(),
+              if (mode == RepositoryMode.mock) ...[
+                const SizedBox(height: SanctuarySpacing.sm),
+                const Card(
+                  child: ListTile(
+                    leading: Icon(Icons.science_outlined),
+                    title: Text('Mode demo'),
+                    subtitle: Text(
+                      'Belum terhubung ke backend HYERA. Semua data di '
+                      'aplikasi ini sintetis.',
+                    ),
+                    minTileHeight: AppSizes.minTouchTarget,
+                  ),
+                ),
+              ],
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
+class _Header extends StatelessWidget {
+  const _Header();
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        const HyeraPersona.avatar(),
+        const SizedBox(width: SanctuarySpacing.sm),
+        Text('HYERA', style: Theme.of(context).textTheme.titleLarge),
+      ],
+    );
+  }
+}
+
+/// Pintu masuk ke Chat. Hanya muncul bila server membuka `text_chat`;
+/// tidak membawa draft dan tidak mengirim apa pun. Bila belum tersedia,
+/// tampil status dan panduan Telegram (bukan composer aktif).
+class _ChatEntry extends StatelessWidget {
+  const _ChatEntry({required this.capabilities});
+
+  final Capabilities? capabilities;
+
+  @override
+  Widget build(BuildContext context) {
+    final caps = capabilities;
+    if (caps == null) return const SizedBox.shrink();
+    final scheme = Theme.of(context).colorScheme;
+    if (!caps.textChat) {
+      return const Card(
+        child: ListTile(
+          leading: Icon(Icons.chat_bubble_outline),
+          title: Text('Chat belum tersedia'),
+          subtitle: Text(
+            'Server HYERA belum membuka chat untuk aplikasi. Gunakan '
+            'Telegram untuk sementara.',
+          ),
+          minTileHeight: AppSizes.minTouchTarget,
+        ),
+      );
+    }
+    return Semantics(
+      button: true,
+      label: 'Tanya HYERA',
+      excludeSemantics: true,
+      child: Material(
+        color: scheme.surface,
+        shape: StadiumBorder(side: BorderSide(color: scheme.outlineVariant)),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => context.go(AppRoutes.chat),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minHeight: SanctuarySizes.composerMinHeight,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: SanctuarySpacing.lg,
+                vertical: SanctuarySpacing.sm,
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Tanya HYERA…',
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                  Icon(Icons.arrow_forward, color: scheme.primary),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Status koneksi ringkas dari data nyata (health + me). Info teknis
+/// (kontrak API, perangkat) ada di Pengaturan.
 class _ServiceStatusCard extends ConsumerWidget {
   const _ServiceStatusCard();
 
@@ -83,7 +189,7 @@ class _ServiceStatusCard extends ConsumerWidget {
     };
     return Card(
       child: AnimatedSize(
-        duration: const Duration(milliseconds: 200),
+        duration: SanctuaryMotion.micro,
         child: AsyncValueView<(HealthStatus, Me)>(
           value: combined,
           empty: const SizedBox.shrink(),
@@ -94,13 +200,13 @@ class _ServiceStatusCard extends ConsumerWidget {
               ..invalidate(meProvider);
           },
           data: (d) => ListTile(
-            leading: const Icon(Icons.cloud_done_outlined),
-            title: Text('Layanan: ${d.$1.status}'),
-            subtitle: Text(
-              'Halo, ${d.$2.displayName} (${d.$2.device.deviceName})\n'
-              'Kontrak API: ${d.$1.apiContractVersion}',
+            leading: Icon(
+              Icons.cloud_done_outlined,
+              color: Theme.of(context).colorScheme.primary,
             ),
-            isThreeLine: true,
+            title: const Text('Terhubung ke HYERA'),
+            subtitle: Text('Layanan: ${d.$1.status}'),
+            minTileHeight: AppSizes.minTouchTarget,
           ),
         ),
       ),
