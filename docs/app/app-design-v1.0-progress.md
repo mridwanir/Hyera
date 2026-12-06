@@ -53,7 +53,7 @@ Hanya tampilan. `chat_controller.dart`, `session_controller`, `core/api|backend|
   - `pairing_flow_test`: `'Owner Demo (HP Owner)'` → `'Owner Demo'` (nama perangkat pindah ke Pengaturan; sudah diuji di test logout); dua test logout menggulir dulu ke tombol Logout (di bawah lipatan viewport uji 600 dp).
   - `chat_screen_test`: "Home menampilkan versi kontrak" → "Pengaturan menampilkan versi kontrak" (kontrak pindah ke Pengaturan, scroll dulu); "Home: respons rusak" diakhiri `'Terhubung ke HYERA'` alih-alih `'Kontrak API: v1'` dan memanggil `ensureVisible` sebelum tap "Coba lagi".
   - Tidak ada assertion yang dihapus atau dilemahkan; test redirect di `pairing_flow_test.dart` (`sessionRedirect`) tidak disentuh.
-- Test baru `test/screens_vd04_test.dart` (23): sapaan per jam, nama dari `me`, gating `text_chat` (true/false, tanpa kirim), tanpa fitur palsu, label mode demo, info teknis tidak di Home, lebar 320/360/430 × teks 2,0 untuk Home/Settings, grup Settings, Chat (tanpa bubble asisten, judul demo, pesan panjang di 320 dp teks 2,0), Pairing (320 dp teks 2,0; persona di layar tinggi), `QrScannerFrame`, kontras teks + target sentuh di tiga tab light dan dark.
+- Test baru `test/screens_vd04_test.dart` (22): sapaan per jam, nama dari `me`, gating `text_chat` (true/false, tanpa kirim), tanpa fitur palsu, label mode demo, info teknis tidak di Home, lebar 320/360/430 × teks 2,0 untuk Home/Settings, grup Settings, Chat (tanpa bubble asisten, judul demo, pesan panjang di 320 dp teks 2,0), Pairing (320 dp teks 2,0; persona di layar tinggi), `QrScannerFrame`, kontras teks + target sentuh di tiga tab light dan dark.
 - Bukti: `flutter analyze` → `No issues found!`; `flutter test` → `+251: All tests passed!` (146 lama, sebagian ekspektasi visual diubah + 105 baru).
 - VQA-12 (QR/pairing), 13 (capability false), 14–17 (offline/submit/job/logout): test perilaku lama lulus; verifikasi di perangkat tetap menunggu owner (lihat VD-07).
 
@@ -66,3 +66,99 @@ D3 (lokalisasi) ditunda sesuai §4.1, jadi hanya bagian aksesibilitas. **VQA-08 
 - Test baru `test/accessibility_test.dart` (13): text scale 1,0 / 1,3 / 2,0 pada 360×640 untuk tiga tab dan Pairing tanpa overflow; judul kritis tetap ada; `androidTapTargetGuideline` + `labeledTapTargetGuideline` di tiga tab; sapaan = header dan persona tanpa label; reduced motion → durasi nol; tidak ada animasi berjalan di Beranda.
 - Bukti: `flutter analyze` → `No issues found!`; `flutter test` → `+264: All tests passed!`.
 - Belum bisa diverifikasi tanpa perangkat: TalkBack sungguhan (urutan fokus), pengaturan "Hapus animasi" Android. Masuk daftar cek owner di VD-07.
+
+## VD-05 — Interaksi chat nyata: N/A
+
+Tidak dikerjakan: menunggu `gateway-v0.2.0` + `app-v0.1.4` (GW19: `app-v0.1.4` baru dimulai sesudah branch ini di-merge). Tidak ada aksi demo yang dihubungkan ke endpoint.
+
+## VD-07 — QA dan serah terima (7 Des 2026)
+
+### Perintah dan hasil (dari `apps/hyera_app/`)
+
+| Perintah | Hasil |
+| :--- | :--- |
+| `dart format lib test` | `Formatted 56 files (0 changed)` |
+| `flutter analyze` | `No issues found!` |
+| `flutter test` | `+274: All tests passed!` (baseline 146; +128 baru; tanpa test yang dilewati) |
+| `flutter build apk --debug` (mock, tanpa `--dart-define` URL) | `Built build\app\outputs\flutter-apk\app-debug.apk` |
+
+Rincian test baru (dihitung per berkas): tema 60, persona/start 8, shell 15, layar VD-04 22, aksesibilitas 13, golden 10 = 128 (274 − 146). Tidak ada test lama yang dihapus atau digantikan.
+Golden sintetis: `test/goldens/{home,chat,settings,pairing,error}_{light,dark}.png` (10 berkas, 720×1560, mock, jam 09:00, tanpa data nyata). Font uji = Ahem, jadi golden hanya menjaga layout/warna/komposisi; jangan diregenerasi untuk menyembunyikan regresi.
+
+### Tabel VQA
+
+Build/commit: lihat `git log` branch; perangkat: **belum ada** (semua bukti di bawah dari widget test, golden sintetis, dan analisis kode). Tema: light dan dark. Locale: id.
+
+| ID | Hasil | Bukti / catatan |
+| :--- | :--- | :--- |
+| VQA-01 | PASS (sintetis) | golden `home_light/dark`, `persona_start_test` (aset asli, contain, tanpa transform). Cek di perangkat: menunggu owner |
+| VQA-02 | PASS | `shell_test` 320/360/390/430; `screens_vd04_test` Home/Settings 320/360/430 + teks 2,0; Pairing 320 |
+| VQA-03 | PASS | `shell_test`: rail ≥ 840, tanpa kapsul, konten ≤ 720 |
+| VQA-04 | PASS | `accessibility_test`: skala 1,0/1,3/2,0 untuk tiga tab dan Pairing |
+| VQA-05 | PASS (otomatis) / SKIP (TalkBack) | label + target 48 dp lulus di tiga tab; urutan fokus TalkBack nyata perlu perangkat |
+| VQA-06 | PASS | `sanctuary_theme_test` (13 pasangan palet + 13 pasangan scheme × 2 tema) dan `textContrastGuideline` pada layar nyata di atas gradient (menemukan dan memperbaiki F-APP-DESIGN-02) |
+| VQA-07 | PASS | `sanctuary_theme_test`: ganti System/Terang/Gelap tanpa restart; `navigation_test` lama lulus |
+| VQA-08 | SKIP | D3: lokalisasi ditunda sesuai §4.1 |
+| VQA-09 | PASS (otomatis) / SKIP (perangkat) | durasi nol saat `disableAnimations`; tanpa delay buatan di `/start`; tanpa animasi berjalan. "Hapus animasi" Android perlu perangkat |
+| VQA-10 | PASS | `shell_test`: kapsul tidak menutupi konten, state cabang Chat dipertahankan; `navigation_test` lama lulus |
+| VQA-11 | PASS | `pairing_flow_test` (redirect `sessionRedirect`, 401/revoke) tanpa perubahan assertion; router hanya ganti builder `/start` |
+| VQA-12 | PASS (otomatis) / SKIP (kamera) | `evaluateQrValues` + alur Pairing lulus; validator dan siklus kamera tidak diubah. Izin kamera ditolak di perangkat: menunggu owner |
+| VQA-13 | PASS | `text_chat` false → "Chat belum tersedia", tanpa composer/aksi (Home dan Chat); `me` loading/error terpisah |
+| VQA-14 | PASS (mock) | skenario mock jaringan gagal/respons rusak → pesan aman + coba lagi. Tailscale nyata: perangkat |
+| VQA-15 | PASS | `chat_controller_test`/`chat_screen_test` (resend dengan ID sama, `canResend`) lulus; controller tidak diubah |
+| VQA-16 | PASS | status job memakai enum lama; `chat_controller_test` lulus; tanpa progres/sukses palsu |
+| VQA-17 | PASS | dua test logout (online/offline) lulus, teks pencabutan server tidak berubah |
+| VQA-18 | N/A | konfirmasi: fitur masa depan |
+| VQA-19 | PASS | tidak ada mic/lampiran/notifikasi di Home/Chat (`screens_vd04_test`) |
+| VQA-20 | PASS (widget) / SKIP (keyboard nyata) | kapsul disembunyikan saat keyboard terbuka, pesan panjang di 320 dp teks 2,0 tanpa overflow. Keyboard nyata: perangkat |
+| VQA-21 | PASS | `persona_start_test`: aset gagal → fallback ikon, tanpa crash. SVG/Lottie: N/A (tidak dipakai) |
+| VQA-22 | SKIP | profil performa perlu `flutter run --profile` di perangkat |
+| VQA-23 | PASS | grep diff: tidak ada `*.ts.net`, token, kode pairing, chat ID; kartu/teks demo hanya di mode mock (pesan kosong Chat mode nyata tidak menyebut mock) |
+| VQA-24 | PASS | 10 golden sintetis light/dark: Home, Chat, Pengaturan, Pairing, state error |
+| VQA-25 | PASS | 146 test lama tetap ada, tidak ada assertion dihapus/dilemahkan; ekspektasi teks yang diubah dicatat per fase (VD-03, VD-04) |
+| VQA-26 | SKIP (tampilan) | build APK dan manifest ter-merge memakai `@mipmap/ic_hyera` + `ic_hyera_round`; tampilan adaptive/round perlu perangkat |
+
+### Berkas yang berubah (terhadap merge-base `29c3a4c`)
+
+- Tema/widget: `core/theme/{app_tokens,app_theme}.dart` (diubah), `core/theme/sanctuary_theme.dart` (baru), `core/widgets/{app_shell,state_views,not_found_screen}.dart` (diubah), `core/widgets/{hyera_persona,sanctuary_background}.dart` (baru).
+- Fitur: `features/{home,chat,settings,pairing}/presentation/*` (diubah; `chat_controller.dart` tidak), `features/start/presentation/start_screen.dart` dan `features/pairing/presentation/qr_scanner_frame.dart` (baru). `app/router.dart`: hanya builder `/start`.
+- Aset/Android: `assets/persona/png/neutral.png`, `pubspec.yaml` (`assets:` saja), `android/app/src/main/res/**/ic_hyera*`, `values/hyera_icon_colors.xml`, `AndroidManifest.xml` (hanya `android:icon` dan `android:roundIcon`).
+- Test: 7 berkas baru (tema, persona/start, shell, layar VD-04, aksesibilitas, golden) + 5 berkas lama dengan ekspektasi visual yang diubah (`app_config`, `chat_screen`, `navigation`, `pairing_flow`, `smoke`).
+- Dokumen: `docs/app/app-design-v1.0-progress.md`, tiga baris *proposed* di `docs/app/design/design-backlog.md`.
+- Tidak disentuh: `chat_controller.dart`, `core/api|backend|session|config`, dependensi (`pubspec.lock` tidak berubah), `CHANGELOG.md`, `docs/versioning.md`, `services/`, `db/`, `workflows/`, n8n.
+
+### Before / after
+
+- **Sebelum:** tema Material 3 dari seed Indigo `#3F51B5`, ikon launcher bawaan Flutter, `/start` berupa indikator putar, `NavigationBar` standar berlabel Home/Chat/Settings, Home berisi teks "Selamat datang" + kartu teknis (kontrak API, nama perangkat) + kartu "Buka Chat", Chat dengan dua bubble, Settings daftar datar.
+- **Sesudah:** Pure Sanctuary (palet/token dari paket desain, `ColorScheme` eksplisit, font sistem), persona asli + halo, `/start` bermerek, kapsul navigasi mengambang berlabel Beranda/Chat/Pengaturan, Home dengan sapaan jam lokal + status nyata + "Tanya HYERA…" (hanya bila `text_chat`), Chat dengan teks asisten bersih, Settings berkelompok, Pairing/QR dengan overlay. Perilaku tidak berubah.
+
+### Temuan
+
+| ID | Status | Isi |
+| :--- | :--- | :--- |
+| F-APP-DESIGN-01 | diperbaiki (VD-04) | tombol mock di Settings tidak membungkus baris dan meluap di lebar sempit/teks besar (pra-ada) |
+| F-APP-DESIGN-02 | diperbaiki (VD-04) | teks `textMuted` di atas gradient (`sky`) 4,24:1 < 4,5; usulan paket: VD-B14 |
+| F-APP-DESIGN-03 | proposed | token `errorContainer`/`scrim` tidak ada di paket; nilai sementara di `app_theme.dart`; VD-B13 |
+| F-APP-DESIGN-04 | catatan | Pairing menyembunyikan persona bila tinggi efektif < 700 dp agar form tetap terjangkau; Home di layar pendek perlu menggulir untuk melihat status/tombol "Coba lagi" |
+
+### Daftar cek di HP Tecno Camon 40 Pro (owner)
+
+Bangun APK mock (tanpa URL server) dan pasang:
+
+```powershell
+cd D:\Project\Hyera-app-design\apps\hyera_app
+flutter build apk --debug
+adb install -r build\app\outputs\flutter-apk\app-debug.apk
+```
+
+Cek: (1) ikon launcher adaptive + round tampil benar; (2) `/start` → Pairing (mock: "Buat kode" lalu "Hubungkan") → Beranda; (3) tema Sistem/Terang/Gelap, ikuti pengaturan sistem; (4) ukuran font sistem 1,0 / 1,3 / terbesar di Beranda, Chat, Pengaturan; (5) keyboard di Chat: composer terlihat, kapsul menyembunyikan diri lalu kembali; (6) izin kamera ditolak di Pindai QR → kembali dan ketik manual; (7) mode pesawat: pesan error aman + "Coba lagi"; (8) TalkBack: urutan fokus dan label tiga tab; (9) setelan "Hapus animasi" aktif; (10) logout → Pairing dengan pesan. Uji dengan server sungguhan hanya bila owner memintanya dan owner yang mengetik URL-nya.
+
+### Rencana rollback
+
+Setiap fase satu commit; urutan revert dari terbaru: VD-07 (golden + dokumen) → VD-06 → VD-04 → VD-03 → VD-02 → VD-01 (VD-03/04 bergantung pada VD-01/02, jadi revert berurutan). `main` tidak tersentuh. Tolak seluruhnya: hapus worktree dan branch; `app-v0.1.3` utuh. Ikon: kembalikan `android:icon="@mipmap/ic_launcher"`.
+
+### Keputusan owner yang dibutuhkan
+
+1. OK push branch `feat/app-pure-sanctuary`?
+2. OK merge ke `main`?
+3. Nomor tag App? (D1: tidak memakai `app-v0.1.4`.)

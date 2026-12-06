@@ -14,5 +14,8 @@
 | VD-B10 | P1 | Device visual QA and goldens | Not run; implementation needed |
 | VD-B11 | P2 | Dark/light parity | Mockups differ in shortcut labels and greeting alignment; normalize to single layout with actual features |
 | VD-B12 | P2 | Prototype limitations | Demo reset/pairing/voice/confirmation not production contracts; font system-ui; no live data |
+| VD-B13 | P2 | Token `errorContainer`/`onErrorContainer`/`scrim` belum ada di `design-tokens.json` | proposed (agen App, 7 Des 2026): implementasi memakai light `#FBE3E6`, dark `#4A2A38` (kontras teruji); mohon konseptor menetapkan nilai resmi |
+| VD-B14 | P2 | `textMuted` di atas bagian atas gradient (`sky`) hanya 4,24:1 | proposed: teks di atas gradient memakai `text`; `textMuted` hanya di atas surface solid |
+| VD-B15 | P3 | Judul Pairing "Terhubung dengan HYERA" vs "Hubungkan HP" | proposed: implementasi mempertahankan "Hubungkan HP" (dipakai test; tidak ada alasan kontrak) |
 
 Design choices made in this package: use prototype #7055BC for light action, separate dark onPrimary pair, propose outline and semantic tokens, preserve three existing tabs, retain responsive rail, add static fallback. These are implementation defaults subject to QA, not separate owner decisions. Current screenshots have generic Material 3 theme; full redesign accepted but security/flow unchanged. Future mockups/asset refinements can be iterative without reopening B1 direction.
