@@ -162,3 +162,7 @@ Setiap fase satu commit; urutan revert dari terbaru: VD-07 (golden + dokumen) â†
 1. OK push branch `feat/app-pure-sanctuary`?
 2. OK merge ke `main`?
 3. Nomor tag App? (D1: tidak memakai `app-v0.1.4`.)
+
+### Uji perangkat owner (7 Des 2026)
+
+Owner memasang APK debug mock di HP Tecno Camon 40 Pro dan menjalankan daftar cek di atas; laporan owner: **semuanya lulus** (tanpa rincian per butir). Dicatat sebagai bukti perangkat untuk baris VQA yang sebelumnya SKIP karena membutuhkan perangkat: VQA-05 (TalkBack), 09 (hapus animasi), 12 (kamera ditolak), 20 (keyboard), 26 (ikon launcher). VQA-22 (profil performa, `flutter run --profile`) tidak ada dalam daftar cek dan tetap SKIP; VQA-08 tetap SKIP (D3). Tidak ada temuan baru.
