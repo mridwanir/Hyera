@@ -7,7 +7,7 @@ Seluruh perubahan tercatat mengikuti **HYERA Custom Versioning & Namespace Conve
 ## [Unreleased] — Gateway App & App Track Paralel
 
 ### Rancangan
-- [docs/app/gateway-v0.2-design.md](docs/app/gateway-v0.2-design.md) (6 Desember 2026, DRAFT, menunggu keputusan owner GW9–GW20): chat teks App → Core lewat job async (`POST /messages`, `GET /jobs/{id}`, cancel, riwayat), idempotency, satu memori dengan Telegram, konfirmasi Ya/Batal lewat jalur pengikatan Alana, transport gateway → n8n berlapis (Header Auth + HMAC + blok path publik); pasangan Core `v0.3.6` dan `app-v0.1.4`.
+- [docs/app/gateway-v0.2-design.md](docs/app/gateway-v0.2-design.md) (6 Desember 2026; keputusan GW9–GW20 disetujui owner 7 Desember 2026, GW16/GW19/GW20 diubah): chat teks App → Core lewat job async (`POST /messages`, `GET /jobs/{id}`, cancel, riwayat), idempotency, satu memori dengan Telegram, konfirmasi Ya/Batal lewat jalur pengikatan Alana, transport gateway → n8n berlapis (Header Auth + HMAC + blok path publik); pasangan Core `v0.3.6` dan `app-v0.1.4`.
 - [docs/alana/v0.3.4-design.md](docs/alana/v0.3.4-design.md) (5 Desember 2026, disetujui owner): Google Drive folder `Hyera` sebagai lemari HYERA — cari dan baca file lewat nama atau URL (Docs, Sheets, Slides, PDF, gambar/scan via OCR), batas folder dicek di kode, status kosong/tidak diizinkan/gagal akses dibedakan, arsip otomatis file Telegram ke `Hyera/telegram`, perintah "simpan file …" yang langsung merapikan ke folder kategori (rapat, undangan, invoice, …), perbaikan `F-ALANA-14` dan `F-ALANA-23`; dirilis 5 Desember 2026 (tag `v0.3.4`); brief [agent-prompt-v0.3.4.md](docs/alana/agent-prompt-v0.3.4.md).
 - [docs/alana/v0.3.3-design.md](docs/alana/v0.3.3-design.md) (4 Desember 2026): OCR foto/gambar dan PDF scan lewat model vision, teks per halaman dengan sitasi, kandidat kuitansi tervalidasi (tanpa tulis otomatis ke ledger), 6 spike, 12 skenario uji, keputusan D1–D8.
 - [docs/app/gateway-v0.1-design.md](docs/app/gateway-v0.1-design.md) (4 Desember 2026, disetujui owner): gateway App lewat Tailscale, pairing QR sekali pakai, token sesi yang bisa dicabut; brief [agent-prompt-app-v0.1.3.md](docs/app/agent-prompt-app-v0.1.3.md).
@@ -26,7 +26,9 @@ Seluruh perubahan tercatat mengikuti **HYERA Custom Versioning & Namespace Conve
 
 ---
 
-## [v0.3.5] — 2026-12-06 · Alana — Hotfix kategori cashflow & latensi (menunggu uji Telegram owner dan tag)
+## [v0.3.5] — 2026-12-06 · Alana — Hotfix kategori cashflow & latensi (menunggu uji ulang HF-04 dan tag)
+
+- **Uji Telegram owner (6–7 Desember 2026):** HF-01, HF-02, HF-03 lulus; HF-04 gagal (`F-ALANA-36`: model memilih `Lainnya` sendiri untuk "kursus keuangan"); HF-05 belum mencapai target (memori 0,85–0,94 dtk). Perbaikan `F-ALANA-36` dipublikasikan 7 Desember 2026: Log Cashflow `49673b00` (rollback `d8384744`) hanya menerima `Lainnya` bila user menyebutnya, Finance `b50215af` (rollback `6831a79d`) mengusulkan kategori baru alih-alih `Lainnya`. Unit test 99/99, harness Log Cashflow 4/4 (eks. `2061`–`2064`). Rincian: [docs/alana/v0.3.5-design.md](docs/alana/v0.3.5-design.md).
 
 - **Pemicu:** laporan owner 6 Desember 2026: "beli semangka" ditanya kategori, pengeluaran supplier 5 Desember tidak tercatat, latensi 20–30 detik.
 - **Perbaikan:**
