@@ -30,7 +30,7 @@ void main() {
   testWidgets('tanpa token → layar Pairing, bukan Home', (tester) async {
     await _pump(tester, TestBackend());
     expect(find.text('Hubungkan HP'), findsOneWidget);
-    expect(find.text('Selamat datang'), findsNothing);
+    expect(find.textContaining('Selamat '), findsNothing);
     expect(find.byType(NavigationBar), findsNothing);
   });
 
@@ -43,9 +43,14 @@ void main() {
     await tester.enterText(_field('Nama perangkat'), 'HP Owner');
     await _connect(tester, code.toLowerCase().replaceAll('-', ' '));
 
-    expect(find.text('Selamat datang'), findsOneWidget);
-    expect(find.textContaining('Owner Demo (HP Owner)'), findsOneWidget);
+    expect(find.textContaining('Selamat '), findsOneWidget);
+    expect(find.textContaining('Owner Demo'), findsOneWidget);
     expect(await backend.tokens.readAccessToken(), startsWith('hyr_'));
+
+    // Nama perangkat kini tampil di Pengaturan → Perangkat (bukan di Home).
+    await tester.tap(find.text('Pengaturan').last);
+    await tester.pumpAndSettle();
+    expect(find.text('HP Owner'), findsOneWidget);
   });
 
   testWidgets('kode salah → pesan kode tidak valid, tetap di Pairing', (
@@ -87,7 +92,7 @@ void main() {
     await tester.pump();
     await tester.tap(find.text('Hubungkan'));
     await tester.pumpAndSettle();
-    expect(find.text('Selamat datang'), findsOneWidget);
+    expect(find.textContaining('Selamat '), findsOneWidget);
   });
 
   testWidgets('logout → Pairing dengan pesan, perangkat dicabut di server', (
@@ -96,11 +101,15 @@ void main() {
     final backend = TestBackend();
     await tester.runAsync(backend.signIn);
     await _pump(tester, backend);
-    await tester.tap(find.text('Settings').last);
+    await tester.tap(find.text('Pengaturan').last);
     await tester.pumpAndSettle();
     expect(find.text('HP Uji'), findsOneWidget);
     expect(find.textContaining('berlaku sampai'), findsOneWidget);
 
+    await tester.scrollUntilVisible(
+      find.widgetWithText(OutlinedButton, 'Logout'),
+      200,
+    );
     await tester.tap(find.widgetWithText(OutlinedButton, 'Logout'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Logout'));
@@ -118,9 +127,13 @@ void main() {
     final backend = TestBackend();
     await tester.runAsync(backend.signIn);
     await _pump(tester, backend);
-    await tester.tap(find.text('Settings').last);
+    await tester.tap(find.text('Pengaturan').last);
     await tester.pumpAndSettle();
     backend.scenario = MockScenario.networkError;
+    await tester.scrollUntilVisible(
+      find.widgetWithText(OutlinedButton, 'Logout'),
+      200,
+    );
     await tester.tap(find.widgetWithText(OutlinedButton, 'Logout'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Logout'));
@@ -137,13 +150,13 @@ void main() {
     final backend = TestBackend();
     final enrolled = (await tester.runAsync(backend.signIn))!;
     await _pump(tester, backend);
-    expect(find.text('Selamat datang'), findsOneWidget);
+    expect(find.textContaining('Selamat '), findsOneWidget);
 
     backend.repo.revokeDevice(enrolled.deviceId);
-    await tester.tap(find.text('Settings').last);
+    await tester.tap(find.text('Pengaturan').last);
     await tester.pumpAndSettle();
     // Request ber-auth berikutnya (me) menerima 401.
-    await tester.tap(find.text('Home').last);
+    await tester.tap(find.text('Beranda').last);
     await tester.pumpAndSettle();
     final container = ProviderScope.containerOf(
       tester.element(find.byType(MaterialApp)),

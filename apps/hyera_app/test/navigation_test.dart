@@ -22,24 +22,24 @@ void main() {
   testWidgets('navigasi Home -> Chat -> Settings -> Home', (tester) async {
     await _pumpApp(tester);
     expect(find.byType(NavigationBar), findsOneWidget);
-    expect(find.text('Selamat datang'), findsOneWidget);
+    expect(find.textContaining('Selamat '), findsOneWidget);
 
     await tester.tap(find.text('Chat').last);
     await tester.pumpAndSettle();
     expect(find.text('Belum ada pesan'), findsOneWidget);
 
-    await tester.tap(find.text('Settings').last);
+    await tester.tap(find.text('Pengaturan').last);
     await tester.pumpAndSettle();
     expect(find.text('Tema'), findsOneWidget);
 
-    await tester.tap(find.text('Home').last);
+    await tester.tap(find.text('Beranda').last);
     await tester.pumpAndSettle();
-    expect(find.text('Selamat datang'), findsOneWidget);
+    expect(find.textContaining('Selamat '), findsOneWidget);
   });
 
-  testWidgets('kartu "Buka Chat" di Home pindah ke Chat', (tester) async {
+  testWidgets('tombol "Tanya HYERA…" di Home pindah ke Chat', (tester) async {
     await _pumpApp(tester);
-    await tester.tap(find.text('Buka Chat'));
+    await tester.tap(find.text('Tanya HYERA…'));
     await tester.pumpAndSettle();
     expect(find.text('Belum ada pesan'), findsOneWidget);
   });
@@ -54,7 +54,7 @@ void main() {
 
     await tester.tap(find.text('Coba lagi'));
     await tester.pumpAndSettle();
-    expect(find.text('Selamat datang'), findsOneWidget);
+    expect(find.textContaining('Selamat '), findsOneWidget);
   });
 
   testWidgets('layar lebar memakai NavigationRail', (tester) async {
@@ -68,7 +68,7 @@ void main() {
 
   testWidgets('pilihan tema Gelap mengubah themeMode', (tester) async {
     await _pumpApp(tester);
-    await tester.tap(find.text('Settings').last);
+    await tester.tap(find.text('Pengaturan').last);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Gelap'));
     await tester.pumpAndSettle();

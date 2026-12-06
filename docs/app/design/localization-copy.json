@@ -1,0 +1,129 @@
+{
+  "status": "seed copy; not full ARB",
+  "strings": {
+    "home": {
+      "id": "Beranda",
+      "en": "Home"
+    },
+    "chat": {
+      "id": "Chat",
+      "en": "Chat"
+    },
+    "settings": {
+      "id": "Pengaturan",
+      "en": "Settings"
+    },
+    "greetingMorning": {
+      "id": "Selamat pagi!",
+      "en": "Good morning!"
+    },
+    "greetingAfternoon": {
+      "id": "Selamat siang!",
+      "en": "Good afternoon!"
+    },
+    "greetingEvening": {
+      "id": "Selamat malam!",
+      "en": "Good evening!"
+    },
+    "composer": {
+      "id": "Tanya HYERA…",
+      "en": "Ask HYERA…"
+    },
+    "chatUnavailable": {
+      "id": "Chat belum tersedia",
+      "en": "Chat not available"
+    },
+    "telegramFallback": {
+      "id": "Untuk sementara, lanjutkan percakapan melalui Telegram.",
+      "en": "For now, continue your conversation on Telegram."
+    },
+    "offline": {
+      "id": "Koneksi tidak tersedia",
+      "en": "Connection unavailable"
+    },
+    "retry": {
+      "id": "Coba lagi",
+      "en": "Try again"
+    },
+    "loading": {
+      "id": "Memuat…",
+      "en": "Loading…"
+    },
+    "checkingSession": {
+      "id": "Memeriksa sesi…",
+      "en": "Checking session…"
+    },
+    "sending": {
+      "id": "Mengirim…",
+      "en": "Sending…"
+    },
+    "queued": {
+      "id": "Dalam antrean",
+      "en": "Queued"
+    },
+    "running": {
+      "id": "Sedang memproses…",
+      "en": "Processing…"
+    },
+    "unknownJob": {
+      "id": "Status pesan belum diketahui. Jangan kirim ulang.",
+      "en": "Message status is unknown. Do not resend."
+    },
+    "pairing": {
+      "id": "Terhubung dengan HYERA",
+      "en": "Connect to HYERA"
+    },
+    "scan": {
+      "id": "Pindai QR",
+      "en": "Scan QR"
+    },
+    "manualCode": {
+      "id": "Kode pairing",
+      "en": "Pairing code"
+    },
+    "deviceName": {
+      "id": "Nama perangkat",
+      "en": "Device name"
+    },
+    "approve": {
+      "id": "Setujui",
+      "en": "Approve"
+    },
+    "cancel": {
+      "id": "Batal",
+      "en": "Cancel"
+    },
+    "logout": {
+      "id": "Keluar",
+      "en": "Logout"
+    },
+    "theme": {
+      "id": "Tema",
+      "en": "Appearance"
+    },
+    "system": {
+      "id": "Sistem",
+      "en": "System"
+    },
+    "light": {
+      "id": "Terang",
+      "en": "Light"
+    },
+    "dark": {
+      "id": "Gelap",
+      "en": "Dark"
+    },
+    "language": {
+      "id": "Bahasa",
+      "en": "Language"
+    },
+    "reduceMotion": {
+      "id": "Kurangi animasi",
+      "en": "Reduce motion"
+    },
+    "focus": {
+      "id": "Satu hal dalam satu waktu.",
+      "en": "One thing at a time."
+    }
+  }
+}

@@ -62,14 +62,18 @@ void main() {
     expect(backend.repo.storedMessageCount, 1);
   });
 
-  testWidgets('Home menampilkan versi kontrak dari mock', (tester) async {
+  testWidgets('Pengaturan menampilkan versi kontrak dari mock', (tester) async {
     final backend = TestBackend();
     await tester.runAsync(backend.signIn);
     await tester.pumpWidget(
       ProviderScope(overrides: backend.overrides, child: const HyeraApp()),
     );
     await tester.pumpAndSettle();
-    expect(find.textContaining('Kontrak API: v1'), findsOneWidget);
+    await tester.tap(find.text('Pengaturan').last);
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Kontrak API'), 200);
+    expect(find.text('Kontrak API'), findsOneWidget);
+    expect(find.text('v1'), findsOneWidget);
   });
 
   testWidgets('Home: respons rusak → error aman + coba lagi', (tester) async {
@@ -83,8 +87,11 @@ void main() {
     expect(find.text('Status layanan belum bisa dimuat.'), findsOneWidget);
 
     backend.scenario = MockScenario.normal;
+    // Kartu status ada di bawah lipatan pada viewport uji 600 dp.
+    await tester.ensureVisible(find.text('Coba lagi'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Coba lagi'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Kontrak API: v1'), findsOneWidget);
+    expect(find.text('Terhubung ke HYERA'), findsOneWidget);
   });
 }

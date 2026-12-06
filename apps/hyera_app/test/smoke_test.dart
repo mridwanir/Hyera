@@ -12,6 +12,6 @@ void main() {
       ProviderScope(overrides: backend.overrides, child: const HyeraApp()),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Selamat datang'), findsOneWidget);
+    expect(find.textContaining('Selamat '), findsOneWidget);
   });
 }

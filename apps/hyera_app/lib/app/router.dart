@@ -5,12 +5,12 @@ import 'package:go_router/go_router.dart';
 import '../core/session/session_controller.dart';
 import '../core/widgets/app_shell.dart';
 import '../core/widgets/not_found_screen.dart';
-import '../core/widgets/state_views.dart';
 import '../features/chat/presentation/chat_screen.dart';
 import '../features/home/presentation/home_screen.dart';
 import '../features/pairing/presentation/pairing_screen.dart';
 import '../features/pairing/presentation/qr_scan_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
+import '../features/start/presentation/start_screen.dart';
 
 abstract final class AppRoutes {
   static const start = '/start';
@@ -52,11 +52,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         sessionRedirect(refresh.value, state.matchedLocation),
     errorBuilder: (_, _) => const NotFoundScreen(),
     routes: [
-      GoRoute(
-        path: AppRoutes.start,
-        builder: (_, _) =>
-            const Scaffold(body: LoadingView(label: 'Memeriksa sesi…')),
-      ),
+      GoRoute(path: AppRoutes.start, builder: (_, _) => const StartScreen()),
       GoRoute(
         path: AppRoutes.pairing,
         builder: (_, _) => const PairingScreen(),
