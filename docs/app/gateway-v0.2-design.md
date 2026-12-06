@@ -3,10 +3,11 @@
 | Atribut | Keterangan |
 | :--- | :--- |
 | Status | **DRAFT — menunggu persetujuan owner (6 Desember 2026).** Belum ada kode, migrasi, atau perubahan workflow. Berhenti di **STOP Fase 0** (§12) sampai keputusan GW9–GW20 (§16) disetujui. |
-| Pasangan | `app-v0.1.4` (chat nyata di App) dan satu rilis Core kecil untuk adapter intake (usulan `v0.3.5`, GW17) |
+| Pasangan | `app-v0.1.4` (chat nyata di App) dan satu rilis Core kecil untuk adapter intake (usulan `v0.3.6`, GW17; `v0.3.5` sudah dipakai hotfix kategori & latensi 6 Des 2026) |
 | Dasar | [gateway-v0.1-design.md §10](gateway-v0.1-design.md) (garis besar dan kontrak inti PA), [api-v1-contract-draft.md §2–§3](api-v1-contract-draft.md), [ADR-APP-003](ADR-APP-003-identity-session-mapping.md), [ADR-APP-004](ADR-APP-004-async-jobs-idempotency-confirmation.md), [ADR-APP-005](ADR-APP-005-retention-cache-rollback.md), [alana/v0.3.4-design.md §7.1 dan §13](../alana/v0.3.4-design.md) |
 | Keputusan owner yang sudah berlaku | GW1 Tailscale, GW2 FastAPI 256 MB, GW3 pairing QR + token opaque, **GW4 satu memori dengan Telegram (`=session:personal:<chatId>`)**, D7 Alana (agen App mulai setelah `v0.3.4` ditutup; sudah ditutup 5 Des 2026) |
 | Gate | `APP-G03` (bagian transport gateway → n8n), `APP-G04`–`APP-G08` ([README App §3](README.md)) |
+| Revisi | 6 Desember 2026 (sesi review Core, sesudah hotfix [`v0.3.5`](../alana/v0.3.5-design.md)): nomor Core adapter `v0.3.5` → `v0.3.6`, baseline PA diperbarui, dan §6.3 ditambahkan. Isi lain tetap dari draft sesi `gateway-v0-2-design` (`622a4bc`). |
 
 ---
 
@@ -14,7 +15,7 @@
 
 `gateway-v0.1.0` hanya mengurus pintu masuk (pairing, token, `me`). Versi ini membuat pintu itu **berguna**: pesan teks dari App sampai ke asisten pribadi (PA) di n8n, dan jawabannya kembali ke App, dengan memori yang sama dengan Telegram.
 
-1. `POST /api/v1/messages` menerima pesan teks dan langsung membalas `202` dengan `job_id` (tidak menunggu LLM; baseline PA `p50 19,1 s` / `p95 36,4 s`).
+1. `POST /api/v1/messages` menerima pesan teks dan langsung membalas `202` dengan `job_id` (tidak menunggu LLM; baseline PA sebelum hotfix `v0.3.5`: `p50 19,1 s` / `p95 36,4 s`, diukur ulang di Fase 1 karena hotfix memangkas ±3 dtk pemuatan memori per giliran).
 2. `GET /api/v1/jobs/{id}` dipoll App sampai job selesai. Hasilnya `result.text`, atau `awaiting_confirmation` bila PA menahan aksi tulis.
 3. **Idempotency:** kirim ulang pesan yang sama (timeout, app dibuka ulang, jaringan putus) tidak pernah membuat dua giliran PA dan tidak pernah menulis dua kali.
 4. **Konfirmasi** aksi tulis (R1) dari App memakai `hyera_pending_confirmations` yang sama dengan Telegram. Tidak ada jalur yang melewati policy (`APP-G07`).
@@ -193,7 +194,7 @@ Pemilik dicek di server pada setiap `job_id`/`reply_to_message_id`/`conversation
 
 ### 6.2 Bentuk intake PA
 
-Referensi jalur Telegram yang harus dipertahankan (kontrak inti PA `v0.3.4`, baseline PA `bb48e789`, rollback `83e7f097`):
+Referensi jalur Telegram yang harus dipertahankan (kontrak inti PA `v0.3.4`; baseline PA sesudah hotfix `v0.3.5` = `98056d29`, rollback `bb48e789`):
 
 - `user_text` untuk tool Drive diambil dari teks user giliran itu, bukan dari model.
 - Pengikatan konfirmasi `F-ALANA-23` (`bound_ref`) dan "pindahkan yang tadi" lewat reply. App memakai `app:<…>` + `reply_to_ref`.
@@ -202,6 +203,13 @@ Referensi jalur Telegram yang harus dipertahankan (kontrak inti PA `v0.3.4`, bas
 - Guard dokumen 10 menit dan `hyera_pending_confirmations` per chat: dokumen Telegram menahan tulis dari App dan sebaliknya (diterima, diuji).
 
 Pendekatan teknis (GW9): `Hyera App Intake` (webhook, auth, klaim, penulis hasil) memanggil PA lewat **Execute Workflow**. PA mendapat pintu masuk tambahan `Execute Workflow Trigger` dan satu node normalisasi yang menghasilkan item berbentuk sama dengan keluaran `Filter`/`Unify Input` Telegram (`clean_text`, `has_untrusted_doc: false`, ID pesan, `source_ref = app:<id>`, `chat_id` dari env n8n). `Domain Router` dan `Postgres Chat Memory` yang kini merujuk trigger Telegram menurut nama harus bisa membaca kedua asal. Setelah agen, satu cabang `IF asal = app` menggantikan `Format Telegram`/kirim Telegram dengan keluaran teks mentah. **Jalur Telegram tidak berubah selain cabang itu.** Alternatif (mengekstrak inti PA menjadi sub-workflow yang dipanggil kedua trigger) memberi struktur lebih bersih tetapi menyentuh jalur Telegram lebih banyak; dipilih hanya bila spike menunjukkan pendekatan pertama tidak bisa menjaga jalur Telegram utuh.
+
+### 6.3 Kondisi Core sesudah hotfix `v0.3.5` (berlaku untuk spike Fase 1)
+
+- **Memori:** `hyera_chat_histories` kini dibatasi 200 baris terakhir per sesi; sisanya dipindah harian ke `hyera_chat_histories_archive` (Cleanup). Giliran App menambah baris pada sesi yang sama, jadi batas ini berlaku juga. Gateway tetap tidak membaca kedua tabel itu.
+- **Latensi:** pemuatan memori turun dari 1,6–1,8 dtk (dua kali per giliran) karena tabel kecil. Baseline `p50`/`p95` untuk batas `running` 180 d (§7) diukur ulang di spike.
+- **Kategori cashflow:** cluster Finance memuat daftar kategori resmi dari kamus. Giliran App yang mencatat transaksi mendapat perilaku yang sama tanpa perubahan di intake.
+- **Prompt Supervisor:** `STATUS AKTIF` dan `Waktu sekarang` kini ada di akhir prompt. Normalisasi App (§6.2) wajib mengisi `domain_badge` dan `reply_context` seperti jalur Telegram, karena keduanya masih dirujuk di prompt.
 
 ## 7. Job: state, timeout, cancel
 
@@ -245,7 +253,7 @@ Additive; RLS aktif; `REVOKE ALL ... FROM anon, authenticated`; pola sama dengan
 
 ### 8.3 Perubahan skema Core (rilis Core tersendiri, GW17)
 
-`db/migrations/v0.3.5_001_app_intake.sql` (+ rollback), additive: kolom `hyera_pending_confirmations.app_message_ref text` (dan `CHECK`/indeks), serta pelonggaran pembacaan `Resolve Pending Confirmation` agar konfirmasi bersumber `app:` dikenali lewat `app_message_ref` (bukan `telegram_message_id`). Konfirmasi yang lahir di App tidak punya `telegram_message_id`, sehingga **tidak terlihat dari Telegram** (GW12).
+`db/migrations/v0.3.6_001_app_intake.sql` (+ rollback), additive: kolom `hyera_pending_confirmations.app_message_ref text` (dan `CHECK`/indeks), serta pelonggaran pembacaan `Resolve Pending Confirmation` agar konfirmasi bersumber `app:` dikenali lewat `app_message_ref` (bukan `telegram_message_id`). Konfirmasi yang lahir di App tidak punya `telegram_message_id`, sehingga **tidak terlihat dari Telegram** (GW12).
 
 ### 8.4 Retensi (ADR-APP-005, GW15)
 
@@ -290,11 +298,11 @@ Additive; RLS aktif; `REVOKE ALL ... FROM anon, authenticated`; pola sama dengan
 | 1 | **Spike** di workflow `TEMP` (tanpa menyentuh PA live): (a) PA dengan `Execute Workflow Trigger` + normalisasi, jalur Telegram utuh; (b) tulis memori paralel Telegram + App, `Repair Memory`; (c) node Crypto/HMAC + Header Auth, uji jalur publik; (d) kredensial Postgres n8n menulis tabel baru; (e) bentuk hasil konfirmasi dan `source_status`. **STOP**, laporkan hasil ke owner | Claude Code (n8n MCP, fixture sintetis) | Setiap pertanyaan spike terjawab dengan bukti; keputusan GW9 dikunci |
 | 2 | Kontrak final + brief: `agent-prompt-gateway-v0.2.0.md`, `agent-prompt-app-v0.1.4.md`, fixture bersama; kontrak §4 dibekukan | Claude Code | Brief disetujui owner; kedua agen bisa jalan paralel di worktree terpisah |
 | 3 | Gateway: kode + migrasi + CLI + uji pytest (n8n palsu untuk kasus ack/timeout/duplikat; uji kontrak dari tabel §4). Tanpa menyentuh n8n live | Claude Code | pytest lulus; tidak ada secret di repo |
-| 4 | Core `v0.3.5`: `Hyera App Intake`, pintu App di PA, `Resolve Pending Confirmation` varian App, migrasi Core; harness ekstraksi menguji ulang kontrak inti PA; publish berurutan dengan versi rollback tercatat. **STOP**, owner jalankan `push_workflows.sh` | Claude Code + owner | Harness PA lulus; Telegram `11` baseline + gate `v0.2.5`/`v0.3.x` tetap lulus |
+| 4 | Core `v0.3.6`: `Hyera App Intake`, pintu App di PA, `Resolve Pending Confirmation` varian App, migrasi Core; harness ekstraksi menguji ulang kontrak inti PA; publish berurutan dengan versi rollback tercatat. **STOP**, owner jalankan `push_workflows.sh` | Claude Code + owner | Harness PA lulus; Telegram `11` baseline + gate `v0.2.5`/`v0.3.x` tetap lulus |
 | 5 | Migrasi `gateway_v0.2_001`, `.env` (3 variabel baru), compose (env n8n), restart terjadwal, `docker compose up -d --build hyera-gateway`, blok path publik. Runbook `gateway-v0.2-deploy.md`. **STOP** | Owner (perintah disiapkan Claude Code) | Container sehat, RAM < 256 MB |
 | 6 | Smoke test lewat tailnet dengan data sintetis (§13), lalu regresi Telegram | Claude Code (owner membuat kode pairing) | Semua kasus sesuai |
 | 7 | Uji HP owner dengan `app-v0.1.4` (kirim, balasan, konfirmasi Ya/Batal, tutup-buka app di tengah job, Tailscale mati, kirim bersamaan dengan Telegram) | Owner + agen App | Daftar uji lulus; `APP-G03`–`G08` PASS untuk lingkup ini |
-| 8 | OK push → OK tag `v0.3.5`, `gateway-v0.2.0`, `app-v0.1.4` (tiga tag independen); CHANGELOG/README/matrix kompatibilitas | Owner | Tag |
+| 8 | OK push → OK tag `v0.3.6`, `gateway-v0.2.0`, `app-v0.1.4` (tiga tag independen); CHANGELOG/README/matrix kompatibilitas | Owner | Tag |
 
 Gateway (Fase 3) dan App (`app-v0.1.4`) berjalan paralel setelah Fase 2 karena keduanya memakai kontrak §4 dan server/mock palsu; uji gabungan menunggu Fase 5. Aturan git sesuai proyek: server push workflow; laptop hanya push dokumen/kode yang disetujui, `pull` dulu, staging eksplisit, OK owner tiap push.
 
@@ -350,7 +358,7 @@ Lanjutan dari GW1–GW8 ([gateway-v0.1-design.md §11](gateway-v0.1-design.md)).
 | GW14 | Batas waktu job | **Antre 60 d, ack n8n 5 d (1 retry), jalankan 180 d**; setelah itu `failed` + `outcome_unknown`; balasan terlambat tetap masuk riwayat. Cancel berhenti menunggu, tidak membatalkan tulis yang sudah berjalan. |
 | GW15 | Retensi + batas | **`hyera_messages` 90 hari, `hyera_jobs` 30 hari; `text` ≤ 4000 karakter; 10 pesan/menit dan 300/hari per perangkat; maks 2 job aktif.** |
 | GW16 | Perlindungan webhook n8n | **Tiga lapis:** Header Auth + HMAC bertimestamp + blok path `/webhook/hyera-app-*` di ingress cloudflared bila bisa; uji dari internet jadi syarat gate. |
-| GW17 | Versi dan tag | **Tiga tag independen:** Core `v0.3.5` (adapter intake + migrasi Core, dirilis lebih dulu), `gateway-v0.2.0`, `app-v0.1.4`. Tidak menyisip ke tag lama (versioning §15.1). |
+| GW17 | Versi dan tag | **Tiga tag independen:** Core `v0.3.6` (adapter intake + migrasi Core, dirilis lebih dulu), `gateway-v0.2.0`, `app-v0.1.4`. Tidak menyisip ke tag lama (versioning §15.1). |
 | GW18 | Kill switch | **`GATEWAY_CHAT_ENABLED` (env gateway)**; `0` → `text_chat: false` di `me` dan `503 chat_unavailable` di `messages`. Rollback = flag mati atau container dihentikan; Telegram tidak terpengaruh. |
 | GW19 | Pelaksana | **Claude Code** mengerjakan spike, workflow Core (di `TEMP` lalu publish berurutan, konvensi Alana), dan gateway; **agen App** mengerjakan `app-v0.1.4` dengan brief; **owner** menjalankan langkah server (migrasi, `.env`, compose, restart n8n, `push_workflows.sh`, blok cloudflared) dan uji HP. Dua brief ditulis setelah dokumen ini disetujui. |
 | GW20 | Format jawaban | **Teks biasa** (keluaran agen mentah, tanpa HTML Telegram, tanpa render Markdown di App v0.1.4). Tautan tampil sebagai teks. |

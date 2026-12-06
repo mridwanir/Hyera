@@ -7,6 +7,7 @@ Seluruh perubahan tercatat mengikuti **HYERA Custom Versioning & Namespace Conve
 ## [Unreleased] — Gateway App & App Track Paralel
 
 ### Rancangan
+- [docs/app/gateway-v0.2-design.md](docs/app/gateway-v0.2-design.md) (6 Desember 2026, DRAFT, menunggu keputusan owner GW9–GW20): chat teks App → Core lewat job async (`POST /messages`, `GET /jobs/{id}`, cancel, riwayat), idempotency, satu memori dengan Telegram, konfirmasi Ya/Batal lewat jalur pengikatan Alana, transport gateway → n8n berlapis (Header Auth + HMAC + blok path publik); pasangan Core `v0.3.6` dan `app-v0.1.4`.
 - [docs/alana/v0.3.4-design.md](docs/alana/v0.3.4-design.md) (5 Desember 2026, disetujui owner): Google Drive folder `Hyera` sebagai lemari HYERA — cari dan baca file lewat nama atau URL (Docs, Sheets, Slides, PDF, gambar/scan via OCR), batas folder dicek di kode, status kosong/tidak diizinkan/gagal akses dibedakan, arsip otomatis file Telegram ke `Hyera/telegram`, perintah "simpan file …" yang langsung merapikan ke folder kategori (rapat, undangan, invoice, …), perbaikan `F-ALANA-14` dan `F-ALANA-23`; dirilis 5 Desember 2026 (tag `v0.3.4`); brief [agent-prompt-v0.3.4.md](docs/alana/agent-prompt-v0.3.4.md).
 - [docs/alana/v0.3.3-design.md](docs/alana/v0.3.3-design.md) (4 Desember 2026): OCR foto/gambar dan PDF scan lewat model vision, teks per halaman dengan sitasi, kandidat kuitansi tervalidasi (tanpa tulis otomatis ke ledger), 6 spike, 12 skenario uji, keputusan D1–D8.
 - [docs/app/gateway-v0.1-design.md](docs/app/gateway-v0.1-design.md) (4 Desember 2026, disetujui owner): gateway App lewat Tailscale, pairing QR sekali pakai, token sesi yang bisa dicabut; brief [agent-prompt-app-v0.1.3.md](docs/app/agent-prompt-app-v0.1.3.md).
@@ -35,7 +36,7 @@ Seluruh perubahan tercatat mengikuti **HYERA Custom Versioning & Namespace Conve
   - Jam dan badge dipindah ke akhir prompt agar bisa memakai prompt cache (`F-ALANA-35`).
 - **Versi aktif baru:** Log Cashflow `d8384744`, Update Cashflow `350e7c37`, Finance `6831a79d`, PA `98056d29`, Cleanup `d1394901`. Rollback tercatat di [docs/alana/v0.3.5-design.md](docs/alana/v0.3.5-design.md).
 - **Uji:** unit test 98/98; harness Finance draft lulus untuk semangka → Makan & Minum, supplier → Operasional Project, obat → Obat, dan daftar 10 kategori.
-- **Roadmap:** Export bergeser ke `v0.3.6`, RAG ke `v0.3.7`.
+- **Roadmap:** adapter App untuk `gateway-v0.2.0` menjadi `v0.3.6`; Export bergeser ke `v0.3.7`, RAG ke `v0.3.8`.
 
 ## [v0.3.4] — 2026-12-05 · Alana — Google Drive `Hyera`
 

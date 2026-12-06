@@ -13,7 +13,7 @@
 | | |
 | :--- | :--- |
 | **Versi saat ini** | **v0.3.4 Alana — Google Drive `Hyera`** · ✅ Released 5 Desember 2026 (tag `v0.3.4`; sebelumnya `v0.3.3` OCR & Image Understanding, `v0.3.2` Spreadsheet, `v0.3.1` Cashflow Correction, `v0.3.0` Document Intake & PDF) · App `app-v0.1.3` (pairing ke gateway) |
-| **Milestone berikutnya** | **Gateway `gateway-v0.2.0`** + **App `app-v0.1.4`** (kirim pesan ke Core; `gateway-v0.1.0` auth/enrollment ✅ Released 4 Desember 2026, [rancangan](docs/app/gateway-v0.1-design.md)) · kontrak inti PA yang wajib dijaga: [gateway-v0.1-design.md §10](docs/app/gateway-v0.1-design.md) |
+| **Milestone berikutnya** | **Gateway `gateway-v0.2.0`** + **App `app-v0.1.4`** (kirim pesan ke Core; `gateway-v0.1.0` auth/enrollment ✅ Released 4 Desember 2026, [rancangan](docs/app/gateway-v0.1-design.md)) · [rancangan gateway-v0.2.0](docs/app/gateway-v0.2-design.md) (DRAFT, menunggu keputusan owner GW9–GW20) · Core `v0.3.5` hotfix kategori & latensi dipublikasikan 6 Desember 2026, menunggu uji Telegram owner |
 | **Master roadmap** | [docs/versioning.md](docs/versioning.md) (disetujui 30 November 2026) |
 | **Riwayat rilis** | [CHANGELOG.md](CHANGELOG.md) |
 | **Aturan pengembangan** | [docs/aturan-pengembangan.md](docs/aturan-pengembangan.md) (wajib dibaca sebelum melanjutkan proyek) |
