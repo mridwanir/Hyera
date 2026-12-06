@@ -112,7 +112,23 @@ function isValidIsoDate(s) {
   return d.getUTCFullYear() === parts[0] && d.getUTCMonth() === parts[1] - 1 && d.getUTCDate() === parts[2];
 }
 
-function matchCategory(rawKategori, tipe, dictCategories) {
+// v0.3.5 (F-ALANA-36): "Lainnya" hanya diterima bila user sendiri menyebutnya
+// ("lainnya", "lain-lain", "lain lain", "lain2"). Bila model memilih Lainnya
+// sendiri, transaksi ditahan dan user ditanya (BL-FIN-01).
+function mentionsLainnya(userText) {
+  return /(^|[^a-z])lain(nya|\s*-?\s*lain|2)?([^a-z]|$)/.test(String(userText == null ? '' : userText).toLowerCase());
+}
+
+function matchCategory(rawKategori, tipe, dictCategories, opts) {
+  const r = matchCategoryRaw(rawKategori, tipe, dictCategories);
+  const hasUserText = opts && typeof opts.userText === 'string';
+  if (hasUserText && r.ok && r.matched && norm(r.category) === 'lainnya' && !mentionsLainnya(opts.userText)) {
+    return { ok: true, matched: false, proposed: '', options: r.options, match_type: null, guard: 'lainnya_unrequested' };
+  }
+  return r;
+}
+
+function matchCategoryRaw(rawKategori, tipe, dictCategories) {
   if (!Array.isArray(dictCategories) || dictCategories.length === 0) {
     return { ok: false, error: 'Kamus kategori gagal dibaca atau kosong.' };
   }
@@ -448,6 +464,7 @@ module.exports = {
   parseNominal,
   isValidIsoDate,
   matchCategory,
+  mentionsLainnya,
   matchAccount,
   damerauLevenshtein,
   parseCategoryChoice,

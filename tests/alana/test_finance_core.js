@@ -153,6 +153,25 @@ function runAllTests() {
     assert.strictEqual(core.matchCategory('pembayaran supplier', 'Expense', cats).proposed, 'Pembayaran Supplier');
   });
 
+  test('Lainnya chosen by the model without the user saying it is held (F-ALANA-36)', () => {
+    const cats = core.SEED_CATEGORIES;
+    const held = core.matchCategory('Lainnya', 'Expense', cats, { userText: 'pengeluaran 20rb buat beli akses kelas kursus keuangan' });
+    assert.strictEqual(held.matched, false);
+    assert.strictEqual(held.proposed, '');
+    assert.strictEqual(held.guard, 'lainnya_unrequested');
+    assert.ok(held.options.includes('Lainnya'));
+    ['masukin ke lainnya aja', 'catat 5rb lain-lain', 'jajan lain lain 3rb', 'kategori lain2 ya', 'Lainnya'].forEach(t => {
+      const ok = core.matchCategory('Lainnya', 'Expense', cats, { userText: t });
+      assert.strictEqual(ok.matched, true, t);
+      assert.strictEqual(ok.category, 'Lainnya', t);
+    });
+    // Kata yang sekadar mengandung "lain" tidak dihitung.
+    assert.strictEqual(core.mentionsLainnya('pelaini kain'), false);
+    assert.strictEqual(core.mentionsLainnya('selain itu beli buku'), false);
+    // Kategori lain tidak terpengaruh guard.
+    assert.strictEqual(core.matchCategory('Makan & Minum', 'Expense', cats, { userText: 'beli sate' }).matched, true);
+  });
+
   test('No literal {{ or }} in tests/alana/finance_core.js', () => {
     const src = fs.readFileSync(path.join(__dirname, 'finance_core.js'), 'utf8');
     assert.strictEqual(src.includes('{{'), false);
