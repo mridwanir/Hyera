@@ -96,7 +96,7 @@ void main() {
     final backend = TestBackend();
     await tester.runAsync(backend.signIn);
     await _pump(tester, backend);
-    await tester.tap(find.text('Settings').last);
+    await tester.tap(find.text('Pengaturan').last);
     await tester.pumpAndSettle();
     expect(find.text('HP Uji'), findsOneWidget);
     expect(find.textContaining('berlaku sampai'), findsOneWidget);
@@ -118,7 +118,7 @@ void main() {
     final backend = TestBackend();
     await tester.runAsync(backend.signIn);
     await _pump(tester, backend);
-    await tester.tap(find.text('Settings').last);
+    await tester.tap(find.text('Pengaturan').last);
     await tester.pumpAndSettle();
     backend.scenario = MockScenario.networkError;
     await tester.tap(find.widgetWithText(OutlinedButton, 'Logout'));
@@ -140,10 +140,10 @@ void main() {
     expect(find.text('Selamat datang'), findsOneWidget);
 
     backend.repo.revokeDevice(enrolled.deviceId);
-    await tester.tap(find.text('Settings').last);
+    await tester.tap(find.text('Pengaturan').last);
     await tester.pumpAndSettle();
     // Request ber-auth berikutnya (me) menerima 401.
-    await tester.tap(find.text('Home').last);
+    await tester.tap(find.text('Beranda').last);
     await tester.pumpAndSettle();
     final container = ProviderScope.containerOf(
       tester.element(find.byType(MaterialApp)),

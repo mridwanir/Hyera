@@ -28,11 +28,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Belum ada pesan'), findsOneWidget);
 
-    await tester.tap(find.text('Settings').last);
+    await tester.tap(find.text('Pengaturan').last);
     await tester.pumpAndSettle();
     expect(find.text('Tema'), findsOneWidget);
 
-    await tester.tap(find.text('Home').last);
+    await tester.tap(find.text('Beranda').last);
     await tester.pumpAndSettle();
     expect(find.text('Selamat datang'), findsOneWidget);
   });
@@ -68,7 +68,7 @@ void main() {
 
   testWidgets('pilihan tema Gelap mengubah themeMode', (tester) async {
     await _pumpApp(tester);
-    await tester.tap(find.text('Settings').last);
+    await tester.tap(find.text('Pengaturan').last);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Gelap'));
     await tester.pumpAndSettle();

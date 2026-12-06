@@ -26,3 +26,13 @@ Baseline (main @ 68cbf1f, 7 Des 2026): analyze 0 issue, test 146 lulus.
 - Test baru `test/persona_start_test.dart` (8): aset asli (ukuran byte), contain tanpa transformasi, semantics, ukuran avatar, fallback, StartScreen light/dark + kontras, layar 320×480 teks 2,0, background tanpa BackdropFilter/animasi.
 - Bukti: `flutter analyze` → `No issues found!`; `flutter test` → `+214: All tests passed!`; `flutter build apk --debug` (mock) → `Built build\app\outputs\flutter-apk\app-debug.apk`, exit 0 (peringatan Kotlin dari plugin `mobile_scanner`, sudah ada sebelumnya).
 - VQA-01, VQA-09, VQA-21, VQA-26: lihat tabel akhir di VD-07 (verifikasi visual di perangkat menunggu owner).
+
+## VD-03 — Shell dan tampilan status (7 Des 2026)
+
+- `core/widgets/app_shell.dart`: kapsul `NavigationBar` mengambang (radius 32, inset 20 dp, safe area bawah, maks 480 dp) di bawah konten; tinggi dicadangkan lewat `Column` sehingga tidak menutupi konten; disembunyikan saat keyboard terbuka; `NavigationRail` tetap di lebar ≥ 840; `goBranch(index, initialLocation: index == currentIndex)` dan `StatefulShellRoute` tidak diubah. Label: **Beranda**, **Chat**, **Pengaturan**. `ContentWidth` tidak berubah.
+- `core/widgets/state_views.dart`: ikon kosong/error dalam lingkaran lembut (`primaryContainer`/`errorContainer`), pesan memakai `onSurfaceVariant`. API widget tidak berubah.
+- `core/widgets/not_found_screen.dart`: latar Sanctuary; teks dan aksi tetap.
+- **Test lama yang diubah (hanya ekspektasi teks label navigasi, assertion perilaku sama):** `navigation_test.dart` — `'Settings'`→`'Pengaturan'`, `'Home'`→`'Beranda'` (label tab); `pairing_flow_test.dart` — tiga tap yang sama (logout, revoke, kembali ke Beranda). Alasan: label navigasi diindonesiakan (brief §4.1). Test redirect (`sessionRedirect`) tidak diubah.
+- Test baru `test/shell_test.dart` (15): label, kapsul tidak menutupi konten, inset, keyboard menyembunyikan kapsul, lebar 320/360/390/430 (Beranda, Chat), text scale 2,0, rail ≥ 840 + konten ≤ 720, state cabang Chat dipertahankan, target sentuh/label (gelap), kontras state views + 404 light/dark, rute 404.
+- **Temuan F-APP-DESIGN-01 (pra-ada, diperbaiki di VD-04):** `SettingsScreen` — tombol `TextButton.icon` "Cabut perangkat ini (meniru CLI revoke)" tidak membungkus baris dan meluap di lebar sempit (terlihat di mode mock; di test font Ahem melebih-lebihkan, tetapi pada text scale 2,0 di perangkat risikonya nyata). Cakupan lebar untuk Settings dipindah ke VD-04.
+- Bukti: `flutter analyze` → `No issues found!`; `flutter test` → `+229: All tests passed!` (146 lama + 83 baru).

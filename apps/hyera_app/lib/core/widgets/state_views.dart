@@ -36,7 +36,9 @@ class _StateLayout extends StatelessWidget {
             const SizedBox(height: AppSpacing.sm),
             Text(
               message!,
-              style: textTheme.bodyMedium,
+              style: textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
               textAlign: TextAlign.center,
             ),
           ],
@@ -61,6 +63,22 @@ class _StateLayout extends StatelessWidget {
               padding: const EdgeInsets.all(AppSpacing.lg),
               child: Center(child: content),
             ),
+    );
+  }
+}
+
+/// Lingkaran lembut di belakang ikon state (kosong/error).
+class _IconBadge extends StatelessWidget {
+  const _IconBadge({required this.background, required this.child});
+
+  final Color background;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(shape: BoxShape.circle, color: background),
+      child: SizedBox.square(dimension: 72, child: Center(child: child)),
     );
   }
 }
@@ -103,11 +121,14 @@ class EmptyView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _StateLayout(
-      leading: Icon(
-        icon,
-        size: 48,
-        color: Theme.of(context).colorScheme.onSurfaceVariant,
-        semanticLabel: 'Kosong',
+      leading: _IconBadge(
+        background: Theme.of(context).colorScheme.primaryContainer,
+        child: Icon(
+          icon,
+          size: 36,
+          color: Theme.of(context).colorScheme.onPrimaryContainer,
+          semanticLabel: 'Kosong',
+        ),
       ),
       title: title,
       message: message,
@@ -134,11 +155,14 @@ class ErrorView extends StatelessWidget {
     return Semantics(
       liveRegion: true,
       child: _StateLayout(
-        leading: Icon(
-          Icons.error_outline,
-          size: 48,
-          color: Theme.of(context).colorScheme.error,
-          semanticLabel: 'Error',
+        leading: _IconBadge(
+          background: Theme.of(context).colorScheme.errorContainer,
+          child: Icon(
+            Icons.error_outline,
+            size: 36,
+            color: Theme.of(context).colorScheme.error,
+            semanticLabel: 'Error',
+          ),
         ),
         title: title,
         message: message,
