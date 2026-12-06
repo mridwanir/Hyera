@@ -26,7 +26,9 @@ Seluruh perubahan tercatat mengikuti **HYERA Custom Versioning & Namespace Conve
 
 ---
 
-## [v0.3.5] — 2026-12-06 · Alana — Hotfix kategori cashflow & latensi (menunggu uji ulang HF-04 dan tag)
+## [v0.3.5] — 2026-12-06 · Alana — Hotfix kategori cashflow & latensi (menunggu tag)
+
+- **Uji ulang owner (7 Desember 2026):** HF-04 lulus (kursus → usulan kategori baru `Pendidikan`, dibuat lewat "buat baru", tercatat sekali; "kategori lainnya" diterima bila disebut owner). Latensi median 18,5 dtk; 75% waktu ada di model Supervisor dan cluster, bukan memori. Temuan baru `F-ALANA-38` (tool salah dengan argumen kosong) dan `F-ALANA-39` (jawaban kategori tanpa reply tidak terikat), keduanya P2 dan tanpa kerusakan data.
 
 - **Uji Telegram owner (6–7 Desember 2026):** HF-01, HF-02, HF-03 lulus; HF-04 gagal (`F-ALANA-36`: model memilih `Lainnya` sendiri untuk "kursus keuangan"); HF-05 belum mencapai target (memori 0,85–0,94 dtk). Perbaikan `F-ALANA-36` dipublikasikan 7 Desember 2026: Log Cashflow `49673b00` (rollback `d8384744`) hanya menerima `Lainnya` bila user menyebutnya, Finance `b50215af` (rollback `6831a79d`) mengusulkan kategori baru alih-alih `Lainnya`. Unit test 99/99, harness Log Cashflow 4/4 (eks. `2061`–`2064`). Rincian: [docs/alana/v0.3.5-design.md](docs/alana/v0.3.5-design.md).
 
