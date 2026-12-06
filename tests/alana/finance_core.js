@@ -141,6 +141,11 @@ function matchCategory(rawKategori, tipe, dictCategories) {
     return { ok: true, matched: true, category: byAlias.name, options, match_type: 'alias' };
   }
 
+  const fuzzy = fuzzyCategory(raw, eligible);
+  if (fuzzy) {
+    return { ok: true, matched: true, category: fuzzy.name, options, match_type: 'fuzzy' };
+  }
+
   return {
     ok: true,
     matched: false,
@@ -148,6 +153,34 @@ function matchCategory(rawKategori, tipe, dictCategories) {
     options,
     match_type: null,
   };
+}
+
+// v0.3.5 (F-ALANA-32): nama kategori karangan model yang hampir sama
+// ("Makanan & Minuman") dipetakan ke kategori resmi ("Makan & Minum") bila
+// tepat satu kandidat cocok. Kata imbuhan -an dipotong di kedua sisi; kata
+// umum transaksi diabaikan; "Lainnya" tidak pernah dipilih lewat jalur ini.
+const CAT_STOPWORDS = ['dan', 'and', 'untuk', 'biaya', 'pengeluaran', 'pemasukan', 'beli', 'bayar', 'pembayaran', 'kategori'];
+
+function stemCatWord(w) {
+  return w.length > 5 && w.slice(-2) === 'an' ? w.slice(0, -2) : w;
+}
+
+function catTokens(s) {
+  return canonSpaces(s).split(' ')
+    .filter(w => w && CAT_STOPWORDS.indexOf(w) < 0)
+    .map(stemCatWord);
+}
+
+function fuzzyCategory(raw, eligible) {
+  const rt = catTokens(raw);
+  if (rt.length === 0) return null;
+  const hits = eligible.filter(c => {
+    if (norm(c.name) === 'lainnya') return false;
+    const pool = catTokens(c.name);
+    (Array.isArray(c.aliases) ? c.aliases : []).forEach(a => catTokens(a).forEach(t => pool.push(t)));
+    return rt.every(t => pool.indexOf(t) >= 0);
+  });
+  return hits.length === 1 ? hits[0] : null;
 }
 
 function matchAccount(rawAkun, tipe, dictAccounts, opts) {

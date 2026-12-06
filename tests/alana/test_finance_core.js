@@ -124,6 +124,35 @@ function runAllTests() {
     assert.ok(previewDel.includes('Hapus transaksi (baris 10)'));
   });
 
+  test('matchCategory maps near-miss names to one official category (F-ALANA-32)', () => {
+    const cats = core.SEED_CATEGORIES.concat([
+      { kind: 'category', tipe: 'Both', name: 'Kesehatan', aliases: [], status: 'active' },
+      { kind: 'category', tipe: 'Both', name: 'Obat', aliases: [], status: 'active' },
+    ]);
+    const cases = [
+      ['Makanan & Minuman', 'Makan & Minum'],
+      ['makanan', 'Makan & Minum'],
+      ['Minuman', 'Makan & Minum'],
+      ['Operasional', 'Operasional Project'],
+      ['biaya operasional project', 'Operasional Project'],
+      ['Tagihan', 'Tagihan & Utilitas'],
+      ['belanjaan', 'Belanja'],
+      ['obat-obatan', 'Obat'],
+    ];
+    cases.forEach(([raw, want]) => {
+      const r = core.matchCategory(raw, 'Expense', cats);
+      assert.strictEqual(r.matched, true, raw);
+      assert.strictEqual(r.category, want, raw);
+    });
+    const fuzzy = core.matchCategory('Makanan & Minuman', 'Expense', cats);
+    assert.strictEqual(fuzzy.match_type, 'fuzzy');
+    // Tetap bertanya bila tidak ada kandidat, kandidat lebih dari satu, atau hanya cocok ke Lainnya.
+    assert.strictEqual(core.matchCategory('pembayaran supplier', 'Expense', cats).matched, false);
+    assert.strictEqual(core.matchCategory('lain lain', 'Expense', cats).matched, false);
+    assert.strictEqual(core.matchCategory('Pendidikan', 'Expense', cats).matched, false);
+    assert.strictEqual(core.matchCategory('pembayaran supplier', 'Expense', cats).proposed, 'Pembayaran Supplier');
+  });
+
   test('No literal {{ or }} in tests/alana/finance_core.js', () => {
     const src = fs.readFileSync(path.join(__dirname, 'finance_core.js'), 'utf8');
     assert.strictEqual(src.includes('{{'), false);

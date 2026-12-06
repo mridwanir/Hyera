@@ -6,7 +6,7 @@
 
 | Atribut | Keterangan |
 | :--- | :--- |
-| Status keluarga | **IN PROGRESS (keluarga)** — `v0.3.0` ✅ RELEASED (tag `v0.3.0`) dan **`v0.3.1` ✅ RELEASED 3 Desember 2026 (tag `v0.3.1`)**, keduanya `0` P0/P1. **`v0.3.2` ✅ RELEASED 4 Desember 2026 (tag `v0.3.2`)**, Spreadsheet Intelligence, uji Telegram 8/8, `0` P0/P1. **`v0.3.3` ✅ RELEASED 5 Desember 2026 (tag `v0.3.3`)**, OCR & Image Understanding, `0` P0/P1 (`F-ALANA-23` P2 bawaan lama dibawa ke `v0.3.4`). **`v0.3.4` ✅ RELEASED 5 Desember 2026 (tag `v0.3.4`)**: Google Drive `Hyera` (cari, baca, arsip Telegram, simpan & rapikan, link share orang lain sebagai shortcut), `0` P0/P1 ([rancangan & bukti §13](v0.3.4-design.md#13-status-implementasi)). Laporan: [v0.3.0-preflight-spike.md](v0.3.0-preflight-spike.md), [v0.3.0-implementation-fase2-6.md](v0.3.0-implementation-fase2-6.md), [v0.3.1-design.md](v0.3.1-design.md) |
+| Status keluarga | **IN PROGRESS (keluarga)** — `v0.3.0` ✅ RELEASED (tag `v0.3.0`) dan **`v0.3.1` ✅ RELEASED 3 Desember 2026 (tag `v0.3.1`)**, keduanya `0` P0/P1. **`v0.3.2` ✅ RELEASED 4 Desember 2026 (tag `v0.3.2`)**, Spreadsheet Intelligence, uji Telegram 8/8, `0` P0/P1. **`v0.3.3` ✅ RELEASED 5 Desember 2026 (tag `v0.3.3`)**, OCR & Image Understanding, `0` P0/P1 (`F-ALANA-23` P2 bawaan lama dibawa ke `v0.3.4`). **`v0.3.4` ✅ RELEASED 5 Desember 2026 (tag `v0.3.4`)**: Google Drive `Hyera` (cari, baca, arsip Telegram, simpan & rapikan, link share orang lain sebagai shortcut), `0` P0/P1 ([rancangan & bukti §13](v0.3.4-design.md#13-status-implementasi)). **`v0.3.5` hotfix (6 Desember 2026, dipublikasikan, menunggu uji Telegram owner dan tag):** kategori cashflow dari kamus, arsip riwayat chat lama, prompt ramah cache ([catatan & bukti](v0.3.5-design.md)). Laporan: [v0.3.0-preflight-spike.md](v0.3.0-preflight-spike.md), [v0.3.0-implementation-fase2-6.md](v0.3.0-implementation-fase2-6.md), [v0.3.1-design.md](v0.3.1-design.md) |
 | Acuan resmi | Arah produk, scope & action policy: [versioning.md §6.3](../versioning.md#63--v03-alana--knowledge--document-intelligence) & [§11](../versioning.md#11-security-privacy-dan-action-policy); SOP kerja: [aturan-pengembangan.md](../aturan-pengembangan.md) |
 | Tanggal penyusunan | 1 Desember 2026 (Revisi 2 — menutup celah write tools `Quick Brain Dump` & `Create Email Draft`, isolasi teks dari `systemMessage`, jadwal cleanup pasti + backup lifecycle, dan sequencing `v0.3.0` sebelum implementasi App) |
 | Pemilik keputusan | Pemilik proyek (owner) |
@@ -19,7 +19,7 @@
 ### 1.1 Sasaran Keluarga `v0.3.x`
 **Alana** memperluas HYERA dari pengelola data terstruktur (*Calendar, Tasks, Gmail, Brain Dump, Cashflow/Portfolio*) menjadi asisten yang mampu menerima, membaca, memvalidasi, mengekstrak, mengekspor, dan menemukan kembali pengetahuan serta dokumen personal pengguna dengan **provenance (asal sumber/halaman)** yang jelas.
 
-* **Brain Dump tidak diganti:** Google Docs Brain Dump tetap berjalan dan menjadi salah satu sumber knowledge yang dapat dicari pada `v0.3.6`.
+* **Brain Dump tidak diganti:** Google Docs Brain Dump tetap berjalan dan menjadi salah satu sumber knowledge yang dapat dicari pada `v0.3.7`.
 * **Prinsip utama tetap berlaku:** *Deterministic First, AI Second*, *n8n First, Not n8n Only*, dan *Governance Before Execution*.
 
 ### 1.2 Batasan Strategis & Anti-Scope Keluarga
@@ -190,7 +190,7 @@ Keempat poin di bawah **tidak boleh diasumsikan** dan wajib dibuktikan terlebih 
 
 ---
 
-## 6. Peta Progresi Sub-Versi Alana (`v0.3.0` — `v0.3.6`) & Backlog
+## 6. Peta Progresi Sub-Versi Alana (`v0.3.0` — `v0.3.7`) & Backlog
 
 | Sub-versi | Fokus | Status | Catatan Teknis / Dependensi Aktual |
 | :--- | :--- | :---: | :--- |
@@ -199,8 +199,9 @@ Keempat poin di bawah **tidak boleh diasumsikan** dan wajib dibuktikan terlebih 
 | `v0.3.2` | Spreadsheet Intelligence (`XLSX`/`XLS`/`CSV`) | **✅ RELEASED** (4 Des 2026, tag `v0.3.2`) — [rancangan & bukti §12](v0.3.2-design.md) | Memakai `extractFromFile` (`xlsx`/`xls`/`csv`) + kalkulasi total/variance deterministik di Code node; tanpa eksekusi macro; tetap tunduk pada `has_untrusted_doc`. |
 | `v0.3.3` | OCR & Image Understanding | ✅ **RELEASED** 5 Des 2026 (tag `v0.3.3`, `0` P0/P1) — [rancangan & bukti §12](v0.3.3-design.md), D6 = maks 5 foto | PDF scan (yang terdeteksi `empty_or_scanned` di `v0.3.0`), foto dokumen, kuitansi; confidence & kandidat tanggal/nominal tanpa tulis otomatis ke ledger. |
 | `v0.3.4` | Google Drive `Hyera` (Baca + Arsip Telegram) | ✅ **RELEASED** 5 Des 2026 (tag `v0.3.4`, `0` P0/P1) — [rancangan & bukti §13](v0.3.4-design.md); D11: link share orang lain dibaca bila ditempel, "simpan" = shortcut — baca file di folder `Hyera` lewat nama/URL, arsip otomatis Telegram ke `Hyera/telegram`, "simpan file …" langsung merapikan per kategori (D10, pengecualian tercatat dari guard dokumen), credential Drive yang ada (D1) | Membutuhkan pengadaan credential `googleDriveOAuth2Api` di n8n, daftar folder allowlist, serta pemisahan scope baca vs arsip opt-in. |
-| `v0.3.5` | Document Generation & Export | `PLANNED` | `convertToFile` tersedia untuk `xlsx`/`csv`/`html`/`toText`; untuk ekspor **PDF** perlu spike terpisah terkait renderer HTML→PDF sebelum desain. |
-| `v0.3.6` | Personal Knowledge Retrieval (RAG) | `PLANNED` | Evaluasi PGVector di Supabase vs lexical/hybrid retrieval sebelum menambah ekstensi; provenance, reindex, dan penghapusan wajib. |
+| `v0.3.5` | Hotfix kategori cashflow & latensi | ✅ **SELESAI** 6 Des 2026 (dipublikasikan, menunggu uji Telegram owner dan tag) — [catatan & bukti](v0.3.5-design.md): kategori dari kamus + nama hampir sama (`F-ALANA-32`), daftar kategori dari kamus (`F-ALANA-33`), arsip riwayat chat lama untuk memori cepat (`F-ALANA-34`), prompt ramah cache (`F-ALANA-35`). | Tanpa perubahan struktur inti PA. |
+| `v0.3.6` | Document Generation & Export | `PLANNED` | `convertToFile` tersedia untuk `xlsx`/`csv`/`html`/`toText`; untuk ekspor **PDF** perlu spike terpisah terkait renderer HTML→PDF sebelum desain. |
+| `v0.3.7` | Personal Knowledge Retrieval (RAG) | `PLANNED` | Evaluasi PGVector di Supabase vs lexical/hybrid retrieval sebelum menambah ekstensi; provenance, reindex, dan penghapusan wajib. |
 
 ### Backlog Pasca-`v0.3.0` / Pasca-`v0.2.5`
 * **Batch `action_type` untuk multi-aksi dari dokumen (baru, pasca-`v0.3.0`):** mendukung `log_cashflow_batch` / `multi_action_batch` (mengikuti pola `update_task_batch`) agar permintaan seperti *"catat 3 tagihan dari PDF ini"* dapat dikonfirmasi dalam 1 putaran, menggantikan batas 1 konfirmasi per `source_ref` di `v0.3.0`.
@@ -379,7 +380,7 @@ Semua file uji dibuat sintetis (tanpa data pribadi/keuangan asli):
 
 ### 7.4 Anti-Scope `v0.3.0` & Rencana Rollback
 
-* **Anti-Scope `v0.3.0`:** spreadsheet XLSX/CSV (`v0.3.2`), OCR/gambar (`v0.3.3`), baca/upload Google Drive (`v0.3.4`), ekspor PDF/Markdown (`v0.3.5`), penyimpanan RAG/vector (`v0.3.6`), multi-action batch confirmation dari satu dokumen (backlog), serta fitur edit/hapus cashflow.
+* **Anti-Scope `v0.3.0`:** spreadsheet XLSX/CSV (`v0.3.2`), OCR/gambar (`v0.3.3`), baca/upload Google Drive (`v0.3.4`), ekspor PDF/Markdown (`v0.3.6`), penyimpanan RAG/vector (`v0.3.7`), multi-action batch confirmation dari satu dokumen (backlog), serta fitur edit/hapus cashflow.
 * **Rollback `v0.3.0`:**
   1. Ambil ulang `activeVersionId` live `Hyera Personal Assistant` (`IPG2nNtxD2szLLGq`), `Hyera Cluster - Workspace & Notes` (`PiCWVw3z5MIp16I4`), `Hyera Cluster - Finance & Market` (`x4HOz4NjbInktNtV`), dan seluruh `Hyera Tool - *` terkait **tepat sebelum implementasi**. Jika terjadi blocker, publikasikan ulang `versionId` rollback tersebut melalui version history n8n dan nonaktifkan sub-workflow baru (`Hyera Tool - Extract PDF Document`, `Hyera Tool - Read Document Pages`, `Hyera Tool - Quick Brain Dump`, `Hyera Tool - Create Email Draft`, serta workflow cleanup).
   2. Rollback DB menonaktifkan/menghapus tabel `hyera_document_pages` dan `hyera_document_logs`, serta mengembalikan constraint `hyera_action_log_action_type_check` dan `hyera_pending_confirmations_action_type_check` tanpa menyentuh `hyera_chat_histories` maupun data transaksi.

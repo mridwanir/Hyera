@@ -25,6 +25,18 @@ Seluruh perubahan tercatat mengikuti **HYERA Custom Versioning & Namespace Conve
 
 ---
 
+## [v0.3.5] — 2026-12-06 · Alana — Hotfix kategori cashflow & latensi (menunggu uji Telegram owner dan tag)
+
+- **Pemicu:** laporan owner 6 Desember 2026: "beli semangka" ditanya kategori, pengeluaran supplier 5 Desember tidak tercatat, latensi 20–30 detik.
+- **Perbaikan:**
+  - Model Finance kini diberi daftar kategori resmi dari kamus. `Log Cashflow` dan `Update Cashflow` memetakan nama hampir sama ke satu kategori resmi (`F-ALANA-32`).
+  - Pertanyaan daftar kategori dijawab dari kamus, bukan dari transaksi (`F-ALANA-33`).
+  - Riwayat chat di luar 200 baris terakhir per sesi dipindah ke `hyera_chat_histories_archive` (migrasi `v0.3.5_001` + rollback, Cleanup harian), sehingga memori tidak lagi memuat 1.351 baris dua kali per pesan (`F-ALANA-34`, 1,6–1,8 dtk per pemuatan).
+  - Jam dan badge dipindah ke akhir prompt agar bisa memakai prompt cache (`F-ALANA-35`).
+- **Versi aktif baru:** Log Cashflow `d8384744`, Update Cashflow `350e7c37`, Finance `6831a79d`, PA `98056d29`, Cleanup `d1394901`. Rollback tercatat di [docs/alana/v0.3.5-design.md](docs/alana/v0.3.5-design.md).
+- **Uji:** unit test 98/98; harness Finance draft lulus untuk semangka → Makan & Minum, supplier → Operasional Project, obat → Obat, dan daftar 10 kategori.
+- **Roadmap:** Export bergeser ke `v0.3.6`, RAG ke `v0.3.7`.
+
 ## [v0.3.4] — 2026-12-05 · Alana — Google Drive `Hyera`
 
 - **Ringkasan:** HYERA mencari dan membaca file di folder Google Drive `Hyera` lewat nama atau URL (Docs, Sheets, Slides, PDF, gambar/scan via OCR, `.xlsx`/`.csv`, `.txt`/`.md`), membedakan "tidak ada hasil", "tidak diizinkan", dan "Drive tidak bisa diakses", mengarsip otomatis file Telegram ke `Hyera/telegram/<YYYY-MM>/`, dan "simpan file …" langsung merapikan ke `Hyera/Arsip/<Kategori>/<YYYY>/`. D11 (permintaan owner saat uji): link share dari orang lain dibaca bila ditempel, dan "simpan" membuat shortcut di `Hyera/Arsip` tanpa menyalin file aslinya. Tidak ada jalur hapus, bagikan, salin, atau ubah isi.
