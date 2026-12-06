@@ -46,6 +46,11 @@ void main() {
     expect(find.textContaining('Selamat '), findsOneWidget);
     expect(find.textContaining('Owner Demo'), findsOneWidget);
     expect(await backend.tokens.readAccessToken(), startsWith('hyr_'));
+
+    // Nama perangkat kini tampil di Pengaturan → Perangkat (bukan di Home).
+    await tester.tap(find.text('Pengaturan').last);
+    await tester.pumpAndSettle();
+    expect(find.text('HP Owner'), findsOneWidget);
   });
 
   testWidgets('kode salah → pesan kode tidak valid, tetap di Pairing', (
