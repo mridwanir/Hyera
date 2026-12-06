@@ -1,0 +1,70 @@
+{
+  "version": "1.0",
+  "prototypeEmbeddedAssetMatchesOriginal": true,
+  "pngPixelIdenticalToDecodedWebp": true,
+  "files": [
+    {
+      "path": "references/android-launcher-res.zip",
+      "sha256": "002e7efa104c808a5796e02741b95cd5f737fcabacb874f0c4a638c2ccbc2267",
+      "bytes": 89249,
+      "role": "reference only",
+      "runtimeDestination": null
+    },
+    {
+      "path": "references/mockups/concept-b.png",
+      "sha256": "3611f69e6db2e80afae9901f95b3588c56dde0de987b66a22467c9faf5e7929b",
+      "bytes": 1601928,
+      "role": "reference only",
+      "runtimeDestination": null
+    },
+    {
+      "path": "references/mockups/home-daylight.png",
+      "sha256": "4094bf1de6cf3f59f423efe3fc3e5b4d0daac654e6923f55bcfea775ea85b916",
+      "bytes": 1486559,
+      "role": "reference only",
+      "runtimeDestination": null
+    },
+    {
+      "path": "references/mockups/home-moonlight.png",
+      "sha256": "7c718d2072f5671049d860ce59afd23c56aa6c9a9ad8bf61237848d118f5448d",
+      "bytes": 1575347,
+      "role": "reference only",
+      "runtimeDestination": null
+    },
+    {
+      "path": "references/persona/neutral-original.webp",
+      "sha256": "794e6e37ad66f3a66a341d3c41453e1860f39884f8cacbe07c2792240e2b799a",
+      "bytes": 37572,
+      "role": "reference only",
+      "runtimeDestination": null
+    },
+    {
+      "path": "references/persona/neutral.png",
+      "sha256": "703d96df9af167fda2aadc06c9fa0024af9c5bc64ec78600c751a1af66ef95fb",
+      "bytes": 223273,
+      "role": "runtime candidate; lossless decoded original",
+      "runtimeDestination": "apps/hyera_app/assets/persona/png/neutral.png"
+    },
+    {
+      "path": "references/persona/persona-reference-board.webp",
+      "sha256": "0b3e31d9e2f306e9c52552215891eda1b78629381083f81425973ea5eb05e9bf",
+      "bytes": 97652,
+      "role": "reference only",
+      "runtimeDestination": null
+    },
+    {
+      "path": "references/prototype.html",
+      "sha256": "a32de48edbeafc537c7182b2ae1a4e815454a9f7f3d59f48543ab66d4c11a861",
+      "bytes": 72614,
+      "role": "reference only",
+      "runtimeDestination": null
+    }
+  ],
+  "missing": [
+    "individual expression PNGs",
+    "original SVG",
+    "original Lottie",
+    "licensed font binaries"
+  ],
+  "policy": "Never overwrite canonical; additional poses require identity fidelity and review. Reference mockups are not runtime assets."
+}

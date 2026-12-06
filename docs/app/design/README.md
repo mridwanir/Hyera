@@ -1,0 +1,16 @@
+# HYERA App Design — Pure Sanctuary v1.0
+
+**Baseline:** diterima owner 5 Desember 2026 setelah mencoba prototype HTML. **Status:** arah desain disetujui, implementasi Flutter belum diverifikasi. Versi desain independen dari Core, Gateway dan App.
+
+## Mulai di sini
+1. [Blueprint](visual-design-blueprint.md) — keputusan dan batasan master.
+2. [Tokens](design-tokens.json), [Color & typography](color-typography.md), [Persona](persona-guidelines.md), [Asset manifest](asset-manifest.json).
+3. [Components](component-specifications.md), [Screens](screen-specifications.md), [Navigation](navigation-specifications.md), [Motion](motion-guidelines.md).
+4. [Flutter](flutter-implementation.md), [QA](visual-qa-checklist.md), [Brief Claude Code](implementation-brief.md), [Backlog](design-backlog.md).
+5. [Prototype](references/prototype.html), [reference index](references/README.md), [changelog](CHANGELOG.md).
+
+## Install ke repository
+Ekstrak ZIP dari root repo sehingga `docs/app/design/` terbentuk. Jangan overwrite file yang sudah ada tanpa review diff. Folder references adalah referensi desain, bukan runtime assets; ikuti manifest untuk copy aset ke `apps/hyera_app/assets/`. Jangan mengubah tag rilis atau menambahkan dependency tanpa approval. Jalankan preflight brief sebelum membuat perubahan. Paket ini tidak mengandung secret, APK, source backend, atau font binaries.
+
+## Hierarki sumber kebenaran
+Keamanan, kontrak API, ADR dan roadmap yang telah disetujui mengungguli mockup. Untuk visual: keputusan owner > blueprint dan tokens versi ini > spesifikasi komponen/screen > prototype > mockup eksplorasi. Bila konflik, catat dan minta keputusan hanya untuk perubahan scope/risiko yang material. Prototype adalah demo, bukan kontrak API. Gunakan source terbaru repository saat implementasi; snapshot yang diperiksa adalah App 0.1.3.

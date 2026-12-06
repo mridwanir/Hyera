@@ -1,0 +1,8 @@
+# Reference index
+- `prototype.html`: exact accepted HTML, embedded WebP bytes match canonical owner asset. Standalone demo; no backend, camera or microphone.
+- `persona/neutral-original.webp`: owner-provided original 1024×1024 RGBA. `neutral.png`: lossless decoded pixel-identical derivative, recommended runtime copy. `persona-reference-board.webp`: owner expression board, not individual runtime files.
+- `android-launcher-res.zip`: original native Android resources; review before integration.
+- `mockups/concept-b.png`, `home-daylight.png`, `home-moonlight.png`: exploratory render references; generated persona depiction is not master; do not crop mascot from renders. Differences in shortcut labels, sample names, layout and status bar are not binding.
+
+## Source basis
+Owner conversation and accepted prototype (5 Dec 2026); supplied `pubspec.yaml`, `lib.zip`, `router.dart`, `res.zip`, screenshots and reference art; `app-v0.1-progress.md` (Fase 2/3 and app-v0.1.3 sections), `gateway-v0.1-design.md` (§5–6, §10–12), `versioning(4).md` (§15.4–15.5 security gates, App track), `alana.md` (§3–4 policy), root README. These upstream docs remain in repo and are not duplicated or edited here. Snapshot status and reported tests are not independently rerun. Review latest repo before coding.

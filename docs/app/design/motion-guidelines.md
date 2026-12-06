@@ -1,0 +1,5 @@
+# Motion & Accessibility
+
+Minimal functional motion: 180ms micro-interactions (selection, button press), 280ms transitions (sheet/page), use easing easeOutCubic or Material equivalents. Reduced motion respects OS `MediaQuery.disableAnimations`/accessible navigation plus optional user preference; static state change, no decorative loop. No mandatory splash duration. Idle persona static by default; optional one-shot greeting only with approved asset. Listening/speaking animation reflects actual microphone/playback, thinking generic job status; stop on background, route offscreen, dispose, permission loss, or cancellation. Never animate success before server confirms.
+
+Cloudscape/halo static gradients and shapes, no full-screen continuous blur or parallax. Avoid flash, rapid pulsing, heavy shader compilation. Use RepaintBoundary where profiling shows benefit, not blindly. Golden tests disable animation/fixed clock, capture stable frames. Provide progress text and accessible live region on meaningful state transitions only; no repeated announcements per poll. Test 200% text, TalkBack focus order, labels, contrast and reduced motion in both themes.

@@ -1,0 +1,18 @@
+# Design Backlog & Decisions
+
+| ID | Priority | Item | Status / gate |
+|---|---|---|---|
+| VD-B01 | P1 | Original SVG/Lottie inventory | Missing in supplied res.zip; owner assets or approved new variants needed |
+| VD-B02 | P1 | Local Nunito / Plus Jakarta Sans fonts | Proposed; licensed binaries + registration |
+| VD-B03 | P1 | Bilingual localization implementation | Approved direction; dependency/ADR review |
+| VD-B04 | P2 | Persist theme/language/reduced motion | Current in-memory; ADR-APP-005 review |
+| VD-B05 | P1 | Real native chat | Gateway v0.2.0 and security gate; not unlocked by UI |
+| VD-B06 | P2 | Contextual insight/Planner/Activity | Contract not in snapshot; demo only |
+| VD-B07 | P2 | Voice/attachments | Future capability and permission gates |
+| VD-B08 | P1 | Confirmation cards | Backend exact preview/reference/expiry contract |
+| VD-B09 | P2 | Additional persona states | Owner permission granted; create individually and review |
+| VD-B10 | P1 | Device visual QA and goldens | Not run; implementation needed |
+| VD-B11 | P2 | Dark/light parity | Mockups differ in shortcut labels and greeting alignment; normalize to single layout with actual features |
+| VD-B12 | P2 | Prototype limitations | Demo reset/pairing/voice/confirmation not production contracts; font system-ui; no live data |
+
+Design choices made in this package: use prototype #7055BC for light action, separate dark onPrimary pair, propose outline and semantic tokens, preserve three existing tabs, retain responsive rail, add static fallback. These are implementation defaults subject to QA, not separate owner decisions. Current screenshots have generic Material 3 theme; full redesign accepted but security/flow unchanged. Future mockups/asset refinements can be iterative without reopening B1 direction.
