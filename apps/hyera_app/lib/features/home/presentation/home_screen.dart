@@ -189,7 +189,7 @@ class _ServiceStatusCard extends ConsumerWidget {
     };
     return Card(
       child: AnimatedSize(
-        duration: SanctuaryMotion.micro,
+        duration: SanctuaryMotion.resolve(context, SanctuaryMotion.micro),
         child: AsyncValueView<(HealthStatus, Me)>(
           value: combined,
           empty: const SizedBox.shrink(),

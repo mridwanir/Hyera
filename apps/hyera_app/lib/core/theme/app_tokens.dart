@@ -188,6 +188,11 @@ abstract final class SanctuaryMotion {
   static const Duration micro = Duration(milliseconds: 180);
   static const Duration transition = Duration(milliseconds: 280);
   static const Duration reduced = Duration.zero;
+
+  /// Durasi efektif: nol bila sistem meminta animasi dimatikan (reduced
+  /// motion / "Hapus animasi" di Android).
+  static Duration resolve(BuildContext context, Duration normal) =>
+      MediaQuery.disableAnimationsOf(context) ? reduced : normal;
 }
 
 abstract final class SanctuaryEffects {

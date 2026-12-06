@@ -56,3 +56,13 @@ Hanya tampilan. `chat_controller.dart`, `session_controller`, `core/api|backend|
 - Test baru `test/screens_vd04_test.dart` (23): sapaan per jam, nama dari `me`, gating `text_chat` (true/false, tanpa kirim), tanpa fitur palsu, label mode demo, info teknis tidak di Home, lebar 320/360/430 × teks 2,0 untuk Home/Settings, grup Settings, Chat (tanpa bubble asisten, judul demo, pesan panjang di 320 dp teks 2,0), Pairing (320 dp teks 2,0; persona di layar tinggi), `QrScannerFrame`, kontras teks + target sentuh di tiga tab light dan dark.
 - Bukti: `flutter analyze` → `No issues found!`; `flutter test` → `+251: All tests passed!` (146 lama, sebagian ekspektasi visual diubah + 105 baru).
 - VQA-12 (QR/pairing), 13 (capability false), 14–17 (offline/submit/job/logout): test perilaku lama lulus; verifikasi di perangkat tetap menunggu owner (lihat VD-07).
+
+## VD-06 — Aksesibilitas (tanpa D3) (7 Des 2026)
+
+D3 (lokalisasi) ditunda sesuai §4.1, jadi hanya bagian aksesibilitas. **VQA-08 (ID/EN): SKIP** — string tetap Indonesia; tidak ada `flutter_localizations`/`intl`.
+
+- `SanctuaryMotion.resolve(context, duration)`: durasi nol bila sistem meminta animasi dimatikan (`MediaQuery.disableAnimations`); dipakai oleh `AnimatedSize` kartu status Home. Satu-satunya animasi dekoratif di kode redesign; tidak ada loop berjalan terus (`CircularProgressIndicator` hanya untuk loading nyata).
+- Persona dekoratif dikeluarkan dari semantics; sapaan = header; judul grup Settings = header; label navigasi dari `NavigationDestination`; status job punya label "Status pesan: …" (kode lama).
+- Test baru `test/accessibility_test.dart` (13): text scale 1,0 / 1,3 / 2,0 pada 360×640 untuk tiga tab dan Pairing tanpa overflow; judul kritis tetap ada; `androidTapTargetGuideline` + `labeledTapTargetGuideline` di tiga tab; sapaan = header dan persona tanpa label; reduced motion → durasi nol; tidak ada animasi berjalan di Beranda.
+- Bukti: `flutter analyze` → `No issues found!`; `flutter test` → `+264: All tests passed!`.
+- Belum bisa diverifikasi tanpa perangkat: TalkBack sungguhan (urutan fokus), pengaturan "Hapus animasi" Android. Masuk daftar cek owner di VD-07.
