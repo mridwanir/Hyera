@@ -1,5 +1,7 @@
 # Prompt Eksekusi — HYERA Gateway `gateway-v0.2.0` Chat Nyata (untuk agen Claude Code Gateway)
 
+> Status brief: DIJALANKAN 7 Desember 2026, hasil: tag `gateway-v0.2.0` (`f06dcf5`)
+
 > Dokumen ini adalah **brief** yang dibaca agen gateway. Owner membuka sesi Claude Code baru di project `D:\Project\Hyera`; sesi itu membuat worktree dan branch-nya sendiri secara otomatis (di bawah `.claude/worktrees/`). Root project (`main`) adalah basis; jangan bekerja langsung di `main`.
 > Brief ini sudah memuat persetujuan owner untuk semua langkah di bagian **Wewenang** (keputusan teknis didelegasikan owner ke supervisor, 7 Des 2026). Hal di luar itu tetap harus ditanyakan.
 

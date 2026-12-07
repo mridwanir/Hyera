@@ -6,17 +6,22 @@
 | Atribut | Keterangan |
 | :--- | :--- |
 | Dibuat | 28 November 2026 |
-| Berlaku untuk | Semua perubahan workflow n8n, dokumentasi, dan repository |
+| Revisi | 8 Desember 2026 — status dan temuan dipusatkan di [status.md](status.md) dan [findings.md](findings.md); aturan per komponen (§8), alur multi-agen dan worktree (§9), checklist sinkron dokumen saat rilis (§10) |
+| Berlaku untuk | Semua perubahan Core (workflow n8n), Gateway (`services/gateway/`), App (`apps/hyera_app/`), migrasi database, dokumentasi, dan repository |
 | Pemilik keputusan | Pemilik proyek (owner). Tidak ada aturan di sini yang boleh dilonggarkan tanpa persetujuannya. |
 
 ---
 
 ## 1. Dokumentasi dan pencatatan progres
 
-1. **Catat setiap progres yang berhasil di berkas dokumentasi.** Setiap langkah yang selesai ditandai ✅ di dokumen rancangan micro-goal (`docs/alya/v0.2.5-design-025-XX.md`), di baris micro-goal pada [alya/alya.md](alya/alya.md), dan bila relevan di [alya/v0.2.5-baseline-inventory.md](alya/v0.2.5-baseline-inventory.md).
+1. **Catat setiap progres di satu tempat, lalu tautkan.**
+   - Langkah yang selesai ditandai ✅ beserta buktinya **hanya** di dokumen rancangan atau progres versi yang sedang dikerjakan (mis. `docs/alana/v0.3.x-design.md`, `docs/app/app-v0.1-progress.md`, `docs/app/gateway-v0.x-progress.md`).
+   - Status rilis setiap komponen (RELEASED, sedang berjalan, matrix kompatibilitas) **hanya** ditulis di [status.md](status.md). README, `versioning.md`, blueprint codename, dan README komponen menautkan ke sana, bukan menyalin statusnya.
+   - Blueprint codename (`alana.md`, `docs/app/README.md`) memuat rencana dan keputusan; kolom statusnya diperbarui saat rilis lewat checklist §10, bukan di setiap langkah.
+   - Arsip Alya (`docs/alya/`) tidak lagi diperbarui kecuali untuk koreksi.
 2. **Progres harus disertai bukti, bukan sekadar centang.** Minimal: ID eksekusi n8n, version ID workflow yang dipublikasikan, version ID rollback, hasil uji (misalnya `22/22`), dan tanggal absolut (bukan "kemarin" atau "minggu depan").
 3. **Kegagalan dan insiden juga dicatat.** Tulis kronologi, akar masalah, perbaikan, dan bukti uji ulang (contoh: insiden "iya" di §9.8 rancangan 025-04). Kesalahan sendiri, termasuk yang langsung dibatalkan, tetap ditulis.
-4. **Temuan diberi ID (`F1`, `F2`, …) dan status** di baseline inventory: open, resolved, atau deferred (ditunda atas keputusan owner, contoh F13).
+4. **Temuan diberi ID per komponen dan didaftarkan di [findings.md](findings.md)** pada commit yang sama dengan dokumen asalnya: `F-ALANA-xx` (Core), `F-GW-xx` (Gateway), `F-APP-xx` (App); ID Alya `F1`–`F18` sudah ditutup penomorannya. Status: open, resolved, deferred (ditunda atas keputusan owner), atau perlu verifikasi. Ambil nomor berikutnya dari catatan penomoran di `findings.md`; jangan memakai ulang ID.
 5. **Jangan menulis yang direncanakan seolah sudah jadi.** Status mengikuti [versioning.md §2.2](versioning.md#22-status-lifecycle); `VERIFIED` hanya setelah owner menyatakannya.
 6. **Peran dokumen dihormati** ([versioning.md §14.2–14.3](versioning.md#142-peran-dokumen)): arah produk di `versioning.md`, detail implementasi di blueprint codename, fakta implementasi di export workflow dan bukti eksekusi.
 
@@ -81,15 +86,92 @@
 5. **Severity P0/P1 memblokir rilis** ([versioning.md §12.4](versioning.md#124-severity--release-decision)).
 6. **Gerbang G0–G5** ([versioning.md §12.1](versioning.md#121-acceptance-gates-berlaku-setiap-versi)) berlaku untuk setiap versi. Tag `vX.Y.Z` hanya dibuat setelah persetujuan owner.
 
+## 8. Aturan per komponen
+
+Tiga komponen dirilis dengan tag terpisah: Core `vX.Y.Z`, Gateway `gateway-vX.Y.Z`, App `app-vX.Y.Z` (desain visual: `app-design-vX.Y`). Satu rilis boleh membawa beberapa tag sekaligus (contoh: `v0.3.6` + `gateway-v0.2.0` + `app-v0.1.4`), tetapi tiap tag tetap punya bukti sendiri.
+
+### 8.1 Core (n8n via MCP)
+
+1. Semua aturan §6 dan §7 berlaku. Perubahan workflow hanya lewat n8n (MCP atau editor) di server; `workflows/*.json` hanya diperbarui oleh `push_workflows.sh`.
+2. Logika Code node yang bisa diuji lokal diletakkan di `tests/alana/*_core.js` dengan unit test (`node tests/alana/test_*.js`) dan fixture sintetis dari generator `make_*_fixtures.py`.
+3. Setiap publish mencatat versi aktif baru **dan** versi rollback di dokumen rancangan versi itu.
+4. Perubahan yang menyentuh pintu App (`Hyera App Intake`, jalur konfirmasi) wajib menjalankan regresi Telegram **dan** uji App, karena keduanya berbagi satu memori.
+
+### 8.2 Gateway (`services/gateway/`)
+
+1. **Uji wajib sebelum commit:** `pytest -q` dengan store dan n8n palsu. Sebelum rilis, jalankan juga uji Postgres dengan `GATEWAY_TEST_DB_URL` ke Postgres 16 lokal sekali pakai ([services/gateway/README.md](../services/gateway/README.md)). Catat jumlah lulus (fake dan Postgres) di dokumen progres.
+2. **Kontrak API dikunci lewat fixture bersama.** `services/gateway/tests/fixtures/v1_*.json` dan `apps/hyera_app/test/fixtures/v1_*.json` harus sama isinya. Perubahan kontrak dimulai dari dokumen desain gateway, lalu fixture di kedua sisi diperbarui pada perubahan yang sama.
+3. **Migrasi:** setiap migrasi baru `db/migrations/gateway_vX.Y_NNN_<nama>.sql` (Core: `vX.Y.Z_NNN_<nama>.sql`) wajib punya pasangan `<awalan>_NNN_rollback.sql` (migrasi `v0.2.5` dibuat sebelum aturan ini), bersifat additive dan aman dijalankan ulang, dan diuji di Postgres lokal. Urutan deploy ditulis di dokumen deploy: migrasi **sebelum** container atau workflow baru; rollback migrasi **sesudah** kode dikembalikan.
+4. **Rollback gateway** wajib tertulis sebelum deploy (kill switch `GATEWAY_CHAT_ENABLED=0`, image tag sebelumnya, rollback migrasi) di `docs/app/gateway-vX.Y-deploy.md` atau runbook.
+5. Log tanpa isi pesan, jawaban, token, secret, URL n8n, atau chat ID. Nilai env hanya di `.env` server; dokumen hanya menyebut nama variabel.
+
+### 8.3 App (`apps/hyera_app/`)
+
+1. **Uji wajib sebelum commit:** `flutter analyze` bersih dan `flutter test` lulus seluruhnya. Catat jumlah test (contoh `394/394`) di `docs/app/app-v0.1-progress.md`.
+2. **Golden test:** berkas di `test/goldens/` hanya diperbarui dengan `flutter test --update-goldens` bila perubahan visual memang disengaja; sebutkan berkas golden yang berubah dan alasannya di dokumen progres. Golden memakai data sintetis dan font uji, jadi tidak menggantikan uji di HP.
+3. **Uji HP owner** wajib sebelum tag untuk setiap perubahan yang menyentuh jaringan, sesi, chat, atau tampilan; hasilnya dicatat per skenario.
+4. Versi App diperbarui di dua tempat: `pubspec.yaml` (`versionName+buildNumber`, build number monotonik) dan konstanta `AppConfig.appVersion`. Matrix kompatibilitas di [status.md](status.md) dan `docs/app/README.md §4` diisi saat tag.
+5. Dependensi baru, izin Android baru, atau perubahan di luar `apps/hyera_app/` dan dokumen yang disebut brief memerlukan persetujuan owner.
+6. Tidak ada URL produksi, URL tailnet, token, atau credential di source, test, atau dokumen; base URL hanya lewat `--dart-define`.
+
+## 9. Multi-agen, worktree, dan brief
+
+### 9.1 Worktree
+
+1. **Satu agen, satu branch, satu worktree.** Worktree dibuat di `.claude/worktrees/<nama>` dari **`main` terbaru** (`git fetch` lalu periksa `git log -1 main` sebelum membuat branch). Jangan bekerja di worktree lama yang basisnya sudah tertinggal; buat yang baru.
+2. Bila brief menyebut basis lain (mis. branch agen lain yang belum di-merge), pakai basis itu dan sebutkan di laporan.
+3. Checkout utama `D:\Project\Hyera` (branch `main`) dipakai sesi supervisor. Agen lain tidak meng-commit langsung ke `main`.
+4. Agen tidak melakukan push, merge, atau tag. Agen melaporkan hash commit; supervisor meninjau, me-merge, dan meminta OK owner untuk push dan tag (§2.5).
+5. Worktree yang branch-nya sudah di-merge atau dibuang dibersihkan supervisor (`git worktree remove`) agar tidak dipakai ulang secara tidak sengaja.
+
+### 9.2 Kepemilikan file
+
+Sebelum agen paralel mulai, supervisor menetapkan siapa yang boleh mengubah file apa, di brief atau di pesan instruksi. Dua agen tidak boleh mengubah file yang sama pada saat yang sama. Pembagian bawaan (brief boleh mengubahnya):
+
+| Area | Pemilik bawaan |
+| :--- | :--- |
+| Workflow n8n (server), `workflows/`, `db/migrations/`, `services/gateway/`, `docker-compose.yml` | Supervisor |
+| `docs/alana/` rancangan versi berjalan, `CHANGELOG.md`, [status.md](status.md) | Supervisor |
+| `apps/hyera_app/`, dokumen `docs/app/` yang disebut brief App | Agen App |
+| Dokumen tata kelola (`README.md`, `versioning.md`, `aturan-pengembangan.md`, [findings.md](findings.md)) | Agen dokumentasi, bila ditugaskan; selain itu supervisor |
+
+Contoh format tabel kepemilikan untuk instruksi paralel:
+
+| File | Supervisor | Agen App | Agen dokumentasi |
+| :--- | :---: | :---: | :---: |
+| `<path>` | ✏️ / – | ✏️ / – | ✏️ / – |
+
+### 9.3 Siklus brief (`agent-prompt-*.md`)
+
+1. **Draf:** supervisor menulis brief (sumber kebenaran, wewenang, fase, titik STOP, cara menjalankan).
+2. **Disetujui:** owner menyetujui; brief di-commit ke `main` sebelum agen dijalankan.
+3. **Dijalankan:** agen bekerja dari brief; penyimpangan wewenang dicatat sebagai temuan (`F-APP-xx`, `F-ALANA-xx`, …).
+4. **Arsip:** sesudah tag hasilnya dibuat, tambahkan satu baris di bawah judul brief: `> Status brief: DIJALANKAN <tanggal>, hasil: <tag/commit>`. Isi brief lain tidak diubah, sehingga tautan dan riwayat tetap utuh. Brief yang sedang berjalan tidak diberi baris ini.
+
+## 10. Sinkron dokumen saat rilis
+
+Dikerjakan oleh pembuat tag (biasanya supervisor), pada commit yang sama dengan atau tepat sebelum tag dibuat:
+
+- [ ] [status.md](status.md): baris versi menjadi `RELEASED` dengan tag, commit, dan tanggal; perbarui *Sedang berjalan* dan *Matrix kompatibilitas*
+- [ ] `CHANGELOG.md`: pindahkan entri versi itu dari `[Unreleased]` ke bagian rilisnya sendiri
+- [ ] Header dokumen rancangan/progres versi itu: status `Dirilis <tanggal> (tag …)`
+- [ ] Blueprint codename (`alana.md` §6, `docs/app/README.md` §3–§4) dan README komponen (`services/gateway/README.md`, `apps/hyera_app/README.md`) bila isinya berubah
+- [ ] Root `README.md` baris *Versi saat ini* dan *Sedang berjalan*; header `versioning.md` bila milestone bergeser
+- [ ] [findings.md](findings.md): temuan yang ditutup atau dibawa ke versi berikutnya
+- [ ] Brief yang selesai diberi baris *Status brief* (§9.3)
+- [ ] Jalankan `sh scripts/check_docs_status.sh`; setiap baris yang muncul untuk versi yang baru di-tag diperbaiki atau dijelaskan di laporan rilis
+
 ---
 
 ## Checklist singkat per langkah pekerjaan
 
 - [ ] Rancangan dan diagnosis ditulis; owner sudah menyetujui
-- [ ] Version ID rollback dicatat
-- [ ] Uji lokal (paritas + skenario kegagalan) lulus dengan fixture sintetis
-- [ ] Node settings diverifikasi dengan `get_workflow_details`
-- [ ] Publish, lalu uji live; ID eksekusi dicatat
+- [ ] Worktree dibuat dari `main` terbaru; kepemilikan file jelas (§9)
+- [ ] Version ID rollback (workflow) / rencana rollback (gateway, migrasi) dicatat
+- [ ] Uji lokal lulus: unit test `tests/alana` (Core), `pytest` (Gateway), `flutter analyze` + `flutter test` (App), dengan fixture sintetis
+- [ ] Node settings diverifikasi dengan `get_workflow_details` (Core)
+- [ ] Publish/deploy, lalu uji live; ID eksekusi dan hasil uji dicatat
 - [ ] Workflow `TEMP` diarsipkan
-- [ ] Progres ✅ dan bukti dicatat di rancangan, `alya.md`, dan inventory
-- [ ] Commit docs dengan stage eksplisit; push hanya setelah OK owner dan setelah server push
+- [ ] Progres ✅ dan bukti dicatat di dokumen rancangan/progres versi itu; temuan baru di [findings.md](findings.md)
+- [ ] Commit dengan stage eksplisit; push hanya setelah OK owner dan setelah server push
+- [ ] Saat tag: checklist §10

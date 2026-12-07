@@ -1,5 +1,7 @@
 # Prompt Eksekusi — HYERA App `app-v0.1.3` Auth & Enrollment (untuk agen Claude Code)
 
+> Status brief: DIJALANKAN 4 Desember 2026, hasil: tag `app-v0.1.3` (`fdef108`)
+
 > Dokumen ini adalah **brief** yang dibaca agen. Owner cukup membuka sesi Claude Code baru di `D:\Project\Hyera` dan mengetik perintah di bagian *Cara menjalankan*.
 > Brief ini sudah memuat persetujuan owner untuk semua langkah di bagian **Wewenang**. Hal di luar itu tetap harus ditanyakan.
 

@@ -1,5 +1,7 @@
 # Prompt Eksekusi — HYERA App Visual Design `Pure Sanctuary v1.0` (untuk agen Claude Code App)
 
+> Status brief: DIJALANKAN 7 Desember 2026, hasil: tag `app-design-v1.0` (`b757869`)
+
 > Dokumen ini adalah **brief** yang dibaca agen App. Owner cukup membuka sesi Claude Code baru di `D:\Project\Hyera` dan mengetik perintah di bagian *Cara menjalankan*.
 > Brief ini sudah memuat persetujuan owner untuk semua langkah di bagian **Wewenang**. Hal di luar itu tetap harus ditanyakan.
 

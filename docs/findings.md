@@ -1,0 +1,158 @@
+# 🔎 HYERA — Daftar Temuan Lintas Komponen
+
+> Satu tempat untuk melihat semua temuan (`F…`) Core, Gateway, dan App beserta statusnya.
+> Rincian, kronologi, dan bukti tetap di dokumen asal yang ditautkan; tabel ini hanya indeks.
+
+| Atribut | Keterangan |
+| :--- | :--- |
+| Dibuat | 8 Desember 2026, disusun dari dokumen di `main` per `4f8e2e7` |
+| Cakupan | Alya `F1`–`F18`, `F-ALANA-01`–`49` (+ `06b`), `F-GW-01`–`08`, `F-APP-01`–`22` |
+| Pemelihara | Siapa pun yang membuat atau menutup temuan memperbarui baris di sini pada commit yang sama dengan dokumen asalnya |
+
+## Cara membaca
+
+- **Status:** `open` (belum ditangani), `resolved` (diperbaiki, atau diterima apa adanya dengan keputusan tercatat), `deferred` (ditunda atas keputusan owner), `perlu verifikasi` (dokumen tidak tegas atau saling bertentangan).
+- **resolved (menunggu tag …):** perbaikan sudah live atau sudah di branch, tetapi versinya belum di-tag.
+- **Severity:** sesuai dokumen asal (`P0`–`P3`). `—` berarti dokumen asal tidak mencatat severity. Coretan `~~P1~~` di dokumen asal ditulis apa adanya tanpa coretan.
+- **Versi asal:** versi yang sedang dikerjakan saat temuan dicatat. **Versi penutup:** versi tempat temuan ditutup.
+- Status App mengikuti istilah `app-v0.1-progress.md`: `accepted` dipetakan ke `resolved (diterima)`.
+
+---
+
+## 1. Core — Alya (`v0.2.x`)
+
+Sumber utama: [alya/v0.2.5-baseline-inventory.md §9](alya/v0.2.5-baseline-inventory.md) dan [alya/v0.2.5-regression-025-10.md §3](alya/v0.2.5-regression-025-10.md).
+
+| ID | Ringkasan | Severity | Status | Versi asal | Versi penutup | Bukti |
+| :--- | :--- | :---: | :--- | :--- | :--- | :--- |
+| F1 | Domain Router merutekan pesan personal ke agent legacy Bapenda | P1 | resolved | v0.2.4 (inventory) | v0.2.5 | [inventory §9](alya/v0.2.5-baseline-inventory.md), §11.1 |
+| F2 | Key forum topic ber-`threadId` tidak cocok dengan pesan proaktif | P2 | resolved (dimitigasi: reply di topic lain `binding=none`) | v0.2.4 | v0.2.5 | [025-02-03 §5.3](alya/v0.2.5-design-025-02-03.md) |
+| F3 | `availableInMCP: true` di semua workflow, termasuk TEMP penulis data | — (risiko akses eksternal) | perlu verifikasi (TEMP diarsipkan; workflow produksi tetap `true`; audit dijanjikan sebelum gateway/Athena) | v0.2.4 | — | [025-04 G3](alya/v0.2.5-design-025-04.md), [alya.md](alya/alya.md) |
+| F4 | Cluster tanpa `errorWorkflow`/retry | — | resolved | v0.2.4 | v0.2.5 | [inventory §9](alya/v0.2.5-baseline-inventory.md) (025-07 E1) |
+| F5 | Image n8n tidak di-pin | — | resolved | v0.2.4 | v0.2.5 | [025-09](alya/v0.2.5-design-025-09.md), commit `da11fba` |
+| F6 | Backup hanya SQLite n8n | — | resolved | v0.2.4 | v0.2.5 | [025-09](alya/v0.2.5-design-025-09.md), commit `26b4d06` |
+| F7 | Port `5678` publik, `N8N_SECURE_COOKIE=false` | — | resolved | v0.2.4 | v0.2.5 | [025-09](alya/v0.2.5-design-025-09.md), commit `da11fba` |
+| F8 | Model hardcode, `OPENAI_MODEL` tidak berlaku global | — | resolved | v0.2.4 | v0.2.5 | [025-08](alya/v0.2.5-design-025-08.md) |
+| F9 | Deskripsi Weekly Review masih "Draft" | — (kosmetik) | perlu verifikasi (inventory §10 mencatat deskripsi diperbarui; regression 025-10 §3 masih mendaftarnya sebagai backlog) | v0.2.4 | — | [inventory](alya/v0.2.5-baseline-inventory.md), [regression 025-10](alya/v0.2.5-regression-025-10.md) |
+| F10 | Dua tool update task, risiko salah tool | — (false-completion) | resolved | v0.2.4 | v0.2.5 | [025-04](alya/v0.2.5-design-025-04.md), [025-06](alya/v0.2.5-design-025-06.md) (exec `727`/`744`) |
+| F11 | Tidak peka kontradiksi data (user bilang 0 pengeluaran) | P2 | resolved | v0.2.4 | v0.2.5 | [025-05 §9.5](alya/v0.2.5-design-025-05.md) |
+| F12 | Gmail API belum aktif (403) | P1 | resolved | v0.2.4 | v0.2.5 | [inventory §9](alya/v0.2.5-baseline-inventory.md) (exec `465`) |
+| F13 | Draft email berisi placeholder/salam tebakan | P3 | deferred (keputusan owner 28 Nov 2026) | v0.2.4 | — | [025-04 §9.7](alya/v0.2.5-design-025-04.md) |
+| F14 | Sisa teks "Get many tasks" di prompt/pesan | P3 | open | v0.2.5 (025-05) | — | [025-05 §9.6](alya/v0.2.5-design-025-05.md) |
+| F15 | "Selesai minggu ini" dihitung dari tenggat | P1 | resolved | v0.2.5 (025-05) | v0.2.5 | [025-05 §9.8](alya/v0.2.5-design-025-05.md) (exec `611`) |
+| F16 | Morning Briefing membaca task tanpa `returnAll` | P3 | resolved | v0.2.5 | v0.2.5 | [025-06](alya/v0.2.5-design-025-06.md) |
+| F17 | Node Telegram tanpa `parse_mode` memakai Markdown legacy | P1 | resolved | v0.2.5 (025-06) | v0.2.5 | [025-06 §8](alya/v0.2.5-design-025-06.md), [alya.md](alya/alya.md) |
+| F18 | "ya" tanpa reply dengan >1 konfirmasi aktif | P1 | resolved | v0.2.5 | v0.2.5 | [025-04](alya/v0.2.5-design-025-04.md), [regression 025-10](alya/v0.2.5-regression-025-10.md) (exec `748`–`750`) |
+
+## 2. Core — Alana (`v0.3.x`)
+
+| ID | Ringkasan | Severity | Status | Versi asal | Versi penutup | Bukti |
+| :--- | :--- | :---: | :--- | :--- | :--- | :--- |
+| F-ALANA-01 | Draft PA berbeda dari versi aktif (node Drive yatim) | P2 | resolved | v0.3.0 | v0.3.0 | [preflight-spike](alana/v0.3.0-preflight-spike.md), [fase2-6](alana/v0.3.0-implementation-fase2-6.md) |
+| F-ALANA-02 | Pruning eksekusi/binary mode belum aktif; backup sebelum cleanup | P1 | resolved | v0.3.0 | v0.3.0 | [fase2-6 §5](alana/v0.3.0-implementation-fase2-6.md) (exec `952`) |
+| F-ALANA-03 | Ambang deteksi PDF scan memberi false positive | P2 | resolved (ambang final `totalNonWs < 10`) | v0.3.0 | v0.3.0 | [alana.md §8](alana/alana.md) (SPIKE-03, exec `862`) |
+| F-ALANA-04 | Sesi agen terpotong karena base64 fixture di konteks (proses) | P3 | perlu verifikasi (pelajaran dimasukkan ke brief; tidak ada catatan penutupan) | v0.3.0 | — | [preflight-spike](alana/v0.3.0-preflight-spike.md), [agent-prompt-v0.3.0](alana/agent-prompt-v0.3.0.md) |
+| F-ALANA-05 | `Check Doc Guard` membuang `encoded`; tulis gagal | P0 | resolved | v0.3.0 | v0.3.0 | [fase2-6](alana/v0.3.0-implementation-fase2-6.md) |
+| F-ALANA-06 | Konfirmasi hangus bila tulis gagal sesudah "ya" | P2 | resolved (tool Finance) | v0.3.0 | v0.3.1 | [v0.3.1-design](alana/v0.3.1-design.md) |
+| F-ALANA-06b | Pola `F-ALANA-06` untuk 4 write tool non-Finance | P2 | open | v0.3.1 | — | [CHANGELOG v0.3.1](../CHANGELOG.md) |
+| F-ALANA-07 | Uji pra-publish tidak mencakup semua jalur tulis | P2 | resolved | v0.3.0 | v0.3.0 | [fase2-6](alana/v0.3.0-implementation-fase2-6.md) (exec `1051`) |
+| F-ALANA-08 | Guard dokumen hanya cek pesan saat ini | P1 | resolved | v0.3.0 | v0.3.0 | [fase2-6](alana/v0.3.0-implementation-fase2-6.md) |
+| F-ALANA-09 | Model memanggil Brain Dump / konfirmasi sendiri saat konteks dokumen | P3 | resolved | v0.3.0 | v0.3.0 | [fase2-6](alana/v0.3.0-implementation-fase2-6.md) |
+| F-ALANA-10 | Quick Brain Dump gagal `$2` (`queryReplacement`) | P1 | resolved | v0.3.0 | v0.3.0 | [fase2-6](alana/v0.3.0-implementation-fase2-6.md) |
+| F-ALANA-11 | Update Task Status belum memvalidasi `action_type` konfirmasi | P2 | open (backlog; terakhir disebut di CHANGELOG v0.3.1) | v0.3.0 | — | [fase2-6](alana/v0.3.0-implementation-fase2-6.md) |
+| F-ALANA-12 | Pola `queryReplacement` `,=` di 18 node Postgres | P3 | open (backlog) | v0.3.0 | — | [fase2-6](alana/v0.3.0-implementation-fase2-6.md) |
+| F-ALANA-13 | Pesan `empty_or_scanned` menyebut OCR `v0.3.2` | P3 | resolved | v0.3.0 | v0.3.3 | [v0.3.3-design §12](alana/v0.3.3-design.md) |
+| F-ALANA-14 | `effective_session_key` tanpa `session:personal:` | P3 | resolved | v0.3.0 | v0.3.4 | [v0.3.4-design §13](alana/v0.3.4-design.md) |
+| F-ALANA-15 | Hardening minor `Read Document Pages` | P3 | open (backlog) | v0.3.0 | — | [fase2-6](alana/v0.3.0-implementation-fase2-6.md), [alana.md §6](alana/alana.md) |
+| F-ALANA-16 | `alwaysOutputData`/`retryOnFail` minor di Postgres | P3 | open (backlog) | v0.3.0 | — | [fase2-6](alana/v0.3.0-implementation-fase2-6.md), [alana.md §6](alana/alana.md) |
+| F-ALANA-17 | Sel error `.xlsx` terbaca kosong | P3 | open | v0.3.2 | — | [v0.3.2-design §12](alana/v0.3.2-design.md) |
+| F-ALANA-18 | Workbook `inlineStr` terbaca keliru | P2 | open | v0.3.2 | — | [v0.3.2-design §12](alana/v0.3.2-design.md) |
+| F-ALANA-19 | Teks `Reply Unsupported Message` usang | P3 | resolved | v0.3.3 | v0.3.3 | [v0.3.3-design](alana/v0.3.3-design.md) |
+| F-ALANA-20 | PDF scan diunduh dua kali | P3 | open (dibawa di v0.3.4) | v0.3.3 | — | [v0.3.3-design §12](alana/v0.3.3-design.md) |
+| F-ALANA-21 | `ocr_confidence` per halaman dibiarkan `NULL` | P3 | open | v0.3.3 | — | [v0.3.3-design §12](alana/v0.3.3-design.md) |
+| F-ALANA-22 | OCR PDF scan dibatasi 5 halaman, >20 tidak di-OCR | P3 | open (sesuai keputusan D1; evaluasi biaya) | v0.3.3 | — | [v0.3.3-design §12](alana/v0.3.3-design.md) |
+| F-ALANA-23 | Agen memakai `confirmation_id` lama dari memori | P2 | resolved | v0.3.3 (bawaan lebih lama) | v0.3.4 | [v0.3.4-design §13](alana/v0.3.4-design.md) |
+| F-ALANA-24 | Tawaran "Mau aku catat?" hilang saat caption berupa pertanyaan | P3 | open (dibawa di v0.3.4) | v0.3.3 | — | [v0.3.3-design §12](alana/v0.3.3-design.md) |
+| F-ALANA-25 | Eksekusi sukses PA menyimpan teks dokumen/OCR di riwayat eksekusi | P3 | open | v0.3.3 (ada sejak v0.3.0) | — | [v0.3.3-design §12](alana/v0.3.3-design.md) |
+| F-ALANA-26 | Google Slides API belum aktif; presentasi uji kosong | P3 | open (dibawa di v0.3.4) | v0.3.4 | — | [v0.3.4-design](alana/v0.3.4-design.md) |
+| F-ALANA-27 | `webViewLink` Drive membawa `ouid` | P2 | resolved | v0.3.4 | v0.3.4 | [v0.3.4-design](alana/v0.3.4-design.md) |
+| F-ALANA-28 | Album paralel membuat sesi chat macet | P1 | resolved | v0.3.4 | v0.3.4 | [v0.3.4-design](alana/v0.3.4-design.md) |
+| F-ALANA-29 | Kategori tebakan invoice di bawah ambang → `Lainnya` | P3 | open | v0.3.4 | — | [v0.3.4-design](alana/v0.3.4-design.md) |
+| F-ALANA-30 | Nama file berawalan ganda saat dipindah | P3 | resolved | v0.3.4 | v0.3.4 | [v0.3.4-design](alana/v0.3.4-design.md) |
+| F-ALANA-31 | Ekspor workflow memuat metadata `shared` dan workflow TEMP | P3 | resolved | v0.3.4 | v0.3.4 (sesudah tag) | [v0.3.4-design](alana/v0.3.4-design.md), [CHANGELOG v0.3.4](../CHANGELOG.md) |
+| F-ALANA-32 | Model Finance tidak diberi daftar kategori resmi | P1 | resolved | v0.3.5 | v0.3.5 | [v0.3.5-design](alana/v0.3.5-design.md) |
+| F-ALANA-33 | Daftar kategori dijawab dari transaksi, bukan kamus | P1 | resolved | v0.3.5 | v0.3.5 | [v0.3.5-design](alana/v0.3.5-design.md) |
+| F-ALANA-34 | Chat Memory memuat seluruh riwayat (1,6–1,8 dtk) | P1 | resolved (arsip riwayat lama) | v0.3.5 | v0.3.5 | [v0.3.5-design](alana/v0.3.5-design.md) |
+| F-ALANA-34 (lanjutan) | Muat memori masih 0,85–0,94 dtk, target < 0,5 dtk | P2 | open (dibawa dari v0.3.5; tidak disebut lagi sesudahnya) | v0.3.5 | — | [v0.3.5-design](alana/v0.3.5-design.md) |
+| F-ALANA-35 | Jam di awal prompt mencegah prompt cache | P3 | resolved | v0.3.5 | v0.3.5 | [v0.3.5-design](alana/v0.3.5-design.md) |
+| F-ALANA-36 | Model memilih `Lainnya` sendiri | P2 | resolved | v0.3.5 | v0.3.5 | [v0.3.5-design](alana/v0.3.5-design.md), [CHANGELOG v0.3.5](../CHANGELOG.md) |
+| F-ALANA-37 | Cluster Finance dipanggil dua kali per giliran | P3→P2 | resolved | v0.3.5 | v0.3.6 | [v0.3.6-design §A](alana/v0.3.6-design.md) |
+| F-ALANA-38 | `Update Cashflow` dipanggil dengan argumen kosong | P2 | resolved | v0.3.5 | v0.3.6 | [v0.3.6-design §A](alana/v0.3.6-design.md) |
+| F-ALANA-39 | Jawaban kategori tidak diadopsi sebagai konfirmasi | P2 | resolved | v0.3.5 | v0.3.6 | [v0.3.6-design §A](alana/v0.3.6-design.md) |
+| F-ALANA-40 | Bentuk `source_ref` App (`tg:<chat>:app-<id>`) — keputusan | — | resolved (keputusan supervisor) | v0.3.6 | v0.3.6 | [v0.3.6-design §B](alana/v0.3.6-design.md), [ADR-APP-003](app/ADR-APP-003-identity-session-mapping.md) |
+| F-ALANA-41 | Reply ke "berhasil dicatat" tidak membawa identitas baris | — | open | v0.3.6 | — | [v0.3.6-design](alana/v0.3.6-design.md) |
+| F-ALANA-42 | Satu kata beraksara Gujarat di jawaban model | — (kosmetik, dipantau) | open | v0.3.6 | — | [v0.3.6-design](alana/v0.3.6-design.md) |
+| F-ALANA-43 | `queryReplacement` memecah teks di koma | — | resolved | v0.3.6 | v0.3.6 | [v0.3.6-design §B](alana/v0.3.6-design.md) |
+| F-ALANA-44 | Pratinjau konfirmasi App dianggap belum terkirim | — | resolved | v0.3.6 | v0.3.6 | [v0.3.6-design §B](alana/v0.3.6-design.md) |
+| F-ALANA-45 | "ya" lewat reply App memicu pratinjau berulang | — | resolved | v0.3.6 | v0.3.6 | [v0.3.6-design §B](alana/v0.3.6-design.md) |
+| F-ALANA-46 | Model utama tidak meneruskan "ya" yang sudah terikat | — (gagal-aman) | resolved (menunggu tag `v0.3.7`) | v0.3.6 | v0.3.7 | [v0.3.7-design §A](alana/v0.3.7-design.md) |
+| F-ALANA-47 | Rekap angka keuangan keluar sebagai ringkasan teks model | — | resolved (menunggu tag `v0.3.7`) | v0.3.7 | v0.3.7 | [v0.3.7-design §B.8](alana/v0.3.7-design.md) |
+| F-ALANA-48 | Balasan rute langsung diawali kata status mentah | — | resolved (menunggu tag `v0.3.7`) | v0.3.7 | v0.3.7 | [v0.3.7-design §A.6](alana/v0.3.7-design.md) |
+| F-ALANA-49 | Kalimat pratinjau model menyesatkan walau kartu benar | — | open | v0.3.7 | — | [v0.3.7-design §A.6](alana/v0.3.7-design.md) |
+
+## 3. Gateway (`gateway-v0.x`)
+
+Sumber utama: [app/gateway-v0.2-progress.md § Temuan](app/gateway-v0.2-progress.md). Dokumen asal tidak mencatat severity.
+
+| ID | Ringkasan | Severity | Status | Versi asal | Versi penutup | Bukti |
+| :--- | :--- | :---: | :--- | :--- | :--- | :--- |
+| F-GW-01 | Klaim dispatch Postgres tidak serial | — | resolved (`pg_advisory_xact_lock`) | gateway-v0.2.0 | gateway-v0.2.0 | [gateway-v0.2-progress](app/gateway-v0.2-progress.md) |
+| F-GW-02 | Kolom `request_id`/`correlation_id` di luar desain | — | resolved (diterima supervisor, dicatat di desain §8.1) | gateway-v0.2.0 | gateway-v0.2.0 | [gateway-v0.2-design](app/gateway-v0.2-design.md) |
+| F-GW-03 | `purge()` gagal bila migrasi v0.2 belum jalan | — | resolved (urutan migrasi di runbook) | gateway-v0.2.0 | gateway-v0.2.0 | [gateway-v0.2-progress](app/gateway-v0.2-progress.md), [gateway-v0.2-deploy](app/gateway-v0.2-deploy.md) |
+| F-GW-04 | Batas antre `queued` 60 dtk dihitung dari `created_at` | — | resolved (diputuskan dan diimplementasikan supervisor) | gateway-v0.2.0 | gateway-v0.2.0 | [gateway-v0.2-progress](app/gateway-v0.2-progress.md), [CHANGELOG](../CHANGELOG.md) |
+| F-GW-05 | `cancel_requested` tidak dihitung ke batas aktif | — | resolved (diterima, sesuai desain) | gateway-v0.2.0 | gateway-v0.2.0 | [gateway-v0.2-progress](app/gateway-v0.2-progress.md) |
+| F-GW-06 | `retry_after_ms` di memori, reset saat restart | — | resolved (diterima) | gateway-v0.2.0 | gateway-v0.2.0 | [gateway-v0.2-progress](app/gateway-v0.2-progress.md) |
+| F-GW-07 | `docker-compose.yml` tidak meneruskan env chat | — | resolved (blok `hyera-gateway` diperbarui) | gateway-v0.2.0 | gateway-v0.2.0 | [gateway-v0.2-progress](app/gateway-v0.2-progress.md) |
+| F-GW-08 | **ID ganda.** (a) progres gateway: URL n8n salah → `core_unavailable` ±2 dtk, catatan operasional; (b) v0.3.6-design dan CHANGELOG: prepared statement ditolak pooler Supabase, diperbaiki `prepare_threshold=None` (`3dfb312`) | — | perlu verifikasi (beri ID baru ke salah satu) | gateway-v0.2.0 | gateway-v0.2.0 (b) | [gateway-v0.2-progress](app/gateway-v0.2-progress.md), [v0.3.6-design](alana/v0.3.6-design.md), [CHANGELOG](../CHANGELOG.md) |
+
+## 4. App (`app-v0.1.x`)
+
+Sumber utama: [app/app-v0.1-progress.md](app/app-v0.1-progress.md) (bagian Temuan per sub-rilis). Dokumen asal tidak mencatat severity.
+
+| ID | Ringkasan | Severity | Status | Versi asal | Versi penutup | Bukti |
+| :--- | :--- | :---: | :--- | :--- | :--- | :--- |
+| F-APP-01 | Cara deteksi versi kontrak belum ditetapkan | — | resolved | app-v0.1.2 | app-v0.1.3 | [app-v0.1-progress](app/app-v0.1-progress.md) |
+| F-APP-02 | Uji mode pesawat tidak berlaku untuk mock | — | resolved (deviasi dicatat) | app-v0.1.2 | app-v0.1.2 | [app-v0.1-progress](app/app-v0.1-progress.md) |
+| F-APP-03 | `namespace`/package Kotlin `id.my.hyera.hyera_app` ≠ `applicationId` | — | deferred (opsional dirapikan kelak) | app-v0.1.0 | — | [app-v0.1-progress](app/app-v0.1-progress.md) |
+| F-APP-04 | Build `release` masih ditandatangani debug key | — | open (target signed build `app-v0.1.5`) | app-v0.1.2 | — | [app-v0.1-progress](app/app-v0.1-progress.md) |
+| F-APP-05 | Izin `INTERNET` belum di manifest utama | — | resolved | app-v0.1.2 | app-v0.1.3 | [app-v0.1-progress](app/app-v0.1-progress.md) |
+| F-APP-06 | Riverpod 3 mengulang provider gagal otomatis | — | resolved | app-v0.1.2 | app-v0.1.2 | [app-v0.1-progress](app/app-v0.1-progress.md) |
+| F-APP-07 | Branch worktree tanpa upstream (proses) | — | resolved | app-v0.1.2 | app-v0.1.2 | [app-v0.1-progress](app/app-v0.1-progress.md) |
+| F-APP-08 | Pairing kode teks → QR | — | resolved | app-v0.1.3 | app-v0.1.3 | [app-v0.1-progress](app/app-v0.1-progress.md) |
+| F-APP-09 | Normalisasi kode pairing | — | resolved | app-v0.1.3 | app-v0.1.3 | [app-v0.1-progress](app/app-v0.1-progress.md) |
+| F-APP-10 | Model HP tidak terbaca, nama default "HP Android" | — | resolved (diterima) | app-v0.1.3 | app-v0.1.3 | [app-v0.1-progress](app/app-v0.1-progress.md) |
+| F-APP-11 | `ACCESS_NETWORK_STATE` dari dependensi transitif | — | open (ditelusuri sebelum signed build `app-v0.1.5`) | app-v0.1.3 | — | [app-v0.1-progress](app/app-v0.1-progress.md) |
+| F-APP-12 | Fase 1–3 dikerjakan ganda di branch lain (proses) | — | resolved | app-v0.1.3 | app-v0.1.3 | [app-v0.1-progress](app/app-v0.1-progress.md) |
+| F-APP-13 | Dua test lama mengharap `conflict`, kini `idempotency_conflict` | — | resolved | app-v0.1.4 | app-v0.1.4 | [app-v0.1-progress](app/app-v0.1-progress.md) |
+| F-APP-14 | Nama array riwayat tidak disebut kontrak (`items`) | — | resolved | app-v0.1.4 | app-v0.1.4 | [app-v0.1-progress](app/app-v0.1-progress.md) |
+| F-APP-15 | Kirim ulang sesudah ack hilang tampil ganda | — | resolved | app-v0.1.4 | app-v0.1.4 | [app-v0.1-progress](app/app-v0.1-progress.md), [CHANGELOG](../CHANGELOG.md) |
+| F-APP-16 | Rekonsiliasi hanya 2 job riwayat terbaru | — | resolved (diterima) | app-v0.1.4 | app-v0.1.4 | [app-v0.1-progress](app/app-v0.1-progress.md) |
+| F-APP-17 | Penyimpangan wewenang `session_aware_repository.dart` | — | resolved (diterima supervisor) | app-v0.1.4 | app-v0.1.4 | [app-v0.1-progress](app/app-v0.1-progress.md) |
+| F-APP-18 | Batas visual pesan owner vs Hyera kurang jelas (UX) | — | open (dikerjakan di `app-v0.1.5`, berjalan) | app-v0.1.4 | app-v0.1.5 (rencana) | [app-v0.1-progress](app/app-v0.1-progress.md), [brief app-v0.1.5](app/agent-prompt-app-v0.1.5.md) |
+| F-APP-19 | Enter di keyboard HP menambah baris, bukan kirim (UX) | — | open (dikerjakan di `app-v0.1.5`, berjalan) | app-v0.1.4 | app-v0.1.5 (rencana) | [app-v0.1-progress](app/app-v0.1-progress.md), [brief app-v0.1.5](app/agent-prompt-app-v0.1.5.md) |
+| F-APP-20 | Tautan `https` di balasan tidak bisa diketuk | — | open (dikerjakan di `app-v0.1.5`, berjalan) | v0.3.7 uji owner | app-v0.1.5 (rencana) | [v0.3.7-design §B.8](alana/v0.3.7-design.md); progres di branch `feat/app-v0.1.5` |
+| F-APP-21 | Pola `label (https://…)` menampilkan URL mentah | — | open (dikerjakan di `app-v0.1.5`, berjalan) | app-v0.1.5 | app-v0.1.5 (rencana) | progres di branch `feat/app-v0.1.5` (`app-v0.1-progress.md`) |
+| F-APP-22 | `AppConfig.appVersion` masih `app-v0.1.3` | — | open (dikerjakan di `app-v0.1.5`, berjalan) | app-v0.1.5 | app-v0.1.5 (rencana) | progres di branch `feat/app-v0.1.5` (`app-v0.1-progress.md`) |
+
+---
+
+## Ringkasan per 8 Desember 2026
+
+| Komponen | open | resolved | resolved (menunggu tag) | deferred | perlu verifikasi |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| Alya | 1 | 14 | 0 | 1 | 2 |
+| Alana | 18 | 29 | 3 | 0 | 1 |
+| Gateway | 0 | 7 | 0 | 0 | 1 |
+| App | 7 | 14 | 0 | 1 | 0 |
+
+Catatan penomoran: lanjutkan dari `F-ALANA-50`, `F-GW-09`, `F-APP-23`. Bila sebuah temuan lintas komponen, pakai ID komponen yang memperbaikinya dan sebut ID terkait.

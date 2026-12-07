@@ -8,8 +8,9 @@
 | :--- | :--- |
 | Dokumen | `docs/versioning.md` |
 | Revisi roadmap | 30 November 2026 — Alya release reconciliation, Flutter-first App Track dan Ambient Intelligence |
-| Baseline produk | **v0.2.5 Alya — RELEASED (tag `v0.2.5`); v0.2.4 VERIFIED 11/11** |
-| Milestone berikutnya | **Core v0.3 Alana + App v0.1 Flutter Foundation (parallel)** |
+| Baseline produk | **Core `v0.3.6` Alana + `gateway-v0.2.0` + `app-v0.1.4` — RELEASED 7 Desember 2026** (tag; chat App nyata ke Core, satu memori dengan Telegram). Baseline Alya: `v0.2.5` RELEASED (tag `v0.2.5`), `v0.2.4` VERIFIED 11/11. Riwayat: [CHANGELOG.md](../CHANGELOG.md) |
+| Milestone berikutnya | **Sedang berjalan:** Core `v0.3.7` Alana — konfirmasi deterministik & Export dokumen ([rancangan](alana/v0.3.7-design.md)) + `app-v0.1.5` gate fondasi `APP-G01`–`G08` & UX chat ([brief](app/agent-prompt-app-v0.1.5.md)). Sesudahnya: `v0.3.8` RAG dan App v0.2. |
+| Status sinkron | 7 Desember 2026 — header dan §13.3 diselaraskan dengan tag terakhir; isi bab lain tetap revisi 30 November 2026 kecuali disebut. |
 | Platform utama | n8n, Telegram, PostgreSQL, Docker (existing); Flutter-first Android, Unified API, Hermes dan Home Assistant (planned/conditional) |
 | Zona waktu operasional | `Asia/Jakarta` (WIB) |
 | Status dokumen | Disetujui pemilik proyek (30 November 2026) |
@@ -1254,12 +1255,13 @@ Prioritas micro-goal (P0/P1) di bagian Alya adalah tingkat kepentingan pengerjaa
 | Prioritas | Pekerjaan | Alasan |
 | :--- | :--- | :--- |
 | P0 / DONE | v0.2.5 Alya release | 10/10 selesai; pertahankan regression baseline. |
-| P0 / NOW | v0.3 Alana (4 Spike + Core v0.3.0 PDF Intake & Policy Hardening) | Eksekusi teknis pertama (keputusan owner 1 Des 2026): blueprint matang, spike kecil, dan mengunci policy/konfirmasi R1 menyeluruh sebelum kontrak API App dibekukan. |
-| P0 / NOW (Dokumen) | App v0.1 dokumen awal & ADR (`docs/app/`, `ADR-APP-001–005` berstatus *Proposed*) | Disiapkan paralel dengan batas waktu; pengesahan ADR intake/idempotensi/konfirmasi ditunda hingga `v0.3.0` di-tag. |
-| P1 / NEXT | App v0.1 implementasi (Flutter shell, gateway staging & security gate) | Eksekusi teknis setelah `v0.3.0` di-tag; tidak expose webhook production atau akses tulis sebelum gate `APP-G01–G08` PASS. |
-| P1 / NEXT | App v0.2 native chat | Setelah security gate `App v0.1` PASS; satu identity dan policy lintas channel. |
+| P0 / DONE | v0.3 Alana `v0.3.0`–`v0.3.6` (PDF Intake & Policy Hardening, Cashflow Correction, XLSX/CSV, OCR, Google Drive, hotfix kategori & latensi, konfirmasi andal + adapter App) | Semua di-tag 3–7 Des 2026, `0` P0/P1 saat rilis. Rincian: [alana.md §6](alana/alana.md#6-peta-progresi-sub-versi-alana-v030--v038--backlog) dan [CHANGELOG.md](../CHANGELOG.md). |
+| P0 / DONE | App v0.1 `app-v0.1.0`–`app-v0.1.4` + `gateway-v0.1.0`/`gateway-v0.2.0` + redesign `app-design-v1.0` | Flutter shell, pairing QR + token opaque, chat teks nyata ke Core lewat job async (tag 3–7 Des 2026). `ADR-APP-001`/`002` `Accepted`; `003`–`005` masih `Proposed`. Gate `APP-G04`/`G07` PASS, `G05`/`G06`/`G08` sebagian ([docs/app/README.md](app/README.md)). |
+| P0 / NOW | Core `v0.3.7` Alana — konfirmasi deterministik (`F-ALANA-46`) & Document Export | Sedang berjalan; status dan bukti di [v0.3.7-design.md](alana/v0.3.7-design.md). |
+| P0 / NOW | `app-v0.1.5` — gate fondasi `APP-G01`–`G08` & UX chat (`F-APP-18`/`19`) | Sedang berjalan ([brief](app/agent-prompt-app-v0.1.5.md)); seluruh gate harus PASS dan ADR `Accepted` sebelum App v0.2. |
+| P1 / NEXT | App v0.2 conversational interface | Setelah gate `app-v0.1.5` PASS; satu identity dan policy lintas channel. Chat teks dasar sudah tersedia sejak `app-v0.1.4`. |
+| P1 / NEXT | Core `v0.3.8` Alana — Personal Knowledge Retrieval (RAG) | Sesudah `v0.3.7` di-tag; evaluasi lexical/hybrid vs PGVector lebih dulu. |
 | P2 / DISCOVERY | Android system assistant PoC dan Home Assistant satu perangkat | Terisolasi, opsional; tidak menghalangi chat MVP. |
-| P1 / NEXT | v0.3 Alana lanjutan (`v0.3.1–v0.3.8`: Cashflow Correction, XLSX/CSV, OCR, Google Drive, hotfix kategori & latensi, adapter App, Export, RAG) | Melanjutkan perluasan personal knowledge sesuai readiness & kebutuhan. |
 | P1 / DISCOVERY | Athena Hermes PoC setelah Alya lock | Uji build vs adopt sedini mungkin secara terisolasi; tidak menunda Alana dan tidak mengubah production. |
 | P1 / CONDITIONAL | v0.7 Athena production read-only bridge | Hanya setelah PoC, keamanan, compatibility, benchmark dan rollback lulus. |
 | P1 | v0.4 Astrid goal/project intelligence | Hubungkan rutinitas harian dengan target jangka panjang. |
