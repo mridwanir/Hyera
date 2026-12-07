@@ -5,6 +5,7 @@ Jalankan: uvicorn gateway.app:create_app --factory
 
 from __future__ import annotations
 
+import asyncio
 import base64
 import dataclasses
 import hashlib
@@ -40,7 +41,9 @@ from .db import (
     StoreUnavailable,
     SubmitOutcome,
 )
+from .n8n import N8nClient
 from .ratelimit import RateLimiter
+from .workers import DISPATCH_POLL_S, SWEEP_INTERVAL_S, Dispatcher, Sweeper
 
 MAX_BODY_BYTES = 16 * 1024
 _CORR_RE = re.compile(r"^corr-[0-9a-f]{16}$")
@@ -297,6 +300,11 @@ def create_app(
     settings: auth.Settings | None = None,
     clock: Clock = _utcnow,
     limiter: RateLimiter | None = None,
+    *,
+    background: bool = True,
+    n8n_transport=None,
+    dispatch_poll_s: float = DISPATCH_POLL_S,
+    sweep_interval_s: float = SWEEP_INTERVAL_S,
 ) -> FastAPI:
     settings = settings or auth.Settings.from_env()
     limiter = limiter or RateLimiter()
@@ -315,9 +323,35 @@ def create_app(
             await run_in_threadpool(store.purge, clock())
         except Exception as exc:  # noqa: BLE001
             log_line(at=_utcnow().isoformat(), level="warn", event="purge_failed", error=type(exc).__name__)
+        tasks: list[asyncio.Task] = []
+        n8n_client: N8nClient | None = None
+        if background:
+            # Sweeper selalu jalan (menutup job lama walau chat dimatikan);
+            # dispatcher hanya bila chat aktif dan transport n8n terisi.
+            tasks.append(
+                asyncio.create_task(Sweeper(store, clock, log_line, interval=sweep_interval_s).run())
+            )
+            if settings.chat_ready:
+                n8n_client = N8nClient(
+                    settings.n8n_url,
+                    settings.n8n_token,
+                    settings.n8n_hmac_secret,
+                    clock,
+                    transport=n8n_transport,
+                )
+                tasks.append(
+                    asyncio.create_task(
+                        Dispatcher(store, n8n_client, clock, log_line, poll_interval=dispatch_poll_s).run()
+                    )
+                )
         try:
             yield
         finally:
+            for task in tasks:
+                task.cancel()
+            await asyncio.gather(*tasks, return_exceptions=True)
+            if n8n_client is not None:
+                await n8n_client.aclose()
             if owns_store:
                 store.close()
 

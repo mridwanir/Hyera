@@ -169,18 +169,8 @@ def _exec_file(name: str) -> None:
         conn.execute((MIGRATIONS / name).read_text(encoding="utf-8"))
 
 
-@pytest.fixture(params=["fake", "postgres"])
-def ctx(request):
-    clock = FakeClock()
-    if request.param == "fake":
-        store = FakeStore()
-        sim = FakeSim(store)
-        owner = store.create_owner("Owner Uji", clock())
-        c = Ctx(store, clock, sim, owner, None)
-        c.device = c.make_device()
-        store.create_conversation(owner.user_id, CONV, LEGACY_BINDING, clock())
-        yield c
-        return
+def postgres_ctx(clock):
+    """Generator: migrasi + store sebagai role hyera_gateway; rollback di akhir."""
     if not DB_URL:
         pytest.skip("GATEWAY_TEST_DB_URL tidak diisi")
     import psycopg
@@ -213,6 +203,21 @@ def ctx(request):
     store.close()
     _exec_file("gateway_v0.2_001_rollback.sql")
     _exec_file("gateway_v0.1_001_rollback.sql")
+
+
+@pytest.fixture(params=["fake", "postgres"])
+def ctx(request):
+    clock = FakeClock()
+    if request.param == "fake":
+        store = FakeStore()
+        sim = FakeSim(store)
+        owner = store.create_owner("Owner Uji", clock())
+        c = Ctx(store, clock, sim, owner, None)
+        c.device = c.make_device()
+        store.create_conversation(owner.user_id, CONV, LEGACY_BINDING, clock())
+        yield c
+        return
+    yield from postgres_ctx(clock)
 
 
 # --- percakapan ------------------------------------------------------------
