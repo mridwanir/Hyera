@@ -350,11 +350,22 @@ class Job {
           ? null
           : JobError(
               code: error.string('code'),
-              safeMessage: error.string('safe_message'),
+              safeMessage: _safeMessage(error),
               retryable: error.boolean('retryable'),
               correlationId: error.optionalString('correlation_id'),
             ),
     );
+  }
+
+  /// `safe_message` kosong → pesan aman bawaan untuk kode itu (§4.7 Revisi 1).
+  static String _safeMessage(JsonReader error) {
+    final code = error.string('code');
+    final raw = error.json['safe_message'];
+    if (raw is String && raw.trim().isNotEmpty) return raw;
+    if (raw == null || raw is String) {
+      return ApiFailure.fromCode(code).safeMessage;
+    }
+    throw ApiFailure.invalidResponse();
   }
 
   static const _needsResult = {

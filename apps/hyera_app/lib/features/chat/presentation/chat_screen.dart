@@ -320,6 +320,8 @@ class _StatusLabel extends StatelessWidget {
       ChatEntryStatus.running => ('Diproses', Icons.autorenew),
       ChatEntryStatus.done => ('Selesai', Icons.done_all),
       ChatEntryStatus.error => ('Gagal', Icons.error_outline),
+      ChatEntryStatus.unknown => ('Belum diketahui', Icons.help_outline),
+      ChatEntryStatus.cancelled => ('Dibatalkan', Icons.cancel_outlined),
     };
     final color = Theme.of(context).colorScheme.onSurfaceVariant;
     return Semantics(
