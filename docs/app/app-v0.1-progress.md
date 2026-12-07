@@ -444,3 +444,29 @@ Brief: [agent-prompt-app-v0.1.5.md](agent-prompt-app-v0.1.5.md). Basis `main` @ 
 
 - [app-v0.1.5-gate-checklist.md](app-v0.1.5-gate-checklist.md): status, bukti, dan langkah yang kurang untuk `APP-G01`–`G08`, daftar uji HP build `0.1.5` (F1–F2, U1–U9), dan tugas supervisor/owner S1–S6.
 - Cek ulang G01 dari App: `git diff main` untuk `android/`, `lib/core/config`, `lib/core/api` kosong; pindai source tanpa temuan (hanya komentar "tidak ada `badCertificateCallback`").
+
+## Fase 3 — Uji HP owner dan F-APP-20 (7 Desember 2026)
+
+### F-APP-20 — tautan di balasan HYERA bisa diketuk
+
+Temuan uji HP owner, diteruskan supervisor. Owner menyetujui dependensi baru `url_launcher` (plugin resmi Flutter) hanya untuk membuka tautan `https` di aplikasi eksternal.
+
+- `pubspec.yaml`: `url_launcher: ^6.3.3` (satu-satunya dependensi baru; `pubspec.lock` ikut). `AndroidManifest.xml` tidak diubah: App tidak memakai `canLaunchUrl`, cukup `launchUrl(..., externalApplication)`, dan kegagalan ditangani.
+- `lib/features/chat/presentation/chat_links.dart`: `splitLinks` hanya menjadikan tautan `https://` dengan host dan tanpa kredensial (`user@host`); tanda baca penutup dan kurung tutup tak berpasangan dibuang. `http`, `intent`, `file`, `javascript`, `tel`, `mailto`, dll. tetap teks biasa. `LinkifiedText` dipakai hanya di `AssistantMessage` (pesan owner tidak di-linkify); tautan bergaris bawah dengan warna `primary`, label semantik `Tautan <url>`, teks tetap bisa dipilih. Pembuka tautan lewat `linkOpenerProvider` (bisa di-mock); gagal → snackbar "Tautan tidak bisa dibuka.", tanpa crash, tanpa penyimpanan lokal.
+- Test baru `test/chat_links_test.dart` (11): deteksi + tanda baca, teks utuh, skema ditolak, tanpa host/kredensial ditolak, gaya + semantik, tap memanggil launcher, gagal → snackbar, skema ditolak tidak punya recognizer, pesan owner tidak di-linkify, kontras AA light/dark.
+- Golden tidak berubah (balasan mock tidak memuat tautan).
+- `flutter analyze` → `No issues found!`; `flutter test` → `+411: All tests passed!`.
+
+### Hasil uji HP owner (sebagian)
+
+| # | Uji | Hasil |
+| :---: | :--- | :--- |
+| F1 | F-APP-18 beda pesan sekilas | Diterima owner: perubahan tampilan dinilai belum terlalu besar, tetapi owner memutuskan dibiarkan apa adanya. |
+| F2 | F-APP-19 Enter = baris baru | PASS |
+| U1–U9 | Gate | Menunggu laporan owner. S1, S2, S6 dikerjakan supervisor bersamaan; S3 dan S4 dijadwalkan supervisor + owner. |
+
+### Temuan `app-v0.1.5`
+
+| ID | Temuan | Status |
+| :--- | :--- | :--- |
+| F-APP-20 | Uji HP owner: tautan `https` di balasan HYERA tidak bisa diketuk. Dikerjakan dengan `url_launcher` (disetujui owner). | fixed (menunggu uji HP) |

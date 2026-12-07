@@ -6,6 +6,7 @@ import '../../../core/backend/models.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/hyera_persona.dart';
 import '../domain/chat_entry.dart';
+import 'chat_links.dart';
 
 /// Lebar maksimum gelembung user terhadap lebar kolom chat (spesifikasi
 /// `ChatMessage`: "user tinted bubble max ~85%").
@@ -111,7 +112,7 @@ class AssistantMessage extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: AppSpacing.xs),
-                  Text(text, style: textTheme.bodyLarge),
+                  LinkifiedText(text, style: textTheme.bodyLarge),
                   if (footer != null)
                     Text(
                       footer!,
