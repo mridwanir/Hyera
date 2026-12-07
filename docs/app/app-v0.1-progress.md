@@ -361,16 +361,40 @@ dart format      → 0 changed
 | :--- | :--- | :--- |
 | F-APP-13 | Dua test lama (`chat_controller_test` "409", `api_v1_contract_test` "409") mengharap `code == 'conflict'` karena `idempotency_conflict` dulu belum dikenali. Setelah kode dikenali (wewenang tambahan, Revisi 1) nilainya menjadi `idempotency_conflict`. Perilaku yang diuji (status 409, tidak ada pesan ganda) tidak berubah. | resolved |
 | F-APP-14 | Kontrak §4.4 tidak menyebut nama array riwayat; dijawab supervisor sebagai `items` (Revisi 1). | resolved |
-| F-APP-15 | Kirim ulang setelah `ack hilang` sempat tampil ganda sementara di riwayat: entri lokal (tanpa `message_id`) dan item server belum bisa dicocokkan sampai `202` replay menyetel `message_id`. Hilang setelah kirim ulang atau muat ulang. Tidak ada pesan ganda di server (key sama). | accepted |
+| F-APP-15 | Kirim ulang setelah `ack hilang` sempat tampil ganda di layar: entri lokal (tanpa `message_id`) belum bisa dicocokkan dengan item riwayat server. **Diperbaiki tanpa mengubah kontrak** (`ebbe750`): entri lokal yang gagal sebelum `202` (`error` + `canResend`, tanpa `message_id`/`job_id`) dicocokkan satu-satu dengan item user riwayat yang belum tercocok, berteks sama persis dan dibuat antara 2 menit sebelum dan 10 menit sesudah entri lokal. Entri lalu memakai data server (seperti respons replay), tidak lagi menawarkan kirim ulang, dan job-nya direkonsiliasi lewat `GET /jobs`. Risiko sisa: pesan identik dari perangkat App kedua dalam jendela yang sama bisa salah dicocokkan (hanya tampilan; server tetap benar). Test: 5 kasus di `chat_controller_v1_test` (2 di antaranya gagal tanpa perbaikan). | resolved |
+| F-APP-17 | Penyimpangan wewenang yang diterima supervisor (7 Des 2026): `core/session/session_aware_repository.dart` diubah untuk meneruskan `cancelJob`/`listMessages` lewat `_guard` (`401` → sesi berakhir). Wajib karena kelas itu mengimplementasikan `HyeraRepository`; tidak ada logika lain yang berubah. Seharusnya disebut di laporan Fase 2. | accepted |
 | F-APP-16 | Rekonsiliasi hanya memoll 2 job riwayat terbaru yang tak berjawaban (sejajar batas aktif server). Job lebih tua tanpa jawaban tampil sebagai "belum diketahui/berjalan" sampai polling selesai. | accepted |
 
-## Fase 5 — Uji server sungguhan (menunggu)
+## Rebase sebelum Fase 5 (7 Desember 2026)
 
-Syarat mulai: konfirmasi supervisor bahwa `gateway-v0.2.0` dan Core `v0.3.6` ter-deploy dan kontrak tidak berubah. Setelah itu owner:
+- `feat/app-v0.1.4` di-rebase ke `main` lokal `7d6112e` (memuat `gateway-v0.2.0` dan Core `v0.3.6` bagian B). Tanpa konflik.
+- Sesudah rebase: `flutter analyze` → `No issues found!`; `flutter test` → `+389: All tests passed!`.
+- Sesudah perbaikan F-APP-15 (`ebbe750`): `flutter analyze` → `No issues found!`; `flutter test` → `+394: All tests passed!`. Fixture `v1_*.json` tidak diubah.
+
+## Fase 5 — Uji server sungguhan (siap diuji owner)
+
+Konfirmasi supervisor (7 Des 2026): `gateway-v0.2.0` di-merge ke `main` dan di-deploy (`text_chat: true`), Core `v0.3.6` bagian B live, satu giliran end-to-end server lulus (`queued` → `succeeded`), kontrak §4/§4.7 + Revisi 1 tidak berubah.
+
+### Build APK debug (di laptop owner)
 
 ```powershell
-cd D:\Project\Hyera-app-v0.1.4\apps\hyera_app
-flutter build apk --debug --dart-define=HYERA_API_BASE_URL=<DIISI OWNER>
+cd D:\Project\Hyera-app-v0.1.4pps\hyera_app
+flutter build apk --debug --dart-define=HYERA_API_BASE_URL=<DIISI OWNER, alamat https tailnet gateway>
 ```
 
-Daftar uji HP (gateway-v0.2-design §12 Fase 7): (1) kirim dan terima jawaban; (2) tanya data (mis. rekap pengeluaran) dan bandingkan dengan Telegram; (3) aksi tulis → kartu konfirmasi → Ya → tercatat sekali; (4) Batal → tidak tercatat; (5) tutup app di tengah job lalu buka → jawaban muncul dari riwayat; (6) Tailscale mati → error aman; (7) kirim dari App dan Telegram berdekatan → keduanya dijawab, memori tetap satu; (8) Hentikan pada job berjalan → teks jujur, status akhir dari server.
+Hasil: `buildpp\outputslutter-apkpp-debug.apk`. Pasang menimpa `app-v0.1.3` (kunci debug laptop sama, token tersimpan biasanya ikut). Bila App meminta pairing ulang, buat kode baru di server (`python -m gateway pair`); batas 2 perangkat aktif, saat ini 1 terpakai. Alamat server tidak dicatat di repo.
+
+### Daftar uji HP (isi kolom Hasil: PASS/FAIL + catatan singkat, tanpa isi chat asli)
+
+| # | Uji | Langkah | Yang diharapkan | Hasil |
+| :---: | :--- | :--- | :--- | :--- |
+| 1 | Kirim dan terima jawaban | Buka Chat, kirim pesan pendek | Status Antre → Diproses → Selesai; jawaban HYERA tampil sebagai teks biasa yang bisa dipilih/disalin | [ ] |
+| 2 | Rekap pengeluaran | Tanya rekap pengeluaran, lalu tanya hal yang sama di Telegram | Angka dan isi sama dengan Telegram; tidak ada label sumber yang dikarang | [ ] |
+| 3 | Aksi tulis → Ya | Minta catat satu transaksi kecil → kartu Konfirmasi tampil (ringkasan, "Berlaku sampai") → tap Ya | Muncul pesan "ya" dan jawaban HYERA; transaksi tercatat **sekali** (cek di Keuangan/Telegram); tombol kartu nonaktif | [ ] |
+| 4 | Aksi tulis → Batal | Minta catat transaksi lain → tap Batal | Jawaban HYERA menyatakan batal; **tidak** ada transaksi baru | [ ] |
+| 5 | Tutup app di tengah job | Kirim pertanyaan yang agak lama, tutup app (swipe) saat Diproses, buka lagi dan masuk Chat | Pertanyaan dan jawabannya muncul dari riwayat; pesan tidak terkirim dua kali | [ ] |
+| 6 | Tailscale mati | Matikan Tailscale di HP, buka Chat / kirim pesan | Pesan error aman ("Tidak dapat terhubung…"), tanpa crash dan tanpa detail teknis; setelah Tailscale hidup, Kirim ulang berhasil tanpa pesan ganda | [ ] |
+| 7 | App dan Telegram berdekatan | Kirim satu pesan dari App lalu segera satu dari Telegram | Keduanya dijawab; HYERA mengingat konteks keduanya (memori satu) | [ ] |
+| 8 | Hentikan (opsional) | Kirim pesan, tap Hentikan saat Diproses | Teks "Hentikan hanya berhenti menunggu…" tampil; status akhir Dibatalkan, bila perlu disertai "Hasil tidak pasti…" | [ ] |
+
+Catat juga versi yang diuji (commit branch) dan tanggal. Temuan kontrak atau server dilaporkan ke supervisor; App tidak disesuaikan diam-diam.
