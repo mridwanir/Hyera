@@ -1,0 +1,85 @@
+# 📍 HYERA — Status Rilis Komponen
+
+> Satu sumber status untuk Core, Gateway, App, dan Desain. Dokumen lain cukup menautkan ke sini.
+> Aturan: **hanya versi yang sudah punya Git tag yang berstatus `RELEASED`.** Versi tanpa tag ditulis apa adanya (`VERIFIED`, `ARCHIVED`, `SEDANG BERJALAN`).
+
+| Atribut | Keterangan |
+| :--- | :--- |
+| Diperbarui | 8 Desember 2026 (tag terakhir: `v0.3.6`, `gateway-v0.2.0`, `app-v0.1.4` pada 7 Desember 2026) |
+| Cara memperbarui | Pada commit yang sama dengan pembuatan tag: ubah baris versi itu menjadi `RELEASED` (tag, commit, tanggal), lalu perbarui bagian *Sedang berjalan* dan *Matrix kompatibilitas*. Lihat checklist "Sinkron dokumen" di [aturan-pengembangan.md](aturan-pengembangan.md). |
+| Cek otomatis | `sh scripts/check_docs_status.sh` mendaftar dokumen yang masih menyebut versi ber-tag sebagai belum rilis. |
+| Rincian rilis | [CHANGELOG.md](../CHANGELOG.md) · Temuan: [findings.md](findings.md) · Roadmap: [versioning.md](versioning.md) |
+
+Kolom **commit** adalah commit yang ditunjuk tag (`git rev-list -n1 <tag>`). **Tanggal** adalah tanggal tag dibuat.
+
+---
+
+## Sedang berjalan
+
+| Komponen | Versi | Status | Dokumen |
+| :--- | :--- | :--- | :--- |
+| Core | `v0.3.7` Alana — konfirmasi deterministik (`F-ALANA-46`) & Export dokumen | SEDANG BERJALAN — bagian A live, bagian B (Export) live dan dalam uji owner; belum di-tag | [alana/v0.3.7-design.md](alana/v0.3.7-design.md) |
+| App | `app-v0.1.5` — gate fondasi `APP-G01`–`G08` & UX chat | SEDANG BERJALAN — branch `feat/app-v0.1.5`; belum di-tag | [app/agent-prompt-app-v0.1.5.md](app/agent-prompt-app-v0.1.5.md), [app/app-v0.1-progress.md](app/app-v0.1-progress.md) |
+| Gateway | — | Tidak ada pekerjaan gateway terbuka; `gateway-v0.2.0` berjalan di server | — |
+
+Berikutnya (belum dimulai): Core `v0.3.8` Personal Knowledge Retrieval (RAG), App v0.2 conversational interface (sesudah seluruh gate `app-v0.1.5` PASS).
+
+---
+
+## Core (n8n, tag `vX.Y.Z`)
+
+| Versi | Codename / isi | Status | Tag → commit | Tanggal | Dokumen bukti |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `v0.3.6` | Alana — konfirmasi andal + pintu App (`Hyera App Intake`) | RELEASED | `v0.3.6` → `f06dcf5` | 2026-12-07 | [alana/v0.3.6-design.md](alana/v0.3.6-design.md) |
+| `v0.3.5` | Alana — hotfix kategori cashflow & latensi | RELEASED | `v0.3.5` → `5e2341e` | 2026-12-07 | [alana/v0.3.5-design.md](alana/v0.3.5-design.md) |
+| `v0.3.4` | Alana — Google Drive `Hyera` | RELEASED | `v0.3.4` → `3a95050` | 2026-12-05 | [alana/v0.3.4-design.md](alana/v0.3.4-design.md) |
+| `v0.3.3` | Alana — OCR & Image Understanding | RELEASED | `v0.3.3` → `543256b` | 2026-12-05 | [alana/v0.3.3-design.md](alana/v0.3.3-design.md) |
+| `v0.3.2` | Alana — Spreadsheet Intelligence | RELEASED | `v0.3.2` → `baa2bbd` | 2026-12-04 | [alana/v0.3.2-design.md](alana/v0.3.2-design.md) |
+| `v0.3.1` | Alana — Cashflow Correction & Category Governance | RELEASED | `v0.3.1` → `f2aac60` | 2026-12-03 | [alana/v0.3.1-design.md](alana/v0.3.1-design.md) |
+| `v0.3.0` | Alana — Document Intake & PDF Intelligence | RELEASED | `v0.3.0` → `93e9f44` | 2026-12-03 | [alana/v0.3.0-implementation-fase2-6.md](alana/v0.3.0-implementation-fase2-6.md) |
+| `v0.2.5` | Alya — Production Reliability Gate & Alya Lock | RELEASED | `v0.2.5` → `70a80f0` | 2026-11-30 | [alya/v0.2.5-regression-025-10.md](alya/v0.2.5-regression-025-10.md) |
+| `v0.2.4` | Alya — Expanded Financial & Proactive Intelligence | VERIFIED (tanpa tag) | — | 2026-11-27 | [CHANGELOG.md](../CHANGELOG.md), [versioning.md §3.5](versioning.md) |
+| `v0.2.3` | Live MCP (eksperimen) | ARCHIVED / RESERVED | — | — | [CHANGELOG.md](../CHANGELOG.md) |
+| `v0.2.2` | Alya — Modular Tool Clustering | RELEASED | `v0.2.2` → `126d86e` | 2026-11-25 | [CHANGELOG.md](../CHANGELOG.md) |
+| `v0.2.0`–`v0.2.1` | Alya — Persistent Memory & Domain Isolation | VERIFIED / historical (tanpa tag) | — | — | [CHANGELOG.md](../CHANGELOG.md) |
+| `v0.1.0` | Agnes — Personal Assistant Foundation | RELEASED | `v0.1.0` → `f7a10bd` | 2026-11-21 | [CHANGELOG.md](../CHANGELOG.md) |
+
+## Gateway (`services/gateway/`, tag `gateway-vX.Y.Z`)
+
+| Versi | Isi | Status | Tag → commit | Tanggal | Dokumen bukti |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `gateway-v0.2.0` | Chat async (`POST /messages`, job, cancel, riwayat), idempotency, dispatcher HMAC ke n8n | RELEASED | `gateway-v0.2.0` → `f06dcf5` | 2026-12-07 | [app/gateway-v0.2-progress.md](app/gateway-v0.2-progress.md), [app/gateway-v0.2-design.md](app/gateway-v0.2-design.md) |
+| `gateway-v0.1.0` | Health, pairing QR sekali pakai, token sesi, `me`, logout, CLI | RELEASED | `gateway-v0.1.0` → `fbe9c3e` | 2026-12-04 | [app/gateway-v0.1-design.md §12](app/gateway-v0.1-design.md) |
+
+## App (`apps/hyera_app/`, tag `app-vX.Y.Z`)
+
+| Versi | Isi | Status | Tag → commit | Tanggal | Dokumen bukti |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `app-v0.1.4` | Chat teks nyata ke Core, konfirmasi Ya/Batal, Hentikan, riwayat; membawa redesign `app-design-v1.0` | RELEASED | `app-v0.1.4` → `f06dcf5` | 2026-12-07 | [app/app-v0.1-progress.md](app/app-v0.1-progress.md) |
+| `app-v0.1.3` | Pairing QR + token opaque ke `gateway-v0.1.0`, Settings/Logout | RELEASED | `app-v0.1.3` → `fdef108` | 2026-12-04 | [app/app-v0.1-progress.md](app/app-v0.1-progress.md) |
+| `app-v0.1.2` | Repository + Dio + mock sintetis + contract test `/api/v1` | RELEASED | `app-v0.1.2` → `4624de9` | 2026-12-03 | [app/app-v0.1-progress.md](app/app-v0.1-progress.md) |
+| `app-v0.1.1` | Shell UI Home/Chat/Settings, navigasi, state | RELEASED | `app-v0.1.1` → `6d5967a` | 2026-12-03 | [app/app-v0.1-progress.md](app/app-v0.1-progress.md) |
+| `app-v0.1.0` | Init proyek Flutter, lint, smoke test, debug build | RELEASED | `app-v0.1.0` → `c5e4981` | 2026-12-03 | [app/app-v0.1-progress.md](app/app-v0.1-progress.md) |
+
+**ADR App:** `ADR-APP-001`–`005` `Accepted` (`003`–`005` disahkan owner 8 Desember 2026, commit `4f8e2e7`). **Gate** sesudah `app-v0.1.4`: `APP-G04`, `APP-G07` PASS; `APP-G05`, `APP-G06`, `APP-G08` sebagian; rincian dan `APP-G01`–`G03` di [app/README.md §3](app/README.md).
+
+## Desain App (`docs/app/design/`, tag `app-design-vX.Y`)
+
+| Versi | Isi | Status | Tag → commit | Tanggal | Dokumen bukti |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `app-design-v1.0` | *Pure Sanctuary* — tema light/dark, persona, ikon launcher, navigasi kapsul; dirilis ke pengguna lewat `app-v0.1.4` | RELEASED | `app-design-v1.0` → `b757869` | 2026-12-07 | [app/app-design-v1.0-progress.md](app/app-design-v1.0-progress.md), [app/design/README.md](app/design/README.md) |
+
+---
+
+## Matrix kompatibilitas
+
+Kombinasi yang teruji. Matrix rinci per rilis App (YAML, build number, bukti uji) tetap di [app/README.md §4](app/README.md).
+
+| App | Build Android | Gateway | Core | Kontrak API | `text_chat` | Bukti |
+| :--- | :---: | :--- | :--- | :--- | :---: | :--- |
+| `app-v0.1.4` | 5 | `gateway-v0.2.0` | `v0.3.6` | `/api/v1` (gateway-v0.2-design §4 + §4.7) | ✅ | uji HP owner ke server 7 Des 2026; 394/394 test |
+| `app-v0.1.3` | 4 | `gateway-v0.1.0` | — (App belum memanggil Core; tag Core saat itu `v0.3.2`) | `/api/v1` (health, enroll, me, logout) | ❌ | smoke test gateway 31/31; 146/146 test |
+| `app-v0.1.2` | 3 | — (mock) | — (mock) | `/api/v1` draft client | ❌ | 62/62 test, uji HP owner 3 Des 2026 |
+| `app-v0.1.0`–`app-v0.1.1` | tidak dicatat | — | — | — | ❌ | [app/app-v0.1-progress.md](app/app-v0.1-progress.md) |
+
+Telegram tetap menjadi channel utama dan fallback untuk semua kombinasi; App dan Telegram berbagi satu memori sejak `v0.3.6` + `gateway-v0.2.0`.
