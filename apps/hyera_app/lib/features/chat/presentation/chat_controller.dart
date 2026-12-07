@@ -472,11 +472,16 @@ class ChatController extends Notifier<List<ChatEntry>> {
     ]);
   }
 
+  /// Jendela waktu untuk mengenali pesan yang ack-nya hilang di riwayat
+  /// (F-APP-15). Longgar terhadap selisih jam HP–server.
+  static const _ackLostBefore = Duration(minutes: 2);
+  static const _ackLostAfter = Duration(minutes: 10);
+
   void _rebuild() {
     final fromServer = _entriesFromHistory(_raw);
     final local = state;
-    final used = <String>{};
-    final merged = <ChatEntry>[];
+    // Pencocokan 1: lewat ID server (message_id / job_id).
+    final match = <String, ChatEntry>{};
     for (final h in fromServer) {
       final l = local
           .where(
@@ -485,11 +490,51 @@ class ChatController extends Notifier<List<ChatEntry>> {
                 (e.jobId != null && e.jobId == h.jobId),
           )
           .firstOrNull;
+      if (l != null) match[h.clientMessageId] = l;
+    }
+    // Pencocokan 2 (F-APP-15): pesan lokal yang gagal sebelum `202` (ack
+    // hilang) bisa saja sudah tersimpan di server. Riwayat tidak memuat
+    // `client_message_id`, jadi dicocokkan satu-satu lewat teks yang sama
+    // persis dan waktu yang berdekatan. Entri lokal lalu mengambil data
+    // server (sama seperti respons replay) sehingga tidak tampil ganda dan
+    // tidak ditawari kirim ulang lagi.
+    final matchedLocal = match.values.map((e) => e.clientMessageId).toSet();
+    for (final l in local) {
+      if (matchedLocal.contains(l.clientMessageId) ||
+          l.fromHistory ||
+          l.status != ChatEntryStatus.error ||
+          !l.canResend ||
+          l.messageId != null ||
+          l.jobId != null ||
+          l.createdAt == null) {
+        continue;
+      }
+      final h = fromServer
+          .where(
+            (h) =>
+                !match.containsKey(h.clientMessageId) &&
+                h.messageId != null &&
+                h.text == l.text &&
+                h.createdAt != null &&
+                !h.createdAt!.isBefore(l.createdAt!.subtract(_ackLostBefore)) &&
+                !h.createdAt!.isAfter(l.createdAt!.add(_ackLostAfter)),
+          )
+          .firstOrNull;
+      if (h == null) continue;
+      match[h.clientMessageId] = l;
+      matchedLocal.add(l.clientMessageId);
+    }
+
+    final used = <String>{};
+    final merged = <ChatEntry>[];
+    for (final h in fromServer) {
+      final l = match[h.clientMessageId];
       if (l == null) {
         merged.add(h);
         continue;
       }
       used.add(l.clientMessageId);
+      final adopted = l.messageId == null && l.jobId == null;
       final lateReply =
           h.replyText != null &&
           (l.status == ChatEntryStatus.unknown ||
@@ -497,7 +542,7 @@ class ChatController extends Notifier<List<ChatEntry>> {
               (l.status == ChatEntryStatus.error && l.jobId != null));
       if (l.isActive) {
         merged.add(l);
-      } else if (lateReply) {
+      } else if (adopted || lateReply) {
         merged.add(h.copyWith(clientMessageId: l.clientMessageId));
       } else {
         merged.add(

@@ -437,6 +437,86 @@ void main() {
       expect(e.replyText, contains('terlambat'));
     });
 
+    group('F-APP-15: ack hilang tidak tampil ganda', () {
+      test('riwayat memuat pesan yang ack-nya hilang → satu entri, data '
+          'server dipakai, tanpa tawaran kirim ulang', () async {
+        backend.scenario = MockScenario.ackLost;
+        await ctl().send('halo');
+        expect(entries().single.canResend, isTrue);
+        backend.scenario = MockScenario.normal;
+        await ctl().loadHistory();
+        final e = entries().single;
+        expect(e.clientMessageId, 'msg-demo-001');
+        expect(e.messageId, isNotNull);
+        expect(e.jobId, isNotNull);
+        expect(e.canResend, isFalse);
+        // Job direkonsiliasi lewat GET /jobs, bukan kirim ulang.
+        expect(e.status, ChatEntryStatus.done);
+        expect(e.replyText, contains('balasan demo'));
+        expect(backend.repo.storedMessageCount, 1);
+        await ctl().loadHistory();
+        expect(entries(), hasLength(1));
+      });
+
+      test('kirim ulang lalu muat ulang tetap satu entri', () async {
+        backend.scenario = MockScenario.ackLost;
+        await ctl().send('halo');
+        backend.scenario = MockScenario.normal;
+        await ctl().resend(entries().single.clientMessageId);
+        await ctl().loadHistory();
+        expect(entries(), hasLength(1));
+        expect(entries().single.status, ChatEntryStatus.done);
+        expect(backend.repo.storedMessageCount, 1);
+      });
+
+      test(
+        'gagal jaringan (tidak tersimpan) → tetap bisa kirim ulang',
+        () async {
+          backend.scenario = MockScenario.networkError;
+          await ctl().send('halo');
+          backend.scenario = MockScenario.normal;
+          await ctl().loadHistory();
+          final e = entries().single;
+          expect(e.canResend, isTrue);
+          expect(e.messageId, isNull);
+        },
+      );
+
+      test('teks sama di luar jendela waktu tidak dicocokkan', () async {
+        await backend.repo.submitMessage(
+          const SubmitMessageRequest(
+            clientMessageId: 'msg-00000000000000ee',
+            text: 'halo',
+          ),
+        );
+        clock = clock.add(const Duration(hours: 1));
+        backend.scenario = MockScenario.networkError;
+        await ctl().send('halo');
+        backend.scenario = MockScenario.normal;
+        await ctl().loadHistory();
+        expect(entries(), hasLength(2));
+        expect(entries().last.canResend, isTrue);
+      });
+
+      test('dua pesan identik: satu sukses, satu ack hilang → dua entri, '
+          'masing-masing cocok sekali', () async {
+        await ctl().send('halo');
+        backend.scenario = MockScenario.ackLost;
+        await ctl().send('halo');
+        backend.scenario = MockScenario.normal;
+        await ctl().loadHistory();
+        final all = entries();
+        expect(all, hasLength(2));
+        expect(all.map((e) => e.clientMessageId), [
+          'msg-demo-001',
+          'msg-demo-002',
+        ]);
+        expect(all.every((e) => e.messageId != null), isTrue);
+        expect(all.map((e) => e.messageId).toSet(), hasLength(2));
+        expect(backend.repo.storedMessageCount, 2);
+      });
+    });
+
     test(
       'gagal memuat riwayat → pesan aman di meta, entri lokal utuh',
       () async {
