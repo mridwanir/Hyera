@@ -6,9 +6,6 @@ Seluruh perubahan tercatat mengikuti **HYERA Custom Versioning & Namespace Conve
 
 ## [Unreleased] — Gateway App & App Track Paralel
 
-### HYERA Core — v0.3.6 Bagian A (dipublikasikan 7 Desember 2026, belum di-tag)
-- Hotfix konfirmasi dan panggilan ganda ([docs/alana/v0.3.6-design.md](docs/alana/v0.3.6-design.md)): jawaban yang di-reply ke pertanyaan kategori diadopsi sebagai konfirmasi meski model mengirim "catat baru" (`F-ALANA-39`); cluster Finance menolak panggilan tulis kedua di giliran yang sama tanpa memanggil model (`F-ALANA-37`); deskripsi Update Cashflow diperketat (`F-ALANA-38`). PA `212f0f42`, Log Cashflow `121d9814`, Finance `460550a4` (rollback tercatat). Unit test 101/101, harness 12 kasus. Menunggu uji Telegram owner CF-01–CF-04.
-
 ### Rancangan
 - [docs/app/gateway-v0.2-design.md](docs/app/gateway-v0.2-design.md) (6 Desember 2026; keputusan GW9–GW20 disetujui owner 7 Desember 2026, GW16/GW19/GW20 diubah): chat teks App → Core lewat job async (`POST /messages`, `GET /jobs/{id}`, cancel, riwayat), idempotency, satu memori dengan Telegram, konfirmasi Ya/Batal lewat jalur pengikatan Alana, transport gateway → n8n berlapis (Header Auth + HMAC + blok path publik); pasangan Core `v0.3.6` dan `app-v0.1.4`.
 - [docs/alana/v0.3.4-design.md](docs/alana/v0.3.4-design.md) (5 Desember 2026, disetujui owner): Google Drive folder `Hyera` sebagai lemari HYERA — cari dan baca file lewat nama atau URL (Docs, Sheets, Slides, PDF, gambar/scan via OCR), batas folder dicek di kode, status kosong/tidak diizinkan/gagal akses dibedakan, arsip otomatis file Telegram ke `Hyera/telegram`, perintah "simpan file …" yang langsung merapikan ke folder kategori (rapat, undangan, invoice, …), perbaikan `F-ALANA-14` dan `F-ALANA-23`; dirilis 5 Desember 2026 (tag `v0.3.4`); brief [agent-prompt-v0.3.4.md](docs/alana/agent-prompt-v0.3.4.md).
@@ -18,9 +15,6 @@ Seluruh perubahan tercatat mengikuti **HYERA Custom Versioning & Namespace Conve
 ### HYERA Gateway — gateway-v0.1.0 (`tag: gateway-v0.1.0`, 4 Desember 2026)
 - Fase 1–2 (4 Desember 2026): service FastAPI [services/gateway/](services/gateway/) (`health`, `auth/enroll`, `me`, `auth/logout`; pairing QR `hyera-pair:v1:<KODE>`; token `hyr_` ber-hash; CLI `init-owner`/`pair`/`devices`/`revoke`), service `hyera-gateway` (256 MB, `127.0.0.1:8088`), migrasi `gateway_v0.1_001` + rollback. pytest 106 lulus di laptop. Langkah owner: [docs/app/gateway-v0.1-deploy.md](docs/app/gateway-v0.1-deploy.md).
 - Fase 3–4 (4 Desember 2026): di-deploy owner di server (Tailscale Serve HTTPS); smoke test lewat tailnet PASS 31/31 (TLS, 401/404/409/413/422/429, kode sekali pakai dan hangus setelah 5 salah, logout dan revoke CLI). HP owner sudah pairing. Perbaikan teks `pair --no-qr` (pytest 107 lulus). Fase 5: uji bersama HP owner PASS (pairing, `me`, logout, Tailscale mati → error aman). Rincian: [gateway-v0.1-design.md §12](docs/app/gateway-v0.1-design.md#12-status-implementasi).
-
-### HYERA App — app-v0.1.4 (persiapan, 7 Desember 2026)
-- Kontrak sisi App untuk `gateway-v0.2.0` dibekukan lebih awal ([gateway-v0.2-design.md §4.7](docs/app/gateway-v0.2-design.md)) sehingga agen App bisa membangun chat nyata terhadap mock sambil spike gateway berjalan; brief [agent-prompt-app-v0.1.4.md](docs/app/agent-prompt-app-v0.1.4.md).
 
 ### HYERA App — Pure Sanctuary v1.0 (`tag: app-design-v1.0`, 7 Desember 2026)
 - Redesign visual App dari paket desain [docs/app/design/](docs/app/design/) (arah *Pure Sanctuary*, dikonsep ChatGPT, prototype diterima owner 5 Des 2026), dikerjakan agen App di branch `feat/app-pure-sanctuary` dengan brief [agent-prompt-app-design-v1.0.md](docs/app/agent-prompt-app-design-v1.0.md): tema Sanctuary light/dark, persona asli `neutral.png` (hash cocok manifest), layar `/start`, ikon launcher `ic_hyera`, navigasi kapsul Beranda/Chat/Pengaturan, Home/Chat/Pengaturan/Pairing/QR di-restyle, aksesibilitas (text scale, reduced motion, semantics). Tanpa dependensi baru dan tanpa perubahan perilaku sesi/API/chat.
@@ -34,6 +28,29 @@ Seluruh perubahan tercatat mengikuti **HYERA Custom Versioning & Namespace Conve
 - Mengesahkan [docs/versioning.md](docs/versioning.md) (revisi 30 November 2026) sebagai master roadmap resmi pasca-lock `v0.2.5`, mencakup arah **Core v0.3 Alana**, **App Track paralel (`app-v0.1`–`app-v0.5`)**, **Athena v0.7** (*conditional*), serta **Brielle v1.7 / Blair v1.8** (*conditional*).
 - Menyelaraskan [README.md](README.md) dan menambahkan `CHANGELOG.md`.
 - Memperketat [.gitignore](.gitignore) untuk mengabaikan `.mcp.json`, `docs/auth/`, dan `docs/Openrouter/` sambil tetap mengizinkan `.env.example` di masa depan.
+
+---
+
+## [v0.3.6 · gateway-v0.2.0 · app-v0.1.4] — 2026-12-07 · Chat App nyata ke Core (`tag: v0.3.6`, `gateway-v0.2.0`, `app-v0.1.4`)
+
+Tiga tag dirilis bersama: chat teks App → `gateway-v0.2.0` → n8n Core `v0.3.6`, satu memori dengan Telegram, konfirmasi Ya/Batal lewat jalur pengikatan Alana. Uji HP owner ke server sungguhan lulus 7 Desember 2026.
+
+### HYERA Core — v0.3.6 ([docs/alana/v0.3.6-design.md](docs/alana/v0.3.6-design.md))
+- **Bagian A (hotfix konfirmasi dan panggilan ganda):** jawaban yang di-reply ke pertanyaan kategori diadopsi sebagai konfirmasi (`F-ALANA-39`); cluster Finance menolak panggilan tulis kedua di giliran yang sama (`F-ALANA-37`); deskripsi Update Cashflow diperketat (`F-ALANA-38`). Unit test 101/101, harness 12 kasus, uji Telegram owner CF-01–CF-04.
+- **Bagian B (pintu App):** `Turn Context` direfaktor tanpa perubahan perilaku (regresi Telegram lulus); PA menerima giliran App lewat workflow baru `Hyera App Intake` (Header Auth + HMAC-SHA256 ±60 dtk + klaim job atomik; path publik diblok cloudflared → 404). `source_ref` App = `tg:<chat>:app-<uuid>` (`F-ALANA-40`); konfirmasi App terikat lewat `app_message_ref` (migrasi `v0.3.6_001` + rollback).
+- **Perbaikan sesudah uji HP:** teks berkoma terpecah di parameter query n8n (`F-ALANA-43`, teks kini base64); pratinjau konfirmasi App dianggap belum terkirim di 7 tool tulis (`F-ALANA-44`); "ya" lewat reply App memicu pratinjau berulang di Update Cashflow (`F-ALANA-45`, konfirmasi yang terikat ke reply kini diadopsi tool). Uji ulang owner: Ya → terhapus sekali, Batal → data tetap.
+- **Versi aktif:** PA `fee535d7`, Hyera App Intake `d7ed683a`, Log Cashflow `176159b4`, Update Cashflow `2660a67c`, Create Task `c7ae58f0`, Create Calendar Event `875914d1`, Create Email Draft `9fd4140b`, Quick Brain Dump `4c8f0224`, Update Task Status `c8ce5500`. Rollback tercatat di dokumen desain B.2/B.3.
+- **Temuan terbuka:** `F-ALANA-46` (model utama kadang tidak meneruskan "ya" yang sudah terikat ke tool; gagal-aman), `F-ALANA-41`/`42`.
+
+### HYERA Gateway — gateway-v0.2.0 ([docs/app/gateway-v0.2-design.md](docs/app/gateway-v0.2-design.md))
+- Chat async: `POST /messages`, `GET /jobs/{id}`, cancel, riwayat; idempotency (replay, 409 payload beda, konkuren); dispatcher ke n8n dengan Header Auth + HMAC; sweeper (timeout 180 dtk, tanpa kirim ulang; `F-GW-04`). Migrasi `gateway_v0.2_001` + rollback; container ±48 MiB.
+- `F-GW-08`: prepared statement dimatikan untuk pooler Supabase (`DuplicatePreparedStatement`).
+- Bukti: pytest fake 270 lulus / Postgres 16 lokal 313 lulus, e2e Postgres stabil; smoke test server lulus. Deploy: [gateway-v0.2-deploy.md](docs/app/gateway-v0.2-deploy.md), runbook gabungan [chat-app-server-runbook.md](docs/app/chat-app-server-runbook.md).
+
+### HYERA App — app-v0.1.4 (`0.1.4+5`, [docs/app/app-v0.1-progress.md](docs/app/app-v0.1-progress.md))
+- Chat nyata: satu pesan aktif, polling hingga 200 dtk, status job, kartu konfirmasi Ya/Batal, "Hentikan" yang jujur (`outcome_unknown`), riwayat berhalaman; redesign *Pure Sanctuary v1.0* ikut dirilis. `F-APP-15` (pesan ganda sesudah ack hilang) diperbaiki.
+- Bukti: `flutter analyze` bersih, **394/394 test** (diulang supervisor di branch; pohon `apps/` identik sesudah merge); uji HP owner lulus (pairing, chat, rekap, hapus → Ya → sekali, Batal → data tetap).
+- Gate: `APP-G04` dan `APP-G07` PASS; `APP-G05`, `APP-G06`, `APP-G08` sebagian (rincian di [docs/app/README.md](docs/app/README.md)), dikunci di `app-v0.1.5`. Masukan UX owner `F-APP-18`/`19` untuk `app-v0.1.5`.
 
 ---
 
