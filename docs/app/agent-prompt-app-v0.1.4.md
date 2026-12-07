@@ -3,9 +3,9 @@
 > Dokumen ini adalah **brief** yang dibaca agen App. Owner membuka sesi Claude Code baru di folder worktree App dan mengetik perintah di bagian *Cara menjalankan*.
 > Brief ini sudah memuat persetujuan owner untuk semua langkah di bagian **Wewenang**. Hal di luar itu tetap harus ditanyakan.
 
-> **Status per 7 Desember 2026:** keputusan GW9–GW20 disetujui owner; kontrak sisi App dibekukan di [gateway-v0.2-design.md §4 dan §4.7](gateway-v0.2-design.md#47-pembekuan-kontrak-sisi-app-7-desember-2026). Redesign *Pure Sanctuary v1.0* sudah di-merge ke `main` (tag `app-design-v1.0`, 274 test). Server `gateway-v0.2.0` dan Core `v0.3.6` **belum ada**: dikerjakan paralel oleh sesi supervisor. Karena itu kamu membangun dan menguji seluruh alur terhadap **mock**; uji ke server sungguhan baru di Fase 5 (STOP).
+> **Status per 7 Desember 2026:** Core `v0.3.6` bagian A (konfirmasi andal) live dan lulus uji owner; spike gateway Fase 1 selesai sebagian tanpa mengubah kontrak App ([gateway-v0.2-design.md §12.1](gateway-v0.2-design.md)). Keputusan GW9–GW20 disetujui owner; kontrak sisi App dibekukan di [gateway-v0.2-design.md §4 dan §4.7](gateway-v0.2-design.md#47-pembekuan-kontrak-sisi-app-7-desember-2026). Redesign *Pure Sanctuary v1.0* sudah di-merge ke `main` (tag `app-design-v1.0`, 274 test). Server `gateway-v0.2.0` dan Core `v0.3.6` **belum ada**: dikerjakan paralel oleh sesi supervisor. Karena itu kamu membangun dan menguji seluruh alur terhadap **mock**; uji ke server sungguhan baru di Fase 5 (STOP).
 
-## Cara menjalankan (diketik owner di sesi Claude Code baru, folder `D:\Project\Hyera-app-design`)
+## Cara menjalankan (diketik owner di sesi Claude Code baru, folder `D:\Project\Hyera-app-v0.1.4`)
 
 | Kapan | Ketik | Fungsi |
 | :--- | :--- | :--- |
@@ -31,7 +31,7 @@ Jika brief ini bertentangan dengan dokumen 1–3, ikuti dokumen itu dan catat ko
 
 ## 1. Wewenang (sudah disetujui owner)
 
-- Bekerja di worktree yang sudah ada `D:\Project\Hyera-app-design`. Branch lama `feat/app-pure-sanctuary` sudah di-merge; buat branch baru `feat/app-v0.1.4` dari `main` terbaru.
+- Bekerja di worktree baru `D:\Project\Hyera-app-v0.1.4`, branch `feat/app-v0.1.4` (sudah dibuat sesi supervisor dari `main` @ `ee1ae67`, 7 Des 2026). Worktree lama `D:\Project\Hyera-app-design` (redesign, sudah di-merge) tidak dipakai lagi dan tidak diubah.
 - Mengubah `apps/hyera_app/lib/**` termasuk **`chat_controller.dart`, `core/backend/**`, dan `features/chat/**`** (perubahan perilaku chat sekarang memang tujuan versi ini), serta `apps/hyera_app/test/**`.
 - Menambah fixture `apps/hyera_app/test/fixtures/v1_*.json` untuk setiap respons dan error §4 (fixture bersama dengan pytest gateway).
 - Mengubah `version:` di `pubspec.yaml` menjadi `0.1.4+5` di fase penutupan.
@@ -59,7 +59,7 @@ Jika brief ini bertentangan dengan dokumen 1–3, ikuti dokumen itu dan catat ko
 Catat progres dan bukti (output perintah, tanggal absolut, commit) di bagian baru `app-v0.1.4` pada `docs/app/app-v0.1-progress.md`.
 
 ### Fase 0 — Preflight dan laporan (**STOP**)
-- Di worktree: `git fetch`, pastikan `feat/app-pure-sanctuary` sudah termasuk di `main` (`git branch --merged main`), buat `feat/app-v0.1.4` dari `main`.
+- Di worktree `D:\Project\Hyera-app-v0.1.4`: `git status` bersih di branch `feat/app-v0.1.4`; `git fetch` lalu `git rebase origin/main` bila `main` sudah maju. Jalankan `flutter pub get` dulu (worktree baru belum punya `.dart_tool`).
 - Baseline `flutter analyze` + `flutter test` (harus 274/274).
 - Petakan selisih client sekarang terhadap §4/§4.7: model (`Job.confirmation`, `outcome_unknown`, hasil cancel, halaman riwayat), repository (HTTP + mock: `cancelJob`, `listMessages`), controller (polling ±200 dtk, satu pesan aktif, muat riwayat, konfirmasi, cancel), error baru (`idempotency_conflict`, `payload_too_large`, `chat_unavailable`, kode job `core_unavailable`/`job_timeout`/`core_error`/`cancelled`).
 - Laporan: rencana Fase 1–4, file yang diubah/dibuat, daftar fixture, strategi test, hal di kontrak yang ambigu (jangan diputuskan sendiri). **STOP.**
