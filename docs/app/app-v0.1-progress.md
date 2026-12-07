@@ -439,3 +439,8 @@ Brief: [agent-prompt-app-v0.1.5.md](agent-prompt-app-v0.1.5.md). Basis `main` @ 
 - Golden chat diperbarui (disengaja): `chat_light/dark`, `chat_history_*`, `chat_confirmation_*`, `chat_confirmation_expired_*`, `chat_outcome_unknown_*`. Golden Home/Settings/Pairing/error tidak berubah.
 - Test lama `menggulir ke atas memuat pesan lebih lama`: entri lebih tinggi sehingga 6× seret tidak lagi cukup. Loop diubah menjadi "seret sampai teks persis `Pertanyaan sintetis ke-1` terlihat, maks 12×"; assertion tidak diubah.
 - `flutter analyze` → `No issues found!`; `flutter test` → `+400: All tests passed!`.
+
+## Fase 2 — Checklist gate ✅ (7 Desember 2026)
+
+- [app-v0.1.5-gate-checklist.md](app-v0.1.5-gate-checklist.md): status, bukti, dan langkah yang kurang untuk `APP-G01`–`G08`, daftar uji HP build `0.1.5` (F1–F2, U1–U9), dan tugas supervisor/owner S1–S6.
+- Cek ulang G01 dari App: `git diff main` untuk `android/`, `lib/core/config`, `lib/core/api` kosong; pindai source tanpa temuan (hanya komentar "tidak ada `badCertificateCallback`").
