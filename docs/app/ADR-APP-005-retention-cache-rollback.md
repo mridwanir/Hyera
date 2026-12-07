@@ -2,7 +2,7 @@
 
 | Atribut | Keterangan |
 | :--- | :--- |
-| **Status** | **`Proposed`** *(menunggu finalisasi daftar tabel gateway & kebijakan retensi bersama owner sebelum `app-v0.1.5`)* |
+| **Status** | **`Accepted`** — disahkan owner 8 Desember 2026 (tinjauan supervisor S5, `app-v0.1.5`) |
 | **Tanggal** | 1 Desember 2026 |
 | **Acuan** | [versioning.md §11.2](../versioning.md#112-privacy--security-baseline), [§15.2](../versioning.md#152-minimal-stack-progressive-adoption), [§15.8](../versioning.md#158-qa-infrastructure-release-dan-rollback) |
 
@@ -24,3 +24,10 @@ Penambahan gateway App akan menambah state baru di PostgreSQL (`hyera_users`, `h
 4. **Rollback Bertahap Tanpa Mematikan Telegram:**
    * Gateway App memiliki feature flag / service switch terpisah: menonaktifkan gateway App langsung mengembalikan operasi 100% ke jalur Telegram existing tanpa mengubah ledger, Tasks, maupun `hyera_chat_histories`.
    * Migrasi skema DB untuk App wajib bersifat *additive* dan memiliki skrip rollback terpisah.
+
+## Pengesahan (8 Desember 2026)
+Disahkan owner atas tinjauan supervisor (S5).
+- **Berlaku:** tanpa database lokal di client; token hanya di Secure Storage; error teredaksi; rollback chat App lewat `GATEWAY_CHAT_ENABLED=0` tanpa menyentuh Telegram; migrasi gateway additive + rollback.
+- **Retensi (disetujui owner):** gateway menghapus otomatis `hyera_jobs` > 30 hari, `hyera_messages` (riwayat tampilan App) > 90 hari, dan audit gateway > 90 hari (`services/gateway/gateway/db.py` `purge`). Memori percakapan Hyera tetap mengikuti arsip Core (`v0.3.5`), bukan retensi ini.
+- **Ditunda:** `hyera_notification_outbox` (belum ada notifikasi push) → App v0.2+.
+- **Tindak lanjut sebelum App v0.2:** restore drill backup yang mencakup tabel gateway dan memastikan job `queued`/`running` hasil restore tidak di-replay otomatis (`APP-Q13`).
