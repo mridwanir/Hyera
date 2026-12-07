@@ -658,3 +658,42 @@ def test_purge_applies_chat_retention(ctx):
     items = ctx.store.list_messages(ctx.owner.user_id, CONV, 30, None)[0]
     assert old.message_id not in [i.message_id for i in items]
     assert again.job.message_id in [i.message_id for i in items]
+
+
+# --- antre 60 dtk dihitung sejak giliran (keputusan F-GW-04) ----------------------
+
+
+def test_queued_behind_long_running_job_survives_and_is_dispatched_after(ctx):
+    a = ctx.created(key="msg-aaaaaaaaaaaaaaaa", text="panjang")
+    b = ctx.created(key="msg-bbbbbbbbbbbbbbbb", text="menunggu")
+    ctx.dispatch_one()
+    ctx.sim.claim(a.job_id)
+    ctx.clock.advance(seconds=150)
+    assert ctx.store.sweep(ctx.now) == []  # a masih running (< 180), b tidak gagal
+    assert ctx.job(b).status == "queued"
+    ctx.sim.write_result(a.job_id, ctx.now)
+    ctx.clock.advance(seconds=59)  # < 60 sejak a selesai
+    assert ctx.store.sweep(ctx.now) == []
+    d = ctx.store.claim_next_dispatch(ctx.now)
+    assert d is not None and d.job.job_id == b.job_id
+
+
+def test_queued_behind_timed_out_job_counts_from_that_job_finishing(ctx):
+    a = ctx.created(key="msg-aaaaaaaaaaaaaaaa")
+    b = ctx.created(key="msg-bbbbbbbbbbbbbbbb")
+    ctx.dispatch_one()
+    ctx.clock.advance(seconds=RUNNING_TIMEOUT.seconds + 1)
+    assert [s.kind for s in ctx.store.sweep(ctx.now)] == ["job_timeout"]
+    assert ctx.job(a).status == "failed" and ctx.job(b).status == "queued"
+    ctx.clock.advance(seconds=59)
+    assert ctx.store.sweep(ctx.now) == []
+    ctx.clock.advance(seconds=2)
+    assert [(s.job_id, s.kind) for s in ctx.store.sweep(ctx.now)] == [(b.job_id, "queued_timeout")]
+
+
+def test_lone_undispatched_job_still_fails_after_60s(ctx):
+    a = ctx.created(key="msg-aaaaaaaaaaaaaaaa")
+    ctx.clock.advance(seconds=59)
+    assert ctx.store.sweep(ctx.now) == []
+    ctx.clock.advance(seconds=2)
+    assert [(s.job_id, s.kind) for s in ctx.store.sweep(ctx.now)] == [(a.job_id, "queued_timeout")]

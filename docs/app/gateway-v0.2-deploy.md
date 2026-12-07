@@ -105,16 +105,16 @@ grep -E '^GATEWAY_N8N_(TOKEN|HMAC_SECRET)=' .env
 
 ## 5. Teruskan variabel ke container (`docker-compose.yml`)
 
-Service `hyera-gateway` di `docker-compose.yml` hanya meneruskan variabel yang tertulis di `environment`. Empat baris berikut **harus ditambahkan** di bawah `GATEWAY_TOKEN_PEPPER` (berkas ini milik supervisor/owner; sesi gateway tidak mengubahnya) dan tag image dinaikkan ke `hyera-gateway:0.2.0`:
+Service `hyera-gateway` di `docker-compose.yml` hanya meneruskan variabel yang tertulis di `environment`. Perubahan berikut **sudah ada di repo** (blok `hyera-gateway` saja; service lain, termasuk n8n, tidak disentuh) dan ikut terambil di langkah 1: tag image `hyera-gateway:0.2.0` dan empat baris di bawah `GATEWAY_TOKEN_PEPPER`:
 
 ```yaml
       - GATEWAY_CHAT_ENABLED=${GATEWAY_CHAT_ENABLED:-0}
-      - GATEWAY_N8N_URL=${GATEWAY_N8N_URL:-}
+      - GATEWAY_N8N_URL=${GATEWAY_N8N_URL:-http://hyera-n8n:5678/webhook/hyera-app-intake}
       - GATEWAY_N8N_TOKEN=${GATEWAY_N8N_TOKEN:-}
       - GATEWAY_N8N_HMAC_SECRET=${GATEWAY_N8N_HMAC_SECRET:-}
 ```
 
-(`GATEWAY_N8N_URL` kosong → gateway memakai URL bawaan.) Gateway sudah berada di `hyera-net`, jadi `hyera-n8n` terjangkau lewat nama container tanpa perubahan jaringan.
+Tanpa nilai di `.env`, chat tetap mati (`GATEWAY_CHAT_ENABLED` bawaan `0`). Gateway sudah berada di `hyera-net`, jadi `hyera-n8n` terjangkau lewat nama container tanpa perubahan jaringan.
 
 ## 6. Bagian supervisor (dirujuk, tidak ditulis ulang)
 
@@ -158,6 +158,8 @@ Smoke test lewat tailnet dan regresi Telegram dilanjutkan bersama Claude Code (d
 | Job yang ditutup sweeper | `docker logs hyera-gateway 2>&1 \| grep job_swept` |
 | Dispatch gagal ke n8n | `docker logs hyera-gateway 2>&1 \| grep -E 'dispatch_(failed\|noack_stop)'` |
 | Kode pairing baru / daftar / cabut | lihat [gateway-v0.1-deploy.md](gateway-v0.1-deploy.md) |
+
+Job `queued` yang tidak terkirim gagal `core_unavailable` setelah 60 detik **sejak menjadi giliran berikutnya** (bukan sejak dibuat): pesan yang menunggu di belakang job panjang tidak ikut gagal.
 
 Job gagal dengan `core_unavailable` berarti n8n tidak membalas ack dua kali (n8n mati, URL/token/secret tidak cocok, atau jam server berbeda > 60 detik). Job `job_timeout` berarti PA belum menulis hasil dalam 180 detik; jawaban yang datang terlambat tetap muncul di riwayat.
 

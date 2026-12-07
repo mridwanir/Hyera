@@ -773,10 +773,19 @@ class PostgresStore:
                 for kind, sql, params in (
                     (
                         "queued_timeout",
-                        "UPDATE public.hyera_jobs SET status = 'failed', "
+                        # Antre 60 dtk dihitung sejak job menjadi giliran berikutnya:
+                        # hanya bila percakapan tidak sedang menjalankan job, dan sejak
+                        # yang lebih akhir antara created_at dan selesainya job lain.
+                        "UPDATE public.hyera_jobs j SET status = 'failed', "
                         "error_code = 'core_unavailable', outcome_unknown = false, "
-                        "finished_at = %s WHERE status = 'queued' AND created_at < %s "
-                        "RETURNING job_id, device_id",
+                        "finished_at = %s WHERE j.status = 'queued' "
+                        "AND NOT EXISTS (SELECT 1 FROM public.hyera_jobs r "
+                        "WHERE r.conversation_id = j.conversation_id "
+                        "AND r.status IN ('running', 'cancel_requested')) "
+                        "AND GREATEST(j.created_at, COALESCE((SELECT max(f.finished_at) "
+                        "FROM public.hyera_jobs f WHERE f.conversation_id = j.conversation_id "
+                        "AND f.job_id <> j.job_id), '-infinity'::timestamptz)) < %s "
+                        "RETURNING j.job_id, j.device_id",
                         (now, now - QUEUED_TIMEOUT),
                     ),
                     (

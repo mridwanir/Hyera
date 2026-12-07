@@ -407,9 +407,25 @@ class FakeStore:
         self._check()
         swept: list[SweptJob] = []
         with self._lock:
+            # Snapshot sebelum perubahan, setara satu pernyataan UPDATE di Postgres.
+            busy = {
+                j.conversation_id
+                for j in self.jobs.values()
+                if j.status in ("running", "cancel_requested")
+            }
+            finished = [(j.conversation_id, j.job_id, j.finished_at) for j in self.jobs.values() if j.finished_at]
+
+            def turn_started(j: Job):
+                others = [t for c, i, t in finished if c == j.conversation_id and i != j.job_id]
+                return max([j.created_at, *others])
+
             for job in list(self.jobs.values()):
                 kind = None
-                if job.status == "queued" and job.created_at < now - QUEUED_TIMEOUT:
+                if (
+                    job.status == "queued"
+                    and job.conversation_id not in busy
+                    and turn_started(job) < now - QUEUED_TIMEOUT
+                ):
                     self._replace(
                         job,
                         status="failed",
