@@ -88,4 +88,14 @@ void main() {
     expect(find.textContaining('wajib HTTPS'), findsOneWidget);
     expect(find.textContaining('Selamat '), findsNothing);
   });
+
+  test('F-APP-22: appVersion sama dengan versi rilis di pubspec.yaml', () {
+    final pubspec = File('pubspec.yaml').readAsStringSync();
+    final m = RegExp(
+      r'^version:\s*(\d+\.\d+\.\d+)\+\d+\s*$',
+      multiLine: true,
+    ).firstMatch(pubspec);
+    expect(m, isNotNull, reason: 'pubspec.yaml harus punya version x.y.z+n');
+    expect(AppConfig.appVersion, 'app-v${m!.group(1)}');
+  });
 }

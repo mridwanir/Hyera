@@ -461,16 +461,18 @@ Temuan uji HP owner, diteruskan supervisor. Owner menyetujui dependensi baru `ur
 
 | # | Uji | Hasil |
 | :---: | :--- | :--- |
-| F1 | F-APP-18 beda pesan sekilas | Diterima owner: perubahan tampilan dinilai belum terlalu besar, tetapi owner memutuskan dibiarkan apa adanya. |
+| F1 | F-APP-18 beda pesan sekilas | PASS (owner): perubahan tampilan dinilai belum terlalu besar, owner memutuskan dibiarkan apa adanya. |
 | F2 | F-APP-19 Enter = baris baru | PASS |
-| U1–U9 | Gate | Menunggu laporan owner. S1, S2, S6 dikerjakan supervisor bersamaan; S3 dan S4 dijadwalkan supervisor + owner. |
+| F3, F4 | Tautan bisa diketuk / tautan berlabel | PASS |
+| U1–U9 | Gate | Lihat [checklist §3](app-v0.1.5-gate-checklist.md#3-uji-hp-owner-fase-3--build-015) (diisi supervisor dari log server/gateway/n8n, 7–8 Des 2026). |
 
 ### Temuan `app-v0.1.5`
 
 | ID | Temuan | Status |
 | :--- | :--- | :--- |
-| F-APP-20 | Uji HP owner: tautan `https` di balasan HYERA tidak bisa diketuk. Dikerjakan dengan `url_launcher` (disetujui owner). | fixed (menunggu uji HP) |
-| F-APP-21 | Koreksi supervisor: pola `label (https://…)` di balasan HYERA menampilkan URL mentah. Kini hanya label yang tampil sebagai tautan; tanpa kartu file, ikon jenis file, atau tombol unduh. | fixed (menunggu uji HP) |
+| F-APP-20 | Uji HP owner: tautan `https` di balasan HYERA tidak bisa diketuk. Dikerjakan dengan `url_launcher` (disetujui owner). | fixed (HP F3 PASS) |
+| F-APP-21 | Koreksi supervisor: pola `label (https://…)` di balasan HYERA menampilkan URL mentah. Kini hanya label yang tampil sebagai tautan; tanpa kartu file, ikon jenis file, atau tombol unduh. | fixed (HP F4 PASS) |
+| F-APP-22 | Perangkat yang baru di-pairing melapor `app_version` `app-v0.1.3`: konstanta `AppConfig.appVersion` tidak ikut diperbarui sejak `app-v0.1.3`. Owner mengizinkan perubahan satu konstanta itu di `core/config`. | fixed (`app-v0.1.5`) |
 
 ### F-APP-21 — tautan berlabel tanpa URL mentah
 
@@ -478,3 +480,13 @@ Temuan uji HP owner, diteruskan supervisor. Owner menyetujui dependensi baru `ur
 - Tidak ada kartu file, ikon jenis file, atau tombol unduh; tidak ada pekerjaan lampiran yang dicatat.
 - `test/chat_links_test.dart` +4 (label + URL tersembunyi + semantik, daftar berpenanda, fallback tanpa label/label panjang/skema ditolak, widget: label tampil, URL tidak ada di layar, tap membuka URI). Satu input test lama `Atau (https://example.com/a_(b))` kini cocok dengan pola label, jadi tautannya dipindah ke awal baris agar tetap menguji kurung seimbang di dalam URL; assertion tidak diubah.
 - Golden tidak berubah. `flutter analyze` → `No issues found!`; `flutter test` → `+415: All tests passed!`.
+
+## Fase 4 — Penutupan (8 Desember 2026)
+
+- Branch di-rebase ke `main` lokal `4f8e2e7` (ADR-APP-003/004/005 `Accepted`, S5). Tanpa konflik.
+- **F-APP-22:** `lib/core/config/app_config.dart` `appVersion` `app-v0.1.3` → `app-v0.1.5` (satu-satunya perubahan di `core/config`, izin owner). Test baru di `test/app_config_test.dart`: `appVersion` harus sama dengan `app-v<x.y.z>` dari `version:` di `pubspec.yaml`, sehingga lupa memperbarui konstanta ini di rilis berikutnya langsung gagal test.
+- `pubspec.yaml`: `version: 0.1.5+6`.
+- Checklist gate §1, §3–§5 diisi: **`APP-G01`–`APP-G08` PASS**. Catatan apa adanya: U5 tidak teramati di server dan U9 tidak dijalankan (G06/G08 PASS atas S2 + pytest + test App dan keputusan owner S3); S4 menjalankan 7 kasus regresi Telegram, bukan 11 seperti rencana (PASS atas keputusan supervisor).
+- `docs/app/README.md`: status `app-v0.1.5`, ADR-APP-001–005 `Accepted`, tabel gate G01–G08 PASS dengan tautan bukti, matrix `app-v0.1.5` ↔ `gateway-v0.2.0` ↔ Core `v0.3.7` (berjalan, belum di-tag).
+- `flutter analyze` → `No issues found!`; `flutter test` → `+416: All tests passed!`.
+- Push, merge ke `main`, dan tag `app-v0.1.5` menunggu OK owner lewat supervisor.

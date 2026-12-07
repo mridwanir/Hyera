@@ -9,18 +9,18 @@ Pemilik: **App** = agen App (sesi ini) · **Owner** = uji di HP / langkah server
 
 ## 1. Ringkasan status
 
-| Gate | Status sebelum `app-v0.1.5` | Yang masih kurang | Pemilik |
-| :--- | :---: | :--- | :--- |
-| `APP-G01` HTTPS tanpa bypass, tanpa credential | PASS (lingkup v0.1) | Ulang cek di build `0.1.5` (A1–A2, U1) | App, Owner |
-| `APP-G02` enrollment owner-only, token ditolak, logout/revoke | PASS (lingkup v0.1) | Revoke dari CLI → App ke Pairing belum diuji di HP (U2) | Owner |
-| `APP-G03` AuthZ per endpoint, IDOR, transport gateway → n8n | PASS (bukti tersebar) | Tautan bukti transport dikumpulkan di sini; tidak ada uji App baru | Supervisor (konfirmasi) |
-| `APP-G04` schema, rate limit, ukuran body, correlation ID | **PASS** | — | — |
-| `APP-G05` session key, isolasi, tanpa catatan internal | sebagian | Riwayat App di server tanpa catatan internal (U3, S1); memori App ↔ Telegram (U4) | Owner, Supervisor |
-| `APP-G06` idempotency end-to-end | sebagian | Kirim ulang setelah ack hilang di server sungguhan (U5, S2); `outcome_unknown` jujur (U6) | Owner, Supervisor |
-| `APP-G07` action policy & reply binding | **PASS** | Ulang singkat Ya/Batal dengan build `0.1.5` (U7) karena UI pesan berubah | Owner |
-| `APP-G08` polling/timeout/cancel, regresi Telegram | sebagian | Hentikan dari HP (U8); timeout dari HP (U9, S3); regresi Telegram 11 baseline + gate `v0.2.5`/`v0.3.0` (S4) | Owner, Supervisor |
+| Gate | Status sebelum `app-v0.1.5` | Yang masih kurang | Pemilik | Status akhir (8 Des 2026) |
+| :--- | :---: | :--- | :--- | :---: |
+| `APP-G01` HTTPS tanpa bypass, tanpa credential | PASS (lingkup v0.1) | Ulang cek di build `0.1.5` (A1–A2, U1) | App, Owner | **PASS** |
+| `APP-G02` enrollment owner-only, token ditolak, logout/revoke | PASS (lingkup v0.1) | Revoke dari CLI → App ke Pairing belum diuji di HP (U2) | Owner | **PASS** |
+| `APP-G03` AuthZ per endpoint, IDOR, transport gateway → n8n | PASS (bukti tersebar) | Tautan bukti transport dikumpulkan di sini; tidak ada uji App baru | Supervisor (konfirmasi) | **PASS** |
+| `APP-G04` schema, rate limit, ukuran body, correlation ID | **PASS** | — | — | **PASS** |
+| `APP-G05` session key, isolasi, tanpa catatan internal | sebagian | Riwayat App di server tanpa catatan internal (U3, S1); memori App ↔ Telegram (U4) | Owner, Supervisor | **PASS** |
+| `APP-G06` idempotency end-to-end | sebagian | Kirim ulang setelah ack hilang di server sungguhan (U5, S2); `outcome_unknown` jujur (U6) | Owner, Supervisor | **PASS** |
+| `APP-G07` action policy & reply binding | **PASS** | Ulang singkat Ya/Batal dengan build `0.1.5` (U7) karena UI pesan berubah | Owner | **PASS** |
+| `APP-G08` polling/timeout/cancel, regresi Telegram | sebagian | Hentikan dari HP (U8); timeout dari HP (U9, S3); regresi Telegram 11 baseline + gate `v0.2.5`/`v0.3.0` (S4) | Owner, Supervisor | **PASS** |
 
-Prasyarat lain `App v0.2` (di luar gate, [README §1](README.md)): `ADR-APP-003`–`005` masih `Proposed`. Perubahan status ADR bukan wewenang agen App → **tugas supervisor + owner** (S5).
+Prasyarat lain `App v0.2` (di luar gate, [README §1](README.md)): `ADR-APP-003`–`005` disahkan `Accepted` oleh owner 8 Desember 2026 (S5, commit `4f8e2e7`). Status ADR diubah supervisor, bukan agen App.
 
 ## 2. Rincian per gate
 
@@ -81,37 +81,50 @@ Prasyarat lain `App v0.2` (di luar gate, [README §1](README.md)): `ADR-APP-003`
 
 ## 3. Uji HP owner (Fase 3) — build `0.1.5`
 
-Versi yang diuji: commit branch `feat/app-v0.1.5` (diisi saat build). Isi kolom **Hasil** dengan PASS/FAIL + catatan singkat, tanpa isi chat asli.
+Versi yang diuji: APK debug dari branch `feat/app-v0.1.5` (build F-APP-21), 7–8 Desember 2026. Hasil diisi supervisor dari log server/gateway/n8n dan laporan owner. Isi kolom **Hasil** dengan PASS/FAIL + catatan singkat, tanpa isi chat asli.
 
 | # | Gate | Uji | Langkah | Yang diharapkan | Hasil |
 | :---: | :--- | :--- | :--- | :--- | :--- |
-| F1 | F-APP-18 | Beda pesan sekilas | Buka Chat (light, lalu dark di Pengaturan) | Pesan kamu: gelembung bertepi di kanan, tidak selebar layar. Jawaban: kiri, avatar + nama **HYERA**, teks bersih. Teks terbaca jelas di kedua tema | [ ] |
-| F2 | F-APP-19 | Enter = baris baru | Ketik dua baris dengan tombol Enter keyboard HP, lalu tap Kirim | Enter tidak mengirim; tombol Enter keyboard tampil sebagai "baris baru"; composer tumbuh sampai ±4 baris lalu bergulir; pesan terkirim utuh dua baris lewat tombol Kirim | [ ] |
-| F3 | F-APP-20 | Tautan bisa diketuk | Minta HYERA memberi tautan dokumen Drive (atau tautan `https` lain), lalu ketuk tautannya | Tautan bergaris bawah; ketuk → terbuka di browser/Drive; teks lain tetap bisa dipilih. Tautan di pesan kamu sendiri tidak bisa diketuk | [ ] |
-| F4 | F-APP-21 | Tautan berlabel | Minta HYERA menyimpan/mencari dokumen di Drive sampai balasannya menyebut nama file dengan tautan | Yang tampil hanya nama file sebagai tautan bergaris bawah, tanpa URL mentah; ketuk → terbuka di Drive/browser; tidak ada kartu file atau tombol unduh | [ ] |
-| U1 | G01 | HTTPS normal | Pairing tetap / buka Settings | `me` tampil; tidak ada peringatan sertifikat | [ ] |
-| U2 | G02 | Revoke dari CLI | Owner menjalankan `python -m gateway revoke` untuk perangkat HP (lihat `devices`), lalu buka/refresh App | App kembali ke Pairing dengan pesan pairing ulang; pairing ulang berhasil | [ ] |
-| U3 | G05 | Riwayat tanpa catatan internal | Minta satu aksi tulis sintetis kecil → kartu Konfirmasi → Ya; tutup-buka App lalu gulir riwayat | Tidak ada teks `[Konteks …]`, `[Konfirmasi tertunda …]`, atau id konfirmasi/UUID di pesan mana pun | [ ] |
-| U4 | G05 | Memori App ↔ Telegram | App: "Catat di ingatan: kode uji hari ini apel-biru-7" (tanpa aksi tulis) → Telegram: "kode uji hari ini apa?". Lalu kebalikannya dengan kode lain | Kedua arah menjawab kode yang benar | [ ] |
-| U5 | G06 | Ack hilang → kirim ulang | Minta satu aksi tulis sintetis kecil; **segera** sesudah tap Kirim nyalakan mode pesawat. Tunggu status error/belum diketahui. Matikan mode pesawat, lalu tap **Kirim ulang** bila ada, atau **Muat ulang riwayat** | Pesan user tampil **sekali** di riwayat; bila sampai konfirmasi, Ya → data tercatat **sekali** (cek Keuangan/Telegram) | [ ] |
-| U6 | G06 | `outcome_unknown` jujur | Dari U5/U9 bila status berakhir tidak pasti | Teks "Hasil tidak pasti, periksa Tasks/Keuangan atau tanya Hyera."; tidak ada tombol Kirim ulang | [ ] |
-| U7 | G07 | Ya / Batal | Aksi tulis → Ya; aksi lain → Batal | Ya: tercatat sekali, kartu nonaktif. Batal: tidak ada data baru | [ ] |
-| U8 | G08 | Hentikan | Kirim pertanyaan yang agak lama (mis. ringkasan dokumen Drive), tap **Hentikan** saat Diproses | Teks "Hentikan hanya berhenti menunggu…"; status akhir Dibatalkan (boleh dengan "Hasil tidak pasti…"); tidak ada tulis ganda | [ ] |
-| U9 | G08 | Timeout polling | Sesuai cara yang disiapkan supervisor (S3) | Status "belum diketahui"/hasil tidak pasti; tanpa kirim ulang otomatis; jawaban terlambat muncul di riwayat sesudah Muat ulang | [ ] |
+| F1 | F-APP-18 | Beda pesan sekilas | Buka Chat (light, lalu dark di Pengaturan) | Pesan kamu: gelembung bertepi di kanan, tidak selebar layar. Jawaban: kiri, avatar + nama **HYERA**, teks bersih. Teks terbaca jelas di kedua tema | PASS (owner; perubahan dinilai kecil, owner memutuskan dibiarkan) |
+| F2 | F-APP-19 | Enter = baris baru | Ketik dua baris dengan tombol Enter keyboard HP, lalu tap Kirim | Enter tidak mengirim; tombol Enter keyboard tampil sebagai "baris baru"; composer tumbuh sampai ±4 baris lalu bergulir; pesan terkirim utuh dua baris lewat tombol Kirim | PASS |
+| F3 | F-APP-20 | Tautan bisa diketuk | Minta HYERA memberi tautan dokumen Drive (atau tautan `https` lain), lalu ketuk tautannya | Tautan bergaris bawah; ketuk → terbuka di browser/Drive; teks lain tetap bisa dipilih. Tautan di pesan kamu sendiri tidak bisa diketuk | PASS |
+| F4 | F-APP-21 | Tautan berlabel | Minta HYERA menyimpan/mencari dokumen di Drive sampai balasannya menyebut nama file dengan tautan | Yang tampil hanya nama file sebagai tautan bergaris bawah, tanpa URL mentah; ketuk → terbuka di Drive/browser; tidak ada kartu file atau tombol unduh | PASS |
+| U1 | G01 | HTTPS normal | Pairing tetap / buka Settings | `me` tampil; tidak ada peringatan sertifikat | PASS: 18 request dari HP diterima, 0 gagal autentikasi (log gateway) |
+| U2 | G02 | Revoke dari CLI | Owner menjalankan `python -m gateway revoke` untuk perangkat HP (lihat `devices`), lalu buka/refresh App | App kembali ke Pairing dengan pesan pairing ulang; pairing ulang berhasil | PASS: revoke perangkat uji 05:09 WIB, pair + enroll ulang 05:16, pesan pertama perangkat baru sukses |
+| U3 | G05 | Riwayat tanpa catatan internal | Minta satu aksi tulis sintetis kecil → kartu Konfirmasi → Ya; tutup-buka App lalu gulir riwayat | Tidak ada teks `[Konteks …]`, `[Konfirmasi tertunda …]`, atau id konfirmasi/UUID di pesan mana pun | PASS: tanpa catatan internal, id konfirmasi, atau UUID; S1 = 0 di seluruh riwayat |
+| U4 | G05 | Memori App ↔ Telegram | App: "Catat di ingatan: kode uji hari ini apel-biru-7" (tanpa aksi tulis) → Telegram: "kode uji hari ini apa?". Lalu kebalikannya dengan kode lain | Kedua arah menjawab kode yang benar | PASS dua arah (App → Telegram, Telegram → App) |
+| U5 | G06 | Ack hilang → kirim ulang | Minta satu aksi tulis sintetis kecil; **segera** sesudah tap Kirim nyalakan mode pesawat. Tunggu status error/belum diketahui. Matikan mode pesawat, lalu tap **Kirim ulang** bila ada, atau **Muat ulang riwayat** | Pesan user tampil **sekali** di riwayat; bila sampai konfirmasi, Ya → data tercatat **sekali** (cek Keuangan/Telegram) | Tidak teramati di server (0 pesan/tulis kembar, 0 jejak kirim ulang). G06 diputuskan supervisor atas S2 + pytest gateway + test App ack hilang |
+| U6 | G06 | `outcome_unknown` jujur | Dari U5/U9 bila status berakhir tidak pasti | Teks "Hasil tidak pasti, periksa Tasks/Keuangan atau tanya Hyera."; tidak ada tombol Kirim ulang | PASS: job U8 ditandai `outcome_unknown` |
+| U7 | G07 | Ya / Batal | Aksi tulis → Ya; aksi lain → Batal | Ya: tercatat sekali, kartu nonaktif. Batal: tidak ada data baru | PASS: Batal → `cancelled` tanpa data; Ya → hapus sekali; Ya → 3 task selesai sekali |
+| U8 | G08 | Hentikan | Kirim pertanyaan yang agak lama (mis. ringkasan dokumen Drive), tap **Hentikan** saat Diproses | Teks "Hentikan hanya berhenti menunggu…"; status akhir Dibatalkan (boleh dengan "Hasil tidak pasti…"); tidak ada tulis ganda | PASS: `job_cancel` 7 dtk sesudah kirim; `cancelled` + `outcome_unknown`; 0 tulis data |
+| U9 | G08 | Timeout polling | Sesuai cara yang disiapkan supervisor (S3) | Status "belum diketahui"/hasil tidak pasti; tanpa kirim ulang otomatis; jawaban terlambat muncul di riwayat sesudah Muat ulang | Tidak dijalankan. Keputusan owner (S3): bukti pytest gateway 180 dtk + test App batas polling ±200 dtk cukup |
 
 Bila U3, U5, atau U7 menunjukkan kebocoran catatan internal, tulis ganda, atau konfirmasi tanpa tap owner: **berhenti dan laporkan ke supervisor**; App tidak diubah bila sumbernya Core/gateway.
 
 ## 4. Tugas supervisor / owner (di luar App)
 
-| # | Tugas | Gate | Pemilik |
-| :---: | :--- | :--- | :--- |
-| S1 | Hitung baris `hyera_messages` yang memuat `[Konteks` / `[Konfirmasi tertunda` (harus 0), tanpa menampilkan isi | G05 | Supervisor |
-| S2 | Sesudah U5: hitung pesan user, job, eksekusi PA, dan `hyera_action_log` untuk percobaan itu (masing-masing 1) | G06 | Supervisor |
-| S3 | Pemicu timeout sintetis untuk U9, atau keputusan owner bahwa bukti pytest + test App cukup | G08 | Supervisor, Owner |
-| S4 | Regresi Telegram baseline 11 kasus + gate `v0.2.5`/`v0.3.0` pada Core `v0.3.7`; tautkan hasil | G08 | Supervisor, Owner |
-| S5 | Tinjau `ADR-APP-003`–`005` menuju `Accepted` (prasyarat `App v0.2`) | — | Supervisor, Owner |
-| S6 | Konfirmasi/tautkan uji n8n sungguhan: Bearer benar + HMAC salah / timestamp kedaluwarsa → ditolak tanpa eksekusi | G03 | Supervisor |
+| # | Tugas | Gate | Pemilik | Hasil |
+| :---: | :--- | :--- | :--- | :--- |
+| S1 | Hitung baris `hyera_messages` yang memuat `[Konteks` / `[Konfirmasi tertunda` (harus 0), tanpa menampilkan isi | G05 | Supervisor | PASS: 0 baris |
+| S2 | Sesudah U5: hitung pesan user, job, eksekusi PA, dan `hyera_action_log` untuk percobaan itu (masing-masing 1) | G06 | Supervisor | PASS |
+| S3 | Pemicu timeout sintetis untuk U9, atau keputusan owner bahwa bukti pytest + test App cukup | G08 | Supervisor, Owner | Diputuskan owner: bukti pytest + test App cukup |
+| S4 | Regresi Telegram baseline 11 kasus + gate `v0.2.5`/`v0.3.0` pada Core `v0.3.7`; tautkan hasil | G08 | Supervisor, Owner | PASS (keputusan supervisor): regresi Telegram 7/7; jadwal check-in, Morning Briefing, Weekly Review berjalan; 0 error produksi. Rencana awal 11 kasus baseline; yang dijalankan 7 kasus |
+| S5 | Tinjau `ADR-APP-003`–`005` menuju `Accepted` (prasyarat `App v0.2`) | — | Supervisor, Owner | SELESAI: `ADR-APP-003`/`004`/`005` `Accepted` (commit `4f8e2e7` di `main`) |
+| S6 | Konfirmasi/tautkan uji n8n sungguhan: Bearer benar + HMAC salah / timestamp kedaluwarsa → ditolak tanpa eksekusi | G03 | Supervisor | PASS: timestamp kedaluwarsa ditolak tanpa eksekusi (n8n eks. `2439`); HMAC salah di pytest gateway |
 
 ## 5. Hasil
 
-Diisi di Fase 3 (uji HP) dan Fase 4 (penutupan). Gate yang PASS ditautkan ke baris hasil di [progres](app-v0.1-progress.md).
+**Seluruh gate `APP-G01`–`APP-G08` PASS** (8 Desember 2026) dan `ADR-APP-001`–`005` `Accepted`. Prasyarat `App v0.2` terpenuhi sesudah `app-v0.1.5` di-merge dan di-tag.
+
+| Gate | Bukti penutup |
+| :--- | :--- |
+| `APP-G01` | Cek ulang A1–A2 (§2); U1 |
+| `APP-G02` | Bukti `app-v0.1.3`/`gateway-v0.1.0` (§2); U2 (revoke CLI → pairing ulang di HP) |
+| `APP-G03` | Bukti App + gateway + Core B.2 (§2); S6 (timestamp kedaluwarsa ditolak tanpa eksekusi di n8n sungguhan, HMAC salah di pytest) |
+| `APP-G04` | Tidak berubah sejak `app-v0.1.4` ([README §3](README.md)) |
+| `APP-G05` | U3 + S1 (0 catatan internal di seluruh riwayat); U4 (memori App ↔ Telegram dua arah) |
+| `APP-G06` | S2 + pytest gateway (replay, `409`, konkuren) + `chat_controller_v1_test.dart` (ack hilang); U5 tidak teramati di server (0 kembar); U6 |
+| `APP-G07` | U7 (Batal tanpa data, Ya tepat sekali) dengan Core `v0.3.7` A |
+| `APP-G08` | U8 (Hentikan dari HP, 0 tulis); U9 diganti keputusan owner S3 (pytest 180 dtk + test App); S4 (regresi Telegram 7/7 + jadwal berjalan, 0 error produksi; PASS atas keputusan supervisor, rencana awal 11 kasus) |
+
+Temuan selama Fase 3: `F-APP-20` (tautan bisa diketuk), `F-APP-21` (label tautan tanpa URL mentah), `F-APP-22` (`appVersion` masih `app-v0.1.3`) — semua diperbaiki di `app-v0.1.5` ([progres](app-v0.1-progress.md)). Catatan Core (bukan App): `F-ALANA-49` terbuka di [v0.3.7-design.md](../alana/v0.3.7-design.md).
