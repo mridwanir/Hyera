@@ -54,7 +54,7 @@ void main() {
     test('mendeteksi https dan membuang tanda baca penutup', () {
       expect(
         _links(
-          'Buka https://drive.google.com/file/d/abc/view. Atau '
+          'Buka https://drive.google.com/file/d/abc/view.\n'
           '(https://example.com/a_(b)) dan HTTPS://Example.com/x?y=1&z=2!',
         ),
         [
@@ -83,6 +83,81 @@ void main() {
     test('https tanpa host atau dengan kredensial ditolak', () {
       expect(_links('https:// kosong https:///path'), isEmpty);
       expect(_links('https://user:pass@example.com/x'), isEmpty);
+    });
+  });
+
+  group('F-APP-21 pola "label (https://…)"', () {
+    test('label menjadi tautan, URL dan kurung disembunyikan', () {
+      const text =
+          'Sudah disimpan: Kontrak Sewa 2026.pdf '
+          '(https://drive.google.com/file/d/abc/view). Ada lagi?';
+      final chunks = splitLinks(text);
+      expect(
+        chunks.map((c) => c.text).join(),
+        'Sudah disimpan: Kontrak Sewa 2026.pdf. Ada lagi?',
+      );
+      final link = chunks.singleWhere((c) => c.isLink);
+      expect(link.text, 'Kontrak Sewa 2026.pdf');
+      expect(link.labeled, isTrue);
+      expect(link.uri, Uri.parse('https://drive.google.com/file/d/abc/view'));
+      expect(link.semanticsLabel, 'Tautan Kontrak Sewa 2026.pdf');
+    });
+
+    test('daftar berpenanda: label tanpa penanda daftar', () {
+      const text =
+          'Hasil:\n- Nota A.jpg (https://drive.google.com/a)\n'
+          '2. Nota B.jpg (https://drive.google.com/b)';
+      final chunks = splitLinks(text);
+      expect(chunks.where((c) => c.isLink).map((c) => c.text), [
+        'Nota A.jpg',
+        'Nota B.jpg',
+      ]);
+      expect(
+        chunks.map((c) => c.text).join(),
+        'Hasil:\n- Nota A.jpg\n2. Nota B.jpg',
+      );
+    });
+
+    test('tanpa label, label terlalu panjang, atau skema ditolak → aturan '
+        'F-APP-20', () {
+      expect(_links('(https://example.com/x)'), ['https://example.com/x']);
+      final long = List.filled(130, 'a').join();
+      expect(_links('$long (https://example.com/x)'), [
+        'https://example.com/x',
+      ]);
+      // Skema selain https tetap teks biasa, termasuk labelnya.
+      expect(
+        splitLinks('Berkas (http://example.com/x)').any((c) => c.isLink),
+        isFalse,
+      );
+      expect(
+        splitLinks('Berkas (javascript:alert(1))').any((c) => c.isLink),
+        isFalse,
+      );
+      expect(
+        splitLinks(
+          'Berkas (https://user:pw@example.com/x)',
+        ).any((c) => c.isLink),
+        isFalse,
+      );
+    });
+
+    testWidgets('label tampil, URL tersembunyi, tap membuka tautan', (
+      tester,
+    ) async {
+      final opened = await _pump(
+        tester,
+        const AssistantMessage(
+          text: 'Arsip: Nota Kopi.jpg (https://drive.google.com/file/d/x/view)',
+        ),
+      );
+      expect(find.textContaining('drive.google.com'), findsNothing);
+      final span = _spanWith(tester, 'Nota Kopi.jpg')!;
+      expect(span.semanticsLabel, 'Tautan Nota Kopi.jpg');
+      expect(span.style?.decoration, TextDecoration.underline);
+      await tester.tapOnText(find.textRange.ofSubstring('Nota Kopi.jpg'));
+      await tester.pump();
+      expect(opened, [Uri.parse('https://drive.google.com/file/d/x/view')]);
     });
   });
 

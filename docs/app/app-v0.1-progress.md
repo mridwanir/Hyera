@@ -470,3 +470,11 @@ Temuan uji HP owner, diteruskan supervisor. Owner menyetujui dependensi baru `ur
 | ID | Temuan | Status |
 | :--- | :--- | :--- |
 | F-APP-20 | Uji HP owner: tautan `https` di balasan HYERA tidak bisa diketuk. Dikerjakan dengan `url_launcher` (disetujui owner). | fixed (menunggu uji HP) |
+| F-APP-21 | Koreksi supervisor: pola `label (https://…)` di balasan HYERA menampilkan URL mentah. Kini hanya label yang tampil sebagai tautan; tanpa kartu file, ikon jenis file, atau tombol unduh. | fixed (menunggu uji HP) |
+
+### F-APP-21 — tautan berlabel tanpa URL mentah
+
+- `chat_links.dart` `splitLinks`: bila tautan `https` valid ditulis `label (https://…)` (spasi, kurung buka, URL, kurung tutup), yang tampil hanya label sebagai tautan; URL, kurung, dan spasi sebelumnya disembunyikan. Label = teks di baris yang sama sebelum " (", sesudah pemisah kalimat terakhir (`: `, `. `, `; `, `! `, `? `) dan penanda daftar (`- `, `* `, `• `, `1. `, `1) `); kosong atau > 120 karakter → aturan F-APP-20 (URL tampil). Pembaca layar: "Tautan <label>". Aturan keamanan F-APP-20 tetap (hanya `https` dengan host, tanpa kredensial; skema lain tetap teks biasa beserta labelnya).
+- Tidak ada kartu file, ikon jenis file, atau tombol unduh; tidak ada pekerjaan lampiran yang dicatat.
+- `test/chat_links_test.dart` +4 (label + URL tersembunyi + semantik, daftar berpenanda, fallback tanpa label/label panjang/skema ditolak, widget: label tampil, URL tidak ada di layar, tap membuka URI). Satu input test lama `Atau (https://example.com/a_(b))` kini cocok dengan pola label, jadi tautannya dipindah ke awal baris agar tetap menguji kurung seimbang di dalam URL; assertion tidak diubah.
+- Golden tidak berubah. `flutter analyze` → `No issues found!`; `flutter test` → `+415: All tests passed!`.

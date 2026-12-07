@@ -20,16 +20,57 @@ final linkOpenerProvider = Provider<LinkOpener>((ref) => _launchExternal);
 /// Pesan singkat bila tautan gagal dibuka.
 const linkOpenFailedText = 'Tautan tidak bisa dibuka.';
 
-/// Potongan teks: biasa, atau tautan `https` yang valid.
+/// Potongan teks: biasa, atau tautan `https` yang valid. [text] adalah yang
+/// tampil: URL itu sendiri, atau label bila pola `label (https://…)`.
 @immutable
 class TextChunk {
-  const TextChunk.text(this.text) : uri = null;
-  const TextChunk.link(this.text, Uri this.uri);
+  const TextChunk.text(this.text) : uri = null, labeled = false;
+  const TextChunk.link(this.text, Uri this.uri, {this.labeled = false});
 
   final String text;
   final Uri? uri;
 
+  /// `true` bila [text] adalah label dan URL disembunyikan (F-APP-21).
+  final bool labeled;
+
   bool get isLink => uri != null;
+
+  /// Dibacakan pembaca layar.
+  String get semanticsLabel => 'Tautan $text';
+}
+
+/// Batas panjang label; lebih dari ini URL tampil biasa (F-APP-20).
+const maxLinkLabelLength = 120;
+
+// Penanda daftar di awal baris: "- ", "* ", "• ", "1. ", "1) ".
+final _listMarker = RegExp(r'^\s*(?:[-*•]|\d+[.)])\s+');
+
+// Pemisah sebelum label di baris yang sama.
+const _labelSeparators = [': ', '. ', '; ', '! ', '? '];
+
+/// Mencari label untuk `label (https://…)`: teks di baris yang sama tepat
+/// sebelum " (", sesudah penanda daftar atau pemisah kalimat terakhir.
+/// Mengembalikan indeks awal label, atau `null` bila tidak ada label layak.
+int? _labelStart(String text, int from, int labelEnd) {
+  final lineStart = text.lastIndexOf('\n', labelEnd - 1) + 1;
+  var start = lineStart < from ? from : lineStart;
+  var segment = text.substring(start, labelEnd);
+  for (final sep in _labelSeparators) {
+    final i = segment.lastIndexOf(sep);
+    if (i >= 0) {
+      start += i + sep.length;
+      segment = segment.substring(i + sep.length);
+    }
+  }
+  final marker = _listMarker.firstMatch(segment);
+  if (marker != null) {
+    start += marker.end;
+    segment = segment.substring(marker.end);
+  }
+  start += segment.length - segment.trimLeft().length;
+  final label = segment.trim();
+  if (label.isEmpty || label.length > maxLinkLabelLength) return null;
+  return start;
 }
 
 // Kandidat diawali `https://` (huruf besar/kecil bebas) sampai spasi.
@@ -65,11 +106,36 @@ List<TextChunk> splitLinks(String text) {
         uri.host.isNotEmpty &&
         uri.userInfo.isEmpty;
     if (!valid) continue;
+    final end = m.start + raw.length;
+    // F-APP-21: "label (https://…)" → hanya label yang tampil sebagai tautan.
+    if (m.start >= 2 &&
+        text[m.start - 1] == '(' &&
+        text[m.start - 2] == ' ' &&
+        end < text.length &&
+        text[end] == ')') {
+      var labelEnd = m.start - 2;
+      while (labelEnd > cursor && text[labelEnd - 1] == ' ') {
+        labelEnd--;
+      }
+      final start = labelEnd > cursor
+          ? _labelStart(text, cursor, labelEnd)
+          : null;
+      if (start != null) {
+        if (start > cursor) {
+          chunks.add(TextChunk.text(text.substring(cursor, start)));
+        }
+        chunks.add(
+          TextChunk.link(text.substring(start, labelEnd), uri, labeled: true),
+        );
+        cursor = end + 1; // lewati ")"
+        continue;
+      }
+    }
     if (m.start > cursor) {
       chunks.add(TextChunk.text(text.substring(cursor, m.start)));
     }
     chunks.add(TextChunk.link(raw, uri));
-    cursor = m.start + raw.length;
+    cursor = end;
   }
   if (cursor < text.length) chunks.add(TextChunk.text(text.substring(cursor)));
   return chunks;
@@ -137,7 +203,7 @@ class _LinkifiedTextState extends ConsumerState<LinkifiedText> {
         TextSpan(
           text: c.text,
           style: linkStyle,
-          semanticsLabel: 'Tautan ${c.text}',
+          semanticsLabel: c.semanticsLabel,
           recognizer: recognizer,
         ),
       );
