@@ -1,0 +1,1 @@
+{"api_contract_version":"v1","job_id":"22222222-2222-4222-8222-222222222222","status":"failed","error":{"code":"job_timeout","safe_message":"Waktu pemrosesan habis.","retryable":false,"correlation_id":"corr-0000000000000012"},"outcome_unknown":true}

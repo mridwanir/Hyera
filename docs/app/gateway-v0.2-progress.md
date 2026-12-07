@@ -8,7 +8,7 @@
 
 - Branch `feat/gateway-v0.2.0` (dinamai ulang dari `claude/gateway-v0-2-0-fase-1-06be09`), basis `main` `b5c57cb`, `git status` bersih.
 - Baseline `pytest` di `services/gateway/`: **107 lulus, 3 dilewati** (Postgres opsional).
-- Fixture bersama: 37 berkas `v1_*.json` di `feat/app-v0.1.4` (`apps/hyera_app/test/fixtures/`). Dipetakan dan disalin pada Fase 2.
+- Fixture bersama: 36 berkas `v1_*.json` di `feat/app-v0.1.4` (`apps/hyera_app/test/fixtures/`). Dipetakan dan disalin pada Fase 2.
 
 ## Fase 1 — Migrasi + store (7 Desember 2026)
 
@@ -34,6 +34,21 @@ konkurensi      : 8 thread key sama -> 1 created + 7 replay, 1 pesan, 1 job (fak
 
 Test `v0.1.0` lama tidak dilemahkan. Satu perubahan fixture (bukan assertion): `test_postgres_store.py` kini ikut menjalankan migrasi v0.2 karena `purge()` menyentuh tabel baru (lihat F-GW-03).
 
+## Fase 2 — Endpoint §4 (7 Desember 2026)
+
+Hasil: `POST /api/v1/messages`, `GET /api/v1/jobs/{id}`, `POST /api/v1/jobs/{id}/cancel`, `GET /api/v1/conversations/personal-default/messages`, dan `GET /api/v1/me` (`text_chat` hanya `true` bila `GATEWAY_CHAT_ENABLED=1` dan URL + token + secret n8n terisi, token/secret ≥ 32 karakter). Log request memuat `job_id`; audit `message_submit` dan `job_cancel` tanpa isi (`job_timeout` oleh sweeper di Fase 3). Fixture: 36 berkas `v1_*.json` disalin byte-identik dari `feat/app-v0.1.4` ke `services/gateway/tests/fixtures/` (tanpa diedit).
+
+Pemetaan fixture → uji (`tests/test_chat_api.py`): `message_accepted`/`message_replay_running` (202 dan replay), `job_queued`/`job_running`/`job_succeeded`/`job_succeeded_null_source`/`job_partial`/`job_awaiting_confirmation`/`job_failed_core_error`/`job_failed_core_unavailable`/`job_failed_job_timeout`/`job_cancelled`/`job_cancel_requested`/`job_cancelled_outcome_unknown` (GET job), `cancel_ok`/`cancel_cancelled`, `history_empty`/`page1`/`page2`, `error_409`/`413`/`422`/`429`/`503` (dibandingkan penuh kecuali `correlation_id`). Fixture `*_invalid_*` adalah kasus negatif sisi client dan tidak dipakai gateway. Respons dibandingkan dengan fixture pada kunci dan tipe; teks `safe_message` kode job juga disamakan dengan fixture.
+
+Bukti (ringkas):
+
+```text
+fake          : pytest -q                       -> 218 passed, 39 skipped
+PG lokal (16) : GATEWAY_TEST_DB_URL=… pytest -q -> 257 passed
+```
+
+Cakupan baris tabel desain (§4.1–§4.7): validasi §4.1 (identitas/header/type/trim/kontrol/4001 → 413/body > 16 KB → 413/conversation lain → 404/`reply_to` tidak sah → 404), idempotency (replay, 409, dua key beda, konkuren lewat HTTP 5 thread), batas aktif 2 → 429 + `Retry-After`, 10/menit dan 300/hari, `503 chat_unavailable` dan kill switch (jobs/cancel/riwayat tetap jalan), `retry_after_ms` 800 → 2000 → 4000 (tidak melewati 5000) hanya untuk state belum final, `confirmation_id` hanya di respons job (tidak di riwayat), kursor riwayat opak, IDOR (job/cancel/riwayat/reply) → 404 tanpa pembeda, log tanpa teks/token, audit tanpa isi. Kasus G04–G06 bagian gateway tercakup uji di atas; uji bersama n8n nyata ada di Fase 6 desain.
+
 ## Temuan
 
 | ID | Temuan | Dampak / keputusan |
@@ -42,4 +57,5 @@ Test `v0.1.0` lama tidak dilemahkan. Satu perubahan fixture (bukan assertion): `
 | F-GW-02 | Kolom `request_id` dan `correlation_id` ditambahkan ke `hyera_jobs`. Tidak ada di desain §8.1/brief §3.4, tetapi perlu: replay §4.7 harus mengembalikan `request_id` yang sama, `error.correlation_id` pada job, dan `correlation_id` di body dispatch §3.1. | Ditambahkan di migrasi; mohon supervisor mencatatnya di desain. |
 | F-GW-03 | `purge()` (dipakai CLI `pair` dan sweeper) kini menyentuh tabel chat, jadi gateway v0.2.0 gagal di CLI/sweeper bila migrasi `gateway_v0.2_001` belum dijalankan. | Runbook: migrasi **sebelum** `docker compose up -d --build hyera-gateway`. |
 | F-GW-04 | **Ambigu, perlu keputusan supervisor/owner:** batas `queued` 60 dtk (§3.3, GW14) dihitung dari `created_at`, sedangkan dispatcher memproses FIFO satu job per percakapan. Pesan kedua yang antre di belakang job pertama yang memakan > 60 dtk (p95 PA ±36 dtk, batas 180 dtk) gagal `core_unavailable` padahal n8n sehat. | Diimplementasikan persis sesuai brief (60 dtk dari `created_at`). Usul: hitung dari saat job menjadi giliran berikutnya, atau naikkan batas antre. Tidak diputuskan sendiri. |
+| F-GW-06 | `retry_after_ms` dihitung dari penghitung poll per job di memori (dibatasi 256 job). Restart gateway mengulang tangga dari 800 ms; dampak hanya pada jeda polling, bukan state. | Diterima. |
 | F-GW-05 | Batas aktif 2 menghitung `queued` + `running` (desain §4.1). Job `cancel_requested` tidak dihitung ke batas itu, tetapi dispatcher memperlakukannya sebagai masih menempati percakapan sampai sweeper menutupnya. | Mengikuti desain; dicatat agar tidak mengejutkan. |

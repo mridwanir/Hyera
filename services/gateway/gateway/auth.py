@@ -41,10 +41,32 @@ class ConfigError(RuntimeError):
     """Konfigurasi wajib tidak ada atau tidak valid."""
 
 
+DEFAULT_N8N_URL = "http://hyera-n8n:5678/webhook/hyera-app-intake"
+MIN_N8N_SECRET_LEN = 32
+
+
 @dataclass(frozen=True)
 class Settings:
     db_url: str
     token_pepper: bytes
+    # Chat (gateway-v0.2, brief §4). Default mati: kill switch GW18.
+    chat_enabled: bool = False
+    n8n_url: str = DEFAULT_N8N_URL
+    n8n_token: str = ""
+    n8n_hmac_secret: str = ""
+
+    @property
+    def n8n_configured(self) -> bool:
+        return (
+            bool(self.n8n_url)
+            and len(self.n8n_token) >= MIN_N8N_SECRET_LEN
+            and len(self.n8n_hmac_secret) >= MIN_N8N_SECRET_LEN
+        )
+
+    @property
+    def chat_ready(self) -> bool:
+        """text_chat hanya true bila flag menyala DAN transport n8n terisi."""
+        return self.chat_enabled and self.n8n_configured
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -56,7 +78,14 @@ class Settings:
             raise ConfigError(
                 f"GATEWAY_TOKEN_PEPPER wajib minimal {MIN_PEPPER_LEN} karakter acak"
             )
-        return cls(db_url=db_url, token_pepper=pepper.encode("utf-8"))
+        return cls(
+            db_url=db_url,
+            token_pepper=pepper.encode("utf-8"),
+            chat_enabled=os.environ.get("GATEWAY_CHAT_ENABLED", "0").strip() == "1",
+            n8n_url=os.environ.get("GATEWAY_N8N_URL", "").strip() or DEFAULT_N8N_URL,
+            n8n_token=os.environ.get("GATEWAY_N8N_TOKEN", "").strip(),
+            n8n_hmac_secret=os.environ.get("GATEWAY_N8N_HMAC_SECRET", "").strip(),
+        )
 
 
 def _peppered_hash(pepper: bytes, value: str) -> bytes:

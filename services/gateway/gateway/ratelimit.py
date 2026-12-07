@@ -16,6 +16,9 @@ ENROLL_PER_IP = (10, 15 * 60)
 ENROLL_GLOBAL_FAILURES = (20, 60 * 60)
 ENROLL_LOCKOUT_SECONDS = 60 * 60
 DEFAULT_PER_KEY = (120, 60)
+# POST /messages per perangkat (design §11, GW15).
+MESSAGES_PER_MINUTE = (10, 60)
+MESSAGES_PER_DAY = (300, 24 * 60 * 60)
 
 # Batas jumlah kunci yang dilacak agar memori tetap kecil.
 _MAX_KEYS = 4096
@@ -73,6 +76,10 @@ class RateLimiter:
         default_factory=lambda: SlidingWindow(*ENROLL_GLOBAL_FAILURES)
     )
     default: SlidingWindow = field(default_factory=lambda: SlidingWindow(*DEFAULT_PER_KEY))
+    messages_minute: SlidingWindow = field(
+        default_factory=lambda: SlidingWindow(*MESSAGES_PER_MINUTE)
+    )
+    messages_day: SlidingWindow = field(default_factory=lambda: SlidingWindow(*MESSAGES_PER_DAY))
     _lock_until: float = 0.0
 
     def check_enroll(self, client_ip: str, now: float) -> int:
@@ -85,6 +92,17 @@ class RateLimiter:
         g = self.enroll_failures
         if g.hit("global", now) or g.count("global", now) >= g.limit:
             self._lock_until = max(self._lock_until, now + ENROLL_LOCKOUT_SECONDS)
+
+    def check_message(self, key: str, now: float) -> int:
+        """Batas kirim pesan per perangkat. Hit harian hanya dicatat bila menit lolos."""
+        minute = self.messages_minute.hit(key, now)
+        if minute:
+            return math.ceil(minute)
+        day = self.messages_day.hit(key, now)
+        if day:
+            # Hit menit yang sudah tercatat tidak dikembalikan: sisi aman.
+            return math.ceil(day)
+        return 0
 
     def check_default(self, key: str, now: float) -> int:
         return math.ceil(self.default.hit(key, now))

@@ -5,13 +5,16 @@ Jalankan: uvicorn gateway.app:create_app --factory
 
 from __future__ import annotations
 
+import base64
 import dataclasses
+import hashlib
 import ipaddress
 import json
 import re
 import secrets
 import sys
 import time
+import uuid
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from typing import Any, Callable, Literal
@@ -25,7 +28,18 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from . import API_CONTRACT_VERSION
 from . import auth
-from .db import Device, EnrollOutcome, NewDevice, PostgresStore, Store, StoreUnavailable
+from .db import (
+    PERSONAL_CONVERSATION,
+    Device,
+    EnrollOutcome,
+    Job,
+    NewDevice,
+    NewMessage,
+    PostgresStore,
+    Store,
+    StoreUnavailable,
+    SubmitOutcome,
+)
 from .ratelimit import RateLimiter
 
 MAX_BODY_BYTES = 16 * 1024
@@ -43,8 +57,30 @@ SAFE_MESSAGES = {
     "rate_limited": "Terlalu banyak percobaan. Coba lagi nanti.",
     "not_found": "Alamat tidak ditemukan.",
     "server_error": "Terjadi gangguan di server. Coba lagi nanti.",
+    "idempotency_conflict": "ID pesan sudah dipakai untuk isi yang berbeda.",
+    "chat_unavailable": "Chat belum tersedia.",
 }
 RETRYABLE = {"rate_limited", "server_error"}
+
+# Kode error di dalam job (design §4.6): safe_message dan retryable ditetapkan
+# gateway; n8n hanya mengirim error_code dari daftar tertutup.
+JOB_ERRORS: dict[str, tuple[str, bool]] = {
+    "core_unavailable": ("Core belum dapat menerima pesan.", True),
+    "job_timeout": ("Waktu pemrosesan habis.", False),
+    "core_error": ("Terjadi kesalahan saat memproses pesan.", True),
+    "cancelled": ("Pesan dibatalkan.", False),
+}
+SOURCE_STATUSES = frozenset({"ok", "partial", "empty_source", "error"})
+RETRY_AFTER_STEPS_MS = (800, 2000, 4000)  # naik per poll, dibatasi 5000 (§4.2)
+MAX_TEXT_CHARS = 4000
+MAX_ACTIVE_JOBS = 2
+ACTIVE_RETRY_AFTER_S = 5
+_KEY_RE = re.compile(r"^[A-Za-z0-9_-]{8,64}$")
+_TEXT_CONTROL_RE = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")
+_SEND_REQUIRED = {"client_message_id", "conversation_id", "type", "text"}
+_SEND_FIELDS = _SEND_REQUIRED | {"reply_to_message_id"}
+HISTORY_DEFAULT_LIMIT = 30
+HISTORY_MAX_LIMIT = 50
 
 
 def _utcnow() -> datetime:
@@ -56,16 +92,23 @@ def new_correlation_id() -> str:
 
 
 class ApiError(Exception):
-    def __init__(self, status: int, code: str, headers: dict[str, str] | None = None):
+    def __init__(
+        self,
+        status: int,
+        code: str,
+        headers: dict[str, str] | None = None,
+        message: str | None = None,
+    ):
         self.status = status
         self.code = code
         self.headers = headers or {}
+        self.message = message
 
 
-def error_body(code: str, correlation_id: str) -> dict[str, Any]:
+def error_body(code: str, correlation_id: str, message: str | None = None) -> dict[str, Any]:
     return {
         "code": code,
-        "safe_message": SAFE_MESSAGES[code],
+        "safe_message": message or SAFE_MESSAGES[code],
         "correlation_id": correlation_id,
         "retryable": code in RETRYABLE,
     }
@@ -79,10 +122,14 @@ def _headers(correlation_id: str, extra: dict[str, str] | None = None) -> dict[s
 
 
 def error_response(
-    status: int, code: str, correlation_id: str, headers: dict[str, str] | None = None
+    status: int,
+    code: str,
+    correlation_id: str,
+    headers: dict[str, str] | None = None,
+    message: str | None = None,
 ) -> JSONResponse:
     return JSONResponse(
-        error_body(code, correlation_id),
+        error_body(code, correlation_id, message),
         status_code=status,
         headers=_headers(correlation_id, headers),
     )
@@ -151,6 +198,7 @@ class GatewayMiddleware:
         state["correlation_id"] = corr
         state["client_ip"] = client_ip_from_scope(scope)
         state["device_id"] = None
+        state["job_id"] = None
 
         started = time.perf_counter()
         status_holder = {"status": 0, "started": False}
@@ -216,6 +264,7 @@ class GatewayMiddleware:
                 duration_ms=round((time.perf_counter() - started) * 1000, 1),
                 correlation_id=corr,
                 device_id=state.get("device_id"),
+                job_id=state.get("job_id"),
             )
 
 
@@ -259,6 +308,9 @@ def create_app(
         if store is None:
             store = PostgresStore(settings.db_url)
         app.state.store = store
+        if settings.chat_enabled and not settings.n8n_configured:
+            # Tanpa nilai apa pun: hanya fakta bahwa chat tetap mati.
+            log_line(at=_utcnow().isoformat(), level="warn", event="chat_config_incomplete")
         try:
             await run_in_threadpool(store.purge, clock())
         except Exception as exc:  # noqa: BLE001
@@ -327,7 +379,9 @@ def create_app(
 
     @app.exception_handler(ApiError)
     async def _api_error(request: Request, exc: ApiError):
-        return error_response(exc.status, exc.code, request.state.correlation_id, exc.headers)
+        return error_response(
+            exc.status, exc.code, request.state.correlation_id, exc.headers, exc.message
+        )
 
     @app.exception_handler(StoreUnavailable)
     async def _store_down(request: Request, exc: StoreUnavailable):
@@ -428,7 +482,7 @@ def create_app(
                     ),
                 },
                 "capabilities": {
-                    "text_chat": False,
+                    "text_chat": settings.chat_ready,
                     "attachments": False,
                     "push_notifications": False,
                 },
@@ -441,6 +495,244 @@ def create_app(
         await run_in_threadpool(_store(request).revoke_device, device.device_id, "logout", clock())
         await _audit(request, "logout", "ok", device.device_id)
         return ok_response(request, {"status": "logged_out"})
+
+    # --- Chat (gateway-v0.2, design §4) ---
+
+    polls: dict[uuid.UUID, int] = {}  # hanya untuk retry_after_ms; kecil dan dibatasi
+
+    def _retry_after_ms(job_id: uuid.UUID) -> int:
+        n = polls.pop(job_id, 0)
+        polls[job_id] = n + 1
+        while len(polls) > 256:
+            polls.pop(next(iter(polls)))
+        return RETRY_AFTER_STEPS_MS[min(n, len(RETRY_AFTER_STEPS_MS) - 1)]
+
+    def _parse_uuid(value: str) -> uuid.UUID:
+        try:
+            return uuid.UUID(value)
+        except ValueError:
+            raise ApiError(404, "not_found") from None
+
+    def _job_error(job: Job, request: Request) -> dict[str, Any]:
+        default = "cancelled" if job.status == "cancelled" else "core_error"
+        code = job.error_code if job.error_code in JOB_ERRORS else default
+        message, retryable = JOB_ERRORS[code]
+        return {
+            "code": code,
+            "safe_message": message,
+            "retryable": retryable,
+            "correlation_id": job.correlation_id or request.state.correlation_id,
+        }
+
+    def _confirmation(job: Job) -> dict[str, Any]:
+        c = job.confirmation or {}
+        return {
+            "confirmation_id": c.get("confirmation_id"),
+            "summary": c.get("summary"),
+            "expires_at": c.get("expires_at"),
+            "action_type": c.get("action_type"),
+        }
+
+    def _job_payload(request: Request, job: Job, assistant_text: str | None) -> dict[str, Any]:
+        body: dict[str, Any] = {"job_id": str(job.job_id), "status": job.status}
+        if job.status in ("queued", "running", "cancel_requested"):
+            body["retry_after_ms"] = _retry_after_ms(job.job_id)
+        if job.status in ("succeeded", "partial", "awaiting_confirmation"):
+            source = job.source_status if job.source_status in SOURCE_STATUSES else None
+            body["result"] = {
+                "assistant_message_id": (
+                    str(job.assistant_message_id) if job.assistant_message_id else None
+                ),
+                "text": assistant_text or "",
+                "source_status": source,
+            }
+        if job.status == "awaiting_confirmation":
+            body["confirmation"] = _confirmation(job)
+        if job.status in ("failed", "cancelled"):
+            body["error"] = _job_error(job, request)
+        body["outcome_unknown"] = bool(job.outcome_unknown)
+        return body
+
+    def _parse_send(request_body: bytes, idempotency_key: str | None):
+        try:
+            payload = json.loads(request_body)
+        except ValueError:
+            raise ApiError(422, "invalid_request") from None
+        if not isinstance(payload, dict):
+            raise ApiError(422, "invalid_request")
+        keys = set(payload)
+        # Field identitas (user_id, chat_id, session key, channel, device_id, ...) ditolak.
+        if not _SEND_REQUIRED <= keys or keys - _SEND_FIELDS:
+            raise ApiError(422, "invalid_request")
+        for name in _SEND_REQUIRED:
+            if not isinstance(payload[name], str):
+                raise ApiError(422, "invalid_request")
+        reply_to = payload.get("reply_to_message_id")
+        if reply_to is not None and not isinstance(reply_to, str):
+            raise ApiError(422, "invalid_request")
+        client_id = payload["client_message_id"]
+        if not _KEY_RE.fullmatch(client_id) or idempotency_key != client_id:
+            raise ApiError(422, "invalid_request")
+        if payload["type"] != "text":
+            raise ApiError(422, "invalid_request")
+        if payload["conversation_id"] != PERSONAL_CONVERSATION:
+            raise ApiError(404, "not_found")
+        text = payload["text"].strip()
+        if _TEXT_CONTROL_RE.search(text) or not text:
+            raise ApiError(422, "invalid_request")
+        if len(text) > MAX_TEXT_CHARS:
+            raise ApiError(413, "payload_too_large", message="Pesan terlalu panjang.")
+        reply_uuid = None
+        if reply_to is not None:
+            reply_uuid = _parse_uuid(reply_to)
+        return client_id, text, reply_uuid
+
+    @app.post("/api/v1/messages", status_code=202)
+    async def send_message(request: Request):
+        device = await require_device(request)
+        if not settings.chat_ready:
+            raise ApiError(503, "chat_unavailable")
+        client_id, text, reply_uuid = _parse_send(
+            await request.body(), request.headers.get("idempotency-key")
+        )
+        retry = limiter.check_message("msg:" + str(device.device_id), _now_s())
+        if retry:
+            raise ApiError(
+                429, "rate_limited", {"Retry-After": str(retry)}, "Terlalu banyak pesan. Coba lagi sebentar."
+            )
+        canonical = json.dumps(
+            {
+                "conversation_id": PERSONAL_CONVERSATION,
+                "type": "text",
+                "text": text,
+                "reply_to_message_id": str(reply_uuid) if reply_uuid else None,
+            },
+            sort_keys=True,
+            separators=(",", ":"),
+            ensure_ascii=False,
+        )
+        now = clock()
+        result = await run_in_threadpool(
+            _store(request).submit_message,
+            NewMessage(
+                device_id=device.device_id,
+                user_id=device.user_id,
+                conversation_id=PERSONAL_CONVERSATION,
+                idempotency_key=client_id,
+                payload_hash=hashlib.sha256(canonical.encode("utf-8")).digest(),
+                text=text,
+                reply_to_message_id=reply_uuid,
+                request_id="req-" + secrets.token_hex(8),
+                correlation_id=request.state.correlation_id,
+            ),
+            now,
+            MAX_ACTIVE_JOBS,
+        )
+        outcome = result.outcome
+        if outcome is SubmitOutcome.CONFLICT:
+            raise ApiError(409, "idempotency_conflict")
+        if outcome in (SubmitOutcome.CONVERSATION_NOT_FOUND, SubmitOutcome.REPLY_NOT_FOUND):
+            raise ApiError(404, "not_found")
+        if outcome is SubmitOutcome.TOO_MANY_ACTIVE:
+            raise ApiError(
+                429,
+                "rate_limited",
+                {"Retry-After": str(ACTIVE_RETRY_AFTER_S)},
+                "Terlalu banyak pesan aktif. Tunggu sebentar.",
+            )
+        job = result.job
+        request.state.job_id = str(job.job_id)
+        if outcome is SubmitOutcome.CREATED:
+            await _audit(request, "message_submit", "ok", device.device_id)
+        return ok_response(
+            request,
+            {
+                "request_id": job.request_id,
+                "message_id": str(job.message_id),
+                "job_id": str(job.job_id),
+                "status": job.status,
+                "status_url": f"/api/v1/jobs/{job.job_id}",
+            },
+            status=202,
+        )
+
+    @app.get("/api/v1/jobs/{job_id}")
+    async def get_job(job_id: str, request: Request):
+        device = await require_device(request)
+        jid = _parse_uuid(job_id)
+        request.state.job_id = str(jid)
+        detail = await run_in_threadpool(_store(request).get_job, device.user_id, jid)
+        if detail is None:
+            raise ApiError(404, "not_found")
+        return ok_response(request, _job_payload(request, detail.job, detail.assistant_text))
+
+    @app.post("/api/v1/jobs/{job_id}/cancel")
+    async def cancel_job(job_id: str, request: Request):
+        device = await require_device(request)
+        jid = _parse_uuid(job_id)
+        request.state.job_id = str(jid)
+        before = await run_in_threadpool(_store(request).get_job, device.user_id, jid)
+        if before is None:
+            raise ApiError(404, "not_found")
+        job = await run_in_threadpool(_store(request).cancel_job, device.user_id, jid, clock())
+        if job is None:
+            raise ApiError(404, "not_found")
+        if before.job.status in ("queued", "running"):  # cancel yang idempoten tidak diaudit
+            await _audit(request, "job_cancel", "ok", device.device_id)
+        return ok_response(request, {"job_id": str(job.job_id), "status": job.status})
+
+    def _encode_cursor(seq: int) -> str:
+        return base64.urlsafe_b64encode(f"c1:{seq}".encode()).decode().rstrip("=")
+
+    def _decode_cursor(cursor: str) -> int:
+        try:
+            raw = base64.urlsafe_b64decode(cursor + "=" * (-len(cursor) % 4)).decode()
+            prefix, _, num = raw.partition(":")
+            seq = int(num)
+            if prefix != "c1" or seq < 1:
+                raise ValueError
+            return seq
+        except (ValueError, UnicodeDecodeError):
+            raise ApiError(422, "invalid_request") from None
+
+    @app.get("/api/v1/conversations/{conversation_id}/messages")
+    async def list_history(conversation_id: str, request: Request):
+        device = await require_device(request)
+        if conversation_id != PERSONAL_CONVERSATION:
+            raise ApiError(404, "not_found")
+        params = request.query_params
+        if set(params) - {"limit", "before"}:
+            raise ApiError(422, "invalid_request")
+        limit = HISTORY_DEFAULT_LIMIT
+        if "limit" in params:
+            raw = params["limit"]
+            if not raw.isascii() or not raw.isdigit() or not 1 <= int(raw) <= HISTORY_MAX_LIMIT:
+                raise ApiError(422, "invalid_request")
+            limit = int(raw)
+        before = _decode_cursor(params["before"]) if "before" in params else None
+        items, more = await run_in_threadpool(
+            _store(request).list_messages, device.user_id, conversation_id, limit, before
+        )
+        return ok_response(
+            request,
+            {
+                "items": [
+                    {
+                        "message_id": str(i.message_id),
+                        "role": i.role,
+                        "text": i.text,
+                        "created_at": auth.iso(i.created_at),
+                        "job_id": str(i.job_id) if i.job_id else None,
+                        "reply_to_message_id": (
+                            str(i.reply_to_message_id) if i.reply_to_message_id else None
+                        ),
+                        "confirmation": i.confirmation,
+                    }
+                    for i in items
+                ],
+                "next_cursor": _encode_cursor(items[-1].seq) if more and items else None,
+            },
+        )
 
     app.add_middleware(GatewayMiddleware)
     return app
