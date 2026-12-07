@@ -378,11 +378,11 @@ Konfirmasi supervisor (7 Des 2026): `gateway-v0.2.0` di-merge ke `main` dan di-d
 ### Build APK debug (di laptop owner)
 
 ```powershell
-cd D:\Project\Hyera-app-v0.1.4pps\hyera_app
+cd D:\Project\Hyera-app-v0.1.4\apps\hyera_app
 flutter build apk --debug --dart-define=HYERA_API_BASE_URL=<DIISI OWNER, alamat https tailnet gateway>
 ```
 
-Hasil: `buildpp\outputslutter-apkpp-debug.apk`. Pasang menimpa `app-v0.1.3` (kunci debug laptop sama, token tersimpan biasanya ikut). Bila App meminta pairing ulang, buat kode baru di server (`python -m gateway pair`); batas 2 perangkat aktif, saat ini 1 terpakai. Alamat server tidak dicatat di repo.
+Hasil: `build\app\outputs\flutter-apk\app-debug.apk`. Pasang menimpa `app-v0.1.3` (kunci debug laptop sama, token tersimpan biasanya ikut). Bila App meminta pairing ulang, buat kode baru di server (`python -m gateway pair`); batas 2 perangkat aktif, saat ini 1 terpakai. Alamat server tidak dicatat di repo.
 
 ### Daftar uji HP (isi kolom Hasil: PASS/FAIL + catatan singkat, tanpa isi chat asli)
 
