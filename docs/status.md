@@ -5,7 +5,7 @@
 
 | Atribut | Keterangan |
 | :--- | :--- |
-| Diperbarui | 8 Desember 2026 (tag terakhir: `v0.3.6`, `gateway-v0.2.0`, `app-v0.1.4` pada 7 Desember 2026) |
+| Diperbarui | 8 Desember 2026 (tag terakhir: `app-v0.1.5` pada 8 Desember 2026; sebelumnya `v0.3.6`, `gateway-v0.2.0`, `app-v0.1.4` pada 7 Desember 2026) |
 | Cara memperbarui | Pada commit yang sama dengan pembuatan tag: ubah baris versi itu menjadi `RELEASED` (tag, commit, tanggal), lalu perbarui bagian *Sedang berjalan* dan *Matrix kompatibilitas*. Lihat checklist "Sinkron dokumen" di [aturan-pengembangan.md](aturan-pengembangan.md). |
 | Cek otomatis | `sh scripts/check_docs_status.sh` mendaftar dokumen yang masih menyebut versi ber-tag sebagai belum rilis. |
 | Rincian rilis | [CHANGELOG.md](../CHANGELOG.md) · Temuan: [findings.md](findings.md) · Roadmap: [versioning.md](versioning.md) |
@@ -19,10 +19,9 @@ Kolom **commit** adalah commit yang ditunjuk tag (`git rev-list -n1 <tag>`). **T
 | Komponen | Versi | Status | Dokumen |
 | :--- | :--- | :--- | :--- |
 | Core | `v0.3.7` Alana — konfirmasi deterministik (`F-ALANA-46`) & Export dokumen | SEDANG BERJALAN — bagian A live, bagian B (Export) live dan dalam uji owner; belum di-tag | [alana/v0.3.7-design.md](alana/v0.3.7-design.md) |
-| App | `app-v0.1.5` — gate fondasi `APP-G01`–`G08` & UX chat | SEDANG BERJALAN — branch `feat/app-v0.1.5`; belum di-tag | [app/agent-prompt-app-v0.1.5.md](app/agent-prompt-app-v0.1.5.md), [app/app-v0.1-progress.md](app/app-v0.1-progress.md) |
 | Gateway | — | Tidak ada pekerjaan gateway terbuka; `gateway-v0.2.0` berjalan di server | — |
 
-Berikutnya (belum dimulai): Core `v0.3.8` Personal Knowledge Retrieval (RAG), App v0.2 conversational interface (sesudah seluruh gate `app-v0.1.5` PASS).
+Berikutnya (belum dimulai): Core `v0.3.8` Personal Knowledge Retrieval (RAG), App v0.2 conversational interface (prasyarat gate `app-v0.1.5` sudah terpenuhi).
 
 ---
 
@@ -55,6 +54,7 @@ Berikutnya (belum dimulai): Core `v0.3.8` Personal Knowledge Retrieval (RAG), Ap
 
 | Versi | Isi | Status | Tag → commit | Tanggal | Dokumen bukti |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| `app-v0.1.5` | Gate fondasi `APP-G01`–`G08` semua PASS, `ADR-APP-001`–`005` `Accepted`; UX chat (F-APP-18/19), tautan bisa diketuk dan berlabel (F-APP-20/21), versi App benar (F-APP-22) | RELEASED | `app-v0.1.5` → _commit sinkron rilis_ | 2026-12-08 | [app/app-v0.1.5-gate-checklist.md](app/app-v0.1.5-gate-checklist.md), [app/app-v0.1-progress.md](app/app-v0.1-progress.md) |
 | `app-v0.1.4` | Chat teks nyata ke Core, konfirmasi Ya/Batal, Hentikan, riwayat; membawa redesign `app-design-v1.0` | RELEASED | `app-v0.1.4` → `f06dcf5` | 2026-12-07 | [app/app-v0.1-progress.md](app/app-v0.1-progress.md) |
 | `app-v0.1.3` | Pairing QR + token opaque ke `gateway-v0.1.0`, Settings/Logout | RELEASED | `app-v0.1.3` → `fdef108` | 2026-12-04 | [app/app-v0.1-progress.md](app/app-v0.1-progress.md) |
 | `app-v0.1.2` | Repository + Dio + mock sintetis + contract test `/api/v1` | RELEASED | `app-v0.1.2` → `4624de9` | 2026-12-03 | [app/app-v0.1-progress.md](app/app-v0.1-progress.md) |
@@ -77,6 +77,7 @@ Kombinasi yang teruji. Matrix rinci per rilis App (YAML, build number, bukti uji
 
 | App | Build Android | Gateway | Core | Kontrak API | `text_chat` | Bukti |
 | :--- | :---: | :--- | :--- | :--- | :---: | :--- |
+| `app-v0.1.5` | 6 | `gateway-v0.2.0` | `v0.3.6` + `v0.3.7` live (belum di-tag) | `/api/v1` (gateway-v0.2-design §4 + §4.7) | ✅ | uji HP owner 7–8 Des 2026 (F1–F4, U1–U8), 416/416 test |
 | `app-v0.1.4` | 5 | `gateway-v0.2.0` | `v0.3.6` | `/api/v1` (gateway-v0.2-design §4 + §4.7) | ✅ | uji HP owner ke server 7 Des 2026; 394/394 test |
 | `app-v0.1.3` | 4 | `gateway-v0.1.0` | — (App belum memanggil Core; tag Core saat itu `v0.3.2`) | `/api/v1` (health, enroll, me, logout) | ❌ | smoke test gateway 31/31; 146/146 test |
 | `app-v0.1.2` | 3 | — (mock) | — (mock) | `/api/v1` draft client | ❌ | 62/62 test, uji HP owner 3 Des 2026 |

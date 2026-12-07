@@ -9,7 +9,7 @@
 | Dokumen | `docs/versioning.md` |
 | Revisi roadmap | 30 November 2026 — Alya release reconciliation, Flutter-first App Track dan Ambient Intelligence |
 | Baseline produk | **Core `v0.3.6` Alana + `gateway-v0.2.0` + `app-v0.1.4` — RELEASED 7 Desember 2026** (tag; chat App nyata ke Core, satu memori dengan Telegram). Baseline Alya: `v0.2.5` RELEASED (tag `v0.2.5`), `v0.2.4` VERIFIED 11/11. Riwayat: [CHANGELOG.md](../CHANGELOG.md) |
-| Milestone berikutnya | **Sedang berjalan:** Core `v0.3.7` Alana — konfirmasi deterministik & Export dokumen ([rancangan](alana/v0.3.7-design.md)) + `app-v0.1.5` gate fondasi `APP-G01`–`G08` & UX chat ([brief](app/agent-prompt-app-v0.1.5.md)). Sesudahnya: `v0.3.8` RAG dan App v0.2. |
+| Milestone berikutnya | **Sedang berjalan:** Core `v0.3.7` Alana — konfirmasi deterministik & Export dokumen ([rancangan](alana/v0.3.7-design.md)). `app-v0.1.5` dirilis 8 Des 2026 (gate `APP-G01`–`G08` PASS). Sesudahnya: `v0.3.8` RAG dan App v0.2. |
 | Status sinkron | 7 Desember 2026 — header dan §13.3 diselaraskan dengan tag terakhir; isi bab lain tetap revisi 30 November 2026 kecuali disebut. |
 | Platform utama | n8n, Telegram, PostgreSQL, Docker (existing); Flutter-first Android, Unified API, Hermes dan Home Assistant (planned/conditional) |
 | Zona waktu operasional | `Asia/Jakarta` (WIB) |

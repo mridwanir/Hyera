@@ -6,7 +6,7 @@
 
 | Atribut | Keterangan |
 | :--- | :--- |
-| Status | **`app-v0.1.5` selesai 8 Des 2026 (menunggu merge dan tag).** Seluruh gate **`APP-G01`–`APP-G08` PASS** dan **`ADR-APP-001`–`005` `Accepted`**, sehingga prasyarat `App v0.2` terpenuhi sesudah tag. Isi rilis: beda pesan owner/HYERA (F-APP-18), Enter = baris baru (F-APP-19), tautan `https` di balasan HYERA bisa diketuk dan tautan berlabel tanpa URL mentah (F-APP-20/21, dependensi `url_launcher`), `app_version` saat pairing `app-v0.1.5` (F-APP-22). Checklist gate: [app-v0.1.5-gate-checklist.md](app-v0.1.5-gate-checklist.md). Progres: [app-v0.1-progress.md](app-v0.1-progress.md). Brief: [agent-prompt-app-v0.1.5.md](agent-prompt-app-v0.1.5.md). Proyek Flutter ada di [`apps/hyera_app/`](../../apps/hyera_app/). <br>Riwayat: `app-v0.1.4` (7 Des 2026): chat nyata ke Core lewat [`gateway-v0.2.0`](gateway-v0.2-design.md) dan Core `v0.3.6` (kirim, polling job, riwayat server, kartu konfirmasi, Hentikan). `app-v0.1.3` (4 Des 2026): pairing QR + token opaque ke `gateway-v0.1.0`, Settings/Logout. Redesign *Pure Sanctuary v1.0* (tag `app-design-v1.0`, [progres](app-design-v1.0-progress.md), [paket desain](design/README.md)). |
+| Status | **`app-v0.1.5` dirilis 8 Des 2026 (tag `app-v0.1.5`).** Seluruh gate **`APP-G01`–`APP-G08` PASS** dan **`ADR-APP-001`–`005` `Accepted`**, sehingga prasyarat `App v0.2` terpenuhi sesudah tag. Isi rilis: beda pesan owner/HYERA (F-APP-18), Enter = baris baru (F-APP-19), tautan `https` di balasan HYERA bisa diketuk dan tautan berlabel tanpa URL mentah (F-APP-20/21, dependensi `url_launcher`), `app_version` saat pairing `app-v0.1.5` (F-APP-22). Checklist gate: [app-v0.1.5-gate-checklist.md](app-v0.1.5-gate-checklist.md). Progres: [app-v0.1-progress.md](app-v0.1-progress.md). Brief: [agent-prompt-app-v0.1.5.md](agent-prompt-app-v0.1.5.md). Proyek Flutter ada di [`apps/hyera_app/`](../../apps/hyera_app/). <br>Riwayat: `app-v0.1.4` (7 Des 2026): chat nyata ke Core lewat [`gateway-v0.2.0`](gateway-v0.2-design.md) dan Core `v0.3.6` (kirim, polling job, riwayat server, kartu konfirmasi, Hentikan). `app-v0.1.3` (4 Des 2026): pairing QR + token opaque ke `gateway-v0.1.0`, Settings/Logout. Redesign *Pure Sanctuary v1.0* (tag `app-design-v1.0`, [progres](app-design-v1.0-progress.md), [paket desain](design/README.md)). |
 | Urutan eksekusi (*single developer*) | Penyusunan dokumen awal dicicil paralel saat ini. **Implementasi teknis (`app-v0.1.0` dst.) baru dimulai setelah Core `v0.3.0 Alana` di-tag**, agar lapisan policy, konfirmasi R1, dan bentuk intake dokumen stabil sebelum kontrak API dikunci. |
 | Tag independen | `app-v0.1.0` s.d. `app-v0.1.5` (tanpa codename; build number Android monotonik terpisah) |
 | Prasyarat sebelum `App v0.2` (chat real) | Seluruh gate **`APP-G01`–`APP-G08`** PASS dan `ADR-APP-001`–`005` berstatus `Accepted`. |
@@ -122,7 +122,7 @@ capabilities:
 test_evidence: "docs/app/app-v0.1-progress.md (flutter analyze 0 issue, flutter test 146/146, smoke test gateway 31/31, uji HP owner 4 Des 2026)"
 ```
 
-`app-v0.1.4` (7 Desember 2026, menunggu tag `app-v0.1.4`):
+`app-v0.1.4` (7 Desember 2026, tag `app-v0.1.4`):
 
 ```yaml
 app_version: "app-v0.1.4"

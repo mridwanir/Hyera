@@ -113,7 +113,8 @@ Sumber utama: [app/gateway-v0.2-progress.md § Temuan](app/gateway-v0.2-progress
 | F-GW-05 | `cancel_requested` tidak dihitung ke batas aktif | — | resolved (diterima, sesuai desain) | gateway-v0.2.0 | gateway-v0.2.0 | [gateway-v0.2-progress](app/gateway-v0.2-progress.md) |
 | F-GW-06 | `retry_after_ms` di memori, reset saat restart | — | resolved (diterima) | gateway-v0.2.0 | gateway-v0.2.0 | [gateway-v0.2-progress](app/gateway-v0.2-progress.md) |
 | F-GW-07 | `docker-compose.yml` tidak meneruskan env chat | — | resolved (blok `hyera-gateway` diperbarui) | gateway-v0.2.0 | gateway-v0.2.0 | [gateway-v0.2-progress](app/gateway-v0.2-progress.md) |
-| F-GW-08 | **ID ganda.** (a) progres gateway: URL n8n salah → `core_unavailable` ±2 dtk, catatan operasional; (b) v0.3.6-design dan CHANGELOG: prepared statement ditolak pooler Supabase, diperbaiki `prepare_threshold=None` (`3dfb312`) | — | perlu verifikasi (beri ID baru ke salah satu) | gateway-v0.2.0 | gateway-v0.2.0 (b) | [gateway-v0.2-progress](app/gateway-v0.2-progress.md), [v0.3.6-design](alana/v0.3.6-design.md), [CHANGELOG](../CHANGELOG.md) |
+| F-GW-08 | Prepared statement ditolak pooler Supabase (`DuplicatePreparedStatement`); diperbaiki `prepare_threshold=None` (`3dfb312`). ID ini yang dirujuk kode, CHANGELOG, dan v0.3.6-design. | P1 | resolved | gateway-v0.2.0 | gateway-v0.2.0 | [v0.3.6-design §B.2](alana/v0.3.6-design.md), `services/gateway/gateway/db.py` |
+| F-GW-09 | Bila `GATEWAY_N8N_URL` salah, job gagal `core_unavailable` ±2 dtk sesudah dikirim; catatan operasional (sebelumnya tercatat ganda sebagai `F-GW-08` di progres gateway, dipisah 8 Des 2026) | — | resolved (catatan, tanpa perubahan kode) | gateway-v0.2.0 | gateway-v0.2.0 | [gateway-v0.2-progress](app/gateway-v0.2-progress.md) |
 
 ## 4. App (`app-v0.1.x`)
 
@@ -138,11 +139,11 @@ Sumber utama: [app/app-v0.1-progress.md](app/app-v0.1-progress.md) (bagian Temua
 | F-APP-15 | Kirim ulang sesudah ack hilang tampil ganda | — | resolved | app-v0.1.4 | app-v0.1.4 | [app-v0.1-progress](app/app-v0.1-progress.md), [CHANGELOG](../CHANGELOG.md) |
 | F-APP-16 | Rekonsiliasi hanya 2 job riwayat terbaru | — | resolved (diterima) | app-v0.1.4 | app-v0.1.4 | [app-v0.1-progress](app/app-v0.1-progress.md) |
 | F-APP-17 | Penyimpangan wewenang `session_aware_repository.dart` | — | resolved (diterima supervisor) | app-v0.1.4 | app-v0.1.4 | [app-v0.1-progress](app/app-v0.1-progress.md) |
-| F-APP-18 | Batas visual pesan owner vs Hyera kurang jelas (UX) | — | open (dikerjakan di `app-v0.1.5`, berjalan) | app-v0.1.4 | app-v0.1.5 (rencana) | [app-v0.1-progress](app/app-v0.1-progress.md), [brief app-v0.1.5](app/agent-prompt-app-v0.1.5.md) |
-| F-APP-19 | Enter di keyboard HP menambah baris, bukan kirim (UX) | — | open (dikerjakan di `app-v0.1.5`, berjalan) | app-v0.1.4 | app-v0.1.5 (rencana) | [app-v0.1-progress](app/app-v0.1-progress.md), [brief app-v0.1.5](app/agent-prompt-app-v0.1.5.md) |
-| F-APP-20 | Tautan `https` di balasan tidak bisa diketuk | — | open (dikerjakan di `app-v0.1.5`, berjalan) | v0.3.7 uji owner | app-v0.1.5 (rencana) | [v0.3.7-design §B.8](alana/v0.3.7-design.md); progres di branch `feat/app-v0.1.5` |
-| F-APP-21 | Pola `label (https://…)` menampilkan URL mentah | — | open (dikerjakan di `app-v0.1.5`, berjalan) | app-v0.1.5 | app-v0.1.5 (rencana) | progres di branch `feat/app-v0.1.5` (`app-v0.1-progress.md`) |
-| F-APP-22 | `AppConfig.appVersion` masih `app-v0.1.3` | — | open (dikerjakan di `app-v0.1.5`, berjalan) | app-v0.1.5 | app-v0.1.5 (rencana) | progres di branch `feat/app-v0.1.5` (`app-v0.1-progress.md`) |
+| F-APP-18 | Batas visual pesan owner vs Hyera kurang jelas (UX) | — | resolved | app-v0.1.4 | app-v0.1.5 | [app-v0.1-progress](app/app-v0.1-progress.md), [brief app-v0.1.5](app/agent-prompt-app-v0.1.5.md) |
+| F-APP-19 | Enter di keyboard HP menambah baris, bukan kirim (UX) | — | resolved | app-v0.1.4 | app-v0.1.5 | [app-v0.1-progress](app/app-v0.1-progress.md), [brief app-v0.1.5](app/agent-prompt-app-v0.1.5.md) |
+| F-APP-20 | Tautan `https` di balasan tidak bisa diketuk | — | resolved | v0.3.7 uji owner | app-v0.1.5 | [v0.3.7-design §B.8](alana/v0.3.7-design.md), [app-v0.1-progress](app/app-v0.1-progress.md) |
+| F-APP-21 | Pola `label (https://…)` menampilkan URL mentah | — | resolved | app-v0.1.5 | app-v0.1.5 | [app-v0.1-progress](app/app-v0.1-progress.md), [checklist gate](app/app-v0.1.5-gate-checklist.md) |
+| F-APP-22 | `AppConfig.appVersion` masih `app-v0.1.3` | — | resolved | app-v0.1.5 | app-v0.1.5 | [app-v0.1-progress](app/app-v0.1-progress.md), [checklist gate](app/app-v0.1.5-gate-checklist.md) |
 
 ---
 
@@ -155,4 +156,4 @@ Sumber utama: [app/app-v0.1-progress.md](app/app-v0.1-progress.md) (bagian Temua
 | Gateway | 0 | 7 | 0 | 0 | 1 |
 | App | 7 | 14 | 0 | 1 | 0 |
 
-Catatan penomoran: lanjutkan dari `F-ALANA-50`, `F-GW-09`, `F-APP-23`. Bila sebuah temuan lintas komponen, pakai ID komponen yang memperbaikinya dan sebut ID terkait.
+Catatan penomoran: lanjutkan dari `F-ALANA-50`, `F-GW-10`, `F-APP-23`. Bila sebuah temuan lintas komponen, pakai ID komponen yang memperbaikinya dan sebut ID terkait.

@@ -1,5 +1,7 @@
 # Prompt Eksekusi — HYERA App `app-v0.1.5` Gate Fondasi & UX Chat (untuk agen Claude Code App)
 
+> Status brief: DIJALANKAN 7–8 Desember 2026, hasil: tag `app-v0.1.5`
+
 > Dokumen ini adalah **brief** yang dibaca agen App. Owner membuka sesi Claude Code baru di folder project `D:\Project\Hyera`; worktree dibuat otomatis oleh sesi itu di `.claude/worktrees/`.
 > Brief ini sudah memuat persetujuan owner untuk semua langkah di bagian **Wewenang**. Hal di luar itu tetap harus ditanyakan.
 

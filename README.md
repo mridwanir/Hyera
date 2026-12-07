@@ -12,8 +12,8 @@
 
 | | |
 | :--- | :--- |
-| **Versi saat ini** | **Core `v0.3.6` Alana + `gateway-v0.2.0` + `app-v0.1.4`** · ✅ Released 7 Desember 2026 (tag): chat teks App nyata ke Core lewat gateway, satu memori dengan Telegram, konfirmasi Ya/Batal. Sebelumnya: `v0.3.5` hotfix kategori & latensi, `v0.3.4` Google Drive `Hyera`, `v0.3.3` OCR, `v0.3.2` Spreadsheet, `v0.3.1` Cashflow Correction, `v0.3.0` Document Intake & PDF; `gateway-v0.1.0` + `app-v0.1.3` pairing; redesign App `app-design-v1.0` |
-| **Sedang berjalan** | Core **`v0.3.7`** — konfirmasi deterministik & Export dokumen ([rancangan](docs/alana/v0.3.7-design.md)) · App **`app-v0.1.5`** — gate fondasi `APP-G01`–`G08` & UX chat ([brief](docs/app/agent-prompt-app-v0.1.5.md)) |
+| **Versi saat ini** | **Core `v0.3.6` Alana + `gateway-v0.2.0` + `app-v0.1.5`** · ✅ `app-v0.1.5` Released 8 Desember 2026 (gate fondasi `APP-G01`–`G08` PASS, UX chat); Core dan gateway Released 7 Desember 2026 (tag): chat teks App nyata ke Core lewat gateway, satu memori dengan Telegram, konfirmasi Ya/Batal. Sebelumnya: `v0.3.5` hotfix kategori & latensi, `v0.3.4` Google Drive `Hyera`, `v0.3.3` OCR, `v0.3.2` Spreadsheet, `v0.3.1` Cashflow Correction, `v0.3.0` Document Intake & PDF; `gateway-v0.1.0` + `app-v0.1.3` pairing; redesign App `app-design-v1.0` |
+| **Sedang berjalan** | Core **`v0.3.7`** — konfirmasi deterministik & Export dokumen ([rancangan](docs/alana/v0.3.7-design.md)) |
 | **Master roadmap** | [docs/versioning.md](docs/versioning.md) (disetujui 30 November 2026; header & §13.3 disinkronkan 7 Desember 2026) |
 | **Riwayat rilis** | [CHANGELOG.md](CHANGELOG.md) |
 | **Aturan pengembangan** | [docs/aturan-pengembangan.md](docs/aturan-pengembangan.md) (wajib dibaca sebelum melanjutkan proyek) |
