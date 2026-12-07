@@ -322,6 +322,11 @@ class PostgresStore:
                 "connect_timeout": 5,
                 "application_name": "hyera-gateway",
                 "options": "-c statement_timeout=5000",
+                # F-GW-08: pooler Supabase mode transaksi tidak mendukung prepared
+                # statement sisi server; psycopg menyiapkan query yang diulang >= 5 kali
+                # (dispatcher/sweeper) lalu gagal DuplicatePreparedStatement /
+                # InvalidSqlStatementName. Matikan prepare otomatis.
+                "prepare_threshold": None,
             },
         )
         self._pool.open(wait=False)
