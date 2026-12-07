@@ -54,7 +54,7 @@ Berikutnya (belum dimulai): Core `v0.3.8` Personal Knowledge Retrieval (RAG), Ap
 
 | Versi | Isi | Status | Tag → commit | Tanggal | Dokumen bukti |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `app-v0.1.5` | Gate fondasi `APP-G01`–`G08` semua PASS, `ADR-APP-001`–`005` `Accepted`; UX chat (F-APP-18/19), tautan bisa diketuk dan berlabel (F-APP-20/21), versi App benar (F-APP-22) | RELEASED | `app-v0.1.5` → _commit sinkron rilis_ | 2026-12-08 | [app/app-v0.1.5-gate-checklist.md](app/app-v0.1.5-gate-checklist.md), [app/app-v0.1-progress.md](app/app-v0.1-progress.md) |
+| `app-v0.1.5` | Gate fondasi `APP-G01`–`G08` semua PASS, `ADR-APP-001`–`005` `Accepted`; UX chat (F-APP-18/19), tautan bisa diketuk dan berlabel (F-APP-20/21), versi App benar (F-APP-22) | RELEASED | `app-v0.1.5` → `a0e7317` | 2026-12-08 | [app/app-v0.1.5-gate-checklist.md](app/app-v0.1.5-gate-checklist.md), [app/app-v0.1-progress.md](app/app-v0.1-progress.md) |
 | `app-v0.1.4` | Chat teks nyata ke Core, konfirmasi Ya/Batal, Hentikan, riwayat; membawa redesign `app-design-v1.0` | RELEASED | `app-v0.1.4` → `f06dcf5` | 2026-12-07 | [app/app-v0.1-progress.md](app/app-v0.1-progress.md) |
 | `app-v0.1.3` | Pairing QR + token opaque ke `gateway-v0.1.0`, Settings/Logout | RELEASED | `app-v0.1.3` → `fdef108` | 2026-12-04 | [app/app-v0.1-progress.md](app/app-v0.1-progress.md) |
 | `app-v0.1.2` | Repository + Dio + mock sintetis + contract test `/api/v1` | RELEASED | `app-v0.1.2` → `4624de9` | 2026-12-03 | [app/app-v0.1-progress.md](app/app-v0.1-progress.md) |
