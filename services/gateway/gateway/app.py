@@ -1,4 +1,4 @@
-"""Aplikasi FastAPI gateway-v0.1.0 (design §6–§8).
+"""Aplikasi FastAPI gateway-v0.2.0 (design §6–§8 v0.1 dan §3–§11 v0.2).
 
 Jalankan: uvicorn gateway.app:create_app --factory
 """

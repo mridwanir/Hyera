@@ -52,8 +52,9 @@ def test_full_chat_cycle_on_real_postgres(pg):
 
     def n8n(request: httpx.Request):
         body = json.loads(request.content)
+        # Klaim atomik dulu; baru dicatat (test menunggu `received` sebelum menulis hasil).
+        assert pg.sim.claim(uuid.UUID(body["job_id"]), f"exec-{len(received) + 1}")
         received.append(body)
-        assert pg.sim.claim(uuid.UUID(body["job_id"]), f"exec-{len(received)}")  # klaim atomik
         return httpx.Response(200, json={"accepted": True})
 
     app = create_app(
