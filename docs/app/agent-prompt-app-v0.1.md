@@ -1,5 +1,7 @@
 # Prompt Eksekusi — HYERA App `app-v0.1.0` s.d. `app-v0.1.2` (untuk agen Claude Code)
 
+> Status brief: DIJALANKAN 3 Desember 2026, hasil: tag `app-v0.1.0`–`app-v0.1.2` (`c5e4981`, `6d5967a`, `4624de9`)
+
 > Dokumen ini adalah **brief** yang dibaca agen. Owner cukup membuka sesi Claude Code baru di `D:\Project\Hyera` dan mengetik perintah di bagian *Cara menjalankan*.
 > Brief ini sudah memuat persetujuan owner untuk semua langkah di bagian **Wewenang**. Hal di luar itu tetap harus ditanyakan.
 

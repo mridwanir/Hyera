@@ -1,5 +1,7 @@
 # Prompt Eksekusi Tunggal — HYERA Core `v0.3.1` Alana (untuk agen Antigravity)
 
+> Status brief: DIJALANKAN 3 Desember 2026, hasil: tag `v0.3.1` (`f2aac60`)
+
 > Dokumen ini adalah **brief** yang dibaca agen. Owner tidak menyalinnya utuh; owner cukup mengetik slash command di bawah (workspace `D:\Project\Hyera`).
 > Brief ini sudah memuat persetujuan owner untuk semua langkah yang disebut di bagian **Wewenang**. Hal di luar itu tetap harus ditanyakan.
 

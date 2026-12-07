@@ -1,5 +1,7 @@
 # Prompt Eksekusi — HYERA App `app-v0.1.4` Chat Nyata (untuk agen Claude Code App)
 
+> Status brief: DIJALANKAN 7 Desember 2026, hasil: tag `app-v0.1.4` (`f06dcf5`)
+
 > Dokumen ini adalah **brief** yang dibaca agen App. Owner membuka sesi Claude Code baru di folder worktree App dan mengetik perintah di bagian *Cara menjalankan*.
 > Brief ini sudah memuat persetujuan owner untuk semua langkah di bagian **Wewenang**. Hal di luar itu tetap harus ditanyakan.
 
