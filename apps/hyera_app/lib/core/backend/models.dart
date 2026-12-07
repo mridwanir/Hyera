@@ -268,6 +268,34 @@ class JobError {
   final String? correlationId;
 }
 
+/// Pratinjau konfirmasi (gateway-v0.2-design.md §4.2, §4.7). Hanya untuk
+/// ditampilkan: App tidak pernah mengirim [confirmationId] balik; tombol
+/// Ya/Batal mengirim pesan biasa.
+class Confirmation {
+  const Confirmation({
+    required this.summary,
+    required this.expiresAt,
+    required this.actionType,
+    this.confirmationId,
+  });
+
+  factory Confirmation._fromReader(JsonReader r) => Confirmation(
+    summary: r.string('summary'),
+    expiresAt: r.dateTime('expires_at'),
+    actionType: r.string('action_type'),
+    confirmationId: r.optionalString('confirmation_id'),
+  );
+
+  final String summary;
+  final DateTime expiresAt;
+  final String actionType;
+
+  /// Informasi saja.
+  final String? confirmationId;
+
+  bool isExpiredAt(DateTime now) => !now.isBefore(expiresAt);
+}
+
 /// Respons `GET /api/v1/jobs/{id}`.
 class Job {
   const Job({
@@ -276,18 +304,38 @@ class Job {
     required this.status,
     this.result,
     this.error,
+    this.confirmation,
+    this.outcomeUnknown = false,
     this.retryAfterMs,
   });
 
   factory Job.fromJson(Map<String, Object?> json) {
     final r = JsonReader(json);
+    final version = r.contractVersion();
+    final status = JobStatus.parse(r.string('status'));
     final result = r.optionalObject('result');
     final error = r.optionalObject('error');
+    final confirmation = r.optionalObject('confirmation');
+    final unknownFlag = json['outcome_unknown'];
+    if (unknownFlag != null && unknownFlag is! bool) {
+      throw ApiFailure.invalidResponse();
+    }
+    // Field wajib per status (§4.7). Hilang → error aman, bukan tebakan.
+    if (_needsResult.contains(status) && result == null) {
+      throw ApiFailure.invalidResponse();
+    }
+    if (status == JobStatus.awaitingConfirmation && confirmation == null) {
+      throw ApiFailure.invalidResponse();
+    }
+    if (_needsError.contains(status) && error == null) {
+      throw ApiFailure.invalidResponse();
+    }
     return Job(
-      apiContractVersion: r.contractVersion(),
+      apiContractVersion: version,
       jobId: r.string('job_id'),
-      status: JobStatus.parse(r.string('status')),
+      status: status,
       retryAfterMs: r.optionalInt('retry_after_ms'),
+      outcomeUnknown: unknownFlag == true,
       result: result == null
           ? null
           : JobResult(
@@ -295,6 +343,9 @@ class Job {
               text: result.string('text'),
               sourceStatus: result.optionalString('source_status'),
             ),
+      confirmation: confirmation == null
+          ? null
+          : Confirmation._fromReader(confirmation),
       error: error == null
           ? null
           : JobError(
@@ -306,10 +357,44 @@ class Job {
     );
   }
 
+  static const _needsResult = {
+    JobStatus.succeeded,
+    JobStatus.partial,
+    JobStatus.awaitingConfirmation,
+  };
+  static const _needsError = {JobStatus.failed, JobStatus.cancelled};
+
   final String apiContractVersion;
   final String jobId;
   final JobStatus status;
   final JobResult? result;
   final JobError? error;
+  final Confirmation? confirmation;
+
+  /// `true` bila job sempat berjalan lalu timeout/dibatalkan sehingga aksi
+  /// tulis mungkin sudah terjadi (§4.2).
+  final bool outcomeUnknown;
   final int? retryAfterMs;
+}
+
+/// Respons `POST /api/v1/jobs/{id}/cancel` (§4.7).
+class CancelResult {
+  const CancelResult({
+    required this.apiContractVersion,
+    required this.jobId,
+    required this.status,
+  });
+
+  factory CancelResult.fromJson(Map<String, Object?> json) {
+    final r = JsonReader(json);
+    return CancelResult(
+      apiContractVersion: r.contractVersion(),
+      jobId: r.string('job_id'),
+      status: JobStatus.parse(r.string('status')),
+    );
+  }
+
+  final String apiContractVersion;
+  final String jobId;
+  final JobStatus status;
 }
