@@ -34,13 +34,17 @@ class FakeClock:
         self.now += timedelta(**kw)
 
 
+N8N_TOKEN = "n8n-token-uji-" + "t" * 32
+N8N_HMAC_SECRET = "n8n-hmac-uji-" + "h" * 32
+
+
 class Env:
     """Satu gateway + store palsu + jam palsu."""
 
-    def __init__(self, peer: str = "127.0.0.1"):
+    def __init__(self, peer: str = "127.0.0.1", settings: Settings | None = None):
         self.store = FakeStore()
         self.clock = FakeClock()
-        self.settings = Settings(db_url="postgresql://fake", token_pepper=TEST_PEPPER)
+        self.settings = settings or Settings(db_url="postgresql://fake", token_pepper=TEST_PEPPER)
         self.app = create_app(store=self.store, settings=self.settings, clock=self.clock)
         self.client = TestClient(self.app, client=(peer, 50000))
 
@@ -78,6 +82,18 @@ class Env:
         r = self.enroll(self.pair())
         assert r.status_code == 200, r.text
         return r.json()["access_token"]
+
+
+def chat_settings(**overrides) -> Settings:
+    base = dict(
+        db_url="postgresql://fake",
+        token_pepper=TEST_PEPPER,
+        chat_enabled=True,
+        n8n_token=N8N_TOKEN,
+        n8n_hmac_secret=N8N_HMAC_SECRET,
+    )
+    base.update(overrides)
+    return Settings(**base)
 
 
 def bearer(token: str) -> dict[str, str]:

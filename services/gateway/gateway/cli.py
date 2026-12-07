@@ -1,6 +1,7 @@
 """CLI server (design §5, §8). Dijalankan owner lewat SSH:
 
     docker exec -it hyera-gateway python -m gateway init-owner --name "Nama"
+    docker exec -it hyera-gateway python -m gateway init-conversation
     docker exec -it hyera-gateway python -m gateway pair
     docker exec -it hyera-gateway python -m gateway devices
     docker exec -it hyera-gateway python -m gateway revoke <device_id>
@@ -19,7 +20,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Callable, TextIO
 
 from . import auth
-from .db import PostgresStore, Store, StoreUnavailable
+from .db import LEGACY_BINDING, PERSONAL_CONVERSATION, PostgresStore, Store, StoreUnavailable
 
 Clock = Callable[[], datetime]
 
@@ -60,6 +61,20 @@ def cmd_init_owner(store: Store, args, out: TextIO, clock: Clock) -> int:
     owner = store.create_owner(name, clock())
     store.audit("init_owner", "ok", clock())
     out.write(f"Owner dibuat: {owner.display_name}\n")
+    return 0
+
+
+def cmd_init_conversation(store: Store, args, out: TextIO, clock: Clock) -> int:
+    owner = store.get_owner()
+    if owner is None:
+        out.write("Belum ada owner. Jalankan dulu: python -m gateway init-owner --name <nama>\n")
+        return 1
+    now = clock()
+    if store.create_conversation(owner.user_id, PERSONAL_CONVERSATION, LEGACY_BINDING, now):
+        store.audit("init_conversation", "ok", now)
+        out.write(f"Percakapan {PERSONAL_CONVERSATION} dibuat.\n")
+    else:
+        out.write(f"Percakapan {PERSONAL_CONVERSATION} sudah ada. Tidak ada perubahan.\n")
     return 0
 
 
@@ -136,6 +151,8 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("init-owner", help="buat user owner (sekali)")
     s.add_argument("--name", default="Owner", help="nama tampilan di aplikasi (1-40 karakter)")
 
+    sub.add_parser("init-conversation", help="buat percakapan personal-default (idempoten)")
+
     s = sub.add_parser("pair", help="buat kode pairing QR sekali pakai (10 menit)")
     s.add_argument("--no-qr", action="store_true", help="cetak kode teks saja")
 
@@ -166,6 +183,8 @@ def main(
             store = PostgresStore(settings.db_url, min_size=1, max_size=1)
         if args.command == "init-owner":
             return cmd_init_owner(store, args, out, clock)
+        if args.command == "init-conversation":
+            return cmd_init_conversation(store, args, out, clock)
         if args.command == "pair":
             return cmd_pair(store, args, out, clock, settings.token_pepper)
         if args.command == "devices":
