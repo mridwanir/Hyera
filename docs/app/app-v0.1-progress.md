@@ -363,8 +363,8 @@ dart format      → 0 changed
 | F-APP-14 | Kontrak §4.4 tidak menyebut nama array riwayat; dijawab supervisor sebagai `items` (Revisi 1). | resolved |
 | F-APP-15 | Kirim ulang setelah `ack hilang` sempat tampil ganda di layar: entri lokal (tanpa `message_id`) belum bisa dicocokkan dengan item riwayat server. **Diperbaiki tanpa mengubah kontrak** (`ebbe750`): entri lokal yang gagal sebelum `202` (`error` + `canResend`, tanpa `message_id`/`job_id`) dicocokkan satu-satu dengan item user riwayat yang belum tercocok, berteks sama persis dan dibuat antara 2 menit sebelum dan 10 menit sesudah entri lokal. Entri lalu memakai data server (seperti respons replay), tidak lagi menawarkan kirim ulang, dan job-nya direkonsiliasi lewat `GET /jobs`. Risiko sisa: pesan identik dari perangkat App kedua dalam jendela yang sama bisa salah dicocokkan (hanya tampilan; server tetap benar). Test: 5 kasus di `chat_controller_v1_test` (2 di antaranya gagal tanpa perbaikan). | resolved |
 | F-APP-17 | Penyimpangan wewenang yang diterima supervisor (7 Des 2026): `core/session/session_aware_repository.dart` diubah untuk meneruskan `cancelJob`/`listMessages` lewat `_guard` (`401` → sesi berakhir). Wajib karena kelas itu mengimplementasikan `HyeraRepository`; tidak ada logika lain yang berubah. Seharusnya disebut di laporan Fase 2. | accepted |
-| F-APP-18 | Masukan UX owner (uji HP Fase 5): batas visual antara pesan owner dan pesan Hyera harus lebih jelas. Dikerjakan di `app-v0.1.5`. | open |
-| F-APP-19 | Masukan UX owner (uji HP Fase 5): tombol Enter di keyboard HP menambah baris baru, bukan mengirim pesan. Dikerjakan di `app-v0.1.5`. | open |
+| F-APP-18 | Masukan UX owner (uji HP Fase 5): batas visual antara pesan owner dan pesan Hyera harus lebih jelas. Dikerjakan di `app-v0.1.5`. | fixed (`app-v0.1.5` Fase 1; menunggu uji HP) |
+| F-APP-19 | Masukan UX owner (uji HP Fase 5): tombol Enter di keyboard HP menambah baris baru, bukan mengirim pesan. Dikerjakan di `app-v0.1.5`. | fixed (`app-v0.1.5` Fase 1; menunggu uji HP) |
 | F-APP-16 | Rekonsiliasi hanya memoll 2 job riwayat terbaru yang tak berjawaban (sejajar batas aktif server). Job lebih tua tanpa jawaban tampil sebagai "belum diketahui/berjalan" sampai polling selesai. | accepted |
 
 ## Rebase sebelum Fase 5 (7 Desember 2026)
@@ -420,3 +420,22 @@ Masukan UX owner dicatat sebagai F-APP-18 dan F-APP-19 (terbuka, untuk `app-v0.1
 - `pubspec.yaml`: `version: 0.1.4+5`.
 - `flutter analyze` → `No issues found!`; `flutter test` → `+394: All tests passed!`.
 - Push, merge ke `main`, dan tag `app-v0.1.4` menunggu OK owner/supervisor.
+
+---
+
+# `app-v0.1.5` — Gate fondasi & UX chat (dikerjakan 7 Desember 2026, branch `feat/app-v0.1.5`)
+
+Brief: [agent-prompt-app-v0.1.5.md](agent-prompt-app-v0.1.5.md). Basis `main` @ `eb1cda4`.
+
+## Fase 0 — Baseline
+
+- `flutter analyze` → `No issues found!`; `flutter test` → `+394: All tests passed!`.
+
+## Fase 1 — UX chat ✅ (7 Desember 2026)
+
+- **F-APP-18** (`chat_widgets.dart`): gelembung user tetap *tinted* (`primaryContainer`) tetapi kini lebar maks 85% kolom (sebelumnya 480 dp tetap, sehingga di HP nyaris selebar layar), tepi `primary` dengan opasitas `SanctuaryEffects.decorativeBorderOpacity` agar tidak menyatu dengan gradien lavender, dan sudut kanan-bawah `SanctuaryRadius.small` sebagai "ekor". Jawaban HYERA tetap teks bersih rata kiri dengan avatar, ditambah label nama `HYERA` (`primary`, kontras ≥ 4,5 terhadap latar sudah diuji palet). Label semantik `Pesan kamu` / `Balasan HYERA` untuk pembaca layar. Jarak user → jawaban `SanctuarySpacing.sm` (12).
+- **F-APP-19** (`chat_screen.dart`): composer `keyboardType: multiline`, `textInputAction: newline`, `onSubmitted` dihapus. Enter menambah baris; kirim hanya lewat tombol Kirim. Composer tumbuh 1→4 baris lalu isinya bergulir (`maxLines` tetap 4).
+- Test baru `test/chat_ux_v015_test.dart` (6): aksi Enter = newline tanpa kirim, teks multibaris terkirim utuh lewat tombol, tinggi composer berhenti di batas, tata letak user kanan ≤ 85% / HYERA kiri + label, warna dan tepi gelembung, label semantik, `textContrastGuideline` light dan dark.
+- Golden chat diperbarui (disengaja): `chat_light/dark`, `chat_history_*`, `chat_confirmation_*`, `chat_confirmation_expired_*`, `chat_outcome_unknown_*`. Golden Home/Settings/Pairing/error tidak berubah.
+- Test lama `menggulir ke atas memuat pesan lebih lama`: entri lebih tinggi sehingga 6× seret tidak lagi cukup. Loop diubah menjadi "seret sampai teks persis `Pertanyaan sintetis ke-1` terlihat, maks 12×"; assertion tidak diubah.
+- `flutter analyze` → `No issues found!`; `flutter test` → `+400: All tests passed!`.

@@ -73,7 +73,10 @@ void main() {
   testWidgets('menggulir ke atas memuat pesan lebih lama', (tester) async {
     await _openChat(tester, scenario: MockScenario.longHistory);
     final list = find.byType(ListView);
-    for (var i = 0; i < 6; i++) {
+    // Entri app-v0.1.5 lebih tinggi (label pengirim, F-APP-18): seret
+    // sampai pesan tertua terlihat, dengan batas agar tidak berputar terus.
+    final oldest = find.text('Pertanyaan sintetis ke-1');
+    for (var i = 0; i < 12 && oldest.evaluate().isEmpty; i++) {
       await tester.drag(list, const Offset(0, 800));
       await tester.pumpAndSettle();
     }

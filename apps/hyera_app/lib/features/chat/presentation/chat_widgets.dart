@@ -7,8 +7,20 @@ import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/hyera_persona.dart';
 import '../domain/chat_entry.dart';
 
-/// Pesan user (bubble tinted) — teks bisa dipilih lewat `SelectionArea`
-/// induk. URL tampil sebagai teks biasa (tidak ada tautan aktif).
+/// Lebar maksimum gelembung user terhadap lebar kolom chat (spesifikasi
+/// `ChatMessage`: "user tinted bubble max ~85%").
+const userBubbleWidthFactor = 0.85;
+
+/// Label semantik pengirim (urutan baca aksesibel, F-APP-18).
+const userMessageSemantics = 'Pesan kamu';
+const assistantMessageSemantics = 'Balasan HYERA';
+
+/// Nama pengirim yang tampil di atas jawaban asisten (F-APP-18).
+const assistantSenderLabel = 'HYERA';
+
+/// Pesan user (bubble tinted, rata kanan, sudut kanan-bawah lebih kecil
+/// sebagai "ekor") — teks bisa dipilih lewat `SelectionArea` induk. URL
+/// tampil sebagai teks biasa (tidak ada tautan aktif).
 class UserBubble extends StatelessWidget {
   const UserBubble({super.key, required this.text});
 
@@ -17,26 +29,53 @@ class UserBubble extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 480),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: scheme.primaryContainer,
-          borderRadius: BorderRadius.circular(SanctuaryRadius.card),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: AppSpacing.sm,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final maxWidth = constraints.maxWidth.isFinite
+            ? constraints.maxWidth * userBubbleWidthFactor
+            : 480.0;
+        return Semantics(
+          container: true,
+          label: userMessageSemantics,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: maxWidth),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: scheme.primaryContainer,
+                // Tepi primary agar gelembung tidak menyatu dengan gradien
+                // lavender latar (F-APP-18).
+                border: Border.all(
+                  color: scheme.primary.withValues(
+                    alpha: SanctuaryEffects.decorativeBorderOpacity,
+                  ),
+                ),
+                borderRadius: const BorderRadius.only(
+                  topLeft: Radius.circular(SanctuaryRadius.card),
+                  topRight: Radius.circular(SanctuaryRadius.card),
+                  bottomLeft: Radius.circular(SanctuaryRadius.card),
+                  bottomRight: Radius.circular(SanctuaryRadius.small),
+                ),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.md,
+                  vertical: AppSpacing.sm,
+                ),
+                child: Text(
+                  text,
+                  style: TextStyle(color: scheme.onPrimaryContainer),
+                ),
+              ),
+            ),
           ),
-          child: Text(text, style: TextStyle(color: scheme.onPrimaryContainer)),
-        ),
-      ),
+        );
+      },
     );
   }
 }
 
-/// Jawaban asisten: teks bersih di atas latar (tanpa bubble) dengan avatar.
+/// Jawaban asisten: teks bersih di atas latar (tanpa bubble), rata kiri,
+/// dengan avatar dan nama pengirim agar beda sekilas dari pesan user.
 class AssistantMessage extends StatelessWidget {
   const AssistantMessage({super.key, required this.text, this.footer});
 
@@ -46,28 +85,43 @@ class AssistantMessage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
-    return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 560),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const HyeraPersona.chatAvatar(),
-          const SizedBox(width: SanctuarySpacing.sm),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(text, style: textTheme.bodyLarge),
-                if (footer != null)
-                  Text(
-                    footer!,
-                    style: textTheme.labelSmall?.copyWith(color: muted),
+    final scheme = Theme.of(context).colorScheme;
+    final muted = scheme.onSurfaceVariant;
+    return Semantics(
+      container: true,
+      label: assistantMessageSemantics,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 560),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const HyeraPersona.chatAvatar(),
+            const SizedBox(width: SanctuarySpacing.sm),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ExcludeSemantics(
+                    child: Text(
+                      assistantSenderLabel,
+                      style: textTheme.labelLarge?.copyWith(
+                        color: scheme.primary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ),
-              ],
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(text, style: textTheme.bodyLarge),
+                  if (footer != null)
+                    Text(
+                      footer!,
+                      style: textTheme.labelSmall?.copyWith(color: muted),
+                    ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

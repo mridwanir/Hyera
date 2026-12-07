@@ -210,8 +210,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                             }) => currentLength >= maxMessageLength - 500
                             ? Text('$currentLength/$maxMessageLength')
                             : null,
-                        textInputAction: TextInputAction.send,
-                        onSubmitted: (_) => _send(),
+                        // F-APP-19: Enter menambah baris baru; pesan hanya
+                        // terkirim lewat tombol Kirim. Composer tumbuh sampai
+                        // [maxLines] lalu isinya bergulir.
+                        keyboardType: TextInputType.multiline,
+                        textInputAction: TextInputAction.newline,
                         decoration: InputDecoration(
                           hintText: busy ? 'Menunggu balasan…' : 'Tulis pesan…',
                           labelText: 'Pesan',
@@ -395,7 +398,7 @@ class _EntryTile extends ConsumerWidget {
             ),
           if (entry.status == ChatEntryStatus.done && entry.replyText != null)
             Padding(
-              padding: const EdgeInsets.only(top: AppSpacing.sm),
+              padding: const EdgeInsets.only(top: SanctuarySpacing.sm),
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: AssistantMessage(
