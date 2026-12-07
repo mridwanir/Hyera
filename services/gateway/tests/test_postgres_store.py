@@ -46,6 +46,8 @@ def pg_store():
             )
     _exec_file("gateway_v0.1_001_identity_devices.sql")
     _exec_file("gateway_v0.1_001_identity_devices.sql")  # idempoten
+    # purge() sejak gateway-v0.2 juga membersihkan tabel chat.
+    _exec_file("gateway_v0.2_001_conversations_jobs.sql")
     with psycopg.connect(DB_URL, autocommit=True) as conn:
         conn.execute("ALTER ROLE hyera_gateway WITH PASSWORD 'uji-lokal-saja'")
     from psycopg.conninfo import conninfo_to_dict, make_conninfo
@@ -58,6 +60,7 @@ def pg_store():
     store._pool.wait(timeout=10)
     yield store
     store.close()
+    _exec_file("gateway_v0.2_001_rollback.sql")
     _exec_file("gateway_v0.1_001_rollback.sql")
     with psycopg.connect(DB_URL, autocommit=True) as conn:
         assert conn.execute("SELECT to_regclass('public.hyera_devices')").fetchone()[0] is None

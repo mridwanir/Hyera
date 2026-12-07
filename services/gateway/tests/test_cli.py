@@ -144,3 +144,25 @@ def test_generated_codes_and_tokens_are_well_formed():
     assert all(auth.normalize_pairing_code(c) == c for c in codes)
     tokens = {auth.generate_token() for _ in range(200)}
     assert len(tokens) == 200 and all(auth.token_format_ok(t) for t in tokens)
+
+
+def test_init_conversation_requires_owner(env: Env):
+    rc, out = env.cli("init-conversation")
+    assert rc == 1 and "init-owner" in out
+    assert env.store.conversations == {}
+
+
+def test_init_conversation_is_idempotent_and_stores_no_chat_id(env: Env):
+    env.init_owner()
+    rc, out = env.cli("init-conversation")
+    assert rc == 0 and "dibuat" in out
+    row = env.store.conversations["personal-default"]
+    assert row["legacy_binding"] == "telegram-owner"
+    assert row["user_id"] == env.store.get_owner().user_id
+    assert set(row) == {"user_id", "legacy_binding", "created_at"}
+    rc, out = env.cli("init-conversation")
+    assert rc == 0 and "sudah ada" in out
+    assert len(env.store.conversations) == 1
+    assert [r["event"] for r in env.store.audit_rows if r["event"] == "init_conversation"] == [
+        "init_conversation"
+    ]
