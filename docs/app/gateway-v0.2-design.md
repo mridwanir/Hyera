@@ -272,7 +272,7 @@ Additive; RLS aktif; `REVOKE ALL ... FROM anon, authenticated`; pola sama dengan
 | :--- | :--- | :--- |
 | `hyera_conversations` | `conversation_id text PK` (`personal-default`), `user_id FK`, `legacy_binding text` (`telegram-owner`), `created_at` | Satu baris, dibuat CLI `init-conversation` (atau `init-owner`) |
 | `hyera_messages` | `message_id uuid PK`, `seq bigserial UNIQUE`, `conversation_id FK`, `user_id FK`, `role` (`user`/`assistant`), `text`, `job_id`, `reply_to_message_id`, `created_at` | Proyeksi bersih. `CHECK` panjang `text` ≤ 16000. Indeks `(conversation_id, seq DESC)` |
-| `hyera_jobs` | `job_id uuid PK`, `user_id`, `device_id`, `conversation_id`, `message_id`, `idempotency_key`, `payload_hash bytea`, `status` (`CHECK` pada §7), `error_code`, `outcome_unknown bool`, `confirmation jsonb`, `source_status`, `n8n_execution_id`, `created_at`, `dispatched_at`, `finished_at`, `cancel_requested_at` | `UNIQUE (device_id, idempotency_key)`. Indeks parsial status aktif untuk dispatcher/sweeper |
+| `hyera_jobs` | `job_id uuid PK`, `user_id`, `device_id`, `conversation_id`, `message_id`, `idempotency_key`, `payload_hash bytea`, `status` (`CHECK` pada §7), `error_code`, `outcome_unknown bool`, `confirmation jsonb`, `source_status`, `n8n_execution_id`, `created_at`, `dispatched_at`, `finished_at`, `cancel_requested_at` | `UNIQUE (device_id, idempotency_key)`. Indeks parsial status aktif untuk dispatcher/sweeper. **Tambahan implementasi (F-GW-02, diterima supervisor 7 Des 2026):** `assistant_message_id` (brief gateway §3.4), `request_id` (replay §4.7 mengembalikan nilai yang sama) dan `correlation_id` (untuk `error.correlation_id` dan body dispatch §6.1) |
 
 ### 8.2 Hak akses
 
