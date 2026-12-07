@@ -398,3 +398,93 @@ class CancelResult {
   final String jobId;
   final JobStatus status;
 }
+
+enum MessageRole {
+  user('user'),
+  assistant('assistant');
+
+  const MessageRole(this.wire);
+
+  final String wire;
+}
+
+/// Satu pesan di riwayat (§4.4, §4.7 Revisi 1). Teks sudah bersih dari
+/// server; ditampilkan apa adanya.
+class HistoryMessage {
+  const HistoryMessage({
+    required this.messageId,
+    required this.role,
+    required this.text,
+    required this.createdAt,
+    this.jobId,
+    this.replyToMessageId,
+    this.confirmation,
+  });
+
+  factory HistoryMessage._fromReader(JsonReader r) {
+    final roleWire = r.string('role');
+    final role = MessageRole.values
+        .where((v) => v.wire == roleWire)
+        .firstOrNull;
+    if (role == null) throw ApiFailure.invalidResponse();
+    final confirmation = r.optionalObject('confirmation');
+    // Item user tidak pernah memuat konfirmasi (§4.7).
+    if (role == MessageRole.user && confirmation != null) {
+      throw ApiFailure.invalidResponse();
+    }
+    return HistoryMessage(
+      messageId: r.string('message_id'),
+      role: role,
+      text: r.string('text'),
+      createdAt: r.dateTime('created_at'),
+      jobId: r.optionalString('job_id'),
+      replyToMessageId: r.optionalString('reply_to_message_id'),
+      confirmation: confirmation == null
+          ? null
+          : Confirmation._fromReader(confirmation),
+    );
+  }
+
+  final String messageId;
+  final MessageRole role;
+  final String text;
+  final DateTime createdAt;
+  final String? jobId;
+  final String? replyToMessageId;
+  final Confirmation? confirmation;
+}
+
+/// Respons `GET /api/v1/conversations/personal-default/messages`.
+/// [items] terbaru dulu; [nextCursor] opak, `null` bila tidak ada halaman lagi.
+class MessagePage {
+  const MessagePage({
+    required this.apiContractVersion,
+    required this.items,
+    required this.nextCursor,
+  });
+
+  factory MessagePage.fromJson(Map<String, Object?> json) {
+    final r = JsonReader(json);
+    final version = r.contractVersion();
+    final raw = json['items'];
+    if (raw is! List<Object?>) throw ApiFailure.invalidResponse();
+    final items = <HistoryMessage>[];
+    for (final e in raw) {
+      if (e is! Map<String, Object?>) throw ApiFailure.invalidResponse();
+      items.add(HistoryMessage._fromReader(JsonReader(e)));
+    }
+    // `next_cursor` wajib ada (null atau string).
+    if (!json.containsKey('next_cursor')) throw ApiFailure.invalidResponse();
+    final cursor = r.optionalString('next_cursor');
+    if (cursor != null && cursor.isEmpty) throw ApiFailure.invalidResponse();
+    return MessagePage(
+      apiContractVersion: version,
+      items: items,
+      nextCursor: cursor,
+    );
+  }
+
+  final String apiContractVersion;
+  final List<HistoryMessage> items;
+  final String? nextCursor;
+}

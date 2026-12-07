@@ -167,6 +167,7 @@ void main() {
 
     test('409 idempotency_conflict', () {
       final e = f('v1_error_409_idempotency_conflict.json', 409);
+      expect(e.code, 'idempotency_conflict');
       expect(e.httpStatus, 409);
       expect(e.retryable, isFalse);
       expect(e.safeMessage, 'ID pesan sudah dipakai untuk isi yang berbeda.');
@@ -192,9 +193,106 @@ void main() {
 
     test('503 chat_unavailable: tidak retryable, pesan server dipakai', () {
       final e = f('v1_error_503_chat_unavailable.json', 503);
+      expect(e.code, 'chat_unavailable');
       expect(e.httpStatus, 503);
       expect(e.retryable, isFalse);
       expect(e.safeMessage, 'Chat belum tersedia.');
     });
+  });
+
+  group('default kode baru bila server tidak mengirim body', () {
+    test('503/409 tanpa body → bukan chat_unavailable (tidak ditebak)', () {
+      expect(ApiFailure.fromHttpError(503, '').code, 'server_error');
+      expect(ApiFailure.fromHttpError(409, '').code, 'conflict');
+    });
+
+    test('retryable default false untuk kode baru, server tetap menang', () {
+      for (final c in [
+        'idempotency_conflict',
+        'payload_too_large',
+        'chat_unavailable',
+      ]) {
+        expect(ApiFailure.fromCode(c).retryable, isFalse, reason: c);
+      }
+      expect(ApiFailure.fromCode('rate_limited').retryable, isTrue);
+      final body = jsonEncode({
+        'code': 'chat_unavailable',
+        'safe_message': 'Chat belum tersedia.',
+        'correlation_id': 'corr-1',
+        'retryable': true,
+      });
+      expect(ApiFailure.fromHttpError(503, body).retryable, isTrue);
+    });
+
+    test('pesan aman bawaan kode job', () {
+      for (final c in [
+        'core_unavailable',
+        'job_timeout',
+        'core_error',
+        'cancelled',
+      ]) {
+        final f = ApiFailure.fromCode(c);
+        expect(f.code, c);
+        expect(
+          f.safeMessage,
+          isNot('Terjadi kesalahan. Coba lagi.'),
+          reason: c,
+        );
+        expect(f.safeMessage, isNotEmpty);
+      }
+    });
+  });
+
+  group('riwayat (§4.4, Revisi 1)', () {
+    MessagePage page(String f) => MessagePage.fromJson(_json(f));
+
+    test(
+      'halaman 1: terbaru dulu, konfirmasi di pesan asisten, ada cursor',
+      () {
+        final p = page('v1_history_page1.json');
+        expect(p.items, hasLength(2));
+        expect(p.nextCursor, 'cursor-opak-halaman-2');
+        final a = p.items.first;
+        expect(a.role, MessageRole.assistant);
+        expect(a.confirmation?.actionType, 'cashflow_write');
+        expect(a.confirmation?.confirmationId, isNull);
+        expect(a.jobId, '22222222-2222-4222-8222-222222222222');
+        final u = p.items.last;
+        expect(u.role, MessageRole.user);
+        expect(u.confirmation, isNull);
+        expect(u.createdAt, DateTime.utc(2026, 12, 7, 10, 25));
+      },
+    );
+
+    test('halaman 2: cursor null (habis)', () {
+      final p = page('v1_history_page2.json');
+      expect(p.items, hasLength(2));
+      expect(p.nextCursor, isNull);
+      expect(p.items.every((m) => m.replyToMessageId == null), isTrue);
+    });
+
+    test('halaman kosong', () {
+      final p = page('v1_history_empty.json');
+      expect(p.items, isEmpty);
+      expect(p.nextCursor, isNull);
+    });
+
+    for (final f in [
+      'v1_history_invalid_no_items.json',
+      'v1_history_invalid_items_type.json',
+      'v1_history_invalid_no_cursor.json',
+      'v1_history_invalid_role.json',
+      'v1_history_invalid_user_confirmation.json',
+      'v1_history_invalid_missing_text.json',
+    ]) {
+      test('tidak valid: $f', () {
+        expect(
+          () => page(f),
+          throwsA(
+            isA<ApiFailure>().having((e) => e.code, 'code', 'invalid_response'),
+          ),
+        );
+      });
+    }
   });
 }

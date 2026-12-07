@@ -181,7 +181,7 @@ void main() {
         );
         fail('harus gagal');
       } on ApiFailure catch (f) {
-        expect(f.code, 'conflict');
+        expect(f.code, 'idempotency_conflict');
         expect(f.httpStatus, 409);
         expect(f.safeMessage, 'ID pesan sudah dipakai untuk isi yang berbeda.');
         expect(f.correlationId, 'corr-demo-409');
