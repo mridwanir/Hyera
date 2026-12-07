@@ -108,7 +108,7 @@ Bila U3, U5, atau U7 menunjukkan kebocoran catatan internal, tulis ganda, atau k
 | S1 | Hitung baris `hyera_messages` yang memuat `[Konteks` / `[Konfirmasi tertunda` (harus 0), tanpa menampilkan isi | G05 | Supervisor | PASS: 0 baris |
 | S2 | Sesudah U5: hitung pesan user, job, eksekusi PA, dan `hyera_action_log` untuk percobaan itu (masing-masing 1) | G06 | Supervisor | PASS |
 | S3 | Pemicu timeout sintetis untuk U9, atau keputusan owner bahwa bukti pytest + test App cukup | G08 | Supervisor, Owner | Diputuskan owner: bukti pytest + test App cukup |
-| S4 | Regresi Telegram baseline 11 kasus + gate `v0.2.5`/`v0.3.0` pada Core `v0.3.7`; tautkan hasil | G08 | Supervisor, Owner | PASS (keputusan supervisor): regresi Telegram 7/7; jadwal check-in, Morning Briefing, Weekly Review berjalan; 0 error produksi. Rencana awal 11 kasus baseline; yang dijalankan 7 kasus |
+| S4 | Regresi Telegram baseline 11 kasus + gate `v0.2.5`/`v0.3.0` pada Core `v0.3.7`; tautkan hasil | G08 | Supervisor, Owner | PASS, 11/11 baseline `v0.2.4` tercakup: jadwal dari log n8n: Check-in 12:00/17:00/20:00/22:30 (5–7 Des), akhir pekan (5–6 Des), Weekly Review (6 Des 22:00); uji Telegram owner R1 reply check-in (memori), R2 reschedule, R3 reopen, R4 akun "QRIS GoPay", R5 transaksi kemarin, R6 WoW, R7 hapus + "ya" (rute langsung); plain-text fallback: test formatter 49/49. 0 error produksi |
 | S5 | Tinjau `ADR-APP-003`–`005` menuju `Accepted` (prasyarat `App v0.2`) | — | Supervisor, Owner | SELESAI: `ADR-APP-003`/`004`/`005` `Accepted` (commit `4f8e2e7` di `main`) |
 | S6 | Konfirmasi/tautkan uji n8n sungguhan: Bearer benar + HMAC salah / timestamp kedaluwarsa → ditolak tanpa eksekusi | G03 | Supervisor | PASS: timestamp kedaluwarsa ditolak tanpa eksekusi (n8n eks. `2439`); HMAC salah di pytest gateway |
 
@@ -125,6 +125,6 @@ Bila U3, U5, atau U7 menunjukkan kebocoran catatan internal, tulis ganda, atau k
 | `APP-G05` | U3 + S1 (0 catatan internal di seluruh riwayat); U4 (memori App ↔ Telegram dua arah) |
 | `APP-G06` | S2 + pytest gateway (replay, `409`, konkuren) + `chat_controller_v1_test.dart` (ack hilang); U5 tidak teramati di server (0 kembar); U6 |
 | `APP-G07` | U7 (Batal tanpa data, Ya tepat sekali) dengan Core `v0.3.7` A |
-| `APP-G08` | U8 (Hentikan dari HP, 0 tulis); U9 diganti keputusan owner S3 (pytest 180 dtk + test App); S4 (regresi Telegram 7/7 + jadwal berjalan, 0 error produksi; PASS atas keputusan supervisor, rencana awal 11 kasus) |
+| `APP-G08` | U8 (Hentikan dari HP, 0 tulis); U9 diganti keputusan owner S3 (pytest 180 dtk + test App); S4 (PASS, 11/11 baseline `v0.2.4` tercakup: jadwal dari log n8n, uji Telegram owner R1–R7, test formatter 49/49; 0 error produksi) |
 
 Temuan selama Fase 3: `F-APP-20` (tautan bisa diketuk), `F-APP-21` (label tautan tanpa URL mentah), `F-APP-22` (`appVersion` masih `app-v0.1.3`) — semua diperbaiki di `app-v0.1.5` ([progres](app-v0.1-progress.md)). Catatan Core (bukan App): `F-ALANA-49` terbuka di [v0.3.7-design.md](../alana/v0.3.7-design.md).
