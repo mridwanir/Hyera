@@ -23,6 +23,9 @@ services:
       - EXECUTIONS_DATA_MAX_AGE=168
       - EXECUTIONS_DATA_PRUNE_MAX_COUNT=10000
       - N8N_DEFAULT_BINARY_DATA_MODE=filesystem
+      # Core v0.3.6 B (gateway-v0.2 §6.1): verifikasi HMAC di workflow "Hyera App Intake".
+      - NODE_FUNCTION_ALLOW_BUILTIN=crypto
+      - HYERA_APP_HMAC_SECRET=${GATEWAY_N8N_HMAC_SECRET:-}
     volumes:
       - ./n8n-data:/home/node/.n8n
     networks:
