@@ -6,6 +6,9 @@ Seluruh perubahan tercatat mengikuti **HYERA Custom Versioning & Namespace Conve
 
 ## [Unreleased] — Gateway App & App Track Paralel
 
+### HYERA Core — v0.3.6 Bagian A (dipublikasikan 7 Desember 2026, belum di-tag)
+- Hotfix konfirmasi dan panggilan ganda ([docs/alana/v0.3.6-design.md](docs/alana/v0.3.6-design.md)): jawaban yang di-reply ke pertanyaan kategori diadopsi sebagai konfirmasi meski model mengirim "catat baru" (`F-ALANA-39`); cluster Finance menolak panggilan tulis kedua di giliran yang sama tanpa memanggil model (`F-ALANA-37`); deskripsi Update Cashflow diperketat (`F-ALANA-38`). PA `212f0f42`, Log Cashflow `121d9814`, Finance `460550a4` (rollback tercatat). Unit test 101/101, harness 12 kasus. Menunggu uji Telegram owner CF-01–CF-04.
+
 ### Rancangan
 - [docs/app/gateway-v0.2-design.md](docs/app/gateway-v0.2-design.md) (6 Desember 2026; keputusan GW9–GW20 disetujui owner 7 Desember 2026, GW16/GW19/GW20 diubah): chat teks App → Core lewat job async (`POST /messages`, `GET /jobs/{id}`, cancel, riwayat), idempotency, satu memori dengan Telegram, konfirmasi Ya/Batal lewat jalur pengikatan Alana, transport gateway → n8n berlapis (Header Auth + HMAC + blok path publik); pasangan Core `v0.3.6` dan `app-v0.1.4`.
 - [docs/alana/v0.3.4-design.md](docs/alana/v0.3.4-design.md) (5 Desember 2026, disetujui owner): Google Drive folder `Hyera` sebagai lemari HYERA — cari dan baca file lewat nama atau URL (Docs, Sheets, Slides, PDF, gambar/scan via OCR), batas folder dicek di kode, status kosong/tidak diizinkan/gagal akses dibedakan, arsip otomatis file Telegram ke `Hyera/telegram`, perintah "simpan file …" yang langsung merapikan ke folder kategori (rapat, undangan, invoice, …), perbaikan `F-ALANA-14` dan `F-ALANA-23`; dirilis 5 Desember 2026 (tag `v0.3.4`); brief [agent-prompt-v0.3.4.md](docs/alana/agent-prompt-v0.3.4.md).

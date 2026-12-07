@@ -172,6 +172,28 @@ function runAllTests() {
     assert.strictEqual(core.matchCategory('Makan & Minum', 'Expense', cats, { userText: 'beli sate' }).matched, true);
   });
 
+  test('Category answer inside a sentence and reply adoption (F-ALANA-39)', () => {
+    const opts = ['Makan & Minum', 'Transportasi', 'Belanja', 'Lainnya'];
+    assert.deepStrictEqual(core.parseCategoryChoice('ini masuk ke kategori pendidikan', 'Pendidikan', opts), { decision: 'create_new', category: 'Pendidikan' });
+    assert.deepStrictEqual(core.parseCategoryChoice('masukin ke belanja aja', 'Pendidikan', opts), { decision: 'pick_existing', category: 'Belanja', index: 3 });
+    assert.deepStrictEqual(core.parseCategoryChoice('itu makan & minum kok', 'Pendidikan', opts), { decision: 'pick_existing', category: 'Makan & Minum', index: 1 });
+    assert.deepStrictEqual(core.parseCategoryChoice('hmm belanja atau transportasi ya', '', opts), { decision: 'clarify' });
+    assert.deepStrictEqual(core.parseCategoryChoice('ya', '', opts), { decision: 'clarify' });
+    assert.deepStrictEqual(core.parseCategoryChoice('ya lainnya', '', opts), { decision: 'pick_existing', category: 'Lainnya', index: 4 });
+    assert.deepStrictEqual(core.parseCategoryChoice('entahlah nanti saja', 'Pendidikan', opts), { decision: 'clarify' });
+    // Perilaku lama tetap.
+    assert.deepStrictEqual(core.parseCategoryChoice('batal', 'Pendidikan', opts), { decision: 'cancel' });
+    assert.deepStrictEqual(core.parseCategoryChoice('2', 'Pendidikan', opts), { decision: 'pick_existing', category: 'Transportasi', index: 2 });
+
+    const row = { confirmation_id: 'x', bound_via: 'reply', action_type: 'log_cashflow_category', status: 'awaiting' };
+    assert.strictEqual(core.shouldAdoptBoundConfirmation('ini masuk ke kategori pendidikan', row), true);
+    assert.strictEqual(core.shouldAdoptBoundConfirmation('buat baru', row), true);
+    assert.strictEqual(core.shouldAdoptBoundConfirmation('eh salah, catat 30rb buku', row), false);
+    assert.strictEqual(core.shouldAdoptBoundConfirmation('buat baru', { ...row, bound_via: 'recent' }), false);
+    assert.strictEqual(core.shouldAdoptBoundConfirmation('ya', { ...row, action_type: 'update_cashflow' }), false);
+    assert.strictEqual(core.shouldAdoptBoundConfirmation('ya', null), false);
+  });
+
   test('No literal {{ or }} in tests/alana/finance_core.js', () => {
     const src = fs.readFileSync(path.join(__dirname, 'finance_core.js'), 'utf8');
     assert.strictEqual(src.includes('{{'), false);

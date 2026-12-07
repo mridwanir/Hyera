@@ -288,8 +288,9 @@ function parseCategoryChoice(userText, proposed, options) {
   }
 
   // Explicit "buat baru" or agree words
-  if (CREATE_PHRASES.some(p => (' ' + c + ' ').includes(' ' + p + ' ')) ||
-      AGREE_WORDS.some(w => tokens.includes(w))) {
+  // (v0.3.6: tanpa usulan kategori, "ya"/"buat baru" tidak bisa membuat apa pun; lanjut ke pencocokan opsi.)
+  if (proposed && (CREATE_PHRASES.some(p => (' ' + c + ' ').includes(' ' + p + ' ')) ||
+      AGREE_WORDS.some(w => tokens.includes(w)))) {
     return { decision: 'create_new', category: proposed };
   }
 
@@ -327,7 +328,34 @@ function parseCategoryChoice(userText, proposed, options) {
     if (best) return best;
   }
 
+  // v0.3.6 F-ALANA-39: nama kategori di dalam kalimat ("ini masuk ke kategori pendidikan",
+  // "masukin ke belanja aja"). Usulan baru menang bila disebut; opsi lama hanya bila tepat satu.
+  const padded = ' ' + c + ' ';
+  const hasPhrase = name => {
+    const p = canonSpaces(name);
+    return Boolean(p) && padded.includes(' ' + p + ' ');
+  };
+  if (proposed && hasPhrase(proposed) && !opts.some(o => norm(o) === norm(proposed))) {
+    return { decision: 'create_new', category: proposed };
+  }
+  const optHits = [];
+  opts.forEach((o, k) => { if (hasPhrase(o)) optHits.push({ o, k }); });
+  if (optHits.length === 1) {
+    return { decision: 'pick_existing', category: optHits[0].o, index: optHits[0].k + 1 };
+  }
+
   return { decision: 'clarify' };
+}
+
+// v0.3.6 F-ALANA-39: balasan (reply Telegram) ke pertanyaan kategori/konfirmasi dianggap
+// jawaban konfirmasi meski model tidak meneruskan confirmation_id. Teks yang memuat angka
+// diperlakukan sebagai transaksi baru (nominal), bukan jawaban.
+function shouldAdoptBoundConfirmation(userText, pendingRow) {
+  if (!pendingRow || !pendingRow.confirmation_id) return false;
+  if (pendingRow.bound_via !== 'reply') return false;
+  if (pendingRow.action_type !== 'log_cashflow' && pendingRow.action_type !== 'log_cashflow_category') return false;
+  if (pendingRow.status && pendingRow.status !== 'awaiting') return false;
+  return !/\d/.test(String(userText == null ? '' : userText));
 }
 
 function normalizeRowForFingerprint(row) {
@@ -465,6 +493,7 @@ module.exports = {
   isValidIsoDate,
   matchCategory,
   mentionsLainnya,
+  shouldAdoptBoundConfirmation,
   matchAccount,
   damerauLevenshtein,
   parseCategoryChoice,
