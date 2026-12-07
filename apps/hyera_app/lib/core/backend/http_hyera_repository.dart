@@ -54,6 +54,22 @@ class HttpHyeraRepository implements HyeraRepository {
   Future<Job> getJob(String jobId) =>
       _get('/api/v1/jobs/${Uri.encodeComponent(jobId)}', Job.fromJson);
 
+  @override
+  Future<CancelResult> cancelJob(String jobId) => _send(
+    () =>
+        _dio.post<String>('/api/v1/jobs/${Uri.encodeComponent(jobId)}/cancel'),
+    CancelResult.fromJson,
+  );
+
+  @override
+  Future<MessagePage> listMessages({int limit = 30, String? before}) => _send(
+    () => _dio.get<String>(
+      '/api/v1/conversations/personal-default/messages',
+      queryParameters: {'limit': limit.clamp(1, 50), 'before': ?before},
+    ),
+    MessagePage.fromJson,
+  );
+
   Future<T> _get<T>(String path, T Function(Map<String, Object?>) parse) =>
       _send(() => _dio.get<String>(path), parse);
 

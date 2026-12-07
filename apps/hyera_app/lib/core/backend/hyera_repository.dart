@@ -21,9 +21,16 @@ abstract interface class HyeraRepository {
 
   /// Ber-auth. [SubmitMessageRequest.clientMessageId] dipakai sebagai
   /// `Idempotency-Key`: kirim ulang dengan key sama tidak menggandakan pesan.
-  /// Hanya mock di app-v0.1.3 (gateway-v0.2.0 belum ada).
   Future<JobAccepted> submitMessage(SubmitMessageRequest request);
 
-  /// Ber-auth. Hanya mock di app-v0.1.3.
+  /// Ber-auth.
   Future<Job> getJob(String jobId);
+
+  /// Ber-auth. Hanya berhenti menunggu; aksi yang sudah berjalan di Core
+  /// mungkin tetap terjadi (gateway-v0.2-design.md §4.3). Idempoten.
+  Future<CancelResult> cancelJob(String jobId);
+
+  /// Ber-auth. Riwayat `personal-default`, terbaru dulu. [before] adalah
+  /// kursor opak dari [MessagePage.nextCursor].
+  Future<MessagePage> listMessages({int limit = 30, String? before});
 }
