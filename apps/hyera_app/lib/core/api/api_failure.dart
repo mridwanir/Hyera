@@ -22,6 +22,13 @@ abstract final class ApiErrorCode {
   static const invalidResponse = 'invalid_response';
   static const unsupportedContractVersion = 'unsupported_contract_version';
   static const clientError = 'client_error';
+  // gateway-v0.2-design.md §4.6 / §4.7 Revisi 1.
+  static const idempotencyConflict = 'idempotency_conflict';
+  static const chatUnavailable = 'chat_unavailable';
+  // Kode di dalam `job.error.code` (bukan status HTTP).
+  static const coreUnavailable = 'core_unavailable';
+  static const jobTimeout = 'job_timeout';
+  static const coreError = 'core_error';
   static const unknown = 'unknown';
 }
 
@@ -161,6 +168,8 @@ class ApiFailure implements Exception {
     ApiErrorCode.rateLimited,
     ApiErrorCode.notFound,
     ApiErrorCode.serverError,
+    ApiErrorCode.idempotencyConflict,
+    ApiErrorCode.chatUnavailable,
   };
 
   static String _codeForStatus(int status) => switch (status) {
@@ -220,6 +229,14 @@ class ApiFailure implements Exception {
         'Respons server tidak dapat dibaca. Tidak ada data yang ditampilkan.',
     ApiErrorCode.unsupportedContractVersion:
         'Versi aplikasi tidak cocok dengan server. Perbarui aplikasi.',
+    ApiErrorCode.idempotencyConflict:
+        'ID pesan sudah dipakai untuk isi yang berbeda.',
+    ApiErrorCode.chatUnavailable: 'Chat belum tersedia.',
+    ApiErrorCode.coreUnavailable:
+        'HYERA belum dapat menerima pesan. Coba lagi nanti.',
+    ApiErrorCode.jobTimeout:
+        'Waktu pemrosesan habis. Hasil tidak pasti; periksa riwayat.',
+    ApiErrorCode.coreError: 'HYERA gagal memproses pesan.',
     ApiErrorCode.clientError: 'Terjadi kesalahan di aplikasi.',
     ApiErrorCode.unknown: 'Terjadi kesalahan. Coba lagi.',
   };

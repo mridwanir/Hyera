@@ -6,7 +6,7 @@
 
 | Atribut | Keterangan |
 | :--- | :--- |
-| Status | **`app-v0.1.3` selesai (4 Des 2026), di-tag. Redesign visual *Pure Sanctuary v1.0* di-merge 7 Des 2026 (tag `app-design-v1.0`, [progres](app-design-v1.0-progress.md), [paket desain](design/README.md)); dirilis bersama `app-v0.1.4`.** Proyek Flutter ada di [`apps/hyera_app/`](../../apps/hyera_app/). Pairing QR sekali pakai + token opaque ke [`gateway-v0.1.0`](gateway-v0.1-design.md) lewat Tailscale (HTTPS saja), Settings/Logout, dan sesi teruji di HP owner. Chat ke Core belum dibuka (`text_chat: false`, menunggu `gateway-v0.2.0` + `app-v0.1.4`). `ADR-APP-001` dan `ADR-APP-002` `Accepted`; ADR-APP-003 s.d. 005 masih `Proposed`. Progres dan bukti: [app-v0.1-progress.md](app-v0.1-progress.md). Kontrak: [api-v1-contract-draft.md](api-v1-contract-draft.md). Brief: [agent-prompt-app-v0.1.3.md](agent-prompt-app-v0.1.3.md). |
+| Status | **`app-v0.1.4` selesai 7 Des 2026 (menunggu tag).** Chat ke Core terbuka lewat [`gateway-v0.2.0`](gateway-v0.2-design.md) (`text_chat: true`) dan Core `v0.3.6` ([desain](../alana/v0.3.6-design.md)): kirim pesan, polling job, riwayat dari server, kartu konfirmasi Ya/Batal, Hentikan. Teruji dengan mock (394 test) dan di HP owner ke server sungguhan. Progres dan bukti: [app-v0.1-progress.md](app-v0.1-progress.md). Brief: [agent-prompt-app-v0.1.4.md](agent-prompt-app-v0.1.4.md). Kontrak: [gateway-v0.2-design.md §4/§4.7](gateway-v0.2-design.md#47-pembekuan-kontrak-sisi-app-7-desember-2026). Proyek Flutter ada di [`apps/hyera_app/`](../../apps/hyera_app/). `ADR-APP-001` dan `ADR-APP-002` `Accepted`; ADR-APP-003 s.d. 005 masih `Proposed`. <br>Riwayat: `app-v0.1.3` (4 Des 2026, di-tag): pairing QR + token opaque ke `gateway-v0.1.0`, Settings/Logout. Redesign *Pure Sanctuary v1.0* (di-merge 7 Des 2026, tag `app-design-v1.0`, [progres](app-design-v1.0-progress.md), [paket desain](design/README.md)), dirilis bersama `app-v0.1.4`. |
 | Urutan eksekusi (*single developer*) | Penyusunan dokumen awal dicicil paralel saat ini. **Implementasi teknis (`app-v0.1.0` dst.) baru dimulai setelah Core `v0.3.0 Alana` di-tag**, agar lapisan policy, konfirmasi R1, dan bentuk intake dokumen stabil sebelum kontrak API dikunci. |
 | Tag independen | `app-v0.1.0` s.d. `app-v0.1.5` (tanpa codename; build number Android monotonik terpisah) |
 | Prasyarat sebelum `App v0.2` (chat real) | Seluruh gate **`APP-G01`–`APP-G08`** PASS dan `ADR-APP-001`–`005` berstatus `Accepted`. |
@@ -60,6 +60,18 @@ Rincian target `app-v0.1.0` s.d. `app-v0.1.5` mengikuti [versioning.md §15.5](.
 7. `APP-G07`: Action policy & reply binding Alya/Alana tidak dapat dilewati dari client.
 8. `APP-G08`: Async job polling/timeout/cancellation tanpa write ganda; regression Telegram `11` baseline + gate `v0.2.5`/`v0.3.0` tetap lulus.
 
+### Status gate `APP-G04`–`APP-G08` (sesudah `app-v0.1.4` + `gateway-v0.2.0` + Core `v0.3.6`, 7 Desember 2026)
+
+PASS hanya bila buktinya tertaut. Bukti App: contract/unit/widget test di [`apps/hyera_app/test/`](../../apps/hyera_app/test/) (mock, 394 lulus) dan uji HP owner ([progres §Fase 5](app-v0.1-progress.md#hasil-uji-hp-owner-server-sungguhan-7-desember-2026)). Bukti gateway: [gateway-v0.2-progress.md](gateway-v0.2-progress.md) (pytest fake 270 / Postgres 16 lokal 313). Bukti Core: [v0.3.6-design.md bagian B](../alana/v0.3.6-design.md#bagian-b--adapter-app-gateway-v020).
+
+| Gate | Status | Bukti | Yang belum terbukti |
+| :--- | :---: | :--- | :--- |
+| `APP-G04` schema, rate limit, ukuran body, correlation ID, error teredaksi | **PASS** | App: `test/contract/v1_models_contract_test.dart` (field hilang/tipe salah/status asing → error aman), `test/http_repository_v1_test.dart` (409/413/422/429 + `Retry-After`/503), `test/contract/api_v1_contract_test.dart` (correlation ID, HTML/stacktrace tidak bocor). Gateway Fase 2: validasi §4.1, 4001 karakter/body > 16 KB → 413, batas aktif 2 → 429, 10/menit dan 300/hari, log tanpa teks/token. | — |
+| `APP-G05` session key byte-for-byte, isolasi thread, tanpa catatan internal | **sebagian** | Core B.2 smoke test: `session_key` giliran App identik byte dengan jalur Telegram, memori dimuat/disimpan. Gateway Fase 2: `conversation_id` lain → 404, IDOR job/cancel/riwayat/reply → 404, `confirmation_id` tidak ada di riwayat. App: body tidak pernah memuat `user_id`/`chat_id`/session key (`api_v1_contract_test`). | Belum ada bukti uji riwayat App di server sungguhan bahwa tidak ada `[Konteks balasan]`/catatan memori internal. Uji HP "App dan Telegram berdekatan, memori satu" tidak ada di hasil owner. |
+| `APP-G06` idempotency end-to-end | **sebagian** | Gateway Fase 2: replay, 409 payload beda, dua key beda, konkuren 5 thread (juga Postgres). App: tap ganda, ack hilang → kirim ulang key sama tanpa pesan ganda, F-APP-15, `outcome_unknown` ditampilkan tanpa kirim ulang (`chat_controller_v1_test.dart`). HP owner: hapus → Ya → terhapus sekali. | Replay setelah ack hilang dan timeout dengan `outcome_unknown` belum dijalankan di server sungguhan (hanya mock dan pytest). |
+| `APP-G07` action policy dan reply binding tidak bisa dilewati client | **PASS** | App tidak punya jalur mengirim `confirmation_id`; tombol Ya/Batal hanya `POST /messages` biasa (`http_repository_v1_test`: kunci body persis lima field; `chat_controller_v1_test`: kedaluwarsa diblokir di client, keputusan tetap di server). Gateway: field tambahan → 422, `reply_to_message_id` bukan pesan asisten milik user → 404. Core B.3: pengikatan `binding=reply` lewat `app_message_ref`, tool tulis menolak tanpa pratinjau. HP owner: Ya → terhapus sekali, Batal → data tetap. | Catatan: `F-ALANA-46` (terbuka) membuat satu "ya" tidak diteruskan model ke tool. Itu gagal-aman (tidak ada tulis tanpa persetujuan), bukan jalan pintas. |
+| `APP-G08` polling/timeout/cancel tanpa tulis ganda; regresi Telegram | **sebagian** | App: polling mengikuti `retry_after_ms`, batas ±200 dtk (waktu virtual), cancel `queued`/`running`, app dibuka ulang di tengah job → jawaban dari riwayat tanpa kirim ulang (`chat_controller_v1_test.dart`, `chat_screen_v1_test.dart`). Gateway Fase 3: timeout 180 dtk, cancel `queued` tidak sampai n8n, job yang sudah diklaim tidak dikirim ulang, restart tanpa kirim ulang. Regresi Telegram: [v0.3.6 B.1](../alana/v0.3.6-design.md#b1-langkah-1--refaktor-turn-context-tanpa-perubahan-perilaku-dipublikasikan-7-des-2026) (4 kasus) dan [B.2](../alana/v0.3.6-design.md#b2-langkah-2--pintu-app-di-pa--hyera-app-intake-dipublikasikan-7-des-2026-1415-wib) (4 eksekusi) semua sukses. | Cancel dan timeout belum diuji di server sungguhan dari HP. Regresi Telegram B.1/B.2 adalah 8 giliran terarah, bukan baseline penuh 11 kasus + gate `v0.2.5`/`v0.3.0`. |
+
 ---
 
 ## 4. Compatibility Matrix (Diisi Setiap Rilis App)
@@ -105,6 +117,21 @@ capabilities:
   attachments: false
   push_notifications: false
 test_evidence: "docs/app/app-v0.1-progress.md (flutter analyze 0 issue, flutter test 146/146, smoke test gateway 31/31, uji HP owner 4 Des 2026)"
+```
+
+`app-v0.1.4` (7 Desember 2026, menunggu tag `app-v0.1.4`):
+
+```yaml
+app_version: "app-v0.1.4"
+android_build_number: 5
+core_version: "v0.3.6" # bagian B (pintu App di PA + Hyera App Intake) live
+gateway_version: "gateway-v0.2.0"
+api_contract_version: "/api/v1" # gateway-v0.2-design.md §4 + §4.7 (termasuk Revisi 1)
+capabilities:
+  text_chat: true # dari gateway-v0.2.0 (GATEWAY_CHAT_ENABLED=1)
+  attachments: false
+  push_notifications: false
+test_evidence: "docs/app/app-v0.1-progress.md (flutter analyze 0 issue, flutter test 394/394 mock, uji HP owner ke server sungguhan 7 Des 2026); docs/app/gateway-v0.2-progress.md"
 ```
 
 ---

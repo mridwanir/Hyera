@@ -13,7 +13,13 @@ enum MockScenario {
   ackLost('Respons kirim hilang (timeout)'),
   jobFails('Job gagal'),
   malformedResponse('Respons rusak'),
-  rateLimited('Rate limit (429)');
+  rateLimited('Rate limit (429)'),
+  slowJob('Job lambat (tidak selesai)'),
+  needsConfirmation('Aksi tulis → kartu konfirmasi'),
+  confirmationExpired('Konfirmasi sudah kedaluwarsa'),
+  jobTimeout('Job timeout (hasil tidak pasti)'),
+  chatUnavailable('Chat dimatikan (503)'),
+  longHistory('Riwayat panjang (berhalaman)');
 
   const MockScenario(this.label);
 
@@ -63,6 +69,16 @@ class MockHyeraRepository implements HyeraRepository {
   final List<DateTime> _enrollCalls = [];
   final Map<String, _Submission> _submissions = {};
   final Map<String, _MockJob> _jobs = {};
+  final List<_MockMessage> _messages = [];
+  bool _historySeeded = false;
+
+  /// Jumlah aksi tulis yang dikonfirmasi "ya" (mock). Untuk test.
+  int confirmedActionCount = 0;
+
+  static const maxTextLength = 4000;
+  static const maxActiveJobs = 2;
+  static const confirmationTtl = Duration(minutes: 5);
+  static const seededHistoryCount = 60;
 
   /// Jumlah pesan unik yang "tersimpan di server" mock.
   int get storedMessageCount => _submissions.length;
@@ -184,6 +200,7 @@ class MockHyeraRepository implements HyeraRepository {
     final scenario = _scenario();
     await _precheck();
     await _requireDevice();
+    _requireChat(scenario);
     final key = request.clientMessageId;
     final fingerprint = _fingerprint(request);
     final existing = _submissions[key];
@@ -198,22 +215,65 @@ class MockHyeraRepository implements HyeraRepository {
           'retryable': false,
         });
       }
-      return JobAccepted.fromJson(existing.accepted);
+      // Replay: sama persis kecuali status saat ini.
+      final job = _jobs[existing.accepted['job_id']]!;
+      return JobAccepted.fromJson({
+        ...existing.accepted,
+        'status': _jobStatus(job),
+      });
     }
+    final text = request.text.trim();
+    if (text.length > maxTextLength) {
+      throw _error(413, 'payload_too_large', 'Pesan terlalu panjang.');
+    }
+    if (text.isEmpty || RegExp(r'[\x00-\x08\x0B-\x1F\x7F]').hasMatch(text)) {
+      throw _error(422, 'invalid_request', 'Permintaan tidak valid.');
+    }
+    final replyTo = request.replyToMessageId;
+    if (replyTo != null &&
+        !_messages.any(
+          (m) => m.id == replyTo && m.role == MessageRole.assistant,
+        )) {
+      throw _error(404, 'not_found', 'Data tidak ditemukan.');
+    }
+    final active = _jobs.values.where((j) => !j.isFinal).length;
+    if (active >= maxActiveJobs) throw _rateLimited(5);
+
     final n = _submissions.length + 1;
     final jobId = 'job-demo-${_pad(n)}';
+    final userMessageId = 'msg-server-${_pad(n)}';
     final accepted = {
       'api_contract_version': contractVersion,
       'request_id': 'req-demo-${_pad(n)}',
-      'message_id': 'msg-server-${_pad(n)}',
+      'message_id': userMessageId,
       'job_id': jobId,
       'status': 'queued',
       'status_url': '/api/v1/jobs/$jobId',
     };
     _submissions[key] = _Submission(fingerprint, accepted);
     _jobs[jobId] = _MockJob(
-      willFail: scenario == MockScenario.jobFails,
-      malformed: scenario == MockScenario.malformedResponse,
+      id: jobId,
+      text: text,
+      replyTo: replyTo,
+      kind: switch (scenario) {
+        MockScenario.jobFails => _JobKind.fail,
+        MockScenario.malformedResponse => _JobKind.malformed,
+        MockScenario.slowJob => _JobKind.slow,
+        MockScenario.needsConfirmation => _JobKind.confirm,
+        MockScenario.confirmationExpired => _JobKind.confirmExpired,
+        MockScenario.jobTimeout => _JobKind.timeout,
+        _ => _JobKind.ok,
+      },
+    );
+    _messages.add(
+      _MockMessage(
+        id: userMessageId,
+        role: MessageRole.user,
+        text: text,
+        createdAt: _now(),
+        jobId: jobId,
+        replyTo: replyTo,
+      ),
     );
     if (scenario == MockScenario.ackLost) {
       // Server sudah menyimpan, tetapi client tidak menerima respons.
@@ -224,46 +284,256 @@ class MockHyeraRepository implements HyeraRepository {
 
   @override
   Future<Job> getJob(String jobId) async {
+    final scenario = _scenario();
     await _precheck();
     await _requireDevice();
+    _requireChat(scenario);
     final job = _jobs[jobId];
     if (job == null) throw ApiFailure.fromHttpError(404, null);
-    job.polls++;
-    if (job.malformed) {
+    if (job.kind == _JobKind.malformed) {
       // Respons rusak: field `status` hilang, `job_id` bertipe salah.
       return Job.fromJson({
         'api_contract_version': contractVersion,
         'job_id': 42,
       });
     }
-    final Map<String, Object?> body = {
+    _advance(job);
+    return Job.fromJson(_jobBody(job));
+  }
+
+  @override
+  Future<CancelResult> cancelJob(String jobId) async {
+    final scenario = _scenario();
+    await _precheck();
+    await _requireDevice();
+    _requireChat(scenario);
+    final job = _jobs[jobId];
+    if (job == null) throw ApiFailure.fromHttpError(404, null);
+    if (job.status == 'queued') {
+      job.status = 'cancelled';
+    } else if (job.status == 'running') {
+      job.status = 'cancel_requested';
+    }
+    return CancelResult.fromJson({
       'api_contract_version': contractVersion,
       'job_id': jobId,
-      'retry_after_ms': 500,
-    };
-    if (job.polls == 1) {
-      body['status'] = 'queued';
-    } else if (job.polls == 2) {
-      body['status'] = 'running';
-    } else if (job.willFail) {
-      body['status'] = 'failed';
-      body['error'] = {
-        'code': 'upstream_failed',
-        'safe_message': 'HYERA gagal memproses pesan demo ini.',
-        'correlation_id': 'corr-demo-job',
-        'retryable': false,
-      };
-    } else {
-      body['status'] = 'succeeded';
-      body['result'] = {
-        'assistant_message_id': 'msg-assistant-${jobId.split('-').last}',
-        'text':
+      'status': job.status,
+    });
+  }
+
+  @override
+  Future<MessagePage> listMessages({int limit = 30, String? before}) async {
+    final scenario = _scenario();
+    await _precheck();
+    await _requireDevice();
+    _requireChat(scenario);
+    if (scenario == MockScenario.longHistory && !_historySeeded) {
+      _historySeeded = true;
+      final base = _now().subtract(const Duration(days: 1));
+      _messages.insertAll(0, [
+        for (var i = 0; i < seededHistoryCount; i++)
+          _MockMessage(
+            id: 'msg-seed-${_pad(i)}',
+            role: i.isEven ? MessageRole.user : MessageRole.assistant,
+            text: i.isEven
+                ? 'Pertanyaan sintetis ke-${i ~/ 2 + 1}'
+                : 'Jawaban sintetis ke-${i ~/ 2 + 1}',
+            createdAt: base.add(Duration(minutes: i)),
+          ),
+      ]);
+    }
+    final size = limit.clamp(1, 50);
+    final newestFirst = _messages.reversed.toList();
+    var offset = 0;
+    if (before != null) {
+      final parsed = before.startsWith('c')
+          ? int.tryParse(before.substring(1))
+          : null;
+      if (parsed == null || parsed < 0 || parsed > newestFirst.length) {
+        throw _error(422, 'invalid_request', 'Permintaan tidak valid.');
+      }
+      offset = parsed;
+    }
+    final end = (offset + size).clamp(0, newestFirst.length);
+    final slice = newestFirst.sublist(offset, end);
+    return MessagePage.fromJson({
+      'api_contract_version': contractVersion,
+      'items': [for (final m in slice) _messageBody(m)],
+      'next_cursor': end < newestFirst.length ? 'c$end' : null,
+    });
+  }
+
+  // ---- Mesin job ----
+
+  /// Memajukan job satu langkah per poll: queued → running → final.
+  void _advance(_MockJob job) {
+    if (job.isFinal) return;
+    if (job.status == 'cancel_requested') {
+      // n8n tidak bisa dihentikan di tengah: hasil diabaikan untuk job,
+      // balasan tetap tercatat di riwayat (§4.3).
+      job.status = 'cancelled';
+      job.outcomeUnknown = true;
+      _addAssistant(job, 'Balasan terlambat (sintetis).');
+      return;
+    }
+    job.polls++;
+    if (job.polls == 1) return;
+    if (job.polls == 2) {
+      job.status = 'running';
+      return;
+    }
+    switch (job.kind) {
+      case _JobKind.slow:
+        return; // tidak pernah selesai
+      case _JobKind.fail:
+        job.status = 'failed';
+        job.errorCode = 'core_error';
+      case _JobKind.timeout:
+        job.status = 'failed';
+        job.errorCode = 'job_timeout';
+        job.outcomeUnknown = true;
+      case _JobKind.confirm || _JobKind.confirmExpired:
+        if (_isAnswer(job)) {
+          _answerConfirmation(job);
+        } else {
+          job.status = 'awaiting_confirmation';
+          final expires = job.kind == _JobKind.confirmExpired
+              ? _now().subtract(const Duration(minutes: 1))
+              : _now().add(confirmationTtl);
+          job.confirmationExpiresAt = expires;
+          job.assistantId = _addAssistant(
+            job,
+            'Catat pengeluaran Contoh Rp10.000? Balas ya atau batal.',
+            confirmation: {
+              'summary': 'Pengeluaran Contoh Rp10.000',
+              'expires_at': expires.toUtc().toIso8601String(),
+              'action_type': 'cashflow_write',
+            },
+          ).id;
+        }
+      case _JobKind.ok || _JobKind.malformed:
+        if (_isAnswer(job)) {
+          _answerConfirmation(job);
+        } else {
+          job.status = 'succeeded';
+          job.assistantId = _addAssistant(
+            job,
             'Ini balasan demo dari mock (data sintetis). HYERA App belum '
             'terhubung ke backend.',
-        'source_status': 'ok',
-      };
+          ).id;
+        }
     }
-    return Job.fromJson(body);
+  }
+
+  bool _isAnswer(_MockJob job) {
+    final t = job.text.toLowerCase();
+    final preview = _messages
+        .where((m) => m.id == job.replyTo && m.confirmation != null)
+        .firstOrNull;
+    return preview != null && (t == 'ya' || t == 'batal');
+  }
+
+  /// Jawaban "ya"/"batal" adalah pesan biasa → job baru. Keputusan akhir
+  /// ada di "Core" mock (termasuk kedaluwarsa), bukan di App.
+  void _answerConfirmation(_MockJob job) {
+    final preview = _messages.firstWhere((m) => m.id == job.replyTo);
+    final expires = DateTime.parse(
+      preview.confirmation!['expires_at']! as String,
+    );
+    final String reply;
+    if (!_now().isBefore(expires)) {
+      reply = 'Konfirmasi sudah kedaluwarsa. Tidak ada yang dicatat.';
+    } else if (job.text.toLowerCase() == 'ya') {
+      confirmedActionCount++;
+      reply = 'Sudah dicatat (sintetis).';
+    } else {
+      reply = 'Dibatalkan. Tidak ada yang dicatat.';
+    }
+    job.status = 'succeeded';
+    job.assistantId = _addAssistant(job, reply).id;
+  }
+
+  _MockMessage _addAssistant(
+    _MockJob job,
+    String text, {
+    Map<String, Object?>? confirmation,
+  }) {
+    final m = _MockMessage(
+      id: 'msg-assistant-${job.id.split('-').last}',
+      role: MessageRole.assistant,
+      text: text,
+      createdAt: _now(),
+      jobId: job.id,
+      confirmation: confirmation,
+    );
+    _messages.add(m);
+    return m;
+  }
+
+  String _jobStatus(_MockJob job) => job.status;
+
+  Map<String, Object?> _jobBody(_MockJob job) {
+    final body = <String, Object?>{
+      'api_contract_version': contractVersion,
+      'job_id': job.id,
+      'status': job.status,
+      'outcome_unknown': job.outcomeUnknown,
+    };
+    if (!job.isFinal) body['retry_after_ms'] = 500;
+    switch (job.status) {
+      case 'succeeded' || 'awaiting_confirmation':
+        final m = _messages.firstWhere((m) => m.id == job.assistantId);
+        body['result'] = {
+          'assistant_message_id': m.id,
+          'text': m.text,
+          'source_status': job.status == 'succeeded' ? 'ok' : null,
+        };
+        if (m.confirmation != null) {
+          body['confirmation'] = {
+            'confirmation_id': 'conf-${job.id}',
+            ...m.confirmation!,
+          };
+        }
+      case 'failed':
+        final timeout = job.errorCode == 'job_timeout';
+        body['error'] = {
+          'code': job.errorCode,
+          'safe_message': timeout
+              ? 'Waktu pemrosesan habis.'
+              : 'HYERA gagal memproses pesan demo ini.',
+          'correlation_id': 'corr-demo-job',
+          'retryable': !timeout,
+        };
+      case 'cancelled':
+        body['error'] = {
+          'code': 'cancelled',
+          'safe_message': 'Pesan dibatalkan.',
+          'correlation_id': 'corr-demo-cancel',
+          'retryable': false,
+        };
+    }
+    return body;
+  }
+
+  Map<String, Object?> _messageBody(_MockMessage m) => {
+    'message_id': m.id,
+    'role': m.role.wire,
+    'text': m.text,
+    'created_at': m.createdAt.toUtc().toIso8601String(),
+    'job_id': m.jobId,
+    'reply_to_message_id': m.replyTo,
+    'confirmation': m.confirmation,
+  };
+
+  void _requireChat(MockScenario scenario) {
+    if (scenario == MockScenario.chatUnavailable) {
+      throw ApiFailure.fromHttpError(503, {
+        'code': 'chat_unavailable',
+        'safe_message': 'Chat belum tersedia.',
+        'correlation_id': 'corr-demo-503',
+        'retryable': false,
+      });
+    }
   }
 
   // ---- Helper ----
@@ -357,10 +627,49 @@ class _Submission {
   final Map<String, Object?> accepted;
 }
 
-class _MockJob {
-  _MockJob({required this.willFail, required this.malformed});
+enum _JobKind { ok, fail, malformed, slow, confirm, confirmExpired, timeout }
 
-  final bool willFail;
-  final bool malformed;
+class _MockJob {
+  _MockJob({
+    required this.id,
+    required this.text,
+    required this.kind,
+    this.replyTo,
+  });
+
+  final String id;
+  final String text;
+  final String? replyTo;
+  final _JobKind kind;
+  String status = 'queued';
   int polls = 0;
+  bool outcomeUnknown = false;
+  String? errorCode;
+  String? assistantId;
+  DateTime? confirmationExpiresAt;
+
+  bool get isFinal => switch (status) {
+    'queued' || 'running' || 'cancel_requested' => false,
+    _ => true,
+  };
+}
+
+class _MockMessage {
+  _MockMessage({
+    required this.id,
+    required this.role,
+    required this.text,
+    required this.createdAt,
+    this.jobId,
+    this.replyTo,
+    this.confirmation,
+  });
+
+  final String id;
+  final MessageRole role;
+  final String text;
+  final DateTime createdAt;
+  final String? jobId;
+  final String? replyTo;
+  final Map<String, Object?>? confirmation;
 }

@@ -268,6 +268,34 @@ class JobError {
   final String? correlationId;
 }
 
+/// Pratinjau konfirmasi (gateway-v0.2-design.md §4.2, §4.7). Hanya untuk
+/// ditampilkan: App tidak pernah mengirim [confirmationId] balik; tombol
+/// Ya/Batal mengirim pesan biasa.
+class Confirmation {
+  const Confirmation({
+    required this.summary,
+    required this.expiresAt,
+    required this.actionType,
+    this.confirmationId,
+  });
+
+  factory Confirmation._fromReader(JsonReader r) => Confirmation(
+    summary: r.string('summary'),
+    expiresAt: r.dateTime('expires_at'),
+    actionType: r.string('action_type'),
+    confirmationId: r.optionalString('confirmation_id'),
+  );
+
+  final String summary;
+  final DateTime expiresAt;
+  final String actionType;
+
+  /// Informasi saja.
+  final String? confirmationId;
+
+  bool isExpiredAt(DateTime now) => !now.isBefore(expiresAt);
+}
+
 /// Respons `GET /api/v1/jobs/{id}`.
 class Job {
   const Job({
@@ -276,18 +304,38 @@ class Job {
     required this.status,
     this.result,
     this.error,
+    this.confirmation,
+    this.outcomeUnknown = false,
     this.retryAfterMs,
   });
 
   factory Job.fromJson(Map<String, Object?> json) {
     final r = JsonReader(json);
+    final version = r.contractVersion();
+    final status = JobStatus.parse(r.string('status'));
     final result = r.optionalObject('result');
     final error = r.optionalObject('error');
+    final confirmation = r.optionalObject('confirmation');
+    final unknownFlag = json['outcome_unknown'];
+    if (unknownFlag != null && unknownFlag is! bool) {
+      throw ApiFailure.invalidResponse();
+    }
+    // Field wajib per status (§4.7). Hilang → error aman, bukan tebakan.
+    if (_needsResult.contains(status) && result == null) {
+      throw ApiFailure.invalidResponse();
+    }
+    if (status == JobStatus.awaitingConfirmation && confirmation == null) {
+      throw ApiFailure.invalidResponse();
+    }
+    if (_needsError.contains(status) && error == null) {
+      throw ApiFailure.invalidResponse();
+    }
     return Job(
-      apiContractVersion: r.contractVersion(),
+      apiContractVersion: version,
       jobId: r.string('job_id'),
-      status: JobStatus.parse(r.string('status')),
+      status: status,
       retryAfterMs: r.optionalInt('retry_after_ms'),
+      outcomeUnknown: unknownFlag == true,
       result: result == null
           ? null
           : JobResult(
@@ -295,21 +343,159 @@ class Job {
               text: result.string('text'),
               sourceStatus: result.optionalString('source_status'),
             ),
+      confirmation: confirmation == null
+          ? null
+          : Confirmation._fromReader(confirmation),
       error: error == null
           ? null
           : JobError(
               code: error.string('code'),
-              safeMessage: error.string('safe_message'),
+              safeMessage: _safeMessage(error),
               retryable: error.boolean('retryable'),
               correlationId: error.optionalString('correlation_id'),
             ),
     );
   }
 
+  /// `safe_message` kosong → pesan aman bawaan untuk kode itu (§4.7 Revisi 1).
+  static String _safeMessage(JsonReader error) {
+    final code = error.string('code');
+    final raw = error.json['safe_message'];
+    if (raw is String && raw.trim().isNotEmpty) return raw;
+    if (raw == null || raw is String) {
+      return ApiFailure.fromCode(code).safeMessage;
+    }
+    throw ApiFailure.invalidResponse();
+  }
+
+  static const _needsResult = {
+    JobStatus.succeeded,
+    JobStatus.partial,
+    JobStatus.awaitingConfirmation,
+  };
+  static const _needsError = {JobStatus.failed, JobStatus.cancelled};
+
   final String apiContractVersion;
   final String jobId;
   final JobStatus status;
   final JobResult? result;
   final JobError? error;
+  final Confirmation? confirmation;
+
+  /// `true` bila job sempat berjalan lalu timeout/dibatalkan sehingga aksi
+  /// tulis mungkin sudah terjadi (§4.2).
+  final bool outcomeUnknown;
   final int? retryAfterMs;
+}
+
+/// Respons `POST /api/v1/jobs/{id}/cancel` (§4.7).
+class CancelResult {
+  const CancelResult({
+    required this.apiContractVersion,
+    required this.jobId,
+    required this.status,
+  });
+
+  factory CancelResult.fromJson(Map<String, Object?> json) {
+    final r = JsonReader(json);
+    return CancelResult(
+      apiContractVersion: r.contractVersion(),
+      jobId: r.string('job_id'),
+      status: JobStatus.parse(r.string('status')),
+    );
+  }
+
+  final String apiContractVersion;
+  final String jobId;
+  final JobStatus status;
+}
+
+enum MessageRole {
+  user('user'),
+  assistant('assistant');
+
+  const MessageRole(this.wire);
+
+  final String wire;
+}
+
+/// Satu pesan di riwayat (§4.4, §4.7 Revisi 1). Teks sudah bersih dari
+/// server; ditampilkan apa adanya.
+class HistoryMessage {
+  const HistoryMessage({
+    required this.messageId,
+    required this.role,
+    required this.text,
+    required this.createdAt,
+    this.jobId,
+    this.replyToMessageId,
+    this.confirmation,
+  });
+
+  factory HistoryMessage._fromReader(JsonReader r) {
+    final roleWire = r.string('role');
+    final role = MessageRole.values
+        .where((v) => v.wire == roleWire)
+        .firstOrNull;
+    if (role == null) throw ApiFailure.invalidResponse();
+    final confirmation = r.optionalObject('confirmation');
+    // Item user tidak pernah memuat konfirmasi (§4.7).
+    if (role == MessageRole.user && confirmation != null) {
+      throw ApiFailure.invalidResponse();
+    }
+    return HistoryMessage(
+      messageId: r.string('message_id'),
+      role: role,
+      text: r.string('text'),
+      createdAt: r.dateTime('created_at'),
+      jobId: r.optionalString('job_id'),
+      replyToMessageId: r.optionalString('reply_to_message_id'),
+      confirmation: confirmation == null
+          ? null
+          : Confirmation._fromReader(confirmation),
+    );
+  }
+
+  final String messageId;
+  final MessageRole role;
+  final String text;
+  final DateTime createdAt;
+  final String? jobId;
+  final String? replyToMessageId;
+  final Confirmation? confirmation;
+}
+
+/// Respons `GET /api/v1/conversations/personal-default/messages`.
+/// [items] terbaru dulu; [nextCursor] opak, `null` bila tidak ada halaman lagi.
+class MessagePage {
+  const MessagePage({
+    required this.apiContractVersion,
+    required this.items,
+    required this.nextCursor,
+  });
+
+  factory MessagePage.fromJson(Map<String, Object?> json) {
+    final r = JsonReader(json);
+    final version = r.contractVersion();
+    final raw = json['items'];
+    if (raw is! List<Object?>) throw ApiFailure.invalidResponse();
+    final items = <HistoryMessage>[];
+    for (final e in raw) {
+      if (e is! Map<String, Object?>) throw ApiFailure.invalidResponse();
+      items.add(HistoryMessage._fromReader(JsonReader(e)));
+    }
+    // `next_cursor` wajib ada (null atau string).
+    if (!json.containsKey('next_cursor')) throw ApiFailure.invalidResponse();
+    final cursor = r.optionalString('next_cursor');
+    if (cursor != null && cursor.isEmpty) throw ApiFailure.invalidResponse();
+    return MessagePage(
+      apiContractVersion: version,
+      items: items,
+      nextCursor: cursor,
+    );
+  }
+
+  final String apiContractVersion;
+  final List<HistoryMessage> items;
+  final String? nextCursor;
 }

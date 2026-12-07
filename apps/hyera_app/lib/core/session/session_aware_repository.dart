@@ -30,6 +30,14 @@ class SessionAwareRepository implements HyeraRepository {
   @override
   Future<Job> getJob(String jobId) => _guard(() => _inner.getJob(jobId));
 
+  @override
+  Future<CancelResult> cancelJob(String jobId) =>
+      _guard(() => _inner.cancelJob(jobId));
+
+  @override
+  Future<MessagePage> listMessages({int limit = 30, String? before}) =>
+      _guard(() => _inner.listMessages(limit: limit, before: before));
+
   Future<T> _guard<T>(Future<T> Function() call) async {
     try {
       return await call();

@@ -8,7 +8,16 @@ import 'package:hyera_app/features/chat/presentation/chat_controller.dart';
 
 /// Mock gateway tanpa latensi dengan skenario yang bisa diubah dari test.
 class TestBackend {
-  TestBackend({DateTime Function()? now, this.textChat = true}) : _now = now;
+  TestBackend({
+    DateTime Function()? now,
+    this.textChat = true,
+    this.policy = const PollPolicy(
+      initialDelay: Duration.zero,
+      maxDelay: Duration.zero,
+    ),
+  }) : _now = now;
+
+  final PollPolicy policy;
 
   final DateTime Function()? _now;
   final bool textChat;
@@ -42,9 +51,8 @@ class TestBackend {
   List<Override> get overrides => [
     baseRepositoryProvider.overrideWithValue(repo),
     tokenStoreProvider.overrideWithValue(tokens),
-    pollPolicyProvider.overrideWithValue(
-      const PollPolicy(initialDelay: Duration.zero, maxDelay: Duration.zero),
-    ),
+    pollPolicyProvider.overrideWithValue(policy),
+    chatClockProvider.overrideWithValue(_now ?? DateTime.now),
     clientMessageIdFactoryProvider.overrideWithValue(nextId),
   ];
 }

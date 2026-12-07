@@ -301,3 +301,122 @@ Server: `gateway-v0.1.0` (tag di `fbe9c3e`) ter-deploy di server lewat Tailscale
 | F-APP-10 | Model HP tidak terbaca tanpa plugin tambahan, jadi nama perangkat default "HP Android" (bisa diubah). | accepted |
 | F-APP-11 | APK meminta `ACCESS_NETWORK_STATE` dari dependensi transitif (bukan langsung dari `mobile_scanner`/`flutter_secure_storage`). Tidak berbahaya; ditelusuri sebelum signed build `app-v0.1.5`. | open |
 | F-APP-12 | Fase 1–3 sempat dikerjakan ganda di branch `claude/eloquent-nightingale-0b3501`; branch itu dibuang atas arahan owner, satu perbaikan Chat diambil. | resolved |
+
+# `app-v0.1.4` — Chat nyata (dikerjakan 7 Desember 2026, branch `feat/app-v0.1.4`)
+
+> Semua hasil di bawah **diuji dengan mock**, bukan dengan server sungguhan. `gateway-v0.2.0` dan Core `v0.3.6` belum ada; uji server dilakukan di Fase 5.
+
+## Fase 1 — Model, fixture, contract test ✅ (7 Desember 2026)
+
+- Model baru di `core/backend/models.dart`: `Confirmation`, `CancelResult`, `HistoryMessage`, `MessagePage`; `Job` kini memuat `confirmation` dan `outcome_unknown`. Parser ketat per status (§4.7): `result` wajib untuk `succeeded`/`partial`/`awaiting_confirmation`, `confirmation` wajib untuk `awaiting_confirmation`, `error` wajib untuk `failed`/`cancelled`. `error.safe_message` kosong dipetakan ke pesan bawaan kode (Revisi 1).
+- 36 fixture `test/fixtures/v1_*.json` (replay 202, tiap status job, `failed` per kode, cancel, riwayat dua halaman + kosong, error 409/413/422/429/503, varian tidak valid).
+- `core/api/api_failure.dart`: hanya penambahan konstanta/entri sesuai wewenang tambahan (`idempotency_conflict`, `chat_unavailable`, `core_unavailable`, `job_timeout`, `core_error`). Logika pemetaan tidak berubah.
+- Commit: `f4d0c61` (rebased: `0d4933d`), `4f02f6f`.
+
+## Fase 2 — Repository HTTP dan mock ✅
+
+- `HyeraRepository` + `HttpHyeraRepository` + `SessionAwareRepository`: `cancelJob`, `listMessages(limit, before)`.
+- `MockHyeraRepository`: replay/409 key, 2 job aktif (`429` + Retry-After), 413/422, `reply_to` tak dikenal 404, `503 chat_unavailable`, job lambat, `awaiting_confirmation` → "ya"/"batal" sebagai job baru, konfirmasi kedaluwarsa (diputuskan "server" mock), cancel `queued`/`running` (+`outcome_unknown`, balasan terlambat masuk riwayat), `job_timeout`, riwayat berhalaman (kursor opak). Skenario baru muncul otomatis di dropdown Settings (mode mock).
+- Test: `http_repository_v1_test.dart`, `mock_chat_scenarios_test.dart`. Commit `3003678`.
+
+## Fase 3 — Controller chat ✅
+
+- Satu pesan aktif (`SendResult.busy`), validasi 1–4000, `client_message_id` sekali pakai, kirim ulang hanya sebelum `202` dan `retryable`.
+- Polling mengikuti `retry_after_ms` (maks 5 dtk), berhenti di total jeda ±200 dtk → status `unknown`.
+- Riwayat: `loadHistory` (30 terakhir; juga saat app kembali ke depan), `loadOlder` (kursor), rekonsiliasi job riwayat yang belum selesai lewat `GET /jobs/{id}` tanpa kirim ulang; merge dengan entri lokal tanpa duplikat.
+- Konfirmasi (`answerConfirmation`: pesan biasa, tanpa `confirmation_id`), cancel jujur, `503 chat_unavailable` → "Chat belum tersedia".
+- Test: `chat_controller_v1_test.dart` (30 test; VQA-15/16, konfirmasi ya/batal/kedaluwarsa, cancel, riwayat, app dibuka ulang di tengah job, batas 200 dtk dengan waktu virtual). Commit `41613d1`.
+
+## Fase 4 — UI chat ✅
+
+- `chat_widgets.dart`: `UserBubble`, `AssistantMessage`, `JobStatusView` (tanpa persentase), `ProblemCard`, `ConfirmationCard` (ringkasan, "Berlaku sampai", Ya/Batal sekali tap, nonaktif setelah dijawab/kedaluwarsa/ada pesan aktif). Tombol "Hentikan" dengan teks jujur, indikator memuat riwayat lama, banner gagal muat riwayat, composer terkunci dan batas 4000.
+- Golden baru (light/dark): `chat_history`, `chat_confirmation`, `chat_confirmation_expired`, `chat_outcome_unknown`. Golden lama tidak berubah.
+- Test: `chat_screen_v1_test.dart` (9 widget test). Commit `ee2a3a2`.
+
+### Bukti (mock, 7 Desember 2026)
+
+```text
+flutter analyze  → No issues found!
+flutter test     → +389: All tests passed!   (baseline 274; +115)
+dart format      → 0 changed
+```
+
+| VQA | Status (mock) | Bukti |
+| :--- | :--- | :--- |
+| 13 | PASS | `chat_screen_v1_test` (503 → "Chat belum tersedia"); `chat_screen_test` (capability false) |
+| 14 | PASS | `chat_screen_test` jaringan gagal; `chat_controller_v1_test` gagal muat riwayat |
+| 15 | PASS | tap ganda, ack hilang, kirim ulang key sama |
+| 16 | PASS | queued/running/gagal/timeout/unknown; tanpa kirim ulang setelah `202` |
+| 17 | belum diubah | tidak tersentuh versi ini (`session_test`/`pairing_flow_test` tetap lulus) |
+| 18 | PASS (mock) | kartu: ringkasan, kedaluwarsa dan terkunci, tanpa `confirmation_id` |
+| 19 | PASS | tidak ada lampiran/mikrofon |
+| 20 | PASS sebagian | multiline 1–4 baris, kolom bisa menggulir; keyboard fisik belum diuji di HP |
+| 23 | PASS | tidak ada `print`/log, tidak ada URL `*.ts.net` |
+| 24 | PASS | golden light/dark |
+| 25 | PASS | 274 test lama lulus; dua assertion lama diselaraskan (lihat F-APP-13) |
+
+### Temuan `app-v0.1.4`
+
+| ID | Temuan | Status |
+| :--- | :--- | :--- |
+| F-APP-13 | Dua test lama (`chat_controller_test` "409", `api_v1_contract_test` "409") mengharap `code == 'conflict'` karena `idempotency_conflict` dulu belum dikenali. Setelah kode dikenali (wewenang tambahan, Revisi 1) nilainya menjadi `idempotency_conflict`. Perilaku yang diuji (status 409, tidak ada pesan ganda) tidak berubah. | resolved |
+| F-APP-14 | Kontrak §4.4 tidak menyebut nama array riwayat; dijawab supervisor sebagai `items` (Revisi 1). | resolved |
+| F-APP-15 | Kirim ulang setelah `ack hilang` sempat tampil ganda di layar: entri lokal (tanpa `message_id`) belum bisa dicocokkan dengan item riwayat server. **Diperbaiki tanpa mengubah kontrak** (`ebbe750`): entri lokal yang gagal sebelum `202` (`error` + `canResend`, tanpa `message_id`/`job_id`) dicocokkan satu-satu dengan item user riwayat yang belum tercocok, berteks sama persis dan dibuat antara 2 menit sebelum dan 10 menit sesudah entri lokal. Entri lalu memakai data server (seperti respons replay), tidak lagi menawarkan kirim ulang, dan job-nya direkonsiliasi lewat `GET /jobs`. Risiko sisa: pesan identik dari perangkat App kedua dalam jendela yang sama bisa salah dicocokkan (hanya tampilan; server tetap benar). Test: 5 kasus di `chat_controller_v1_test` (2 di antaranya gagal tanpa perbaikan). | resolved |
+| F-APP-17 | Penyimpangan wewenang yang diterima supervisor (7 Des 2026): `core/session/session_aware_repository.dart` diubah untuk meneruskan `cancelJob`/`listMessages` lewat `_guard` (`401` → sesi berakhir). Wajib karena kelas itu mengimplementasikan `HyeraRepository`; tidak ada logika lain yang berubah. Seharusnya disebut di laporan Fase 2. | accepted |
+| F-APP-18 | Masukan UX owner (uji HP Fase 5): batas visual antara pesan owner dan pesan Hyera harus lebih jelas. Dikerjakan di `app-v0.1.5`. | open |
+| F-APP-19 | Masukan UX owner (uji HP Fase 5): tombol Enter di keyboard HP menambah baris baru, bukan mengirim pesan. Dikerjakan di `app-v0.1.5`. | open |
+| F-APP-16 | Rekonsiliasi hanya memoll 2 job riwayat terbaru yang tak berjawaban (sejajar batas aktif server). Job lebih tua tanpa jawaban tampil sebagai "belum diketahui/berjalan" sampai polling selesai. | accepted |
+
+## Rebase sebelum Fase 5 (7 Desember 2026)
+
+- `feat/app-v0.1.4` di-rebase ke `main` lokal `7d6112e` (memuat `gateway-v0.2.0` dan Core `v0.3.6` bagian B). Tanpa konflik.
+- Sesudah rebase: `flutter analyze` → `No issues found!`; `flutter test` → `+389: All tests passed!`.
+- Sesudah perbaikan F-APP-15 (`ebbe750`): `flutter analyze` → `No issues found!`; `flutter test` → `+394: All tests passed!`. Fixture `v1_*.json` tidak diubah.
+
+## Fase 5 — Uji server sungguhan ✅ (7 Desember 2026)
+
+Konfirmasi supervisor (7 Des 2026): `gateway-v0.2.0` di-merge ke `main` dan di-deploy (`text_chat: true`), Core `v0.3.6` bagian B live, satu giliran end-to-end server lulus (`queued` → `succeeded`), kontrak §4/§4.7 + Revisi 1 tidak berubah.
+
+### Build APK debug (di laptop owner)
+
+```powershell
+cd D:\Project\Hyera-app-v0.1.4\apps\hyera_app
+flutter build apk --debug --dart-define=HYERA_API_BASE_URL=<DIISI OWNER, alamat https tailnet gateway>
+```
+
+Hasil: `build\app\outputs\flutter-apk\app-debug.apk`. Pasang menimpa `app-v0.1.3` (kunci debug laptop sama, token tersimpan biasanya ikut). Bila App meminta pairing ulang, buat kode baru di server (`python -m gateway pair`); batas 2 perangkat aktif, saat ini 1 terpakai. Alamat server tidak dicatat di repo.
+
+### Daftar uji HP (isi kolom Hasil: PASS/FAIL + catatan singkat, tanpa isi chat asli)
+
+| # | Uji | Langkah | Yang diharapkan | Hasil |
+| :---: | :--- | :--- | :--- | :--- |
+| 1 | Kirim dan terima jawaban | Buka Chat, kirim pesan pendek | Status Antre → Diproses → Selesai; jawaban HYERA tampil sebagai teks biasa yang bisa dipilih/disalin | [ ] |
+| 2 | Rekap pengeluaran | Tanya rekap pengeluaran, lalu tanya hal yang sama di Telegram | Angka dan isi sama dengan Telegram; tidak ada label sumber yang dikarang | [ ] |
+| 3 | Aksi tulis → Ya | Minta catat satu transaksi kecil → kartu Konfirmasi tampil (ringkasan, "Berlaku sampai") → tap Ya | Muncul pesan "ya" dan jawaban HYERA; transaksi tercatat **sekali** (cek di Keuangan/Telegram); tombol kartu nonaktif | [ ] |
+| 4 | Aksi tulis → Batal | Minta catat transaksi lain → tap Batal | Jawaban HYERA menyatakan batal; **tidak** ada transaksi baru | [ ] |
+| 5 | Tutup app di tengah job | Kirim pertanyaan yang agak lama, tutup app (swipe) saat Diproses, buka lagi dan masuk Chat | Pertanyaan dan jawabannya muncul dari riwayat; pesan tidak terkirim dua kali | [ ] |
+| 6 | Tailscale mati | Matikan Tailscale di HP, buka Chat / kirim pesan | Pesan error aman ("Tidak dapat terhubung…"), tanpa crash dan tanpa detail teknis; setelah Tailscale hidup, Kirim ulang berhasil tanpa pesan ganda | [ ] |
+| 7 | App dan Telegram berdekatan | Kirim satu pesan dari App lalu segera satu dari Telegram | Keduanya dijawab; HYERA mengingat konteks keduanya (memori satu) | [ ] |
+| 8 | Hentikan (opsional) | Kirim pesan, tap Hentikan saat Diproses | Teks "Hentikan hanya berhenti menunggu…" tampil; status akhir Dibatalkan, bila perlu disertai "Hasil tidak pasti…" | [ ] |
+
+Catat juga versi yang diuji (commit branch) dan tanggal. Temuan kontrak atau server dilaporkan ke supervisor; App tidak disesuaikan diam-diam.
+
+### Hasil uji HP owner (server sungguhan, 7 Desember 2026)
+
+Diuji owner lewat `gateway-v0.2.0` dan Core `v0.3.6` (bagian B) ke server sungguhan, bukan mock. Alamat server dan isi chat tidak dicatat.
+
+| Uji | Hasil |
+| :--- | :--- |
+| Pairing dan chat (kirim, terima jawaban) | PASS |
+| Rekap pengeluaran | PASS |
+| Aksi tulis (hapus) → kartu konfirmasi → Ya → terhapus sekali | PASS |
+| Aksi tulis → Batal → konfirmasi ditutup, data tetap | PASS |
+| Satu kasus "ya" tidak diteruskan model ke tool | Temuan Core **F-ALANA-46** (perilaku model di PA), bukan bug App; tidak ditindak di App |
+
+Masukan UX owner dicatat sebagai F-APP-18 dan F-APP-19 (terbuka, untuk `app-v0.1.5`). Nomor F-APP-16/17 sudah dipakai sebelumnya, jadi tidak dipakai ulang.
+
+## Fase 6 — Penutupan (7 Desember 2026)
+
+- `pubspec.yaml`: `version: 0.1.4+5`.
+- `flutter analyze` → `No issues found!`; `flutter test` → `+394: All tests passed!`.
+- Push, merge ke `main`, dan tag `app-v0.1.4` menunggu OK owner/supervisor.

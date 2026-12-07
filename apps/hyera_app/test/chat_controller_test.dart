@@ -114,7 +114,7 @@ void main() {
       expect(backend.repo.storedMessageCount, 1);
     });
 
-    test('key sama, payload beda → 409 conflict', () async {
+    test('key sama, payload beda → 409 idempotency_conflict', () async {
       await backend.repo.submitMessage(
         const SubmitMessageRequest(clientMessageId: 'msg-demo-001', text: 'A'),
       );
@@ -127,7 +127,7 @@ void main() {
         ),
         throwsA(
           isA<ApiFailure>()
-              .having((f) => f.code, 'code', 'conflict')
+              .having((f) => f.code, 'code', 'idempotency_conflict')
               .having((f) => f.httpStatus, 'status', 409),
         ),
       );
