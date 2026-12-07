@@ -39,7 +39,9 @@ Jika brief ini bertentangan dengan dokumen 1–3, ikuti dokumen itu dan catat ko
 - Menjalankan `flutter pub get` (tanpa dependensi baru), `dart format`, `flutter analyze`, `flutter test`, `flutter build apk --debug` (mock).
 - Commit lokal di branch dengan stage eksplisit (`apps/hyera_app/**`, `docs/app/**`).
 
-**Tidak termasuk wewenang (wajib tanya owner):** `git push`, merge ke `main`, tag, **dependensi apa pun** (termasuk renderer Markdown, `shared_preferences`, Drift/SQLite), `core/api/**` (interceptor auth, `TokenStore`, Dio dasar, redaksi), `core/session/**`, `core/config/**`, `router.dart`, `AndroidManifest.xml`, n8n/MCP n8n, `services/`, `db/`, `workflows/`, server, Tailscale, build dengan URL server sungguhan, `CHANGELOG.md`/`README.md` root/`docs/versioning.md`, mengubah kontrak §4.
+- **Tambahan 7 Des 2026 (jawaban supervisor atas laporan Fase 1):** boleh mengubah `core/api/api_failure.dart` **hanya** untuk menambah konstanta `ApiErrorCode`, entri `_serverCodes`, `_messages`, dan `_retryableByDefault` sesuai gateway-v0.2-design §4.7 Revisi 1. Logika pemetaan, redaksi, dan perlakuan body tidak berubah; kode lama tetap bernilai sama; ada test untuk setiap kode baru.
+
+**Tidak termasuk wewenang (wajib tanya owner):** `git push`, merge ke `main`, tag, **dependensi apa pun** (termasuk renderer Markdown, `shared_preferences`, Drift/SQLite), `core/api/**` selain tambahan di atas (interceptor auth, `TokenStore`, Dio dasar, redaksi), `core/session/**`, `core/config/**`, `router.dart`, `AndroidManifest.xml`, n8n/MCP n8n, `services/`, `db/`, `workflows/`, server, Tailscale, build dengan URL server sungguhan, `CHANGELOG.md`/`README.md` root/`docs/versioning.md`, mengubah kontrak §4.
 
 ## 2. Aturan keras
 

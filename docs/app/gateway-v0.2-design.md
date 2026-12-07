@@ -185,6 +185,13 @@ Penjelasan yang ikut dibekukan:
 | Kirim ulang | Hanya bila `POST /messages` gagal **sebelum** `202` dan error `retryable`; memakai `client_message_id` yang sama. |
 | Fixture bersama | JSON contoh untuk setiap respons dan error §4 disimpan di `apps/hyera_app/test/fixtures/` (nama `v1_*.json`); pytest gateway memakai salinan file yang sama. |
 
+**Revisi 1 (7 Desember 2026, atas pertanyaan agen App Fase 1):**
+
+| Hal | Aturan |
+| :--- | :--- |
+| Array riwayat §4.4 | Respons `GET /conversations/personal-default/messages` = `{ "api_contract_version": "v1", "items": [ … ], "next_cursor": "<opak>" \| null }`. Nama field array **`items`**, urutan terbaru dulu. Halaman kosong = `items: []`, `next_cursor: null`. |
+| Kode error di client | Kode HTTP §4.6 (`idempotency_conflict`, `payload_too_large`, `rate_limited`, `chat_unavailable`) dikenali client dengan nama persis; kode dalam `job.error.code` (`core_unavailable`, `job_timeout`, `core_error`, `cancelled`) dipetakan ke pesan aman bawaan bila `safe_message` kosong. `retryable` selalu mengikuti nilai dari server bila ada; default client bila tidak ada: `chat_unavailable`, `idempotency_conflict`, `payload_too_large` = `false`, `rate_limited` = `true` (dengan `Retry-After`). |
+
 ## 5. Identitas dan pemetaan sesi (`GW4`, `APP-G03`, `APP-G05`)
 
 | Aturan | Penegakan |
