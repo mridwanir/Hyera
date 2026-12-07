@@ -164,6 +164,27 @@ Item: `{ message_id, role: "user"|"assistant", text, created_at, job_id, reply_t
 
 `safe_message` untuk semua kode ditetapkan di gateway (bahasa Indonesia, tanpa detail internal). Kegagalan dari n8n **tidak pernah** meneruskan pesan mentah; n8n hanya mengirim `error_code` dari daftar tertutup, gateway memetakan ke `safe_message`.
 
+### 4.7 Pembekuan kontrak sisi App (7 Desember 2026)
+
+**Keputusan supervisor (owner menyerahkan keputusan teknis; dikonfirmasi lewat instruksi owner 7 Des 2026 "lanjutkan hingga agen App bisa bekerja menuju app-v0.1.4"):** §4.1–§4.6 + butir di bawah **dibekukan sebagai kontrak App `v1`** sekarang, sebelum spike Fase 1. Alasan: spike menguji bagian dalam server (pintu PA, HMAC, hak Postgres, memori paralel), bukan bentuk JSON yang dilihat App. Bila spike memaksa perubahan yang terlihat App, perubahan itu dicatat sebagai revisi bernomor di bagian ini dan agen App diberi tahu sebelum dipakai. Ini memajukan sebagian Fase 2 (§12) untuk sisi App saja; brief gateway tetap ditulis sesudah spike.
+
+Penjelasan yang ikut dibekukan:
+
+| Hal | Aturan |
+| :--- | :--- |
+| ID | `message_id`, `job_id`, `assistant_message_id` berupa string uuid dari server. App tidak mengurai isinya. |
+| `202` replay | Respons replay sama persis dengan respons pertama kecuali `status` (status job saat ini). |
+| `GET /jobs/{id}` | `retry_after_ms` hanya ada saat `queued`/`running`/`cancel_requested`. `result` hadir untuk `succeeded`/`partial`/`awaiting_confirmation`; `error` untuk `failed`/`cancelled`; `outcome_unknown` (boolean, default `false`) selalu ada. `confirmation` hanya untuk `awaiting_confirmation`: `{ summary, expires_at, action_type }` dan `confirmation_id` (informasi saja; App **tidak pernah** mengirimnya balik). |
+| Status tak dikenal | Dipetakan ke `unknown`, polling berhenti, App menampilkan "Status belum diketahui, buka riwayat". |
+| `POST /jobs/{id}/cancel` → `200` | `{ api_contract_version, job_id, status }`. |
+| Riwayat §4.4 | Item asisten boleh memuat `confirmation: { summary, expires_at, action_type }` bila pesan itu pratinjau konfirmasi; `null` selain itu. App menampilkan tombol Ya/Batal hanya bila `expires_at` belum lewat; keputusan akhir tetap di Core (pesan "ya" ke konfirmasi kedaluwarsa dijawab PA dengan teks). Item user tidak pernah memuat `confirmation`. |
+| Konfirmasi dari App | Tombol mengirim `POST /messages` biasa: `text` persis `"ya"` atau `"batal"`, `reply_to_message_id` = `message_id` pesan asisten pratinjau. Tidak ada field lain. |
+| Teks jawaban | `result.text` dan `text` riwayat adalah teks bersih (GW20): tanpa HTML, tanpa penanda Markdown. App menampilkannya sebagai teks biasa yang bisa dipilih/disalin. |
+| Satu pesan aktif | UI hanya mengizinkan satu pesan aktif (`queued`/`running`); server tetap membatasi 2 (`429`). |
+| Polling | Ikuti `retry_after_ms` (dibatasi 5000 ms). Batas total ±200 dtk per job; lewat itu berhenti, tampilkan "Status belum diketahui, buka riwayat". Tidak ada kirim ulang otomatis setelah `202`. |
+| Kirim ulang | Hanya bila `POST /messages` gagal **sebelum** `202` dan error `retryable`; memakai `client_message_id` yang sama. |
+| Fixture bersama | JSON contoh untuk setiap respons dan error §4 disimpan di `apps/hyera_app/test/fixtures/` (nama `v1_*.json`); pytest gateway memakai salinan file yang sama. |
+
 ## 5. Identitas dan pemetaan sesi (`GW4`, `APP-G03`, `APP-G05`)
 
 | Aturan | Penegakan |
@@ -296,7 +317,7 @@ Additive; RLS aktif; `REVOKE ALL ... FROM anon, authenticated`; pola sama dengan
 | :---: | :--- | :--- | :--- |
 | 0 ✅ | Persetujuan §16 (GW9–GW20) — **disetujui owner 7 Des 2026** | Owner | Owner menyetujui/mengubah keputusan; ADR-APP-003/004 disiapkan untuk `Accepted` |
 | 1 | **Spike** di workflow `TEMP` (tanpa menyentuh PA live): (a) PA dengan `Execute Workflow Trigger` + normalisasi, jalur Telegram utuh; (b) tulis memori paralel Telegram + App, `Repair Memory`; (c) node Crypto/HMAC + Header Auth, uji jalur publik; (d) kredensial Postgres n8n menulis tabel baru; (e) bentuk hasil konfirmasi dan `source_status`. **STOP**, laporkan hasil ke owner | Claude Code (n8n MCP, fixture sintetis) | Setiap pertanyaan spike terjawab dengan bukti; keputusan GW9 dikunci |
-| 2 | Kontrak final + brief: `agent-prompt-gateway-v0.2.0.md`, `agent-prompt-app-v0.1.4.md`, fixture bersama; kontrak §4 dibekukan | Claude Code | Brief disetujui owner; kedua agen bisa jalan paralel di worktree terpisah |
+| 2 | Kontrak final + brief: `agent-prompt-gateway-v0.2.0.md`, `agent-prompt-app-v0.1.4.md`, fixture bersama; kontrak §4 dibekukan. **Sisi App dimajukan 7 Des 2026:** §4.7 dibekukan dan [agent-prompt-app-v0.1.4.md](agent-prompt-app-v0.1.4.md) ditulis sebelum spike; brief gateway tetap sesudah spike. | Claude Code | Brief disetujui owner; kedua agen bisa jalan paralel di worktree terpisah |
 | 3 | Gateway: kode + migrasi + CLI + uji pytest (n8n palsu untuk kasus ack/timeout/duplikat; uji kontrak dari tabel §4). Tanpa menyentuh n8n live | Claude Code | pytest lulus; tidak ada secret di repo |
 | 4 | Core `v0.3.6`: `Hyera App Intake`, pintu App di PA, `Resolve Pending Confirmation` varian App, migrasi Core; harness ekstraksi menguji ulang kontrak inti PA; publish berurutan dengan versi rollback tercatat. **STOP**, owner jalankan `push_workflows.sh` | Claude Code + owner | Harness PA lulus; Telegram `11` baseline + gate `v0.2.5`/`v0.3.x` tetap lulus |
 | 5 | Migrasi `gateway_v0.2_001`, `.env` (3 variabel baru), compose (env n8n), restart terjadwal, `docker compose up -d --build hyera-gateway`, blok path publik. Runbook `gateway-v0.2-deploy.md`. **STOP** | Owner (perintah disiapkan Claude Code) | Container sehat, RAM < 256 MB |
