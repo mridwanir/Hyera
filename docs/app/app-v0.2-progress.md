@@ -146,7 +146,13 @@ Diperiksa visual: `chat_light`, `settings_dark`.
 
 `android/app/build.gradle.kts`: `signingConfigs.release` dibuat dari `android/key.properties` (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`) bila file itu ada. Bila tidak ada, `release` memakai debug key dan Gradle menulis peringatan "android/key.properties tidak ada; APK rilis ditandatangani debug key". `key.properties`, `*.jks`, `*.keystore` sudah diabaikan Git (`android/.gitignore`, dicek `git check-ignore`). Agen tidak membuka atau mencetak isi `key.properties`; hanya Gradle yang membacanya saat build.
 
-`android/key.properties` **ada** di worktree ini. APK rilis belum dibangun: menunggu izin owner (brief §Fase 4). Verifikasi tanda tangan (`apksigner verify --print-certs`, hanya SHA-256) tertunda sampai APK rilis dibangun.
+`android/key.properties` **ada** di worktree ini. Atas izin owner (9 Des 2026), `flutter build apk --release` dijalankan: berhasil, `build/app/outputs/flutter-apk/app-release.apk` (66,6 MB), tanpa peringatan fallback debug.
+
+`apksigner verify --print-certs` (build-tools terbaru, keluaran disaring): verifikasi lulus (exit 0), sertifikat **bukan** "Android Debug".
+
+| Sertifikat penanda tangan (V2) | SHA-256 |
+| :--- | :--- |
+| Keystore owner | `fbcf02fad4d7a007a88f8179e13d434ba30f12040b2e8ae7657130a702ad22ea` |
 
 ### F-APP-11 — `ACCESS_NETWORK_STATE`
 
@@ -175,3 +181,4 @@ Ditelusuri read-only dengan `gradlew :app:processReleaseManifest` (laporan `buil
 - 9 Des 2026 — Fase 2: D3 + D4. 469 test lulus, analyze bersih. Commit lokal.
 - 9 Des 2026 — Fase 3: D5 + R8. 481 test lulus, analyze bersih. Commit lokal.
 - 9 Des 2026 — Fase 4: signing rilis dari `key.properties` (fallback debug + peringatan); F-APP-11 ditelusuri (usul pertahankan). APK debug dibangun. STOP Fase 5.
+- 9 Des 2026 — APK rilis dibangun atas izin owner; tanda tangan terverifikasi (SHA-256 di Fase 4). STOP Fase 5 menunggu hasil H1–H9.
