@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 
 import '../../../core/api/api_failure.dart';
 import '../../../core/backend/models.dart';
@@ -22,16 +23,24 @@ const assistantMessageSemantics = 'Balasan HYERA';
 const assistantSenderLabel = 'HYERA';
 
 /// Pesan user (bubble tinted, rata kanan, sudut kanan-bawah lebih kecil
-/// sebagai "ekor") — teks bisa dipilih lewat `SelectionArea` induk. URL
+/// sebagai "ekor"). Salin/pilih teks lewat menu tahan pesan (D3, R3). URL
 /// tampil sebagai teks biasa (tidak ada tautan aktif).
 ///
 /// [failed] (`FailedUserBubble`, D1/D2): tepi 1,5 dp `error` menggantikan tepi
 /// `primary`; isi tetap utuh (tidak dicoret, tidak transparan).
 class UserBubble extends StatelessWidget {
-  const UserBubble({super.key, required this.text, this.failed = false});
+  const UserBubble({
+    super.key,
+    required this.text,
+    this.failed = false,
+    this.semanticsActions,
+  });
 
   final String text;
   final bool failed;
+
+  /// Aksi kustom pembaca layar (D3 "Salin teks").
+  final Map<CustomSemanticsAction, VoidCallback>? semanticsActions;
 
   @override
   Widget build(BuildContext context) {
@@ -44,6 +53,7 @@ class UserBubble extends StatelessWidget {
         return Semantics(
           container: true,
           label: userMessageSemantics,
+          customSemanticsActions: semanticsActions,
           child: ConstrainedBox(
             constraints: BoxConstraints(maxWidth: maxWidth),
             child: DecoratedBox(
@@ -86,10 +96,18 @@ class UserBubble extends StatelessWidget {
 /// Jawaban asisten: teks bersih di atas latar (tanpa bubble), rata kiri,
 /// dengan avatar dan nama pengirim agar beda sekilas dari pesan user.
 class AssistantMessage extends StatelessWidget {
-  const AssistantMessage({super.key, required this.text, this.footer});
+  const AssistantMessage({
+    super.key,
+    required this.text,
+    this.footer,
+    this.semanticsActions,
+  });
 
   final String text;
   final String? footer;
+
+  /// Aksi kustom pembaca layar (D3 "Salin teks").
+  final Map<CustomSemanticsAction, VoidCallback>? semanticsActions;
 
   @override
   Widget build(BuildContext context) {
@@ -99,6 +117,7 @@ class AssistantMessage extends StatelessWidget {
     return Semantics(
       container: true,
       label: assistantMessageSemantics,
+      customSemanticsActions: semanticsActions,
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 560),
         child: Row(
@@ -697,6 +716,100 @@ class _ConfirmationCardState extends State<ConfirmationCard> {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Copy D4.
+abstract final class NewMessagesCopy {
+  static const label = 'Pesan baru';
+  static const announce = 'Pesan baru dari HYERA';
+}
+
+/// `NewMessagesPill` (D4): mengambang di atas kotak tulis saat jawaban baru
+/// datang dan pengguna sedang membaca ke atas. Tinggi 40 dalam area sentuh
+/// 48, `primary`/`onPrimary`. Muncul fade + geser naik 8 dp (180 ms; reduced
+/// motion langsung). Live region diumumkan sekali saat muncul.
+class NewMessagesPill extends StatelessWidget {
+  const NewMessagesPill({
+    super.key,
+    required this.visible,
+    required this.onTap,
+  });
+
+  final bool visible;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final duration = SanctuaryMotion.resolve(context, SanctuaryMotion.micro);
+    return AnimatedSwitcher(
+      duration: duration,
+      switchInCurve: Curves.easeOutCubic,
+      transitionBuilder: (child, animation) => FadeTransition(
+        opacity: animation,
+        child: SlideTransition(
+          position: Tween<Offset>(
+            begin: const Offset(0, 0.2),
+            end: Offset.zero,
+          ).animate(animation),
+          child: child,
+        ),
+      ),
+      child: !visible
+          ? const SizedBox.shrink()
+          : Semantics(
+              key: const ValueKey('new-messages-pill'),
+              container: true,
+              liveRegion: true,
+              button: true,
+              label: NewMessagesCopy.announce,
+              onTap: onTap,
+              excludeSemantics: true,
+              child: SizedBox(
+                height: AppSizes.minTouchTarget,
+                child: Center(
+                  child: Material(
+                    color: scheme.primary,
+                    shape: const StadiumBorder(),
+                    elevation: 3,
+                    shadowColor: scheme.shadow,
+                    child: InkWell(
+                      customBorder: const StadiumBorder(),
+                      onTap: onTap,
+                      child: SizedBox(
+                        height: 40,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: SanctuarySpacing.md,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                NewMessagesCopy.label,
+                                style: Theme.of(context).textTheme.labelLarge
+                                    ?.copyWith(
+                                      color: scheme.onPrimary,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                              ),
+                              const SizedBox(width: AppSpacing.xs),
+                              Icon(
+                                Icons.arrow_downward,
+                                size: 18,
+                                color: scheme.onPrimary,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
     );
   }
 }

@@ -6,7 +6,7 @@
 | Scope | [app-v0.2-scope.md](app-v0.2-scope.md) §2 baris `app-v0.2.0` |
 | Desain | `app-design-v1.1` ([app-design-v1.1-progress.md](app-design-v1.1-progress.md), R1–R8) |
 | Branch | `feat/app-v0.2.0` dari `main` @ `9798eee` (memuat tag `v0.3.8`), worktree `.claude/worktrees/app-v0-2-0-fase-1-d6ea6b` |
-| Status | Fase 1 (D1 + D2) selesai, commit lokal. Fase 2 berikutnya. |
+| Status | Fase 1 (D1 + D2) dan Fase 2 (D3 + D4) selesai, commit lokal. Fase 3 berikutnya. |
 | Kontrak | Tidak berubah: gateway-v0.2-design §4–§4.7, fixture `test/fixtures/v1_*.json` tidak disentuh. |
 
 ## Baseline (`main` @ `9798eee`)
@@ -77,6 +77,35 @@ Catatan golden: font uji Ahem membuat label "Muat ulang riwayat" terlipat dua ba
 | F-APP-23 | P3 | Baris D2 "`404` pesan yang dibalas tidak ditemukan → Kirim tanpa kutipan" milik alur D6 (`app-v0.2.1`). Di `app-v0.2.0` satu-satunya pengirim `reply_to_message_id` adalah tombol Ya/Batal kartu konfirmasi; `404` di sana tampil sebagai "Gagal terkirim" + `safe_message` tanpa tombol (tidak `retryable`), dan kartu bisa dijawab lagi (perilaku `v0.1.4`). | Kerjakan "Kirim tanpa kutipan" bersama D6 di `app-v0.2.1`. |
 | — | Catatan | "Tulis ulang" mengganti isi kotak tulis dengan teks pesan yang gagal (draf lain yang sedang diketik ikut terganti). Desain tidak mengatur kasus ini. | Pertahankan; tinjau bila owner keberatan saat uji HP. |
 
+## Fase 2 — D3 salin teks + D4 posisi baca
+
+### Yang dikerjakan
+
+| Item | Perubahan | Berkas |
+| :--- | :--- | :--- |
+| D3 (R3) | `SelectionArea` di seluruh daftar dihapus. Tahan pesan (bubble user atau jawaban HYERA, 500 ms bawaan `onLongPress`) → haptic ringan + `MessageActionSheet` (radius 28, handle, pratinjau 2 baris, baris 56 dp **Salin teks** / **Pilih teks**). "Balas" belum tampil (D6). Pesan `sending` tidak membuka menu; kartu konfirmasi/kartu masalah tidak dibungkus. | `presentation/message_actions.dart` (baru), `chat_screen.dart` |
+| D3 Salin | `Clipboard.setData` dengan teks asli (`text` / `result.text` riwayat), termasuk URL dan sitasi apa adanya; label tautan F-APP-21 tidak mengubah yang disalin. SnackBar mengambang "Disalin" 2 dtk tanpa aksi. | `message_actions.dart` |
+| D3 Pilih teks | Halaman penuh (`fullscreenDialog`, root navigator) judul "Pilih teks", tombol Tutup 48 dp, `SelectableText` `bodyLarge`. | `message_actions.dart` |
+| D3 TalkBack | Aksi kustom "Salin teks" di node semantik bubble user dan jawaban HYERA (tanpa harus menahan). | `chat_widgets.dart` |
+| D4 | `_followTail` diganti `_trackChanges`: posisi "di dasar" (≤ 160 dp) dicatat dari gulir pengguna. Jawaban/status baru saat di dasar → ikut ke dasar; saat di atas → posisi tetap + `NewMessagesPill`. Memuat riwayat lama (entri hanya bertambah di atas) → tanpa pill. Kirim / Kirim ulang / Ya-Batal → selalu ke dasar dan pill hilang. | `chat_screen.dart` |
+| D4 pill | Pill `primary`/`onPrimary` tinggi 40 dalam area 48, 12 dp di atas kotak tulis, fade + geser 8 dp 180 ms (reduced motion langsung). Ketuk → gulir halus 280 ms (reduced motion lompat) ke dasar; bila jawaban baru lebih tinggi dari layar, ditampilkan dari awalnya. Hilang saat diketuk atau saat pengguna sendiri sampai di dasar. Semantik: tombol + live region "Pesan baru dari HYERA" (diumumkan saat muncul). | `chat_widgets.dart`, `chat_screen.dart` |
+| D4 ketahanan | `maxScrollExtent` di `ListView.builder` adalah perkiraan: lompat ke dasar diulang sampai benar-benar di dasar (maks 4 frame), dan berhenti bila pengguna mulai menggulir sendiri (`UserScrollNotification`). | `chat_screen.dart` |
+
+### Test
+
+| Perintah | Hasil |
+| :--- | :--- |
+| `dart format lib test` | bersih |
+| `flutter analyze` | No issues found |
+| `flutter test` | **469 lulus** (455 + 14 di `test/chat_v020_copy_position_test.dart`) |
+
+Test baru: tanpa `SelectionArea`; menu tahan pesan user → Salin (papan klip identik, termasuk URL dan sitasi) + "Disalin", tanpa "Balas"; jawaban HYERA → teks asli lengkap; tautan berlabel → teks mentah tersalin walau URL tidak terlihat; Pilih teks → `SelectableText` berisi teks penuh, Tutup ≥ 48 dp kembali ke Chat; pesan `sending` dan kartu konfirmasi tidak membuka menu; aksi kustom TalkBack "Salin teks" ada di bubble user & HYERA dan menyalin saat dijalankan. D4: di atas → jawaban datang → posisi tidak bergeser + pill → ketuk → dasar, pill hilang; pill hilang saat menggulir sendiri ke dasar; di dasar → ikut ke dasar tanpa pill; kirim saat di atas → ke dasar tanpa pill; memuat riwayat lama tidak memunculkan pill; pill 48 dp + live region + tombol.
+
+Test lama yang berubah: tidak ada. Golden yang berubah: tidak ada (menghapus `SelectionArea` tidak mengubah render).
+
+Catatan: "App kembali ke depan + riwayat dimuat ulang" memakai jalur yang sama (perubahan isi entri terakhir), tanpa test terpisah.
+
 ## Log
 
 - 9 Des 2026 — Fase 1: D1 + D2, token container v1.1. 455 test lulus, analyze bersih. Commit lokal.
+- 9 Des 2026 — Fase 2: D3 + D4. 469 test lulus, analyze bersih. Commit lokal.

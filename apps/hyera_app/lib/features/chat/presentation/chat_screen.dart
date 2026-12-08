@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:flutter/services.dart' show MaxLengthEnforcement;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -13,6 +14,7 @@ import '../../../core/widgets/state_views.dart';
 import '../domain/chat_entry.dart';
 import 'chat_controller.dart';
 import 'chat_widgets.dart';
+import 'message_actions.dart';
 
 class ChatScreen extends ConsumerStatefulWidget {
   const ChatScreen({super.key});
@@ -27,8 +29,28 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
   final _inputFocus = FocusNode();
   final _scroll = ScrollController();
   bool _historyRequested = false;
+
+  // ---- D4: posisi baca ----
   int _lastCount = 0;
-  String? _lastTail;
+  String? _lastFirst;
+  String? _lastContent;
+
+  /// Pengguna berada ≤ [_followThreshold] dari dasar (diperbarui saat
+  /// menggulir; konten yang tumbuh tidak mengubahnya).
+  bool _atBottom = true;
+  bool _showNewPill = false;
+
+  /// Entri jawaban baru pertama yang belum dilihat (tujuan pill).
+  String? _pillTarget;
+  final _pillTargetKey = GlobalKey();
+
+  /// Pengguna baru saja mengirim (Kirim / Kirim ulang / Ya-Batal): perubahan
+  /// berikutnya selalu ke dasar.
+  bool _ownSendPending = false;
+
+  /// Naik setiap pengguna mulai menggulir sendiri; lompat-ke-dasar yang
+  /// tertunda berhenti agar tidak melawan jari pengguna.
+  int _userScrollGen = 0;
 
   @override
   void initState() {
@@ -58,6 +80,19 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
 
   void _onScroll() {
     if (!_scroll.hasClients) return;
+    final atBottom =
+        _scroll.position.maxScrollExtent - _scroll.position.pixels <=
+        _followThreshold;
+    if (atBottom != _atBottom || (atBottom && _showNewPill)) {
+      _atBottom = atBottom;
+      // Pill hilang saat pengguna sendiri sampai di dasar.
+      if (atBottom && _showNewPill) {
+        setState(() {
+          _showNewPill = false;
+          _pillTarget = null;
+        });
+      }
+    }
     final meta = ref.read(chatMetaProvider);
     if (_scroll.position.pixels <= 80 && meta.hasOlder && !meta.loadingOlder) {
       final before = _scroll.position.maxScrollExtent;
@@ -74,27 +109,129 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
     }
   }
 
-  /// Ke bawah saat ada pesan baru, hanya bila pengguna memang di dasar.
-  void _followTail(List<ChatEntry> entries) {
-    final tail = entries.isEmpty
-        ? null
-        : '${entries.last.clientMessageId}:${entries.last.status}';
-    if (entries.length == _lastCount && tail == _lastTail) return;
-    final grew = entries.length != _lastCount;
+  /// Jarak dari dasar yang masih dianggap "di dasar" (D4).
+  static const _followThreshold = 160.0;
+
+  /// Tanda isi yang terlihat pengguna per entri (status, jawaban, kartu).
+  static String _contentOf(ChatEntry e) =>
+      '${e.clientMessageId}:${e.status.name}:${e.replyText?.length}:'
+      '${e.cancelRequested}:${e.confirmationAnswer?.name}';
+
+  /// D4 (menggantikan `_followTail`): tidak melompat saat pengguna membaca
+  /// ke atas. Dipanggil di `build`; hanya mengubah field yang dipakai build
+  /// ini dan menjadwalkan gulir setelah frame.
+  void _trackChanges(List<ChatEntry> entries) {
+    final first = entries.isEmpty ? null : entries.first.clientMessageId;
+    final content = entries.isEmpty
+        ? ''
+        : entries.reversed.take(3).map(_contentOf).join('|');
+    if (entries.length == _lastCount &&
+        first == _lastFirst &&
+        content == _lastContent) {
+      return;
+    }
+    final initial = _lastCount == 0;
+    final prependedOnly =
+        !initial &&
+        entries.length > _lastCount &&
+        first != _lastFirst &&
+        content == _lastContent;
     _lastCount = entries.length;
-    _lastTail = tail;
+    _lastFirst = first;
+    _lastContent = content;
+    if (entries.isEmpty || prependedOnly) {
+      // Riwayat lama dimuat di atas: posisi dijaga di `_onScroll`, tanpa
+      // pill.
+      return;
+    }
+    final last = entries.last;
+    final ownSend =
+        _ownSendPending ||
+        (!last.fromHistory && last.status == ChatEntryStatus.sending);
+    _ownSendPending = false;
+    if (initial || ownSend || _atBottom) {
+      // Buka pertama / pengguna mengirim sendiri / sudah di dasar → dasar.
+      if (ownSend) {
+        _showNewPill = false;
+        _pillTarget = null;
+      }
+      _jumpToBottomAfterFrame();
+      return;
+    }
+    // Pengguna sedang membaca ke atas: posisi tetap + pill.
+    if (!_showNewPill) {
+      _showNewPill = true;
+      _pillTarget = last.clientMessageId;
+    }
+  }
+
+  /// `maxScrollExtent` di `ListView.builder` adalah perkiraan yang bisa
+  /// bertambah setelah item terakhir dibangun; ulangi beberapa frame sampai
+  /// benar-benar di dasar.
+  void _jumpToBottomAfterFrame([int attempts = 4, int? gen]) {
+    final generation = gen ?? _userScrollGen;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !_scroll.hasClients) return;
+      if (generation != _userScrollGen) return;
       final p = _scroll.position;
-      if (grew || p.maxScrollExtent - p.pixels < 160) {
+      _atBottom = true;
+      if (p.pixels < p.maxScrollExtent) {
         _scroll.jumpTo(p.maxScrollExtent);
+        if (attempts > 1) _jumpToBottomAfterFrame(attempts - 1, generation);
       }
     });
   }
 
+  /// Ketuk pill: gulir halus (280 ms; reduced motion: lompat) ke jawaban
+  /// baru pertama yang belum dilihat.
+  Future<void> _goToNew() async {
+    final duration = SanctuaryMotion.resolve(
+      context,
+      SanctuaryMotion.transition,
+    );
+    setState(() {
+      _showNewPill = false;
+    });
+    if (!_scroll.hasClients) return;
+    final end = _scroll.position.maxScrollExtent;
+    if (duration == Duration.zero) {
+      _scroll.jumpTo(end);
+    } else {
+      await _scroll.animateTo(
+        end,
+        duration: duration,
+        curve: Curves.easeOutCubic,
+      );
+    }
+    if (!mounted || !_scroll.hasClients) return;
+    // Perkiraan tinggi bisa bertambah selama animasi: pastikan di dasar.
+    for (var i = 0; i < 4; i++) {
+      final p = _scroll.position;
+      if (p.pixels >= p.maxScrollExtent) break;
+      _scroll.jumpTo(p.maxScrollExtent);
+      await WidgetsBinding.instance.endOfFrame;
+      if (!mounted || !_scroll.hasClients) return;
+    }
+    _atBottom = true;
+    // Jawaban lebih tinggi dari layar: tampilkan dari awalnya.
+    final target = _pillTargetKey.currentContext;
+    _pillTarget = null;
+    if (target != null && target.mounted) {
+      final box = target.findRenderObject();
+      final viewport = _scroll.position.viewportDimension;
+      if (box is RenderBox && box.size.height > viewport) {
+        await Scrollable.ensureVisible(target, duration: duration);
+      }
+    }
+  }
+
+  /// Dipanggil sebelum aksi kirim milik pengguna (D4: selalu ke dasar).
+  void _markOwnSend() => _ownSendPending = true;
+
   void _send() {
     final text = _input.text;
     if (text.trim().isEmpty || ref.read(chatBusyProvider)) return;
+    _markOwnSend();
     _input.clear();
     unawaited(ref.read(chatControllerProvider.notifier).send(text));
   }
@@ -155,7 +292,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
     final busy = ref.watch(chatBusyProvider);
     final isMock =
         ref.watch(appConfigProvider).repositoryMode == RepositoryMode.mock;
-    _followTail(entries);
+    _trackChanges(entries);
     final loadingFirst =
         entries.isEmpty && !meta.historyLoaded && meta.historyError == null;
     return Scaffold(
@@ -183,25 +320,54 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                                 'HYERA sungguhan.'
                           : 'Tulis pesan untuk memulai.',
                     )
-                  : SelectionArea(
-                      child: ListView.builder(
-                        controller: _scroll,
-                        padding: const EdgeInsets.all(SanctuarySpacing.screen),
-                        itemCount: entries.length + (meta.loadingOlder ? 1 : 0),
-                        itemBuilder: (_, i) {
-                          if (meta.loadingOlder) {
-                            if (i == 0) return const _OlderLoading();
-                            return _EntryTile(
-                              entry: entries[i - 1],
-                              onRewrite: _rewrite,
-                            );
-                          }
-                          return _EntryTile(
-                            entry: entries[i],
-                            onRewrite: _rewrite,
-                          );
-                        },
-                      ),
+                  // D3 (R3): tanpa `SelectionArea`; salin/pilih teks lewat
+                  // menu tahan pesan.
+                  : Stack(
+                      children: [
+                        NotificationListener<UserScrollNotification>(
+                          onNotification: (n) {
+                            // Jari pengguna menang atas lompat tertunda.
+                            if (n.direction != ScrollDirection.idle) {
+                              _userScrollGen++;
+                            }
+                            return false;
+                          },
+                          child: ListView.builder(
+                            controller: _scroll,
+                            padding: const EdgeInsets.all(
+                              SanctuarySpacing.screen,
+                            ),
+                            itemCount:
+                                entries.length + (meta.loadingOlder ? 1 : 0),
+                            itemBuilder: (_, i) {
+                              if (meta.loadingOlder && i == 0) {
+                                return const _OlderLoading();
+                              }
+                              final entry =
+                                  entries[meta.loadingOlder ? i - 1 : i];
+                              return _EntryTile(
+                                key: entry.clientMessageId == _pillTarget
+                                    ? _pillTargetKey
+                                    : ValueKey(entry.clientMessageId),
+                                entry: entry,
+                                onRewrite: _rewrite,
+                                onOwnSend: _markOwnSend,
+                              );
+                            },
+                          ),
+                        ),
+                        Positioned(
+                          left: 0,
+                          right: 0,
+                          bottom: SanctuarySpacing.sm,
+                          child: Center(
+                            child: NewMessagesPill(
+                              visible: _showNewPill,
+                              onTap: () => unawaited(_goToNew()),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
             ),
             SafeArea(
@@ -353,9 +519,17 @@ class _ChatTitle extends StatelessWidget {
 }
 
 class _EntryTile extends ConsumerWidget {
-  const _EntryTile({required this.entry, required this.onRewrite});
+  const _EntryTile({
+    super.key,
+    required this.entry,
+    required this.onRewrite,
+    required this.onOwnSend,
+  });
 
   final ChatEntry entry;
+
+  /// Kirim ulang / jawaban Ya-Batal adalah kiriman pengguna (D4).
+  final VoidCallback onOwnSend;
 
   /// "Tulis ulang" (R2): hanya mengisi kotak tulis, tidak mengirim.
   final void Function(String text) onRewrite;
@@ -381,7 +555,18 @@ class _EntryTile extends ConsumerWidget {
           if (entry.text.isNotEmpty) ...[
             Align(
               alignment: Alignment.centerRight,
-              child: UserBubble(text: entry.text, failed: failedBubble),
+              // D3: pesan yang masih `sending` tidak membuka menu.
+              child: MessageActions(
+                text: entry.text,
+                enabled: entry.status != ChatEntryStatus.sending,
+                child: UserBubble(
+                  text: entry.text,
+                  failed: failedBubble,
+                  semanticsActions: entry.status == ChatEntryStatus.sending
+                      ? null
+                      : copySemanticsAction(context, entry.text),
+                ),
+              ),
             ),
             // Label hilang setelah jawaban datang (R1): fade 180 ms,
             // langsung bila reduced motion.
@@ -410,8 +595,10 @@ class _EntryTile extends ConsumerWidget {
                     entry: entry,
                     busy: busy,
                     now: now,
-                    onResend: () =>
-                        unawaited(controller.resend(entry.clientMessageId)),
+                    onResend: () {
+                      onOwnSend();
+                      unawaited(controller.resend(entry.clientMessageId));
+                    },
                   ),
                 ),
               ),
@@ -470,9 +657,16 @@ class _EntryTile extends ConsumerWidget {
               padding: const EdgeInsets.only(top: SanctuarySpacing.sm),
               child: Align(
                 alignment: Alignment.centerLeft,
-                child: AssistantMessage(
+                child: MessageActions(
                   text: entry.replyText!,
-                  footer: entry.partial ? 'Sebagian (partial)' : null,
+                  child: AssistantMessage(
+                    text: entry.replyText!,
+                    footer: entry.partial ? 'Sebagian (partial)' : null,
+                    semanticsActions: copySemanticsAction(
+                      context,
+                      entry.replyText!,
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -484,9 +678,12 @@ class _EntryTile extends ConsumerWidget {
                 answer: entry.confirmationAnswer,
                 now: now,
                 enabled: !busy,
-                onAnswer: (a) => unawaited(
-                  controller.answerConfirmation(entry.clientMessageId, a),
-                ),
+                onAnswer: (a) {
+                  onOwnSend();
+                  unawaited(
+                    controller.answerConfirmation(entry.clientMessageId, a),
+                  );
+                },
               ),
             ),
           if (status == MessageDisplayStatus.processFailed)

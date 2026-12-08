@@ -142,7 +142,7 @@ List<TextChunk> splitLinks(String text) {
 }
 
 /// Teks jawaban HYERA dengan tautan `https` yang bisa diketuk (F-APP-20).
-/// Teks tetap bisa dipilih lewat `SelectionArea` induk.
+/// Teks bisa dipilih sebagian lewat menu tahan pesan → "Pilih teks" (D3).
 class LinkifiedText extends ConsumerStatefulWidget {
   const LinkifiedText(this.text, {super.key, this.style});
 

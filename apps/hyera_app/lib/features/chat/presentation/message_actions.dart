@@ -1,0 +1,205 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart' show CustomSemanticsAction;
+import 'package:flutter/services.dart';
+
+import '../../../core/theme/app_tokens.dart';
+
+/// Copy D3 (`localization-copy.json` blok `appV02`, ID).
+abstract final class MessageActionCopy {
+  static const copy = 'Salin teks';
+  static const select = 'Pilih teks';
+  static const copied = 'Disalin';
+  static const selectTitle = 'Pilih teks';
+  static const close = 'Tutup';
+}
+
+/// Jarak SnackBar "Disalin" dari bawah agar mengambang di atas kotak tulis.
+const _snackBarBottomMargin = 88.0;
+
+/// Menyalin [text] **apa adanya** (teks bersih asli, termasuk URL/sitasi)
+/// lalu menampilkan satu umpan balik "Disalin" (2 dtk, tanpa aksi).
+Future<void> copyMessageText(ScaffoldMessengerState? messenger, String text) {
+  messenger
+    ?..hideCurrentSnackBar()
+    ..showSnackBar(
+      const SnackBar(
+        content: Text(MessageActionCopy.copied),
+        duration: Duration(seconds: 2),
+        behavior: SnackBarBehavior.floating,
+        margin: EdgeInsets.fromLTRB(
+          SanctuarySpacing.md,
+          0,
+          SanctuarySpacing.md,
+          _snackBarBottomMargin,
+        ),
+      ),
+    );
+  return Clipboard.setData(ClipboardData(text: text));
+}
+
+/// `MessageActionSheet` (D3): pratinjau 2 baris + Salin teks + Pilih teks.
+/// "Balas" belum tampil (D6 = `app-v0.2.1`). Back/geser bawah menutup.
+Future<void> showMessageActionSheet(BuildContext context, String text) {
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  final navigator = Navigator.of(context, rootNavigator: true);
+  return showModalBottomSheet<void>(
+    context: context,
+    useRootNavigator: true,
+    showDragHandle: true,
+    useSafeArea: true,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(
+        top: Radius.circular(SanctuaryRadius.large),
+      ),
+    ),
+    builder: (sheetContext) {
+      final theme = Theme.of(sheetContext);
+      return SafeArea(
+        top: false,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                SanctuarySpacing.screen,
+                0,
+                SanctuarySpacing.screen,
+                SanctuarySpacing.sm,
+              ),
+              child: Text(
+                text,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+            _SheetAction(
+              icon: Icons.content_copy,
+              label: MessageActionCopy.copy,
+              onTap: () {
+                Navigator.of(sheetContext).pop();
+                copyMessageText(messenger, text);
+              },
+            ),
+            _SheetAction(
+              icon: Icons.text_fields,
+              label: MessageActionCopy.select,
+              onTap: () {
+                Navigator.of(sheetContext).pop();
+                navigator.push(
+                  MaterialPageRoute<void>(
+                    fullscreenDialog: true,
+                    builder: (_) => SelectTextPage(text: text),
+                  ),
+                );
+              },
+            ),
+            const SizedBox(height: SanctuarySpacing.xs),
+          ],
+        ),
+      );
+    },
+  );
+}
+
+class _SheetAction extends StatelessWidget {
+  const _SheetAction({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 56),
+      child: ListTile(
+        leading: Icon(icon, size: SanctuarySizes.icon),
+        title: Text(label, style: Theme.of(context).textTheme.bodyLarge),
+        onTap: onTap,
+      ),
+    );
+  }
+}
+
+/// "Pilih teks": tampilan teks penuh yang bisa dipilih sebagian.
+class SelectTextPage extends StatelessWidget {
+  const SelectTextPage({super.key, required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text(MessageActionCopy.selectTitle),
+        leading: IconButton(
+          tooltip: MessageActionCopy.close,
+          style: IconButton.styleFrom(
+            minimumSize: const Size(
+              SanctuarySizes.touchTargetMin,
+              SanctuarySizes.touchTargetMin,
+            ),
+          ),
+          icon: const Icon(Icons.close),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+      ),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(SanctuarySpacing.screen),
+          child: SelectableText(
+            text,
+            style: Theme.of(context).textTheme.bodyLarge,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Aksi kustom TalkBack "Salin teks" untuk node pesan (dipasang di
+/// `Semantics` milik bubble agar tersedia tanpa harus menahan pesan).
+Map<CustomSemanticsAction, VoidCallback> copySemanticsAction(
+  BuildContext context,
+  String text,
+) => {
+  const CustomSemanticsAction(label: MessageActionCopy.copy): () =>
+      copyMessageText(ScaffoldMessenger.maybeOf(context), text),
+};
+
+/// Membungkus satu pesan (bubble user / jawaban HYERA): tahan 500 ms →
+/// haptic ringan + [showMessageActionSheet]. [enabled] `false` (mis. pesan
+/// `sending`) → tanpa menu.
+class MessageActions extends StatelessWidget {
+  const MessageActions({
+    super.key,
+    required this.text,
+    required this.child,
+    this.enabled = true,
+  });
+
+  final String text;
+  final Widget child;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!enabled || text.isEmpty) return child;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onLongPress: () {
+        HapticFeedback.lightImpact();
+        showMessageActionSheet(context, text);
+      },
+      child: child,
+    );
+  }
+}
