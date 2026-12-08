@@ -6,9 +6,6 @@ Seluruh perubahan tercatat mengikuti **HYERA Custom Versioning & Namespace Conve
 
 ## [Unreleased] — Gateway App & App Track Paralel
 
-### HYERA Core — v0.3.7 Bagian A (dipublikasikan 7 Desember 2026, belum di-tag)
-- Balasan ya/batal pendek yang di-reply ke satu kartu konfirmasi aktif kini diteruskan langsung ke cluster pemilik konfirmasi tanpa keputusan model utama; jawaban tool jadi balasan dan tersimpan ke memori (`F-ALANA-46`). Berlaku di Telegram dan App. PA `34b5b3b6` (rollback `fee535d7`), harness 3 kasus. Menunggu uji owner. Rincian: [docs/alana/v0.3.7-design.md](docs/alana/v0.3.7-design.md).
-
 ### Rancangan
 - [docs/app/gateway-v0.2-design.md](docs/app/gateway-v0.2-design.md) (6 Desember 2026; keputusan GW9–GW20 disetujui owner 7 Desember 2026, GW16/GW19/GW20 diubah): chat teks App → Core lewat job async (`POST /messages`, `GET /jobs/{id}`, cancel, riwayat), idempotency, satu memori dengan Telegram, konfirmasi Ya/Batal lewat jalur pengikatan Alana, transport gateway → n8n berlapis (Header Auth + HMAC + blok path publik); pasangan Core `v0.3.6` dan `app-v0.1.4`.
 - [docs/alana/v0.3.4-design.md](docs/alana/v0.3.4-design.md) (5 Desember 2026, disetujui owner): Google Drive folder `Hyera` sebagai lemari HYERA — cari dan baca file lewat nama atau URL (Docs, Sheets, Slides, PDF, gambar/scan via OCR), batas folder dicek di kode, status kosong/tidak diizinkan/gagal akses dibedakan, arsip otomatis file Telegram ke `Hyera/telegram`, perintah "simpan file …" yang langsung merapikan ke folder kategori (rapat, undangan, invoice, …), perbaikan `F-ALANA-14` dan `F-ALANA-23`; dirilis 5 Desember 2026 (tag `v0.3.4`); brief [agent-prompt-v0.3.4.md](docs/alana/agent-prompt-v0.3.4.md).
@@ -33,6 +30,12 @@ Seluruh perubahan tercatat mengikuti **HYERA Custom Versioning & Namespace Conve
 - Memperketat [.gitignore](.gitignore) untuk mengabaikan `.mcp.json`, `docs/auth/`, dan `docs/Openrouter/` sambil tetap mengizinkan `.env.example` di masa depan.
 
 ---
+
+## [v0.3.7] — 2026-12-08 · Alana — Konfirmasi deterministik & Export dokumen (`tag: v0.3.7`)
+
+- **Konfirmasi deterministik:** balasan pendek "ya"/"batal" yang di-reply ke satu kartu konfirmasi aktif diteruskan langsung ke tool pemilik konfirmasi tanpa keputusan model (`F-ALANA-46`); balasan tool dipakai apa adanya tanpa kata status mentah (`F-ALANA-48`); teks pratinjau konfirmasi disusun sistem dari label konfirmasi, bukan kalimat model (`F-ALANA-49`). Berlaku di Telegram dan App.
+- **Export dokumen (keputusan E1–E8):** tool baru `Hyera Tool - Export Document` membuat laporan cashflow (XLSX/PDF) dan ringkasan teks (PDF/Markdown), menyimpannya di Drive `Hyera/Ekspor/<tahun>/<bulan>` dengan nama unik (tidak menimpa), lalu mengirim file di Telegram atau tautan di App. Angka dihitung kode dari `Cashflow Query` (input internal `export_mode`, hingga 5.000 baris); XLSX dibaca ulang dan dicocokkan sebelum dikirim; PDF lewat Google Docs tanpa service baru. Rekap angka keuangan tidak boleh lewat ringkasan teks (`F-ALANA-47`). Migrasi `v0.3.7_001` (log `hyera_exports`, peran folder `export_root`) + rollback.
+- **Bukti:** harness PA/tool (rute langsung, pratinjau sistem, XLSX 54 baris tervalidasi, PDF, MD, Drive gagal), uji owner Telegram (XLSX `2341`, PDF `2490`, regresi R1–R7) dan App (Ya/Batal, tautan Drive); 0 error produksi. Rincian dan versi rollback: [docs/alana/v0.3.7-design.md](docs/alana/v0.3.7-design.md).
 
 ## [app-v0.1.5] — 2026-12-08 · App — Gate fondasi & UX chat (`tag: app-v0.1.5`)
 

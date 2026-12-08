@@ -12,8 +12,8 @@
 
 | | |
 | :--- | :--- |
-| **Versi saat ini** | **Core `v0.3.6` Alana + `gateway-v0.2.0` + `app-v0.1.5`** · ✅ `app-v0.1.5` Released 8 Desember 2026 (gate fondasi `APP-G01`–`G08` PASS, UX chat); Core dan gateway Released 7 Desember 2026 (tag): chat teks App nyata ke Core lewat gateway, satu memori dengan Telegram, konfirmasi Ya/Batal. Sebelumnya: `v0.3.5` hotfix kategori & latensi, `v0.3.4` Google Drive `Hyera`, `v0.3.3` OCR, `v0.3.2` Spreadsheet, `v0.3.1` Cashflow Correction, `v0.3.0` Document Intake & PDF; `gateway-v0.1.0` + `app-v0.1.3` pairing; redesign App `app-design-v1.0` |
-| **Sedang berjalan** | Core **`v0.3.7`** — konfirmasi deterministik & Export dokumen ([rancangan](docs/alana/v0.3.7-design.md)) |
+| **Versi saat ini** | **Core `v0.3.7` Alana + `gateway-v0.2.0` + `app-v0.1.5`** · ✅ Core `v0.3.7` (konfirmasi deterministik & Export dokumen) dan `app-v0.1.5` (gate fondasi `APP-G01`–`G08` PASS, UX chat) Released 8 Desember 2026; gateway Released 7 Desember 2026 (tag): chat teks App nyata ke Core lewat gateway, satu memori dengan Telegram, konfirmasi Ya/Batal. Sebelumnya: `v0.3.5` hotfix kategori & latensi, `v0.3.4` Google Drive `Hyera`, `v0.3.3` OCR, `v0.3.2` Spreadsheet, `v0.3.1` Cashflow Correction, `v0.3.0` Document Intake & PDF; `gateway-v0.1.0` + `app-v0.1.3` pairing; redesign App `app-design-v1.0` |
+| **Sedang berjalan** | Belum ada. Berikutnya: Core **`v0.3.8`** RAG dan **App v0.2** — status: [docs/status.md](docs/status.md) |
 | **Master roadmap** | [docs/versioning.md](docs/versioning.md) (disetujui 30 November 2026; header & §13.3 disinkronkan 7 Desember 2026) |
 | **Riwayat rilis** | [CHANGELOG.md](CHANGELOG.md) |
 | **Aturan pengembangan** | [docs/aturan-pengembangan.md](docs/aturan-pengembangan.md) (wajib dibaca sebelum melanjutkan proyek) |
@@ -40,13 +40,13 @@ HYERA adalah asisten kecerdasan **personal** untuk satu pengguna. HYERA membantu
 
 ---
 
-## ✨ Kemampuan Saat Ini (Baseline Alya `v0.2.5` + Alana `v0.3.6` + App `app-v0.1.5`; fitur `v0.3.7` live, belum di-tag)
+## ✨ Kemampuan Saat Ini (Baseline Alya `v0.2.5` + Alana `v0.3.7` + App `app-v0.1.5`)
 
 | Area | Kemampuan |
 | :--- | :--- |
 | **Interaksi** | Telegram: teks dan voice note (transkripsi Whisper), plus dokumen dan foto (lihat baris Dokumen & File). Output HTML Telegram ter-escape dengan pemecahan pesan panjang dan fallback teks biasa bila parsing gagal. Lokasi dan stiker belum didukung dan dibalas sopan. |
 | **HYERA App** *(`app-v0.1.5` + `gateway-v0.2.0`)* | Android Flutter: pairing QR sekali pakai lewat Tailscale, token sesi yang bisa dicabut, chat teks ke Core lewat job async (polling, riwayat berhalaman, "Hentikan"), kartu konfirmasi Ya/Batal, satu memori dengan Telegram, tautan Drive yang bisa diketuk. Gate keamanan `APP-G01`–`G08` PASS. Rincian: [docs/app/README.md](docs/app/README.md), [services/gateway/](services/gateway/README.md). |
-| **Dokumen & File** *(Alana `v0.3.0`–`v0.3.4`)* | Baca PDF, spreadsheet (`xlsx`/`xls`/`csv`), foto dan PDF scan (OCR) dengan sitasi; cari, baca, dan arsip file di Google Drive folder `Hyera`. Isi dokumen diperlakukan sebagai data tidak tepercaya; tool tulis ditahan untuk konfirmasi pada giliran yang membawa dokumen. Tool dokumen dan Drive dipanggil langsung oleh Supervisor (`Read Document Pages`, `Analyze Spreadsheet`, `search_drive`, `read_drive_file`, `save_drive_file`). **Export (`v0.3.7`, live):** laporan cashflow ke Excel/PDF dan ringkasan teks ke PDF/Markdown, disimpan di Drive `Hyera/Ekspor/<tahun>/<bulan>`, dikirim sebagai file di Telegram atau tautan di App; angka dihitung kode dan Excel divalidasi ulang. Rincian: [docs/alana/alana.md](docs/alana/alana.md), [v0.3.7-design.md](docs/alana/v0.3.7-design.md). |
+| **Dokumen & File** *(Alana `v0.3.0`–`v0.3.4`)* | Baca PDF, spreadsheet (`xlsx`/`xls`/`csv`), foto dan PDF scan (OCR) dengan sitasi; cari, baca, dan arsip file di Google Drive folder `Hyera`. Isi dokumen diperlakukan sebagai data tidak tepercaya; tool tulis ditahan untuk konfirmasi pada giliran yang membawa dokumen. Tool dokumen dan Drive dipanggil langsung oleh Supervisor (`Read Document Pages`, `Analyze Spreadsheet`, `search_drive`, `read_drive_file`, `save_drive_file`). **Export (`v0.3.7`):** laporan cashflow ke Excel/PDF dan ringkasan teks ke PDF/Markdown, disimpan di Drive `Hyera/Ekspor/<tahun>/<bulan>`, dikirim sebagai file di Telegram atau tautan di App; angka dihitung kode dan Excel divalidasi ulang. Rincian: [docs/alana/alana.md](docs/alana/alana.md), [v0.3.7-design.md](docs/alana/v0.3.7-design.md). |
 | **Workspace & Notes** *(10 tools)* | Google Calendar (`Get` & `Create Calendar Event` tervalidasi), Google Tasks (`List Tasks` seluruh halaman + filter tanggal selesai, `Create Task`, `Update Task Status` ber-guard dengan konfirmasi batch 3+ task & reply binding), Gmail (`Get Email`, `Create Email Draft` — tanpa kirim otomatis), Google Docs (`Quick Brain Dump`, `Read Brain Dump`), dan `Export Document` untuk ringkasan teks (`v0.3.7`). Konten eksternal diperlakukan sebagai data tidak tepercaya. |
 | **Finance & Market** *(10 tools)* | Catat transaksi idempoten (`Log Cashflow to Sheets`), query deterministik (`Cashflow Query`), baca mentah (`Read Cashflow from Sheets`), `Read Portfolio Summary`, `Read Crypto Portfolio`, `Read Saham Portfolio`, `Read Market Watchlist`, dan `Read WoW Analytics` (tanpa LLM). Kolom `Akun` memakai daftar baku. Sejak `v0.3.1`: `Update Cashflow` (edit/hapus satu baris ber-guard) dan kamus kategori resmi. Sejak `v0.3.7`: `Export Document` (laporan cashflow Excel/PDF). Balasan pendek "ya"/"batal" ke kartu konfirmasi diteruskan langsung ke tool tanpa keputusan model (`F-ALANA-46`). |
 | **Proactive Check-in & Briefing** | Check-in harian pada 12:00, 17:00, 20:00, dan 22:30 WIB; Morning Briefing 07:30 WIB; Weekly Review Minggu 22:00 WIB. Status sumber deterministik (`ok`, `partial`, `empty_source`, `error`) memastikan error baca tidak dianggap nol transaksi/task. |
@@ -125,7 +125,7 @@ Penamaan versi Core mengikuti namespace abjad (`A`–`D`), sedangkan **HYERA App
 | :--- | :--- | :--- | :--- |
 | v0.1 | Agnes | Personal assistant foundation | Historical (`tag v0.1.0`) |
 | v0.2 | Alya | Memory, modularity, financial analytics, proactive & reliability gate | `v0.2.4 Verified` · `v0.2.5 Released` (`tag v0.2.5`) |
-| **v0.3** | **Alana** | **Knowledge & document intelligence (PDF, XLSX/CSV, OCR, Drive, App intake, export, retrieval)** | **In progress** — `v0.3.0`–`v0.3.6` Released (tag); `v0.3.7` berjalan; `v0.3.8` Planned |
+| **v0.3** | **Alana** | **Knowledge & document intelligence (PDF, XLSX/CSV, OCR, Drive, App intake, export, retrieval)** | **In progress** — `v0.3.0`–`v0.3.7` Released (tag); `v0.3.8` Planned |
 | v0.4 | Astrid | Goals, projects & productivity | Planned |
 | v0.5 | Aurel | Reliability, reporting & operational resilience | Planned |
 | v0.6 | Amara | Personal finance & wealth planning | Planned |
@@ -245,7 +245,7 @@ Konfigurasi [docker-compose.yml](docker-compose.yml) mengikat port ke `127.0.0.1
 | [docs/alya/v0.2.5-regression-025-10.md](docs/alya/v0.2.5-regression-025-10.md) | Ringkasan kelulusan gate `v0.2.5` dan backlog menuju `v0.3+` |
 | [docs/alana/alana.md](docs/alana/alana.md) | Blueprint implementasi, kebijakan file intake & checklist `v0.3.0` Alana |
 | [docs/alana/v0.3.0-implementation-fase2-6.md](docs/alana/v0.3.0-implementation-fase2-6.md) | Laporan progres & bukti verifikasi `v0.3.0` Fase 2–7 |
-| `docs/alana/v0.3.x-design.md` | Rancangan, keputusan owner, dan bukti per rilis Alana; terbaru [v0.3.6](docs/alana/v0.3.6-design.md) (rilis) dan [v0.3.7](docs/alana/v0.3.7-design.md) (berjalan) |
+| `docs/alana/v0.3.x-design.md` | Rancangan, keputusan owner, dan bukti per rilis Alana; terbaru [v0.3.7](docs/alana/v0.3.7-design.md) (rilis 8 Des 2026) |
 | [docs/app/README.md](docs/app/README.md) | Blueprint HYERA App, daftar ADR, gate `APP-G01`–`G08`, matrix kompatibilitas |
 | [docs/app/gateway-v0.2-design.md](docs/app/gateway-v0.2-design.md) | Rancangan dan kontrak chat App → Core (`gateway-v0.2.0`); deploy: [gateway-v0.2-deploy.md](docs/app/gateway-v0.2-deploy.md), runbook: [chat-app-server-runbook.md](docs/app/chat-app-server-runbook.md) |
 | [services/gateway/README.md](services/gateway/README.md) | Struktur kode dan endpoint gateway |

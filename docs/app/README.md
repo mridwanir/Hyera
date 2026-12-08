@@ -137,12 +137,12 @@ capabilities:
 test_evidence: "docs/app/app-v0.1-progress.md (flutter analyze 0 issue, flutter test 394/394 mock, uji HP owner ke server sungguhan 7 Des 2026); docs/app/gateway-v0.2-progress.md"
 ```
 
-`app-v0.1.5` (8 Desember 2026, menunggu tag `app-v0.1.5`):
+`app-v0.1.5` (8 Desember 2026, tag `app-v0.1.5`):
 
 ```yaml
 app_version: "app-v0.1.5"
 android_build_number: 6
-core_version: "v0.3.7" # berjalan, belum di-tag (bagian A live; bagian B export live)
+core_version: "v0.3.7" # tag v0.3.7, 8 Des 2026
 gateway_version: "gateway-v0.2.0"
 api_contract_version: "/api/v1" # gateway-v0.2-design.md §4 + §4.7, tidak berubah
 capabilities:

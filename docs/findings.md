@@ -95,10 +95,10 @@ Sumber utama: [alya/v0.2.5-baseline-inventory.md §9](alya/v0.2.5-baseline-inven
 | F-ALANA-43 | `queryReplacement` memecah teks di koma | — | resolved | v0.3.6 | v0.3.6 | [v0.3.6-design §B](alana/v0.3.6-design.md) |
 | F-ALANA-44 | Pratinjau konfirmasi App dianggap belum terkirim | — | resolved | v0.3.6 | v0.3.6 | [v0.3.6-design §B](alana/v0.3.6-design.md) |
 | F-ALANA-45 | "ya" lewat reply App memicu pratinjau berulang | — | resolved | v0.3.6 | v0.3.6 | [v0.3.6-design §B](alana/v0.3.6-design.md) |
-| F-ALANA-46 | Model utama tidak meneruskan "ya" yang sudah terikat | — (gagal-aman) | resolved (menunggu tag `v0.3.7`) | v0.3.6 | v0.3.7 | [v0.3.7-design §A](alana/v0.3.7-design.md) |
-| F-ALANA-47 | Rekap angka keuangan keluar sebagai ringkasan teks model | — | resolved (menunggu tag `v0.3.7`) | v0.3.7 | v0.3.7 | [v0.3.7-design §B.8](alana/v0.3.7-design.md) |
-| F-ALANA-48 | Balasan rute langsung diawali kata status mentah | — | resolved (menunggu tag `v0.3.7`) | v0.3.7 | v0.3.7 | [v0.3.7-design §A.6](alana/v0.3.7-design.md) |
-| F-ALANA-49 | Kalimat pratinjau model menyesatkan walau kartu benar | — | open | v0.3.7 | — | [v0.3.7-design §A.6](alana/v0.3.7-design.md) |
+| F-ALANA-46 | Model utama tidak meneruskan "ya" yang sudah terikat | — (gagal-aman) | resolved | v0.3.6 | v0.3.7 | [v0.3.7-design §A](alana/v0.3.7-design.md) |
+| F-ALANA-47 | Rekap angka keuangan keluar sebagai ringkasan teks model | — | resolved | v0.3.7 | v0.3.7 | [v0.3.7-design §B.8](alana/v0.3.7-design.md) |
+| F-ALANA-48 | Balasan rute langsung diawali kata status mentah | — | resolved | v0.3.7 | v0.3.7 | [v0.3.7-design §A.6](alana/v0.3.7-design.md) |
+| F-ALANA-49 | Kalimat pratinjau model menyesatkan walau kartu benar | — | resolved | v0.3.7 | v0.3.7 | [v0.3.7-design §A.6](alana/v0.3.7-design.md) |
 
 ## 3. Gateway (`gateway-v0.x`)
 
