@@ -6,7 +6,7 @@
 | Atribut | Keterangan |
 | :--- | :--- |
 | Dibuat | 8 Desember 2026, disusun dari dokumen di `main` per `4f8e2e7` |
-| Cakupan | Alya `F1`–`F18`, `F-ALANA-01`–`49` (+ `06b`), `F-GW-01`–`08`, `F-APP-01`–`22` |
+| Cakupan | Alya `F1`–`F18`, `F-ALANA-01`–`54` (+ `06b`), `F-GW-01`–`08`, `F-APP-01`–`22` |
 | Pemelihara | Siapa pun yang membuat atau menutup temuan memperbarui baris di sini pada commit yang sama dengan dokumen asalnya |
 
 ## Cara membaca
@@ -99,6 +99,11 @@ Sumber utama: [alya/v0.2.5-baseline-inventory.md §9](alya/v0.2.5-baseline-inven
 | F-ALANA-47 | Rekap angka keuangan keluar sebagai ringkasan teks model | — | resolved | v0.3.7 | v0.3.7 | [v0.3.7-design §B.8](alana/v0.3.7-design.md) |
 | F-ALANA-48 | Balasan rute langsung diawali kata status mentah | — | resolved | v0.3.7 | v0.3.7 | [v0.3.7-design §A.6](alana/v0.3.7-design.md) |
 | F-ALANA-49 | Kalimat pratinjau model menyesatkan walau kartu benar | — | resolved | v0.3.7 | v0.3.7 | [v0.3.7-design §A.6](alana/v0.3.7-design.md) |
+| F-ALANA-50 | PDF scan tanpa lapisan teks, Google Slides, dan gambar belum diindeks pengetahuan | — (sedang, backlog) | open | v0.3.8 | — | [v0.3.8-design §9.3, §9.8](alana/v0.3.8-design.md) |
+| F-ALANA-51 | Fakta dokumen lama dari riwayat chat ikut dipakai setelah dokumen berubah/dipindah | — (sedang) | resolved (aturan 12 prompt PA, PA `7288a74e`) | v0.3.8 | v0.3.8 | [v0.3.8-design §9.7, §9.9](alana/v0.3.8-design.md) (eks `2644`, `2667`, `2675`, `2684`, `2687`) |
+| F-ALANA-52 | "Semua catatan tentang X" di Brain Dump hanya sebagian (batas 3 potongan per dokumen) | — (rendah) | open | v0.3.8 | — | [v0.3.8-design §9.8](alana/v0.3.8-design.md) (eks `2618`, `2621`) |
+| F-ALANA-53 | Id dokumen Brain Dump literal di workflow yang diekspor (sejak v0.2.2, kini juga Indexer) | — (rendah) | open | v0.3.8 | — | [v0.3.8-design §9.8](alana/v0.3.8-design.md) |
+| F-ALANA-54 | Telegram mengubah ".md" di label sitasi menjadi tautan | — (rendah, kosmetik) | open | v0.3.8 | — | [v0.3.8-design §9.8](alana/v0.3.8-design.md) (eks `2650`) |
 
 ## 3. Gateway (`gateway-v0.x`)
 
@@ -152,8 +157,8 @@ Sumber utama: [app/app-v0.1-progress.md](app/app-v0.1-progress.md) (bagian Temua
 | Komponen | open | resolved | resolved (menunggu tag) | deferred | perlu verifikasi |
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | Alya | 1 | 14 | 0 | 1 | 2 |
-| Alana | 18 | 29 | 3 | 0 | 1 |
+| Alana | 22 | 30 | 3 | 0 | 1 |
 | Gateway | 0 | 7 | 0 | 0 | 1 |
 | App | 7 | 14 | 0 | 1 | 0 |
 
-Catatan penomoran: lanjutkan dari `F-ALANA-50`, `F-GW-10`, `F-APP-23`. Bila sebuah temuan lintas komponen, pakai ID komponen yang memperbaikinya dan sebut ID terkait.
+Catatan penomoran: lanjutkan dari `F-ALANA-55`, `F-GW-10`, `F-APP-23`. Bila sebuah temuan lintas komponen, pakai ID komponen yang memperbaikinya dan sebut ID terkait.

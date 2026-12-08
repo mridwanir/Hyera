@@ -5,7 +5,7 @@
 
 | Atribut | Keterangan |
 | :--- | :--- |
-| Diperbarui | 8 Desember 2026 (tag terakhir: `v0.3.7` dan `app-v0.1.5` pada 8 Desember 2026) |
+| Diperbarui | 8 Desember 2026 (tag terakhir: `v0.3.8` dan `app-design-v1.1` pada 8 Desember 2026) |
 | Cara memperbarui | Pada commit yang sama dengan pembuatan tag: ubah baris versi itu menjadi `RELEASED` (tag, commit, tanggal), lalu perbarui bagian *Sedang berjalan* dan *Matrix kompatibilitas*. Lihat checklist "Sinkron dokumen" di [aturan-pengembangan.md](aturan-pengembangan.md). |
 | Cek otomatis | `sh scripts/check_docs_status.sh` mendaftar dokumen yang masih menyebut versi ber-tag sebagai belum rilis. |
 | Rincian rilis | [CHANGELOG.md](../CHANGELOG.md) · Temuan: [findings.md](findings.md) · Roadmap: [versioning.md](versioning.md) |
@@ -18,11 +18,11 @@ Kolom **commit** adalah commit yang ditunjuk tag (`git rev-list -n1 <tag>`). **T
 
 | Komponen | Versi | Status | Dokumen |
 | :--- | :--- | :--- | :--- |
-| Core | `v0.3.8` | Rancangan disetujui 8 Des 2026; dikerjakan agen workflow | [v0.3.8-design.md](alana/v0.3.8-design.md), [brief](alana/agent-prompt-v0.3.8.md) |
-| App | `app-design-v1.1` → `app-v0.2.0` | Ruang lingkup App v0.2 disetujui 8 Des 2026; brief desain siap | [app-v0.2-scope.md](app/app-v0.2-scope.md), [brief desain](app/agent-prompt-app-design-v0.2.md) |
+| Core | — | Tidak ada pekerjaan Core terbuka; temuan `F-ALANA-50`, `52`–`54` di backlog | [findings.md](findings.md) |
+| App | `app-v0.2.0` | Desain `app-design-v1.1` dirilis; brief agen App sedang disusun (8 Des 2026) | [app-v0.2-scope.md](app/app-v0.2-scope.md), [desain](app/app-design-v1.1-progress.md) |
 | Gateway | — | Tidak ada pekerjaan gateway terbuka; `gateway-v0.2.0` berjalan di server | — |
 
-Berikutnya: implementasi App v0.2 (agen App) setelah desain `app-design-v1.1` disetujui owner.
+Berikutnya: implementasi `app-v0.2.0` oleh agen App setelah brief disetujui owner.
 
 ---
 
@@ -30,6 +30,7 @@ Berikutnya: implementasi App v0.2 (agen App) setelah desain `app-design-v1.1` di
 
 | Versi | Codename / isi | Status | Tag → commit | Tanggal | Dokumen bukti |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| `v0.3.8` | Alana — Personal Knowledge Retrieval (RAG): pencarian dokumen Drive `Hyera` + Brain Dump bersitasi | RELEASED | `v0.3.8` → `461292b` | 2026-12-08 | [alana/v0.3.8-design.md](alana/v0.3.8-design.md) |
 | `v0.3.7` | Alana — konfirmasi deterministik (ya/batal langsung, pratinjau dari sistem) & Export dokumen | RELEASED | `v0.3.7` → `269918f` | 2026-12-08 | [alana/v0.3.7-design.md](alana/v0.3.7-design.md) |
 | `v0.3.6` | Alana — konfirmasi andal + pintu App (`Hyera App Intake`) | RELEASED | `v0.3.6` → `f06dcf5` | 2026-12-07 | [alana/v0.3.6-design.md](alana/v0.3.6-design.md) |
 | `v0.3.5` | Alana — hotfix kategori cashflow & latensi | RELEASED | `v0.3.5` → `5e2341e` | 2026-12-07 | [alana/v0.3.5-design.md](alana/v0.3.5-design.md) |
@@ -69,6 +70,7 @@ Berikutnya: implementasi App v0.2 (agen App) setelah desain `app-design-v1.1` di
 
 | Versi | Isi | Status | Tag → commit | Tanggal | Dokumen bukti |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| `app-design-v1.1` | App v0.2 — chat andal: status per pesan, kirim ulang aman, salin, posisi baca, tema tersimpan, balas, chip sumber, Chat layar penuh (D1–D7, R8) | RELEASED (desain; implementasi `app-v0.2.x`) | `app-design-v1.1` → `f400c33` | 2026-12-08 | [app/app-design-v1.1-progress.md](app/app-design-v1.1-progress.md), [app/design/CHANGELOG.md](app/design/CHANGELOG.md) |
 | `app-design-v1.0` | *Pure Sanctuary* — tema light/dark, persona, ikon launcher, navigasi kapsul; dirilis ke pengguna lewat `app-v0.1.4` | RELEASED | `app-design-v1.0` → `b757869` | 2026-12-07 | [app/app-design-v1.0-progress.md](app/app-design-v1.0-progress.md), [app/design/README.md](app/design/README.md) |
 
 ---
@@ -79,7 +81,7 @@ Kombinasi yang teruji. Matrix rinci per rilis App (YAML, build number, bukti uji
 
 | App | Build Android | Gateway | Core | Kontrak API | `text_chat` | Bukti |
 | :--- | :---: | :--- | :--- | :--- | :---: | :--- |
-| `app-v0.1.5` | 6 | `gateway-v0.2.0` | `v0.3.7` | `/api/v1` (gateway-v0.2-design §4 + §4.7) | ✅ | uji HP owner 7–8 Des 2026 (F1–F4, U1–U8), 416/416 test |
+| `app-v0.1.5` | 6 | `gateway-v0.2.0` | `v0.3.7`, `v0.3.8` | `/api/v1` (gateway-v0.2-design §4 + §4.7) | ✅ | uji HP owner 7–8 Des 2026 (F1–F4, U1–U8), 416/416 test; Core `v0.3.8`: uji owner lewat App 8 Des 2026 (K-01–K-07, [v0.3.8-design §9.7](alana/v0.3.8-design.md)) |
 | `app-v0.1.4` | 5 | `gateway-v0.2.0` | `v0.3.6` | `/api/v1` (gateway-v0.2-design §4 + §4.7) | ✅ | uji HP owner ke server 7 Des 2026; 394/394 test |
 | `app-v0.1.3` | 4 | `gateway-v0.1.0` | — (App belum memanggil Core; tag Core saat itu `v0.3.2`) | `/api/v1` (health, enroll, me, logout) | ❌ | smoke test gateway 31/31; 146/146 test |
 | `app-v0.1.2` | 3 | — (mock) | — (mock) | `/api/v1` draft client | ❌ | 62/62 test, uji HP owner 3 Des 2026 |

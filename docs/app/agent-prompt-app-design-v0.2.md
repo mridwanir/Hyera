@@ -1,5 +1,7 @@
 # Prompt Eksekusi — Desain App v0.2 (`app-design-v1.1`, untuk agen desain App)
 
+> Status brief: DIJALANKAN 8 Desember 2026, hasil: tag `app-design-v1.1` (`f400c33`)
+
 > Dokumen ini adalah **brief** yang dibaca agen desain App. Brief ini sudah memuat persetujuan owner untuk langkah di bagian **Wewenang**. Hal di luar itu tetap harus ditanyakan.
 
 > **Status per 8 Desember 2026:** ruang lingkup [app-v0.2-scope.md](app-v0.2-scope.md) **disetujui owner** (S1–S5). Sistem desain *Pure Sanctuary v1.0* (tag `app-design-v1.0`) sudah diimplementasikan di App. Agen workflow sedang mengerjakan Core `v0.3.8` (RAG) dan agen dokumentasi menata `docs/versioning.md`; keduanya tidak menyentuh `docs/app/design/` atau `apps/`.

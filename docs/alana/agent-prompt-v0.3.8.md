@@ -1,5 +1,7 @@
 # Prompt Eksekusi Tunggal — HYERA Core `v0.3.8` Alana (untuk agen workflow)
 
+> Status brief: DIJALANKAN 8 Desember 2026, hasil: tag `v0.3.8` (`461292b`)
+
 > Dokumen ini adalah **brief** yang dibaca agen workflow. Owner tidak menyalinnya utuh; owner cukup mengetik perintah di bagian *Cara menjalankan*.
 > Brief ini sudah memuat persetujuan owner untuk semua langkah di bagian **Wewenang**. Hal di luar itu tetap harus ditanyakan.
 

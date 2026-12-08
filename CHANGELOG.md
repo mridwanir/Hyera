@@ -31,6 +31,19 @@ Seluruh perubahan tercatat mengikuti **HYERA Custom Versioning & Namespace Conve
 
 ---
 
+## [v0.3.8] — 2026-12-08 · Alana — Personal Knowledge Retrieval / RAG (`tag: v0.3.8`)
+
+- **Pencarian pengetahuan:** tool baru `search_knowledge` (R0, tanpa LLM) menjawab pertanyaan fakta dari dokumen Drive `Hyera` (Docs, PDF berteks, .md, .txt) dan Brain Dump, 5–8 potongan dengan sitasi `[file, bagian N]` / `[file, hlm. N]`; jujur "tidak ketemu" bila tidak ada bukti. Angka keuangan tetap lewat `Cashflow Query`. `Hyera/_privat`, `Hyera/_uji`, `Hyera/Ekspor`, spreadsheet, email, dan chat tidak diindeks (K1/K4).
+- **Indeks:** `Hyera Tool - Knowledge Indexer` (jadwal 02:30 WIB + setelah `save_drive_file`), potongan ±1.000 karakter, Postgres full-text `simple` + pgvector (`text-embedding-3-small`, 1536) digabung RRF, ambang kemiripan 0,50 (K2: hybrid 20/20 vs kata kunci 19/20, 0 kebocoran). Hapus/pindah dokumen menghapus potongannya. Migrasi `v0.3.8_001_knowledge` + rollback.
+- **Keamanan:** potongan dibungkus sebagai data tidak tepercaya dan memicu penahanan aksi tulis 10 menit; aturan 12 prompt PA: fakta dokumen hanya dari pencarian giliran itu (`F-ALANA-51`, diperbaiki sebelum rilis).
+- **Bukti:** unit test 29/29 + suite lama 100/100; harness Indexer 9/9; uji pra-publish 8/8 dan uji F-ALANA-51 7/7 (2 putaran); uji owner lewat App K-01–K-07 + Telegram K-01, 0 aksi tulis; biaya indeks awal ±USD 0,0001. Versi aktif: PA `7288a74e`, Search `122abac3`, Indexer `c98c45f0`, Drive Save File `532daefa`; rollback di [docs/alana/v0.3.8-design.md](docs/alana/v0.3.8-design.md) §9.
+- **Temuan terbuka:** `F-ALANA-50` (PDF scan/Slides/gambar belum diindeks), `F-ALANA-52`–`54`.
+
+## [app-design-v1.1] — 2026-12-08 · Desain App v0.2 — Chat yang andal (`tag: app-design-v1.1`)
+
+- Spesifikasi D1–D7 + R8 di [docs/app/design/](docs/app/design/): status per pesan, kirim ulang aman, menu salin/balas/pilih teks, posisi baca + pill "Pesan baru", tema tersimpan, balas pesan, chip sumber dokumen, Chat layar penuh di HP. Empat token container baru (lolos AA); token lama tidak berubah. Prototipe [prototype-v0.2.html](docs/app/design/references/prototype-v0.2.html).
+- Keputusan owner R1–R8 (8 Des 2026) dan kebutuhan kontrak K-1–K-4: [docs/app/app-design-v1.1-progress.md](docs/app/app-design-v1.1-progress.md). Implementasi di `app-v0.2.0`–`app-v0.2.2`.
+
 ## [v0.3.7] — 2026-12-08 · Alana — Konfirmasi deterministik & Export dokumen (`tag: v0.3.7`)
 
 - **Konfirmasi deterministik:** balasan pendek "ya"/"batal" yang di-reply ke satu kartu konfirmasi aktif diteruskan langsung ke tool pemilik konfirmasi tanpa keputusan model (`F-ALANA-46`); balasan tool dipakai apa adanya tanpa kata status mentah (`F-ALANA-48`); teks pratinjau konfirmasi disusun sistem dari label konfirmasi, bukan kalimat model (`F-ALANA-49`). Berlaku di Telegram dan App.
