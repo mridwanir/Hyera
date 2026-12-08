@@ -12,9 +12,9 @@
 
 | | |
 | :--- | :--- |
-| **Versi saat ini** | **Core `v0.3.7` Alana + `gateway-v0.2.0` + `app-v0.1.5`** · ✅ Core `v0.3.7` (konfirmasi deterministik & Export dokumen) dan `app-v0.1.5` (gate fondasi `APP-G01`–`G08` PASS, UX chat) Released 8 Desember 2026; gateway Released 7 Desember 2026 (tag): chat teks App nyata ke Core lewat gateway, satu memori dengan Telegram, konfirmasi Ya/Batal. Sebelumnya: `v0.3.5` hotfix kategori & latensi, `v0.3.4` Google Drive `Hyera`, `v0.3.3` OCR, `v0.3.2` Spreadsheet, `v0.3.1` Cashflow Correction, `v0.3.0` Document Intake & PDF; `gateway-v0.1.0` + `app-v0.1.3` pairing; redesign App `app-design-v1.0` |
-| **Sedang berjalan** | Belum ada. Berikutnya: Core **`v0.3.8`** RAG dan **App v0.2** — status: [docs/status.md](docs/status.md) |
-| **Master roadmap** | [docs/versioning.md](docs/versioning.md) (disetujui 30 November 2026; header & §13.3 disinkronkan 7 Desember 2026) |
+| **Versi saat ini** | **RELEASED:** Core `v0.3.7` Alana · Gateway `gateway-v0.2.0` · App `app-v0.1.5`. Tag, tanggal, dan matrix kompatibilitas: [docs/status.md](docs/status.md); isi tiap rilis: [CHANGELOG.md](CHANGELOG.md) |
+| **Sedang berjalan** | **IN PROGRESS:** Core `v0.3.8` RAG · **PLANNED:** App v0.2 — rincian di [docs/status.md](docs/status.md) |
+| **Master roadmap** | [docs/versioning.md](docs/versioning.md) (disetujui 30 November 2026; rincian per bagian di [docs/roadmap/](docs/roadmap/) sejak 8 Desember 2026) |
 | **Riwayat rilis** | [CHANGELOG.md](CHANGELOG.md) |
 | **Aturan pengembangan** | [docs/aturan-pengembangan.md](docs/aturan-pengembangan.md) (wajib dibaca sebelum melanjutkan proyek) |
 

@@ -4,12 +4,12 @@
 | :--- | :--- |
 | **Status** | **`Accepted`** (3 Desember 2026, keputusan owner di STOP Fase 0 brief [agent-prompt-app-v0.1.md](agent-prompt-app-v0.1.md)) |
 | **Tanggal** | 1 Desember 2026 |
-| **Acuan** | [versioning.md §2.1](../versioning.md#21-aturan-penamaan), [§4.1](../versioning.md#41-engineering-principles), [§15.2](../versioning.md#152-minimal-stack-progressive-adoption) |
+| **Acuan** | [versioning.md §2.1](../versioning.md#21-aturan-penamaan), [§4.1](../versioning.md#41-engineering-principles), [§15.2](../roadmap/app-track.md#152-minimal-stack-progressive-adoption) |
 
 ---
 
 ## Konteks
-HYERA menargetkan pengalaman *One Intelligence, Multiple Interfaces* dengan Android sebagai client native utama (*Android-first, cross-platform by design*) dan rencana jangka panjang mencakup web/desktop pada Windows ([versioning.md §7.5](../versioning.md#75--v14-brenda--multi-platform-personal-hub)). Pengembangan dikerjakan oleh pengembang tunggal bersamaan dengan pemeliharaan Core n8n di server Ubuntu 8 GB RAM.
+HYERA menargetkan pengalaman *One Intelligence, Multiple Interfaces* dengan Android sebagai client native utama (*Android-first, cross-platform by design*) dan rencana jangka panjang mencakup web/desktop pada Windows ([versioning.md §7.5](../roadmap/era-1.md#75--v14-brenda--multi-platform-personal-hub)). Pengembangan dikerjakan oleh pengembang tunggal bersamaan dengan pemeliharaan Core n8n di server Ubuntu 8 GB RAM.
 
 ## Keputusan yang Diusulkan
 1. **Flutter/Dart sebagai fondasi tunggal App (`90–95%` Dart-first):**

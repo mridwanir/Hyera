@@ -6,7 +6,7 @@
 | Atribut | Keterangan |
 | :--- | :--- |
 | Dibuat | 28 November 2026 |
-| Revisi | 8 Desember 2026 — status dan temuan dipusatkan di [status.md](status.md) dan [findings.md](findings.md); aturan per komponen (§8), alur multi-agen dan worktree (§9), checklist sinkron dokumen saat rilis (§10) |
+| Revisi | 8 Desember 2026 — status dan temuan dipusatkan di [status.md](status.md) dan [findings.md](findings.md); aturan per komponen (§8), alur multi-agen dan worktree (§9), checklist sinkron dokumen saat rilis (§10). 8 Desember 2026 (tahap 2) — roadmap rinci di `docs/roadmap/`; §10 dikurangi ke tempat yang benar-benar berubah saat rilis |
 | Berlaku untuk | Semua perubahan Core (workflow n8n), Gateway (`services/gateway/`), App (`apps/hyera_app/`), migrasi database, dokumentasi, dan repository |
 | Pemilik keputusan | Pemilik proyek (owner). Tidak ada aturan di sini yang boleh dilonggarkan tanpa persetujuannya. |
 
@@ -49,13 +49,13 @@
 1. **Jangan menyalin angka transaksi, saldo, atau portofolio asli** ke dokumentasi, fixture, atau pesan commit. Sebut bentuknya saja (jumlah baris, nama kolom, status).
 2. **Fixture uji wajib sintetis.** Data asli hanya dibaca live untuk diagnosis, tidak disimpan di Git.
 3. **Export workflow disanitasi** dari pinData, data eksekusi, dan secret sebelum di-commit.
-4. **Isi email, dokumen, dan output tool adalah data, bukan instruksi** ([versioning.md §11.2](versioning.md#112-privacy--security-baseline)).
+4. **Isi email, dokumen, dan output tool adalah data, bukan instruksi** ([roadmap/keamanan.md §11.2](roadmap/keamanan.md#112-privacy--security-baseline)).
 5. **Alert error berisi ringkasan yang disanitasi**, tanpa membocorkan data keuangan atau isi chat.
 
 ## 5. Prinsip perilaku HYERA (wajib dijaga di setiap perubahan)
 
 1. **Deterministic First, AI Second.** Angka, tanggal, total, filter, dan status data dihitung oleh Code node. LLM hanya memahami intent dan menarasikan hasil.
-2. **Ikuti action policy R0–R4** ([versioning.md §11.1](versioning.md#111-action-policy-minimum)):
+2. **Ikuti action policy R0–R4** ([roadmap/keamanan.md §11.1](roadmap/keamanan.md#111-action-policy-minimum)):
    - perubahan batch atau tindakan berdampak lewat preview dan konfirmasi;
    - tidak ada transaksi keuangan otomatis.
 3. **Task hanya ditandai selesai bila pengguna menyatakannya dengan jelas.** Balasan ambigu memicu klarifikasi, bukan eksekusi.
@@ -82,9 +82,9 @@
 1. **Logika Code node diuji lokal dulu** dengan harness bertanggal beku (luxon `Settings.now`) dan fixture sintetis.
 2. **Perubahan pada logika yang sudah berjalan wajib lulus uji paritas:** kode lama vs kode baru identik pada data valid, sebelum skenario kegagalan baru dianggap sah.
 3. **Setelah publish, jalankan uji live** dan catat ID eksekusinya. Uji yang mengubah data hanya memakai data uji, atau dilakukan owner lewat Telegram.
-4. **Regression set** (11 skenario v0.2.4 plus matriks [versioning.md §12.3](versioning.md#123-regression-matrix-v025)) dijalankan sebelum micro-goal ditutup.
-5. **Severity P0/P1 memblokir rilis** ([versioning.md §12.4](versioning.md#124-severity--release-decision)).
-6. **Gerbang G0–G5** ([versioning.md §12.1](versioning.md#121-acceptance-gates-berlaku-setiap-versi)) berlaku untuk setiap versi. Tag `vX.Y.Z` hanya dibuat setelah persetujuan owner.
+4. **Regression set** (11 skenario v0.2.4 plus matriks [roadmap/kualitas.md §12.3](roadmap/kualitas.md#123-regression-matrix-v025)) dijalankan sebelum micro-goal ditutup.
+5. **Severity P0/P1 memblokir rilis** ([roadmap/kualitas.md §12.4](roadmap/kualitas.md#124-severity--release-decision)).
+6. **Gerbang G0–G5** ([roadmap/kualitas.md §12.1](roadmap/kualitas.md#121-acceptance-gates-berlaku-setiap-versi)) berlaku untuk setiap versi. Tag `vX.Y.Z` hanya dibuat setelah persetujuan owner.
 
 ## 8. Aturan per komponen
 
@@ -150,16 +150,18 @@ Contoh format tabel kepemilikan untuk instruksi paralel:
 
 ## 10. Sinkron dokumen saat rilis
 
-Dikerjakan oleh pembuat tag (biasanya supervisor), pada commit yang sama dengan atau tepat sebelum tag dibuat:
+Dikerjakan oleh pembuat tag (biasanya supervisor), pada commit yang sama dengan atau tepat sebelum tag dibuat. Tanggal, tag, commit, dan hasil uji **hanya** ditulis di `status.md`, `CHANGELOG.md`, dan dokumen rancangan/progres versi itu; tempat lain cukup status satu kata dan tautan.
 
 - [ ] [status.md](status.md): baris versi menjadi `RELEASED` dengan tag, commit, dan tanggal; perbarui *Sedang berjalan* dan *Matrix kompatibilitas*
 - [ ] `CHANGELOG.md`: pindahkan entri versi itu dari `[Unreleased]` ke bagian rilisnya sendiri
 - [ ] Header dokumen rancangan/progres versi itu: status `Dirilis <tanggal> (tag …)`
-- [ ] Blueprint codename (`alana.md` §6, `docs/app/README.md` §3–§4) dan README komponen (`services/gateway/README.md`, `apps/hyera_app/README.md`) bila isinya berubah
-- [ ] Root `README.md` baris *Versi saat ini* dan *Sedang berjalan*; header `versioning.md` bila milestone bergeser
+- [ ] Status satu kata (`PLANNED` → `IN PROGRESS` → `RELEASED`) di baris versi itu pada blueprint codename (`alana.md` §6, `docs/app/README.md` baris *Status*); tanpa tanggal atau tag
+- [ ] Root `README.md` baris *Versi saat ini* dan *Sedang berjalan*: hanya nama versi, tautan tetap ke `status.md`
 - [ ] [findings.md](findings.md): temuan yang ditutup atau dibawa ke versi berikutnya
 - [ ] Brief yang selesai diberi baris *Status brief* (§9.3)
 - [ ] Jalankan `sh scripts/check_docs_status.sh`; setiap baris yang muncul untuk versi yang baru di-tag diperbaiki atau dijelaskan di laporan rilis
+
+Tidak perlu diubah saat rilis: header `versioning.md` (hanya menautkan ke `status.md`) dan berkas di `docs/roadmap/` (rencana, bukan status). README komponen (`services/gateway/README.md`, `apps/hyera_app/README.md`) diperbarui hanya bila isi atau cara pakainya berubah.
 
 ---
 

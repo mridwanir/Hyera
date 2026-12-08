@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Status** | **`Accepted`** — disahkan owner 8 Desember 2026 (tinjauan supervisor S5, `app-v0.1.5`) |
 | **Tanggal** | 1 Desember 2026 |
-| **Acuan** | [versioning.md §15.4](../versioning.md#154-proposed-api-contract-v1-dan-security-gate), [alana.md §4](../alana/alana.md#4-pertahanan-deterministik-menyeluruh-pada-semua-write-tool-has_untrusted_doc) |
+| **Acuan** | [versioning.md §15.4](../roadmap/app-track.md#154-proposed-api-contract-v1-dan-security-gate), [alana.md §4](../alana/alana.md#4-pertahanan-deterministik-menyeluruh-pada-semua-write-tool-has_untrusted_doc) |
 
 ---
 

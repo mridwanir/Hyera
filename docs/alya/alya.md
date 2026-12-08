@@ -5,8 +5,8 @@
 
 | Atribut | Keterangan |
 | :--- | :--- |
-| Status keluarga | **v0.2.5 RELEASED (`tag v0.2.5`)** · Production Reliability Gate & Alya Lock selesai |
-| Acuan resmi | Arah produk dan status rilis: [docs/versioning.md](../versioning.md). Fakta implementasi: export workflow aktual. Jika blueprint ini berbeda, kedua acuan tersebut yang berlaku. |
+| Status keluarga | **RELEASED** — keluarga Alya ditutup oleh `v0.2.5` (Production Reliability Gate & Alya Lock). Status, tag, dan tanggal per versi: [status.md](../status.md) |
+| Acuan resmi | Arah produk: [docs/versioning.md](../versioning.md). Status rilis: [docs/status.md](../status.md). Fakta implementasi: export workflow aktual. Jika blueprint ini berbeda, kedua acuan tersebut yang berlaku. |
 | Revisi | 30 November 2026: penutupan ALYA-025-10 dan rilis tag `v0.2.5` |
 
 ---
@@ -42,7 +42,7 @@ Nama **Alya** melambangkan *keluhuran, kejelasan struktur, dan ketajaman wawasan
 ### 1. 🧱 Hyera v0.2.0 Alya — *The Foundation of Continuity: Persistent Memory Engine*
 
 > **Status: ✅ VERIFIED (historis).** Kotak DoD di bawah adalah rencana awal dan tidak diaudit ulang satu per satu.  
-> **Catatan implementasi:** session key efektif memiliki awalan literal `=` (contoh `=session:personal:<chatId>`). Format logis di bawah bukan alasan untuk menormalisasi key produksi; lihat [versioning.md §3.8](../versioning.md#38-session-key-compatibility--awalan-).
+> **Catatan implementasi:** session key efektif memiliki awalan literal `=` (contoh `=session:personal:<chatId>`). Format logis di bawah bukan alasan untuk menormalisasi key produksi; lihat [versioning.md §3.8](../roadmap/baseline-alya.md#38-session-key-compatibility--awalan-).
 
 * **Latar Belakang Masalah:**  
   Di v0.1.5 Agnes, memori percakapan menggunakan `Window Buffer Memory` in-memory. Jika kontainer n8n di-restart atau di-recreate di server, riwayat obrolan langsung hilang.
@@ -169,7 +169,7 @@ When Executed by Another Workflow ─► Read Cashflow ─► Compute WoW
 * Nominal dikembalikan sebagai **string rupiah** (misal `"Rp100.000"`). Persentase dibulatkan ke bilangan bulat dan bertanda (`+25%`, `-20%`, `+0%`).
 * Baseline nol dikembalikan sebagai **teks**, bukan `null`: `sama (keduanya 0)` atau `baru ada, periode pembanding 0`.
 * Net cashflow, rata-rata harian, rincian per akun, dan `delta_pct` numerik **bukan** bagian output. Jangan meminta LLM mengarangnya.
-* Contoh JSON sintetis lengkap: [versioning.md §3.6](../versioning.md#36-kontrak-aktual--hyera-tool---wow-analytics).
+* Contoh JSON sintetis lengkap: [versioning.md §3.6](../roadmap/baseline-alya.md#36-kontrak-aktual--hyera-tool---wow-analytics).
 
 #### 5.3 Kontrak `Hyera Weekly Review (v0.2.4 Alya)`
 
@@ -206,7 +206,7 @@ Weekly Review Schedule / Run Manually ─► Get Next Week Events ─► Get Tas
 * Alert error ke Telegram (nama workflow, node, ringkasan error, tautan eksekusi) di Check-in, Personal Assistant, Morning Briefing, dan Weekly Review.
 * Max iterations agent 10 (Supervisor, Workspace, Finance). Agent legacy Bapenda tetap 5.
 * Peralihan rutinitas: Check-in aktif. Evening Wrap-Up dan Task Nudge **dinonaktifkan, tidak dihapus**. Morning Briefing tetap berjalan.
-* Session key efektif memiliki awalan literal `=` (contoh `=session:personal:<chatId>`). Awalan ini **wajib dipertahankan** pada backup, restore, dan reply binding; lihat [versioning.md §3.8](../versioning.md#38-session-key-compatibility--awalan-).
+* Session key efektif memiliki awalan literal `=` (contoh `=session:personal:<chatId>`). Awalan ini **wajib dipertahankan** pada backup, restore, dan reply binding; lihat [versioning.md §3.8](../roadmap/baseline-alya.md#38-session-key-compatibility--awalan-).
 
 #### 5.6 Definisi Selesai (DoD) — 11/11 PASS
 
@@ -236,7 +236,7 @@ Weekly Review Schedule / Run Manually ─► Get Next Week Events ─► Get Tas
 
 ### 6. 🏆 Hyera v0.2.5 Alya — *Production Reliability Gate & Alya Lock*
 
-> **Status: ⏳ NEXT.** Spesifikasi lengkap (tujuan, acceptance criteria, rancangan state, DoD) ada di [versioning.md §6.2](../versioning.md#v025--production-reliability-gate--alya-lock-next). Ringkasan di bawah hanya peta kerja.
+> **Status: RELEASED** ([status](../status.md)). Spesifikasi lengkap (tujuan, acceptance criteria, rancangan state, DoD) ada di [versioning.md §6.2](../roadmap/era-0.md#v025--production-reliability-gate--alya-lock-released). Ringkasan di bawah hanya peta kerja.
 
 Hardening tanpa mengubah ruang lingkup bisnis v0.2.4, tetap di n8n UI editor (Code, IF, dan Postgres node) tanpa migrasi framework.
 
@@ -261,9 +261,9 @@ Hardening tanpa mengubah ruang lingkup bisnis v0.2.4, tetap di n8n UI editor (Co
 
 | Sub-Versi | Fokus Inti | Status | Aturan Anti-Offtrack |
 | :--- | :--- | :---: | :--- |
-| **v0.2.0** | Persistent Postgres Memory | ✅ Selesai | **Hanya sentuh lapisan memori (Postgres Chat Memory).** Gunakan format `sessionKey` thread-safe. |
-| **v0.2.1** | Hybrid Domain Routing & Isolation | ✅ Selesai | **Letakkan Router POST-WHISPER.** Pakai Deterministic Regex switch! |
-| **v0.2.2** | 2-Cluster Tool Modularization | ✅ Selesai *(tag `v0.2.2`)* | **Pecah jadi 2 Sub-Workflow (Workspace & Finance).** Dilarang tambah tool baru! |
-| **v0.2.3** | Live MCP Query (eksperimen kedinasan) | 🗄️ Archived / Reserved | **Nomor tidak dipakai ulang.** Bukan dependensi rilis mana pun. |
-| **v0.2.4** | Expanded Financial & Proactive Intelligence | ✅ Verified (11/11) | **Hitung di node Code, bukan LLM.** Pertahankan label baseline nol dan awalan `=` session key. |
-| **v0.2.5** | Production Reliability Gate & Alya Lock | ✅ Selesai *(tag `v0.2.5`)* | **Hardening, bukan fitur baru.** Semua P0 lulus, restore drill terbukti, baru tag `v0.2.5`. |
+| **v0.2.0** | Persistent Postgres Memory | **VERIFIED** ([status](../status.md)) | **Hanya sentuh lapisan memori (Postgres Chat Memory).** Gunakan format `sessionKey` thread-safe. |
+| **v0.2.1** | Hybrid Domain Routing & Isolation | **VERIFIED** ([status](../status.md)) | **Letakkan Router POST-WHISPER.** Pakai Deterministic Regex switch! |
+| **v0.2.2** | 2-Cluster Tool Modularization | **RELEASED** ([status](../status.md)) | **Pecah jadi 2 Sub-Workflow (Workspace & Finance).** Dilarang tambah tool baru! |
+| **v0.2.3** | Live MCP Query (eksperimen kedinasan) | **ARCHIVED** ([status](../status.md)) | **Nomor tidak dipakai ulang.** Bukan dependensi rilis mana pun. |
+| **v0.2.4** | Expanded Financial & Proactive Intelligence | **VERIFIED** 11/11 ([status](../status.md)) | **Hitung di node Code, bukan LLM.** Pertahankan label baseline nol dan awalan `=` session key. |
+| **v0.2.5** | Production Reliability Gate & Alya Lock | **RELEASED** ([status](../status.md)) | **Hardening, bukan fitur baru.** Semua P0 lulus, restore drill terbukti, baru tag `v0.2.5`. |

@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Status** | **`Accepted`** (4 Desember 2026, keputusan owner GW1–GW3, GW6 di [gateway-v0.1-design.md §11](gateway-v0.1-design.md#11-keputusan-owner)) |
 | **Tanggal** | 1 Desember 2026 |
-| **Acuan** | [versioning.md §15.3](../versioning.md#153-unified-api-shared-identity-dan-staging-architecture), [§15.4](../versioning.md#154-proposed-api-contract-v1-dan-security-gate) |
+| **Acuan** | [versioning.md §15.3](../roadmap/app-track.md#153-unified-api-shared-identity-dan-staging-architecture), [§15.4](../roadmap/app-track.md#154-proposed-api-contract-v1-dan-security-gate) |
 
 ---
 
