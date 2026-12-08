@@ -1,21 +1,27 @@
 #!/bin/sh
 # check_docs_status.sh — cek status dokumen terhadap Git tag (read-only).
 #
-# Untuk setiap tag yang ada (`git tag`), cari baris dokumen yang menyebut versi
-# itu bersama teks status belum-rilis: "menunggu tag", "belum di-tag" (huruf
-# besar/kecil bebas), atau label "DRAFT" (huruf besar saja, agar "Email Draft"
-# dan "draft PA" n8n tidak ikut). Bila baris memuat "menunggu tag <versi>",
-# baris itu hanya dihitung untuk <versi> tersebut.
+# Mencari baris dokumen yang menandai versi yang SUDAH punya tag dengan status
+# belum-rilis. Kata kunci:
+#   - "menunggu tag", "belum di-tag"      (huruf besar/kecil bebas)
+#   - "IN PROGRESS", "PLANNED", "DRAFT"   (huruf besar saja: label status)
+# Setiap kata kunci dikaitkan dengan versi terdekat SEBELUM kata itu di baris
+# yang sama (mis. "| `v0.3.8` | … | **IN PROGRESS**" → v0.3.8). Khusus
+# "menunggu tag <versi>", versi sesudah kata itu yang dipakai. Baris dilaporkan
+# hanya bila versi itu sudah punya tag.
 #
-# Hasilnya daftar kandidat dokumen yang statusnya tertinggal. Baris riwayat yang
-# memang benar (mis. kronologi di CHANGELOG atau rancangan lama) bisa ikut
-# muncul; nilai sendiri sebelum mengubah apa pun.
+# Pengecualian:
+#   - "DRAFT" hanya dihitung sebagai label status (**DRAFT**, `DRAFT`, atau
+#     sel tabel "| DRAFT"), bukan "label `DRAFT`"/"kata `DRAFT`" (label Gmail)
+#     atau teks biasa seperti "INBOX dan DRAFT".
+#   - Baris yang memuat <!-- check-docs-status: abaikan --> dilewati.
+#   - Brief agen (agent-prompt-*.md) dilewati: isinya instruksi, bukan status.
 #
 # Pemakaian (dari mana saja di dalam repo):
 #   sh scripts/check_docs_status.sh              # pindai docs/ dan README.md
 #   sh scripts/check_docs_status.sh docs/alana   # pindai path tertentu
 #
-# Keluaran: <file>:<baris>: [<tag>] [<kata kunci>] …potongan teks…
+# Keluaran: <file>:<baris>: [<tag>, …] [<kata kunci>] …potongan teks…
 # Exit code: 0 bila tidak ada temuan, 1 bila ada, 2 bila bukan repo git.
 # Skrip ini tidak mengubah file, index, atau ref apa pun (hanya berkas sementara
 # di direktori temp yang dihapus saat selesai).
@@ -34,55 +40,82 @@ else
   paths="docs README.md"
 fi
 
-ikw='menunggu tag|belum di-tag'   # tanpa beda huruf besar/kecil
-ckw='DRAFT'                       # huruf besar saja
-
 cand=$(mktemp 2>/dev/null || echo "/tmp/check_docs_status.c.$$")
 out=$(mktemp 2>/dev/null || echo "/tmp/check_docs_status.o.$$")
 trap 'rm -f "$cand" "$out"' EXIT HUP INT TERM
 
-# 1. Kandidat: semua baris .md yang memuat salah satu kata kunci.
+# 1. Kandidat: baris .md yang memuat salah satu kata kunci (saring kasar).
 # shellcheck disable=SC2086
 {
-  grep -rniE --include='*.md' "$ikw" $paths 2>/dev/null
-  grep -rnE --include='*.md' "$ckw" $paths 2>/dev/null
-} | sort -u > "$cand"
-: > "$out"
+  grep -HrniE --include='*.md' 'menunggu tag|belum di-tag' $paths 2>/dev/null
+  grep -HrnE --include='*.md' 'IN PROGRESS|PLANNED|DRAFT' $paths 2>/dev/null
+} | grep -v -e 'check-docs-status: abaikan' | grep -vE '(^|/)agent-prompt-[^:]*\.md:' | sort -u > "$cand"
 
-# 2. Per tag: kandidat yang menyebut versi itu sebagai token utuh.
-for tag in $(git tag); do
-  esc=$(printf '%s' "$tag" | sed 's/\./\\./g')
-  # Batas kiri: bukan huruf/angka/titik/strip, agar v0.1.0 tidak cocok dengan
-  # app-v0.1.0 atau gateway-v0.1.0. Batas kanan: bukan angka.
-  tagre="(^|[^0-9A-Za-z.-])${esc}([^0-9]|\$)"
-  grep -E "$tagre" "$cand" | while IFS= read -r hit; do
-    loc=$(printf '%s' "$hit" | cut -d: -f1-2)
-    text=$(printf '%s' "$hit" | cut -d: -f3-)
-    # "menunggu tag <versi>" menunjuk versi tertentu: lewati bila bukan tag ini.
-    named=$(printf '%s' "$text" | grep -oiE 'menunggu tag[^0-9A-Za-z]{0,3}[A-Za-z-]*v[0-9][0-9.]*[0-9]' |
-      sed -E 's/^menunggu tag[^0-9A-Za-z]{0,3}//I')
-    if [ -n "$named" ] && ! printf '%s\n' "$named" | grep -qxF "$tag"; then
-      if ! printf '%s' "$text" | grep -qiE 'belum di-tag' && ! printf '%s' "$text" | grep -qE "$ckw"; then
-        continue
-      fi
-    fi
-    kw=$( { printf '%s' "$text" | grep -oiE "$ikw"; printf '%s' "$text" | grep -oE "$ckw"; } | head -n 1)
-    snip=$(printf '%s' "$text" | grep -oiE ".{0,60}(${ikw}|${ckw}).{0,60}" | head -n 1)
-    printf '%s\t%s\t%s\t%s\n' "$loc" "$tag" "$kw" "$snip" >> "$out"
-  done
-done
+# 2. Kaitkan tiap kata kunci dengan versinya; laporkan bila versi itu ber-tag.
+tags=$(git tag | tr '\n' ' ')
+awk -v tags="$tags" '
+function isver_char(c) { return c ~ /[0-9A-Za-z.-]/ }
+# Versi terakhir yang berakhir sebelum posisi pos (0 bila tidak ada).
+function last_ver_before(s, pos,    rest, off, found, v, st) {
+  rest = s; off = 0; found = ""
+  while (match(rest, /(app-design-|app-|gateway-)?v[0-9]+(\.[0-9]+)+/)) {
+    st = off + RSTART
+    if (st + RLENGTH - 1 >= pos) break
+    v = substr(rest, RSTART, RLENGTH)
+    # batas kiri: bukan huruf/angka/titik/strip
+    if (st == 1 || !isver_char(substr(s, st - 1, 1))) found = v
+    off = st + RLENGTH - 1
+    rest = substr(s, off + 1)
+  }
+  return found
+}
+function check(text, kwre, icase,    rest, off, p, kw, ver, after, hay, rl, pre, post, isstatus) {
+  hay = icase ? tolower(text) : text
+  rest = hay; off = 0
+  while (match(rest, kwre)) {
+    p = off + RSTART
+    rl = RLENGTH          # simpan: match() berikutnya menimpa RSTART/RLENGTH
+    kw = substr(text, p, rl)
+    ver = ""
+    if (tolower(kw) == "menunggu tag") {
+      after = substr(text, p + rl)
+      if (match(after, /^[^0-9A-Za-z]{0,3}(app-design-|app-|gateway-)?v[0-9]+(\.[0-9]+)+/)) {
+        ver = substr(after, RSTART, RLENGTH); sub(/^[^0-9A-Za-z]+/, "", ver)
+      }
+    }
+    if (kw == "DRAFT") {
+      pre = substr(text, 1, p - 1)
+      post = substr(text, p + 5, 2)
+      isstatus = (pre ~ /\*\*$/ && post ~ /^\*\*/) || (pre ~ /`$/ && post ~ /^`/) || (pre ~ /\|[ ]*$/)
+      if (!isstatus || pre ~ /(label|kata)[ ]*`$/) { off = p + rl - 1; rest = substr(hay, off + 1); continue }
+    }
+    if (ver == "") ver = last_ver_before(text, p)
+    if (ver != "" && (ver in T)) { hit[ver] = 1; hitkw = (hitkw == "" ? kw : hitkw) }
+    off = p + rl - 1
+    rest = substr(hay, off + 1)
+  }
+}
+BEGIN { n = split(tags, a, " "); for (i = 1; i <= n; i++) T[a[i]] = 1 }
+{
+  # format grep: file:line:text
+  f = $0; i1 = index(f, ":"); file = substr(f, 1, i1 - 1); f = substr(f, i1 + 1)
+  i2 = index(f, ":"); line = substr(f, 1, i2 - 1); text = substr(f, i2 + 1)
+  sub(/\r$/, "", text)
+  delete hit; hitkw = ""
+  check(text, "menunggu tag|belum di-tag", 1)
+  check(text, "IN PROGRESS|PLANNED|DRAFT", 0)
+  list = ""
+  for (v in hit) list = (list == "" ? v : list ", " v)
+  if (list != "") {
+    q = index(text, hitkw); s0 = q > 60 ? q - 60 : 1
+    printf "%s:%s: [%s] [%s] …%s…\n", file, line, list, hitkw, substr(text, s0, 130)
+  }
+}' "$cand" | sort -t: -k1,1 -k2,2n > "$out"
 
 if [ ! -s "$out" ]; then
   echo "check_docs_status: tidak ada dokumen yang menyebut versi ber-tag sebagai belum rilis."
   exit 0
 fi
-
-# 3. Satu baris keluaran per lokasi; tag yang disebut di baris itu digabung.
-sort -t"$(printf '\t')" -k1,1 "$out" | awk -F'\t' '
-  $1 != loc { if (loc != "") print loc ": [" tags "] [" kw "] …" snip "…"; loc = $1; tags = $2; kw = $3; snip = $4; n++; next }
-  { tags = tags ", " $2 }
-  END { if (loc != "") print loc ": [" tags "] [" kw "] …" snip "…" }
-' | sort -t: -k1,1 -k2,2n > "$cand"
-cat "$cand"
-echo "check_docs_status: $(wc -l < "$cand" | tr -d ' ') baris perlu ditinjau (versi sudah punya tag)."
+cat "$out"
+echo "check_docs_status: $(wc -l < "$out" | tr -d ' ') baris perlu ditinjau (versi sudah punya tag)."
 exit 1
