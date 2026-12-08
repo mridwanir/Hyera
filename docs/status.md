@@ -20,6 +20,7 @@ Kolom **commit** adalah commit yang ditunjuk tag (`git rev-list -n1 <tag>`). **T
 | :--- | :--- | :--- | :--- |
 | Core | — | Tidak ada pekerjaan Core terbuka; temuan `F-ALANA-50`, `52`–`54` di backlog | [findings.md](findings.md) |
 | App | `app-v0.2.0` | Desain `app-design-v1.1` dirilis; brief agen App disetujui owner 8 Des 2026 | [app-v0.2-scope.md](app/app-v0.2-scope.md), [brief](app/agent-prompt-app-v0.2.0.md) |
+| Desain App | `app-design-v1.2` | Chip sumber bertipe `hlm.`/`bagian` (D7 opsi A, owner 8 Des 2026) + rapikan backlog; dikerjakan agen desain | [brief](app/agent-prompt-app-design-v1.2.md) |
 | Gateway | — | Tidak ada pekerjaan gateway terbuka; `gateway-v0.2.0` berjalan di server | — |
 
 Berikutnya: implementasi `app-v0.2.0` oleh agen App dari brief [agent-prompt-app-v0.2.0.md](app/agent-prompt-app-v0.2.0.md).
