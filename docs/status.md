@@ -28,7 +28,7 @@ Tidak ada pekerjaan rilis yang sedang berjalan. Berikutnya (belum dimulai): Core
 
 | Versi | Codename / isi | Status | Tag → commit | Tanggal | Dokumen bukti |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `v0.3.7` | Alana — konfirmasi deterministik (ya/batal langsung, pratinjau dari sistem) & Export dokumen | RELEASED | `v0.3.7` → _commit sinkron rilis_ | 2026-12-08 | [alana/v0.3.7-design.md](alana/v0.3.7-design.md) |
+| `v0.3.7` | Alana — konfirmasi deterministik (ya/batal langsung, pratinjau dari sistem) & Export dokumen | RELEASED | `v0.3.7` → `269918f` | 2026-12-08 | [alana/v0.3.7-design.md](alana/v0.3.7-design.md) |
 | `v0.3.6` | Alana — konfirmasi andal + pintu App (`Hyera App Intake`) | RELEASED | `v0.3.6` → `f06dcf5` | 2026-12-07 | [alana/v0.3.6-design.md](alana/v0.3.6-design.md) |
 | `v0.3.5` | Alana — hotfix kategori cashflow & latensi | RELEASED | `v0.3.5` → `5e2341e` | 2026-12-07 | [alana/v0.3.5-design.md](alana/v0.3.5-design.md) |
 | `v0.3.4` | Alana — Google Drive `Hyera` | RELEASED | `v0.3.4` → `3a95050` | 2026-12-05 | [alana/v0.3.4-design.md](alana/v0.3.4-design.md) |
