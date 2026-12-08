@@ -47,7 +47,11 @@
       "disabledSurface": "#EDE5F0",
       "cloud": "#FFF9FF",
       "sky": "#E5D9FF",
-      "shadow": "#77609C"
+      "shadow": "#77609C",
+      "errorContainer": "#FBE3E6",
+      "onErrorContainer": "#5A4065",
+      "warningContainer": "#FBEBD3",
+      "onWarningContainer": "#5A4065"
     },
     "dark": {
       "background": "#1C1726",
@@ -71,7 +75,11 @@
       "disabledSurface": "#3D304E",
       "cloud": "#67548B",
       "sky": "#463464",
-      "shadow": "#000000"
+      "shadow": "#000000",
+      "errorContainer": "#4A2A38",
+      "onErrorContainer": "#FFB1BC",
+      "warningContainer": "#43361F",
+      "onWarningContainer": "#FFD18B"
     }
   },
   "spacing": {
@@ -380,6 +388,190 @@
       "ratio": 10.21,
       "minimum": 4.5,
       "pass": true
+    },
+    {
+      "theme": "light",
+      "foreground": "onErrorContainer",
+      "background": "errorContainer",
+      "ratio": 7.31,
+      "minimum": 4.5,
+      "pass": true,
+      "added": "1.1"
+    },
+    {
+      "theme": "light",
+      "foreground": "error",
+      "background": "errorContainer",
+      "ratio": 4.54,
+      "minimum": 3,
+      "pass": true,
+      "added": "1.1"
+    },
+    {
+      "theme": "light",
+      "foreground": "onWarningContainer",
+      "background": "warningContainer",
+      "ratio": 7.61,
+      "minimum": 4.5,
+      "pass": true,
+      "added": "1.1"
+    },
+    {
+      "theme": "light",
+      "foreground": "warning",
+      "background": "warningContainer",
+      "ratio": 5.22,
+      "minimum": 3,
+      "pass": true,
+      "added": "1.1"
+    },
+    {
+      "theme": "light",
+      "foreground": "outlineStrong",
+      "background": "warningContainer",
+      "ratio": 3.38,
+      "minimum": 3,
+      "pass": true,
+      "added": "1.1"
+    },
+    {
+      "theme": "light",
+      "foreground": "text",
+      "background": "sky",
+      "ratio": 6.66,
+      "minimum": 4.5,
+      "pass": true,
+      "added": "1.1"
+    },
+    {
+      "theme": "light",
+      "foreground": "error",
+      "background": "sky",
+      "ratio": 4.14,
+      "minimum": 3,
+      "pass": true,
+      "added": "1.1"
+    },
+    {
+      "theme": "light",
+      "foreground": "warning",
+      "background": "sky",
+      "ratio": 4.57,
+      "minimum": 3,
+      "pass": true,
+      "added": "1.1"
+    },
+    {
+      "theme": "light",
+      "foreground": "primary",
+      "background": "surfaceSubtle",
+      "ratio": 5.07,
+      "minimum": 4.5,
+      "pass": true,
+      "added": "1.1"
+    },
+    {
+      "theme": "light",
+      "foreground": "textMuted",
+      "background": "surfaceSubtle",
+      "ratio": 4.85,
+      "minimum": 4.5,
+      "pass": true,
+      "added": "1.1"
+    },
+    {
+      "theme": "dark",
+      "foreground": "onErrorContainer",
+      "background": "errorContainer",
+      "ratio": 7.3,
+      "minimum": 4.5,
+      "pass": true,
+      "added": "1.1"
+    },
+    {
+      "theme": "dark",
+      "foreground": "text",
+      "background": "errorContainer",
+      "ratio": 11.35,
+      "minimum": 4.5,
+      "pass": true,
+      "added": "1.1"
+    },
+    {
+      "theme": "dark",
+      "foreground": "onWarningContainer",
+      "background": "warningContainer",
+      "ratio": 8.26,
+      "minimum": 4.5,
+      "pass": true,
+      "added": "1.1"
+    },
+    {
+      "theme": "dark",
+      "foreground": "text",
+      "background": "warningContainer",
+      "ratio": 10.67,
+      "minimum": 4.5,
+      "pass": true,
+      "added": "1.1"
+    },
+    {
+      "theme": "dark",
+      "foreground": "text",
+      "background": "sky",
+      "ratio": 9.85,
+      "minimum": 4.5,
+      "pass": true,
+      "added": "1.1"
+    },
+    {
+      "theme": "dark",
+      "foreground": "error",
+      "background": "sky",
+      "ratio": 6.34,
+      "minimum": 3,
+      "pass": true,
+      "added": "1.1"
+    },
+    {
+      "theme": "dark",
+      "foreground": "warning",
+      "background": "sky",
+      "ratio": 7.62,
+      "minimum": 3,
+      "pass": true,
+      "added": "1.1"
+    },
+    {
+      "theme": "dark",
+      "foreground": "primary",
+      "background": "surfaceSubtle",
+      "ratio": 6.62,
+      "minimum": 4.5,
+      "pass": true,
+      "added": "1.1"
+    },
+    {
+      "theme": "dark",
+      "foreground": "textMuted",
+      "background": "surfaceSubtle",
+      "ratio": 7.36,
+      "minimum": 4.5,
+      "pass": true,
+      "added": "1.1"
     }
-  ]
+  ],
+  "tokenAdditions": {
+    "1.1": {
+      "date": "2026-12-08",
+      "tokens": [
+        "errorContainer",
+        "onErrorContainer",
+        "warningContainer",
+        "onWarningContainer"
+      ],
+      "reason": "App v0.2: kartu masalah pesan (gagal vs hasil belum pasti) dan catatan tema; menetapkan nilai VD-B13 yang dipakai App sejak VD-01.",
+      "existingTokensChanged": false
+    }
+  }
 }

@@ -14,7 +14,7 @@
 | VD-B10 | P1 | Device visual QA and goldens | Not run; implementation needed |
 | VD-B11 | P2 | Dark/light parity | Mockups differ in shortcut labels and greeting alignment; normalize to single layout with actual features |
 | VD-B12 | P2 | Prototype limitations | Demo reset/pairing/voice/confirmation not production contracts; font system-ui; no live data |
-| VD-B13 | P2 | Token `errorContainer`/`onErrorContainer`/`scrim` belum ada di `design-tokens.json` | proposed (agen App, 7 Des 2026): implementasi memakai light `#FBE3E6`, dark `#4A2A38` (kontras teruji); mohon konseptor menetapkan nilai resmi |
+| VD-B13 | P2 | Token `errorContainer`/`onErrorContainer`/`scrim` belum ada di `design-tokens.json` | **Sebagian selesai (`app-design-v1.1`, 8 Des 2026):** `errorContainer`/`onErrorContainer` (+ `warningContainer`/`onWarningContainer`) ditetapkan dengan nilai yang dipakai App; `scrim` masih terbuka |
 | VD-B14 | P2 | `textMuted` di atas bagian atas gradient (`sky`) hanya 4,24:1 | proposed: teks di atas gradient memakai `text`; `textMuted` hanya di atas surface solid |
 | VD-B15 | P3 | Judul Pairing "Terhubung dengan HYERA" vs "Hubungkan HP" | proposed: implementasi mempertahankan "Hubungkan HP" (dipakai test; tidak ada alasan kontrak) |
 

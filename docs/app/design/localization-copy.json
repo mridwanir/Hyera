@@ -125,5 +125,200 @@
       "id": "Satu hal dalam satu waktu.",
       "en": "One thing at a time."
     }
+  },
+  "appV02": {
+    "_note": "App v0.2 (app-design-v1.1). Kunci baru; blok strings v1.0 tidak diubah. {n} = angka detik, {count} = jumlah, {file} = nama file, {page} = halaman.",
+    "statusSending": {
+      "id": "Mengirim…",
+      "en": "Sending…"
+    },
+    "statusAccepted": {
+      "id": "Terkirim",
+      "en": "Sent"
+    },
+    "statusRunning": {
+      "id": "Diproses…",
+      "en": "Processing…"
+    },
+    "statusStopping": {
+      "id": "Menghentikan…",
+      "en": "Stopping…"
+    },
+    "statusSendFailed": {
+      "id": "Gagal terkirim",
+      "en": "Not sent"
+    },
+    "statusProcessFailed": {
+      "id": "Gagal diproses",
+      "en": "Processing failed"
+    },
+    "statusUncertain": {
+      "id": "Hasil belum pasti",
+      "en": "Result uncertain"
+    },
+    "statusCancelled": {
+      "id": "Dihentikan",
+      "en": "Stopped"
+    },
+    "statusSemantics": {
+      "id": "Status pesan: {status}",
+      "en": "Message status: {status}"
+    },
+    "sendFailedExplain": {
+      "id": "Belum sampai ke HYERA. Kirim ulang aman: HYERA tidak akan memprosesnya dua kali.",
+      "en": "Didn't reach HYERA. Resending is safe: HYERA won't process it twice."
+    },
+    "sendFailedOffline": {
+      "id": "Tidak ada koneksi.",
+      "en": "No connection."
+    },
+    "sendFailedRateLimited": {
+      "id": "Terlalu banyak pesan dalam waktu singkat.",
+      "en": "Too many messages in a short time."
+    },
+    "resend": {
+      "id": "Kirim ulang",
+      "en": "Resend"
+    },
+    "resendCountdown": {
+      "id": "Kirim ulang ({n})",
+      "en": "Resend ({n})"
+    },
+    "resendWaitActive": {
+      "id": "Tunggu balasan sebelumnya selesai.",
+      "en": "Wait for the previous reply to finish."
+    },
+    "replyTargetMissing": {
+      "id": "Pesan yang dibalas tidak ditemukan.",
+      "en": "The message you replied to wasn't found."
+    },
+    "sendWithoutQuote": {
+      "id": "Kirim tanpa kutipan",
+      "en": "Send without quote"
+    },
+    "processFailedTitle": {
+      "id": "HYERA gagal memproses pesan",
+      "en": "HYERA couldn't process this message"
+    },
+    "rewrite": {
+      "id": "Tulis ulang",
+      "en": "Write again"
+    },
+    "rewriteHint": {
+      "id": "Teks dimasukkan ke kotak tulis. Tekan Kirim bila masih perlu.",
+      "en": "Text moved to the composer. Tap Send if you still need it."
+    },
+    "uncertainTitle": {
+      "id": "Hasil belum pasti",
+      "en": "Result uncertain"
+    },
+    "uncertainBody": {
+      "id": "Permintaan ini mungkin sudah dijalankan. Cek dulu sebelum mengirim lagi.",
+      "en": "This request may already have run. Check before sending it again."
+    },
+    "reloadHistory": {
+      "id": "Muat ulang riwayat",
+      "en": "Reload history"
+    },
+    "details": {
+      "id": "Detail",
+      "en": "Details"
+    },
+    "supportCode": {
+      "id": "Kode bantuan",
+      "en": "Support code"
+    },
+    "menuCopy": {
+      "id": "Salin teks",
+      "en": "Copy text"
+    },
+    "menuReply": {
+      "id": "Balas",
+      "en": "Reply"
+    },
+    "menuSelect": {
+      "id": "Pilih teks",
+      "en": "Select text"
+    },
+    "copied": {
+      "id": "Disalin",
+      "en": "Copied"
+    },
+    "selectTitle": {
+      "id": "Pilih teks",
+      "en": "Select text"
+    },
+    "close": {
+      "id": "Tutup",
+      "en": "Close"
+    },
+    "newMessages": {
+      "id": "Pesan baru",
+      "en": "New messages"
+    },
+    "newMessagesAnnounce": {
+      "id": "Pesan baru dari HYERA",
+      "en": "New message from HYERA"
+    },
+    "replyingTo": {
+      "id": "Membalas HYERA",
+      "en": "Replying to HYERA"
+    },
+    "replyCancel": {
+      "id": "Batalkan balasan",
+      "en": "Cancel reply"
+    },
+    "quoteLabel": {
+      "id": "HYERA",
+      "en": "HYERA"
+    },
+    "quoteSemantics": {
+      "id": "Membalas: {excerpt}",
+      "en": "Replying to: {excerpt}"
+    },
+    "quoteUnavailable": {
+      "id": "Membalas pesan HYERA sebelumnya",
+      "en": "Replying to an earlier HYERA message"
+    },
+    "swipeReplyHint": {
+      "id": "Geser kanan untuk membalas",
+      "en": "Swipe right to reply"
+    },
+    "sources": {
+      "id": "Sumber",
+      "en": "Sources"
+    },
+    "sourceChip": {
+      "id": "{file} · hlm {page}",
+      "en": "{file} · p. {page}"
+    },
+    "sourceSemantics": {
+      "id": "Sumber: {file}, halaman {page}",
+      "en": "Source: {file}, page {page}"
+    },
+    "sourceMore": {
+      "id": "+{count} lainnya",
+      "en": "+{count} more"
+    },
+    "sourceUnnamed": {
+      "id": "Dokumen",
+      "en": "Document"
+    },
+    "sourcePartial": {
+      "id": "Sebagian sumber tidak terbaca.",
+      "en": "Some sources couldn't be read."
+    },
+    "themeSavedHint": {
+      "id": "Pilihan tema disimpan di HP ini.",
+      "en": "Theme choice is saved on this phone."
+    },
+    "themeSaveFailed": {
+      "id": "Tema dipakai sekarang, tapi belum bisa disimpan. Saat aplikasi dibuka lagi, tema kembali ke Sistem.",
+      "en": "Theme applied now, but couldn't be saved. Next time the app opens, it returns to System."
+    },
+    "demoLabel": {
+      "id": "DEMO — data sintetis, tidak terhubung ke HYERA",
+      "en": "DEMO — synthetic data, not connected to HYERA"
+    }
   }
 }

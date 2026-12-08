@@ -50,3 +50,119 @@ Use existing LoadingView, EmptyView, ErrorView, AsyncValueView and NotFoundScree
 | Ambient | voice/interaction settings, device availability, opt-in | permissions and ambient device gate |
 
 Each future screen needs acceptance criteria, capability flag/contract and route decision before implementation. No placeholder route reachable as real feature.
+
+---
+
+## App v0.2 (`app-design-v1.1`, 8 Des 2026)
+
+Tambahan untuk S04 Chat dan S05 Settings. Kontrak: [gateway-v0.2-design.md](../gateway-v0.2-design.md) §4.1–§4.7 (tidak berubah). Komponen: `component-specifications.md` bagian "App v0.2". Copy: `localization-copy.json` blok `appV02`. Prototipe: [references/prototype-v0.2.html](references/prototype-v0.2.html). Rilis: D1–D5 `app-v0.2.0`, D6 `app-v0.2.1`, D7 `app-v0.2.2`.
+
+### S04 Chat — susunan v0.2 (atas → bawah)
+
+Header (tetap) → banner riwayat gagal (tetap) → daftar pesan → [NewMessagesPill, mengambang] → [ReplyPreviewBar, bila ada] → kotak tulis (tetap, sticky di atas keyboard) → nav kapsul (tetap, disembunyikan saat keyboard). `SelectionArea` di seluruh daftar **diganti** `MessageActionSheet` + "Pilih teks" (R3), sehingga tahan pesan tidak berebut gestur.
+
+### D1 — Status per pesan (`app-v0.2.0`)
+
+Pemetaan dari status yang sudah ada (tanpa field baru):
+
+| Kondisi kontrak / controller | Status tampil | Ikon | Bubble | Di bawahnya |
+|---|---|---|---|---|
+| `sending` (belum `202`) | Mengirim… | jam | normal | — |
+| `202` diterima, job `queued` | Terkirim | ✓ | normal | — |
+| `running` | Diproses… | putar (statis bila reduced motion) | normal | tombol Hentikan + teks jujur (tetap seperti v0.1.5) |
+| `cancel_requested` | Menghentikan… | putar | normal | teks jujur |
+| `succeeded`/`partial`/`awaiting_confirmation` | **tidak tampil** (R1) | — | normal | jawaban HYERA (+ kartu konfirmasi) |
+| gagal sebelum `202` (`canResend`) | Gagal terkirim | ⚠ `error` | tepi `error` | penjelas + Kirim ulang (D2) |
+| gagal sebelum `202` tidak `retryable` | Gagal terkirim | ⚠ `error` | tepi `error` | `safe_message`, tanpa tombol |
+| job `failed`, `outcome_unknown: false` | Gagal diproses | ⚠ `error` | tepi `error` | `MessageProblemCard` merah + Tulis ulang (R2) |
+| `outcome_unknown: true` / status `unknown` / batas polling | Hasil belum pasti | ? `warning` | normal | `MessageProblemCard` kuning + Muat ulang riwayat |
+| `cancelled`, `outcome_unknown: false` | Dihentikan | ⊘ | normal | — |
+| item dari riwayat | tidak tampil | — | normal | jawaban dari riwayat |
+
+Hanya pesan terakhir yang sedang aktif yang menampilkan Mengirim/Terkirim/Diproses; setelah jawaban datang label hilang (fade 180 ms; reduced motion langsung). Label status tidak diumumkan berulang tiap poll.
+
+### D2 — Kirim ulang (`app-v0.2.0`)
+
+| Situasi | Yang dilihat pengguna | Aksi | Aman karena |
+|---|---|---|---|
+| Mode pesawat / tidak ada koneksi saat kirim | Bubble tetap, "Gagal terkirim", penjelas "Belum sampai ke HYERA. Kirim ulang aman: HYERA tidak akan memprosesnya dua kali." | **Kirim ulang** | `client_message_id`/`Idempotency-Key` sama; replay server mengembalikan job yang sama. |
+| Ack hilang (server sebenarnya menerima) | Sama seperti di atas sampai riwayat dimuat; setelah rekonsiliasi (F-APP-15) entri berubah jadi pesan biasa + jawaban | Kirim ulang (bila masih tampil) | Replay → `202` sama. |
+| `429 rate_limited` | "Gagal terkirim · terlalu banyak pesan" + tombol nonaktif "Kirim ulang (12)" menghitung mundur dari `Retry-After` | Kirim ulang setelah 0 | Server membatasi; key sama. |
+| `409/413/422/503` | "Gagal terkirim" + `safe_message` | — (pengguna bisa Salin teks dari menu) | Tidak `retryable`. |
+| `404` pesan yang dibalas tidak ditemukan (D6) | "Gagal terkirim" + "Pesan yang dibalas tidak ditemukan." | **Kirim tanpa kutipan** → pesan baru (key baru), kutipan dibuang | Pesan pertama tidak pernah diterima (`404` sebelum `202`). |
+| Job `failed` (diterima, hasil pasti gagal) | "Gagal diproses" + kartu merah `safe_message` | **Tulis ulang** → teks masuk kotak tulis; pengguna menekan Kirim sendiri (pesan baru) | Tidak ada kirim ulang key sama setelah `202` (§4.7). |
+| `outcome_unknown` / `unknown` | "Hasil belum pasti" + kartu kuning: "Permintaan ini mungkin sudah dijalankan. Cek dulu sebelum mengirim lagi." | **Muat ulang riwayat** saja. Tidak ada Kirim ulang/Tulis ulang. | Mencegah aksi tulis ganda. |
+
+Selama ada pesan aktif, Kirim ulang nonaktif dengan alasan "Tunggu balasan sebelumnya selesai" (satu pesan aktif, §4.7). Pesan gagal tetap di layar sampai riwayat menggantinya atau App ditutup (in-memory, ADR-APP-005; tidak disimpan lokal).
+
+### D3 — Salin teks (`app-v0.2.0`)
+
+Tahan pesan (user atau HYERA) → `MessageActionSheet` → **Salin teks** → sheet tertutup → SnackBar "Disalin". Yang disalin: teks asli bersih (termasuk sitasi dan URL). **Pilih teks** membuka tampilan teks penuh yang bisa dipilih sebagian (judul "Pilih teks", tombol tutup 48 dp, teks `bodyLarge`). Pesan yang sedang `sending` tidak membuka menu. TalkBack: aksi kustom "Salin teks" pada node pesan.
+
+### D4 — Posisi baca (`app-v0.2.0`)
+
+| Kejadian | Pengguna di dasar (≤ 160 dp) | Pengguna menggulir ke atas (> 160 dp) |
+|---|---|---|
+| Pengguna menekan Kirim | gulir ke dasar | gulir ke dasar |
+| Jawaban HYERA datang / status berubah | ikut ke dasar | **posisi tetap** + NewMessagesPill |
+| Riwayat lama dimuat di atas | posisi tetap (sudah ada) | posisi tetap |
+| App kembali ke depan + riwayat dimuat ulang | ikut ke dasar bila ada jawaban baru | posisi tetap + pill bila ada jawaban baru |
+| Keyboard muncul | konten bawah tetap terlihat | posisi tetap |
+
+Pill hilang saat diketuk atau saat pengguna mencapai dasar. Ini mengganti perilaku `_followTail` sekarang yang melompat ke bawah setiap jumlah entri bertambah.
+
+### D6 — Balas pesan tertentu (`app-v0.2.1`)
+
+Alur: tahan pesan HYERA → Balas (atau geser kanan ≥ 64 dp) → `ReplyPreviewBar` muncul + fokus kotak tulis → tulis → Kirim → `POST /messages` dengan `reply_to_message_id` = `assistant_message_id` pesan itu → bubble user menampilkan `QuotedReply`.
+
+| State | UI |
+|---|---|
+| Normal | Kutipan 1 baris di atas kotak tulis, ✕ "Batalkan balasan". |
+| Teks panjang di pesan asli | Cuplikan dipotong ellipsis; sitasi dan spasi berlebih dibuang. |
+| Layar sempit 320–360 | Cuplikan 1 baris; ✕ tetap 48 dp; label "Membalas HYERA" boleh wrap. |
+| Skala teks 2,0 | Bar tumbuh tinggi (maks 2 baris cuplikan), kotak tulis tetap terlihat; daftar mengecil, bukan tertutup. |
+| Ada pesan aktif | Bar tetap bisa disiapkan; Kirim nonaktif seperti sekarang ("Menunggu balasan…"). |
+| Pesan asli di luar layar | Ketuk kutipan di bubble → gulir ke pesan asli + sorot. |
+| Pesan asli belum dimuat (riwayat) | Kutipan "Membalas pesan HYERA sebelumnya" (K-2). |
+| Server `404` (pesan dibalas hilang) | D2 baris `404`. |
+| Balasan ke pesan lama/kedaluwarsa | Dikirim biasa; jawaban jujur dari Core tampil sebagai jawaban biasa. App tidak memutuskan kedaluwarsa. |
+| Pesan HYERA tanpa `assistant_message_id` (lokal) / pesan user / kartu | Tidak ada "Balas" (baris menu tidak tampil, geser tidak aktif). |
+
+Riwayat: item user dengan `reply_to_message_id` menampilkan `QuotedReply` bila pesan asisten itu ada di daftar yang dimuat. Teks yang dikirim adalah teks pengguna saja; `[Konteks balasan]` dirakit Core dan tidak pernah tampil.
+
+### D7 — Chip sumber (`app-v0.2.2`, setelah Core `v0.3.8`)
+
+Parser sisi App (presentasi saja, tanpa memanggil apa pun):
+
+1. Cari pola `[<nama>, hlm <N>]`, toleran: `hlm`/`hlm.`/`hal`/`hal.`/`halaman`/`p.`, `N` atau `N–M`/`N-M`, spasi bebas. Regex acuan: `\[([^\[\]\n]{1,120}?),\s*(?:hlm\.?|hal\.?|halaman|p\.)\s*(\d{1,4}(?:\s*[-–]\s*\d{1,4})?)\]` (case-insensitive).
+2. Setiap kecocokan dihapus dari badan teks (termasuk satu spasi di depannya); sumber unik (nama + halaman) dikumpulkan sesuai urutan muncul.
+3. Bila **tidak ada** kecocokan, atau penghapusan membuat badan kosong, atau teks di dalam blok kode/URL: teks ditampilkan **apa adanya** tanpa chip (fallback).
+4. Nama yang tampak seperti id (≥ 20 karakter `[A-Za-z0-9_-]`, tanpa spasi dan tanpa titik) → "Dokumen". URL di dalam kurung siku tidak dijadikan chip.
+5. Tautan Drive di badan teks tetap dirender `LinkifiedText` seperti `app-v0.1.5`.
+
+| State | UI |
+|---|---|
+| 1–3 sumber | "Sumber" + chip. |
+| > 3 sumber | 3 chip + "+N lainnya" (ketuk → semua chip tampil, tidak bisa dilipat lagi sampai layar dibuka ulang). |
+| Nama file panjang | Potong tengah, ekstensi tetap ("Laporan Tahunan…2025.pdf"). |
+| `source_status: partial` | Baris kecil di bawah chip "Sebagian sumber tidak terbaca." (menggantikan footer "Sebagian (partial)"). |
+| `source_status: empty_source`/`error` | Tidak ada chip; jawaban Core sudah menjelaskan. |
+| Format sitasi berubah/tidak dikenal | Fallback: teks apa adanya (tetap terbaca). |
+
+Format final menunggu Core `v0.3.8` (K-3). Pemetaan chip → tautan (chip bisa diketuk) di luar v0.2 (K-4).
+
+### Tabel state S04 (tambahan v0.2)
+
+| State | Layar | Catatan |
+|---|---|---|
+| Memuat riwayat pertama | LoadingView "Memuat riwayat…" (tetap) | Menu/geser tidak aktif. |
+| Riwayat gagal | Banner + Coba lagi (tetap) | Pesan lokal (termasuk gagal) tetap tampil di bawah banner. |
+| Kosong | EmptyView (tetap) | Tidak ada pill/kutipan. |
+| Offline saat kirim | D2 baris pertama | Tidak ada banner offline global (tidak ada dependensi konektivitas; F-APP-11). |
+| Teks panjang (4000 karakter) | Bubble tumbuh, menu "Pilih teks" untuk seleksi sebagian | Cuplikan kutipan dipotong. |
+| Lebar 360–412 | Lihat prototipe; aksi gagal wrap ke baris baru | Tidak ada overflow horizontal. |
+| Terang/gelap | Semua komponen memakai token; kontras di `color-typography.md` | |
+
+### S05 Settings — D5 tema tersimpan (`app-v0.2.0`)
+
+`ThemeSelector` tetap (Sistem/Terang/Gelap). Memilih → tema berganti seketika → disimpan di perangkat. Tidak ada pesan saat berhasil. Gagal menyimpan → `ThemePersistenceNote` di bawah selector. Saat App dibuka: nilai tersimpan dibaca sebelum frame pertama; gagal/kosong → Sistem tanpa pesan. Nilai tetap setelah Keluar (R6; bukan data pribadi, bukan riwayat chat — ADR-APP-005 tetap: tanpa database lokal, hanya satu preferensi). Teks bantuan di bawah judul grup Tampilan: "Pilihan tema disimpan di HP ini."
