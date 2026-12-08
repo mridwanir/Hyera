@@ -32,3 +32,25 @@ Status: NOT RUN against Flutter implementation. Owner accepted HTML concept only
 | VQA-26 | P2 | launcher icon | correct adaptive/round display on Android |
 
 Evidence template: `ID | build/commit | device/dp | theme | locale | result | screenshot/test log | issue | owner decision`. Capture synthetic content only, redact sensitive data. Widget tests use fake repositories, deterministic time, reduced motion; golden tests run fixed font and DPR; don't regenerate goldens to hide regression. Manual test on Tecno Camon 40 Pro with both themes, keyboard, permissions, offline and real gateway only within approved scope. Require analyze clean, full test results, build evidence, no unresolved P0/P1, rollback path and owner review. Conditional future rows marked N/A with reason, not PASS.
+
+## App v0.2 (`app-design-v1.1`, 8 Des 2026)
+
+Status: NOT RUN (desain + prototipe HTML saja). Format bukti sama dengan di atas. Spesifikasi: `screen-specifications.md` bagian "App v0.2".
+
+| ID | Priority | Item | Test | Expected |
+|---|---|---|---|---|
+| VQA-27 | P1 | D1 | Kirim pesan sukses, light/dark | Mengirim… → Terkirim → Diproses… → label hilang setelah jawaban; tidak ada label untuk pesan riwayat |
+| VQA-28 | P0 | D1/D2 | Mode pesawat saat kirim → hidupkan → Kirim ulang | Bubble tetap + "Gagal terkirim" + penjelas; kirim ulang memakai key sama; satu jawaban; 0 duplikat di `hyera_action_log` |
+| VQA-29 | P0 | D2 | Job `failed` vs `outcome_unknown` vs `unknown` | Gagal diproses = kartu merah + Tulis ulang (tidak mengirim otomatis); belum pasti = kartu kuning, **tanpa** tombol kirim/tulis ulang |
+| VQA-30 | P1 | D2 | `429` dengan `Retry-After`; ada pesan aktif lain | Tombol nonaktif dengan hitung mundur/alasan; aktif setelahnya; satu ketukan satu kirim |
+| VQA-31 | P1 | D2 | Kode bantuan | `correlation_id` hanya di "Detail"; tidak ada uuid/id lain di layar |
+| VQA-32 | P1 | D3 | Tahan pesan user & HYERA → Salin teks / Pilih teks | Sheet tampil; SnackBar "Disalin"; isi papan klip identik (termasuk sitasi/URL); TalkBack punya aksi kustom Salin |
+| VQA-33 | P1 | D4 | Gulir ke atas lalu jawaban datang; ketuk pill; gulir manual ke dasar | Posisi tidak bergeser; pill muncul sekali; ketuk → ke jawaban baru; pill hilang di dasar; kirim sendiri selalu ke dasar |
+| VQA-34 | P1 | D5 | Pilih Gelap → tutup App → buka lagi; simulasi gagal simpan | Tema tetap Gelap tanpa kilatan terang; gagal simpan → catatan tampil, tema tetap berlaku sesi ini; tetap setelah Keluar (R6) |
+| VQA-35 | P0 | D6 | Balas lewat menu dan geser; ✕; ganti target | `reply_to_message_id` = id pesan asisten yang dipilih; ✕ membuang kutipan, draf tetap; tidak ada "Balas" untuk pesan user/lokal/kartu |
+| VQA-36 | P1 | D6 | Ketuk kutipan di bubble; kutipan riwayat yang aslinya belum dimuat; `404` | Gulir + sorot; teks generik; "Kirim tanpa kutipan" membuat pesan baru |
+| VQA-37 | P0 | D6 | Teks internal | `[Konteks balasan]`, id konfirmasi, uuid tidak pernah tampil di bubble/kutipan/riwayat |
+| VQA-38 | P1 | D7 | Jawaban dengan 0/1/4 sitasi, format tak dikenal, nama panjang, nama mirip id | Chip benar; +N lainnya; fallback teks apa adanya; "Dokumen" untuk nama mirip id; chip tidak bisa diketuk; tautan Drive tetap seperti v0.1.5 |
+| VQA-39 | P1 | D1–D7 | Lebar 320/360/390/412, skala teks 1,3/2,0, keyboard terbuka | Tanpa overflow; aksi wrap; kotak tulis + kutipan terlihat; target ≥ 48 dp (✕, Kirim ulang, pill, +N) |
+| VQA-40 | P2 | D1–D7 | Reduced motion | Tanpa putar/sorot/geser animasi; status tetap terbaca; tidak ada pengumuman berulang per poll |
+| VQA-41 | P1 | R8 | Buka Chat di HP (360/412) dan tablet ≥ 840; tekan ← dan back Android; keluar-masuk saat job berjalan | HP: tanpa nav kapsul di Chat; ← dan back → Beranda (bukan keluar App); sheet/keyboard ditutup dulu; draf, kutipan, posisi gulir, job tetap. ≥ 840: rail tetap |

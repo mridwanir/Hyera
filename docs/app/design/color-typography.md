@@ -46,3 +46,31 @@ Perhitungan WCAG relative luminance untuk warna solid (tanpa alpha) dilakukan sa
 
 ## Typography
 Heading/display Nunito 600–700; body Plus Jakarta Sans 400–600; labels 12sp minimum normal UI, caption 11sp hanya metadata nonkritis. Chat body 16sp lebih disukai, line height 1.5. Jangan hardcode line breaks pada terjemahan atau mengecilkan teks untuk muat. Angka keuangan tabular jika font mendukung; gunakan locale-aware formatting; tidak menghitung ulang nilai backend. Font binary tidak disertakan; gunakan platform sans-serif fallback hingga font lokal berlisensi tersedia dan dependency/asset registration disetujui. Prototype memakai system-ui, sehingga font target adalah proposal implementasi, bukan font yang sudah diuji owner.
+
+## App v0.2 — token container dan kontras tambahan (`app-design-v1.1`, 8 Des 2026)
+
+Token baru (token lama tidak berubah): `errorContainer` (light `#FBE3E6`, dark `#4A2A38` — nilai yang sudah dipakai App sejak VD-01, menutup VD-B13), `onErrorContainer` (light = `text`, dark = `error`), `warningContainer` (light `#FBEBD3`, dark `#43361F`), `onWarningContainer` (light = `text`, dark = `warning`). Dipakai oleh `MessageProblemCard` dan `ThemePersistenceNote`. Merah = gagal pasti; kuning = hasil belum pasti (jangan kirim lagi).
+
+| Theme | Pair | Ratio | Minimum | Status |
+|---|---|---:|---:|---|
+| light | onErrorContainer / errorContainer | 7.31:1 | 4.5 | PASS |
+| light | error (ikon) / errorContainer | 4.54:1 | 3 | PASS |
+| light | onWarningContainer / warningContainer | 7.61:1 | 4.5 | PASS |
+| light | warning (ikon) / warningContainer | 5.22:1 | 3 | PASS |
+| light | text (label status) / sky | 6.66:1 | 4.5 | PASS |
+| light | error (ikon/tepi) / sky | 4.14:1 | 3 | PASS — **tidak** untuk teks kecil |
+| light | warning (ikon) / sky | 4.57:1 | 3 | PASS |
+| light | primary / surfaceSubtle (garis kutipan, ✕) | 5.07:1 | 4.5 | PASS |
+| light | textMuted / surfaceSubtle (cuplikan, chip) | 4.85:1 | 4.5 | PASS |
+| light | primary / surfaceElevated | 4.23:1 | 4.5 | FAIL untuk teks → label "HYERA" di kutipan bubble memakai `text` |
+| dark | onErrorContainer / errorContainer | 7.30:1 | 4.5 | PASS |
+| dark | text / errorContainer | 11.35:1 | 4.5 | PASS |
+| dark | onWarningContainer / warningContainer | 8.26:1 | 4.5 | PASS |
+| dark | text / warningContainer | 10.67:1 | 4.5 | PASS |
+| dark | text (label status) / sky | 9.85:1 | 4.5 | PASS |
+| dark | error (ikon/tepi) / sky | 6.34:1 | 3 | PASS |
+| dark | warning (ikon) / sky | 7.62:1 | 3 | PASS |
+| dark | primary / surfaceSubtle | 6.62:1 | 4.5 | PASS |
+| dark | textMuted / surfaceSubtle | 7.36:1 | 4.5 | PASS |
+
+Aturan: label status di atas latar gradient memakai `text`; warna semantik untuk ikon/tepi saja. Perhitungan WCAG relative luminance warna solid (sama dengan v1.0); hasil compositing nyata tetap diuji di VQA-06.
