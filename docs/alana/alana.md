@@ -7,7 +7,7 @@
 | Atribut | Keterangan |
 | :--- | :--- |
 | Status keluarga | **IN PROGRESS (keluarga)** — `v0.3.0` ✅ RELEASED (tag `v0.3.0`) dan **`v0.3.1` ✅ RELEASED 3 Desember 2026 (tag `v0.3.1`)**, keduanya `0` P0/P1. **`v0.3.2` ✅ RELEASED 4 Desember 2026 (tag `v0.3.2`)**, Spreadsheet Intelligence, uji Telegram 8/8, `0` P0/P1. **`v0.3.3` ✅ RELEASED 5 Desember 2026 (tag `v0.3.3`)**, OCR & Image Understanding, `0` P0/P1 (`F-ALANA-23` P2 bawaan lama dibawa ke `v0.3.4`). **`v0.3.4` ✅ RELEASED 5 Desember 2026 (tag `v0.3.4`)**: Google Drive `Hyera` (cari, baca, arsip Telegram, simpan & rapikan, link share orang lain sebagai shortcut), `0` P0/P1 ([rancangan & bukti §13](v0.3.4-design.md#13-status-implementasi)). **`v0.3.5` ✅ RELEASED 7 Desember 2026 (tag `v0.3.5`)**: hotfix kategori cashflow dari kamus, arsip riwayat chat lama, prompt ramah cache ([catatan & bukti](v0.3.5-design.md)). **`v0.3.6` ✅ RELEASED 7 Desember 2026 (tag `v0.3.6`, bersama `gateway-v0.2.0` dan `app-v0.1.4`)**: konfirmasi andal dan pintu App `Hyera App Intake`, lulus uji Telegram dan HP owner; temuan terbuka `F-ALANA-41`/`42`, `F-ALANA-46` dibawa ke `v0.3.7` ([rancangan & bukti](v0.3.6-design.md)). **`v0.3.7` ✅ RELEASED 8 Desember 2026 (tag `v0.3.7`)**: rute langsung ya/batal, pratinjau konfirmasi dari sistem, dan Export dokumen ([rancangan & bukti](v0.3.7-design.md)). Berikutnya `v0.3.8` RAG. Laporan: [v0.3.0-preflight-spike.md](v0.3.0-preflight-spike.md), [v0.3.0-implementation-fase2-6.md](v0.3.0-implementation-fase2-6.md), [v0.3.1-design.md](v0.3.1-design.md) |
-| Acuan resmi | Arah produk, scope & action policy: [versioning.md §6.3](../versioning.md#63--v03-alana--knowledge--document-intelligence) & [§11](../versioning.md#11-security-privacy-dan-action-policy); SOP kerja: [aturan-pengembangan.md](../aturan-pengembangan.md) |
+| Acuan resmi | Arah produk, scope & action policy: [versioning.md §6.3](../roadmap/era-0.md#63--v03-alana--knowledge--document-intelligence) & [§11](../roadmap/keamanan.md#11-security-privacy-dan-action-policy); SOP kerja: [aturan-pengembangan.md](../aturan-pengembangan.md) |
 | Tanggal penyusunan | 1 Desember 2026 (Revisi 2 — menutup celah write tools `Quick Brain Dump` & `Create Email Draft`, isolasi teks dari `systemMessage`, jadwal cleanup pasti + backup lifecycle, dan sequencing `v0.3.0` sebelum implementasi App) |
 | Pemilik keputusan | Pemilik proyek (owner) |
 | Urutan kerja *single developer* | **Dokumen:** selesaikan `docs/alana/alana.md` + dokumen fondasi awal `docs/app/` (`ADR-APP-001`–`005` berstatus `Proposed`). **Implementasi teknis:** jalankan **4 Spike (`SPIKE-01`–`04`) → Core `v0.3.0` Alana** terlebih dahulu sampai tag `v0.3.0`, baru memulai implementasi shell/gateway `App v0.1` ([versioning.md §13.3](../versioning.md#133-prioritas-terdekat)). |
@@ -23,7 +23,7 @@
 * **Prinsip utama tetap berlaku:** *Deterministic First, AI Second*, *n8n First, Not n8n Only*, dan *Governance Before Execution*.
 
 ### 1.2 Batasan Strategis & Anti-Scope Keluarga
-* **Dokumen adalah data tidak tepercaya (*untrusted data*):** isi PDF, spreadsheet, hasil OCR, maupun file Google Drive **tidak pernah** boleh dieksekusi sebagai perintah sistem, instruksi tool, atau pengubah kebijakan ([versioning.md §11.2](../versioning.md#112-privacy--security-baseline)).
+* **Dokumen adalah data tidak tepercaya (*untrusted data*):** isi PDF, spreadsheet, hasil OCR, maupun file Google Drive **tidak pernah** boleh dieksekusi sebagai perintah sistem, instruksi tool, atau pengubah kebijakan ([versioning.md §11.2](../roadmap/keamanan.md#112-privacy--security-baseline)).
 * **Pertahanan deterministik pada *semua* write tool (bukan hanya prompt):** pada giliran yang membawa dokumen, flag deterministik `has_untrusted_doc = true` **memaksa semua write tool (R1/R2) — termasuk seluruh write tool yang sudah ada maupun yang ditambahkan kemudian —** ditahan untuk konfirmasi eksplisit pada pesan terpisah berikutnya. Tidak ada pengecualian untuk tool tulis bawaan seperti `Quick Brain Dump` (yang sangat berisiko memicu injeksi permanen ke Google Docs sebelum `v0.3.6`) maupun `Create Email Draft`.
 * **Isolasi dari system prompt:** isi teks dokumen **tidak** ditaruh di `options.systemMessage` maupun `clean_text` memori chat; teks dokumen hanya dikirim ke model sebagai **output tool** (`Read Document Pages`) yang berbatasan data eksplisit.
 * **Ramah server 8 GB RAM:** unduhan dan parsing biner diisolasi di sub-workflow terpisah tanpa menyimpan riwayat eksekusi sukses maupun binary permanen di disk server.
@@ -106,7 +106,7 @@ Kebijakan ini berlaku sebagai kontrak keamanan, retensi, dan operasional untuk s
      - `DELETE FROM public.hyera_document_logs WHERE expires_at <= now();`
      (Pembersihan `WHERE expires_at <= now()` juga boleh tetap dipanggil sebagai *safety-net* pada intake, tetapi jadwal `03:15 WIB` adalah mekanisme otoritatif sehingga data tetap terhapus walau tidak ada dokumen baru yang dikirim.)
    * **Implikasi terhadap backup (`pg_dump` di [backup_db.sh](../../backup_db.sh)):**
-     - Sesuai [versioning.md §11.2](../versioning.md#112-privacy--security-baseline), penghapusan data harus memperhitungkan lifecycle backup. `pg_dump` harian pada server akan menyertakan baris `hyera_document_pages` yang masih aktif pada saat backup diambil, sehingga isi teks halaman tersebut dapat bertahan di arsip backup terenkripsi selama jendela retensi backup (**7 hari** di `./backups/`), melampaui TTL 24 jam di database live.
+     - Sesuai [versioning.md §11.2](../roadmap/keamanan.md#112-privacy--security-baseline), penghapusan data harus memperhitungkan lifecycle backup. `pg_dump` harian pada server akan menyertakan baris `hyera_document_pages` yang masih aktif pada saat backup diambil, sehingga isi teks halaman tersebut dapat bertahan di arsip backup terenkripsi selama jendela retensi backup (**7 hari** di `./backups/`), melampaui TTL 24 jam di database live.
      - *Mitigasi operasional:* jalankan jadwal cleanup `03:15 WIB` **sebelum** cron `backup_db.sh` harian (bila backup dijadwalkan dini hari, pastikan backup berjalan sesudah cleanup), dan pertahankan enkripsi OpenSSL + `umask 077` pada seluruh arsip backup `ALYA-025-09`.
 4. **Pengamanan Data Eksekusi & Binary n8n (`database.sqlite` & `binaryData`):**
    * Seluruh unduhan biner Telegram dan node `Extract from File` dijalankan di dalam sub-workflow khusus **`Hyera Tool - Extract PDF Document`**, bukan di workflow utama `Hyera Personal Assistant`.
@@ -120,17 +120,17 @@ Kebijakan ini berlaku sebagai kontrak keamanan, retensi, dan operasional untuk s
 ### 3.3 `ADR-ALANA-001` — Pengecualian Klasifikasi Kategori Dokumen terhadap `versioning.md §11.2`
 
 * **Status:** Disetujui secara prinsip bersama revisi `alana.md` (mengacu pada keputusan owner 30 November 2026).
-* **Konteks:** [versioning.md §11.2](../versioning.md#112-privacy--security-baseline) mensyaratkan *"klasifikasi data dan provider policy sebelum memproses data sensitif"*. Pada sisi lain, owner menetapkan bahwa untuk dokumen personal di `v0.3.x Alana`, tidak ada pemblokiran kategori sensitif secara otomatis dan satu-satunya batas pengiriman ke model LLM (`OPENAI_MODEL`) adalah **ukuran dokumen**.
+* **Konteks:** [versioning.md §11.2](../roadmap/keamanan.md#112-privacy--security-baseline) mensyaratkan *"klasifikasi data dan provider policy sebelum memproses data sensitif"*. Pada sisi lain, owner menetapkan bahwa untuk dokumen personal di `v0.3.x Alana`, tidak ada pemblokiran kategori sensitif secara otomatis dan satu-satunya batas pengiriman ke model LLM (`OPENAI_MODEL`) adalah **ukuran dokumen**.
 * **Keputusan:**
   1. Ditetapkan pengecualian resmi untuk `v0.3.x Alana`: berkas pribadi pengguna yang diunggah langsung oleh owner melalui `TELEGRAM_CHAT_ID` tervalidasi **tidak difilter/diblokir berdasarkan kategori topik sensitif**; pembatasan ke provider cloud LLM ditegakkan melalui batas ukuran (`<= 10 MB`, `<= 50` halaman, batas paginasi teks).
-  2. Ketentuan lain pada [versioning.md §11.2](../versioning.md#112-privacy--security-baseline) **tetap berlaku tanpa pengecualian**: larangan menyimpan `.env`/credential/encryption key ke repo atau mengirimnya ke model, redaksi log/alert, retensi TTL & siklus backup, serta pertahanan deterministik terhadap *untrusted data*.
-  3. Pengecualian ini akan ditinjau ulang apabila nanti mode pemrosesan lokal ([versioning.md §8.6](../versioning.md#86--v25-cassandra--private-ai--local-inference)) diaktifkan.
+  2. Ketentuan lain pada [versioning.md §11.2](../roadmap/keamanan.md#112-privacy--security-baseline) **tetap berlaku tanpa pengecualian**: larangan menyimpan `.env`/credential/encryption key ke repo atau mengirimnya ke model, redaksi log/alert, retensi TTL & siklus backup, serta pertahanan deterministik terhadap *untrusted data*.
+  3. Pengecualian ini akan ditinjau ulang apabila nanti mode pemrosesan lokal ([versioning.md §8.6](../roadmap/era-2.md#86--v25-cassandra--private-ai--local-inference)) diaktifkan.
 
 ---
 
 ## 4. Pertahanan Deterministik Menyeluruh pada *Semua* Write Tool (`has_untrusted_doc`)
 
-Sesuai [versioning.md §11.2](../versioning.md#112-privacy--security-baseline), system prompt **bukan** batas keamanan. Aturan pertahanan berikut berlaku untuk **semua write tool (R1/R2), termasuk seluruh write tool yang sudah ada maupun yang ditambahkan kemudian**:
+Sesuai [versioning.md §11.2](../roadmap/keamanan.md#112-privacy--security-baseline), system prompt **bukan** batas keamanan. Aturan pertahanan berikut berlaku untuk **semua write tool (R1/R2), termasuk seluruh write tool yang sudah ada maupun yang ditambahkan kemudian**:
 
 ### 4.1 Cakupan Wajib Seluruh Write Tool (`v0.3.0`)
 

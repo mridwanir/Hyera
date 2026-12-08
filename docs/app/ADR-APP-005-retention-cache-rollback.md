@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Status** | **`Accepted`** — disahkan owner 8 Desember 2026 (tinjauan supervisor S5, `app-v0.1.5`) |
 | **Tanggal** | 1 Desember 2026 |
-| **Acuan** | [versioning.md §11.2](../versioning.md#112-privacy--security-baseline), [§15.2](../versioning.md#152-minimal-stack-progressive-adoption), [§15.8](../versioning.md#158-qa-infrastructure-release-dan-rollback) |
+| **Acuan** | [versioning.md §11.2](../roadmap/keamanan.md#112-privacy--security-baseline), [§15.2](../roadmap/app-track.md#152-minimal-stack-progressive-adoption), [§15.8](../roadmap/app-track.md#158-qa-infrastructure-release-dan-rollback) |
 
 ---
 

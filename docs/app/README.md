@@ -2,7 +2,7 @@
 
 > **Parallel Development Track (`docs/app/README.md`)**  
 > *Android-first, cross-platform by design, native capabilities when needed.*  
-> *Acuan utama: [versioning.md §15](../versioning.md#15-hyera-app--parallel-development-track) & [§13.3](../versioning.md#133-prioritas-terdekat)*
+> *Acuan utama: [versioning.md §15](../roadmap/app-track.md#15-hyera-app--parallel-development-track) & [§13.3](../versioning.md#133-prioritas-terdekat)*
 
 | Atribut | Keterangan |
 | :--- | :--- |
@@ -39,7 +39,7 @@ ADR di bawah awalnya berstatus **`Proposed`** agar pemilik proyek memiliki waktu
 
 ## 3. Peta Sub-Rilis `App v0.1` & Gerbang Keamanan `APP-G01–G08`
 
-Rincian target `app-v0.1.0` s.d. `app-v0.1.5` mengikuti [versioning.md §15.5](../versioning.md#155-detailed-app-roadmap-v01v05):
+Rincian target `app-v0.1.0` s.d. `app-v0.1.5` mengikuti [versioning.md §15.5](../roadmap/app-track.md#155-detailed-app-roadmap-v01v05):
 
 | Sub-rilis | Fokus | Catatan Sequencing |
 | :--- | :--- | :--- |

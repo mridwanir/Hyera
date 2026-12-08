@@ -5,7 +5,7 @@
 | Status | **RILIS** `gateway-v0.1.0` 4 Desember 2026 (Fase 0–6 selesai, §12). Disetujui owner 4 Desember 2026 (GW1–GW8; GW3 diubah owner menjadi pairing **QR**). |
 | Pasangan App | `app-v0.1.3` (auth/enrollment, gate `APP-G01`–`G03`) |
 | Lanjutan | `gateway-v0.2.0` untuk `app-v0.1.4` (kirim pesan ke Core, job, idempotency; garis besar di §10) |
-| Acuan | [README App §3, §5](README.md), [ADR-APP-002](ADR-APP-002-api-gateway-security.md), [ADR-APP-003](ADR-APP-003-identity-session-mapping.md), [ADR-APP-005](ADR-APP-005-retention-cache-rollback.md), [api-v1-contract-draft.md](api-v1-contract-draft.md), [versioning.md §15.3–15.5](../versioning.md#153-unified-api-shared-identity-dan-staging-architecture) |
+| Acuan | [README App §3, §5](README.md), [ADR-APP-002](ADR-APP-002-api-gateway-security.md), [ADR-APP-003](ADR-APP-003-identity-session-mapping.md), [ADR-APP-005](ADR-APP-005-retention-cache-rollback.md), [api-v1-contract-draft.md](api-v1-contract-draft.md), [versioning.md §15.3–15.5](../roadmap/app-track.md#153-unified-api-shared-identity-dan-staging-architecture) |
 | Dasar keputusan | Usulan Claude Code untuk README §5 no. 2–5 yang disetujui owner untuk dirancang (4 Des 2026): Tailscale, FastAPI di Docker ±256 MB, pairing sekali pakai + token sesi di Postgres, satu memori dengan Telegram |
 
 ---

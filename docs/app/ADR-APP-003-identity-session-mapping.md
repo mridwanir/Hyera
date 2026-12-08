@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Status** | **`Accepted`** — disahkan owner 8 Desember 2026 (tinjauan supervisor S5, `app-v0.1.5`) |
 | **Tanggal** | 1 Desember 2026 |
-| **Acuan** | [versioning.md §3.8](../versioning.md#38-session-key-compatibility--awalan-), [§15.3](../versioning.md#153-unified-api-shared-identity-dan-staging-architecture) |
+| **Acuan** | [versioning.md §3.8](../roadmap/baseline-alya.md#38-session-key-compatibility--awalan-), [§15.3](../roadmap/app-track.md#153-unified-api-shared-identity-dan-staging-architecture) |
 
 ---
 
