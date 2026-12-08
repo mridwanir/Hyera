@@ -53,4 +53,4 @@ Status: NOT RUN (desain + prototipe HTML saja). Format bukti sama dengan di atas
 | VQA-38 | P1 | D7 | Jawaban dengan 0/1/4 sitasi, format tak dikenal, nama panjang, nama mirip id | Chip benar; +N lainnya; fallback teks apa adanya; "Dokumen" untuk nama mirip id; chip tidak bisa diketuk; tautan Drive tetap seperti v0.1.5 |
 | VQA-39 | P1 | D1–D7 | Lebar 320/360/390/412, skala teks 1,3/2,0, keyboard terbuka | Tanpa overflow; aksi wrap; kotak tulis + kutipan terlihat; target ≥ 48 dp (✕, Kirim ulang, pill, +N) |
 | VQA-40 | P2 | D1–D7 | Reduced motion | Tanpa putar/sorot/geser animasi; status tetap terbaca; tidak ada pengumuman berulang per poll |
-
+| VQA-41 | P1 | R8 | Buka Chat di HP (360/412) dan tablet ≥ 840; tekan ← dan back Android; keluar-masuk saat job berjalan | HP: tanpa nav kapsul di Chat; ← dan back → Beranda (bukan keluar App); sheet/keyboard ditutup dulu; draf, kutipan, posisi gulir, job tetap. ≥ 840: rail tetap |

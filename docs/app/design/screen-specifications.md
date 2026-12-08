@@ -59,7 +59,7 @@ Tambahan untuk S04 Chat dan S05 Settings. Kontrak: [gateway-v0.2-design.md](../g
 
 ### S04 Chat — susunan v0.2 (atas → bawah)
 
-Header (tetap) → banner riwayat gagal (tetap) → daftar pesan → [NewMessagesPill, mengambang] → [ReplyPreviewBar, bila ada] → kotak tulis (tetap, sticky di atas keyboard) → nav kapsul (tetap, disembunyikan saat keyboard). `SelectionArea` di seluruh daftar **diganti** `MessageActionSheet` + "Pilih teks" (R3), sehingga tahan pesan tidak berebut gestur.
+Header dengan tombol ← Kembali (R8) → banner riwayat gagal (tetap) → daftar pesan → [NewMessagesPill, mengambang] → [ReplyPreviewBar, bila ada] → kotak tulis (sticky di atas keyboard/safe area). **Tanpa nav kapsul di HP** (R8, lihat `navigation-specifications.md` bagian "Chat layar penuh"); rail tetap di lebar ≥ 840. `SelectionArea` di seluruh daftar **diganti** `MessageActionSheet` + "Pilih teks" (R3), sehingga tahan pesan tidak berebut gestur.
 
 ### D1 — Status per pesan (`app-v0.2.0`)
 

@@ -319,6 +319,10 @@
     "demoLabel": {
       "id": "DEMO — data sintetis, tidak terhubung ke HYERA",
       "en": "DEMO — synthetic data, not connected to HYERA"
+    },
+    "backToHome": {
+      "id": "Kembali ke Beranda",
+      "en": "Back to Home"
     }
   }
 }
