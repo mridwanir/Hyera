@@ -6,7 +6,7 @@
 | Scope | [app-v0.2-scope.md](app-v0.2-scope.md) §2 baris `app-v0.2.0` |
 | Desain | `app-design-v1.1` ([app-design-v1.1-progress.md](app-design-v1.1-progress.md), R1–R8) |
 | Branch | `feat/app-v0.2.0` dari `main` @ `9798eee` (memuat tag `v0.3.8`), worktree `.claude/worktrees/app-v0-2-0-fase-1-d6ea6b` |
-| Status | Fase 1 (D1 + D2), Fase 2 (D3 + D4) dan Fase 3 (D5 + R8) selesai, commit lokal. Fase 4 berikutnya. |
+| Status | Fase 1 (D1 + D2), Fase 2 (D3 + D4) dan Fase 3 (D5 + R8) dan Fase 4 (F-APP-04 + F-APP-11) selesai, commit lokal. **STOP Fase 5**: uji HP owner. |
 | Kontrak | Tidak berubah: gateway-v0.2-design §4–§4.7, fixture `test/fixtures/v1_*.json` tidak disentuh. |
 
 ## Baseline (`main` @ `9798eee`)
@@ -140,8 +140,38 @@ Test lama yang berubah (setara, alasan: R8 menghapus kapsul di Chat): `navigatio
 
 Diperiksa visual: `chat_light`, `settings_dark`.
 
+## Fase 4 — APK rilis (F-APP-04) + jejak `ACCESS_NETWORK_STATE` (F-APP-11)
+
+### F-APP-04 — tanda tangan rilis
+
+`android/app/build.gradle.kts`: `signingConfigs.release` dibuat dari `android/key.properties` (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`) bila file itu ada. Bila tidak ada, `release` memakai debug key dan Gradle menulis peringatan "android/key.properties tidak ada; APK rilis ditandatangani debug key". `key.properties`, `*.jks`, `*.keystore` sudah diabaikan Git (`android/.gitignore`, dicek `git check-ignore`). Agen tidak membuka atau mencetak isi `key.properties`; hanya Gradle yang membacanya saat build.
+
+`android/key.properties` **ada** di worktree ini. APK rilis belum dibangun: menunggu izin owner (brief §Fase 4). Verifikasi tanda tangan (`apksigner verify --print-certs`, hanya SHA-256) tertunda sampai APK rilis dibangun.
+
+### F-APP-11 — `ACCESS_NETWORK_STATE`
+
+Ditelusuri read-only dengan `gradlew :app:processReleaseManifest` (laporan `build/app/outputs/logs/manifest-merger-release-report.txt`) dan `gradlew :app:dependencies --configuration releaseRuntimeClasspath`.
+
+| Temuan | Bukti |
+| :--- | :--- |
+| Sumber izin | `com.google.android.datatransport:transport-backend-cct:2.3.3` (ADDED), juga `transport-runtime:2.2.6` (MERGED) |
+| Jalur dependensi | `mobile_scanner` (pindai QR pairing) → `com.google.android.gms:play-services-mlkit-barcode-scanning:18.3.1` / `com.google.mlkit:vision-common` → `datatransport` |
+| Dipakai oleh kode App? | Tidak. Dipakai `datatransport` (pengiriman log/telemetri ML Kit milik Google Play services) untuk memeriksa jaringan sebelum mengirim. |
+| Jenis izin | *Normal* (diberikan saat pasang, tanpa dialog runtime). Tidak memberi akses ke data pengguna. |
+
+**Usulan: pertahankan.** Menghapusnya (`tools:node="remove"`) adalah perubahan manifest (perlu izin owner) dan berisiko `SecurityException` di `datatransport` saat ML Kit memeriksa konektivitas, sementara manfaat privasinya kecil (izin normal). Bila ingin mengurangi telemetri ML Kit, itu keputusan terpisah (mis. varian `mobile_scanner` tanpa ML Kit bundel), bukan bagian `app-v0.2.0`. Manifest tidak diubah.
+
+### Test dan build
+
+| Perintah | Hasil |
+| :--- | :--- |
+| `flutter analyze` | No issues found |
+| `flutter test` | **481 lulus** |
+| `flutter build apk --debug` | berhasil, `build/app/outputs/flutter-apk/app-debug.apk` (± 168 MB, debug). Peringatan Kotlin KT-73255 berasal dari sumber plugin `mobile_scanner`, bukan kode App. |
+
 ## Log
 
 - 9 Des 2026 — Fase 1: D1 + D2, token container v1.1. 455 test lulus, analyze bersih. Commit lokal.
 - 9 Des 2026 — Fase 2: D3 + D4. 469 test lulus, analyze bersih. Commit lokal.
 - 9 Des 2026 — Fase 3: D5 + R8. 481 test lulus, analyze bersih. Commit lokal.
+- 9 Des 2026 — Fase 4: signing rilis dari `key.properties` (fallback debug + peringatan); F-APP-11 ditelusuri (usul pertahankan). APK debug dibangun. STOP Fase 5.
