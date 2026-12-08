@@ -156,14 +156,7 @@ Gate ditandatangani pemilik dengan fixture/result dan versi yang diuji. Tidak ad
 
 #### App v0.2 — Conversational Interface
 
-| Release | Micro-goals | Acceptance criteria |
-| :--- | :--- | :--- |
-| app-v0.2.0 | Native text chat ke authenticated gateway; stable message ID, `202` job status, polling/backoff, error/timeout. | App mengirim pertanyaan read-only ke core dan memperoleh hasil benar; status source error bukan nol. |
-| app-v0.2.1 | Conversation/history pagination, canonical message ordering, resend status, transient failure UI. | History tidak kehilangan pesan atau menampilkan memoryContext internal; reconnect tidak submit ulang. |
-| app-v0.2.2 | Telegram–Android shared identity/thread, channel-independent response, authenticated pairing. | Pertanyaan di App dapat merujuk chat Telegram pada thread yang sama sesuai ADR; isolated thread tidak bocor. |
-| app-v0.2.3 | Reuse Workspace/Finance write tools melalui policy; approval existing dan idempotency lintas channel. | Catat transaksi/create task sekali, reschedule/reopen tepat ID; konfirmasi dan F11/failure semantics tidak terlewati. |
-| app-v0.2.4 | Reply binding proactive messages, global references, ambiguous/expired handling, duplicate/retry reconciliation. | Reply dari App ke check-in Telegram yang dipetakan memperbarui task yang benar; reply yang tidak valid ditolak/clarified. |
-| app-v0.2.5 | Cross-channel release gate, performance audit, rollback. | Regression Telegram 11 baseline + gate Alya yang relevan + App matrix lulus; 0 P0/P1; APK internal usable untuk text chat. |
+Ruang lingkup direkonsiliasi dan disetujui owner 8 Desember 2026: [app-v0.2-scope.md](../app/app-v0.2-scope.md). Rencana awal (`app-v0.2.0`–`v0.2.5`, 30 Nov 2026) sebagian besar sudah terpenuhi di `app-v0.1.4`/`v0.1.5`; tabel lamanya ada di riwayat git dan di §1 dokumen ruang lingkup.
 
 **Anti-scope:** semua fitur Core harus tetap berfungsi tanpa App; tidak mengimplementasikan ulang Finance atau Workspace di Dart. Tidak perlu native bridge untuk chat. Tidak menunggu Hermes atau long-term memory Bianca.
 

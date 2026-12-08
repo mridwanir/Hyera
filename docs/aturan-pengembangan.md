@@ -96,6 +96,7 @@ Tiga komponen dirilis dengan tag terpisah: Core `vX.Y.Z`, Gateway `gateway-vX.Y.
 2. Logika Code node yang bisa diuji lokal diletakkan di `tests/alana/*_core.js` dengan unit test (`node tests/alana/test_*.js`) dan fixture sintetis dari generator `make_*_fixtures.py`.
 3. Setiap publish mencatat versi aktif baru **dan** versi rollback di dokumen rancangan versi itu.
 4. Perubahan yang menyentuh pintu App (`Hyera App Intake`, jalur konfirmasi) wajib menjalankan regresi Telegram **dan** uji App, karena keduanya berbagi satu memori.
+5. File uji besar dan isi base64 tidak ditempel ke percakapan agen atau ke parameter MCP; simpan sebagai file atau di Drive `Hyera/_uji` lalu rujuk lewat path/id (pelajaran `F-ALANA-04`: sesi agen terpotong karena konteks penuh).
 
 ### 8.2 Gateway (`services/gateway/`)
 

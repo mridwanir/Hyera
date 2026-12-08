@@ -27,13 +27,13 @@ Sumber utama: [alya/v0.2.5-baseline-inventory.md §9](alya/v0.2.5-baseline-inven
 | :--- | :--- | :---: | :--- | :--- | :--- | :--- |
 | F1 | Domain Router merutekan pesan personal ke agent legacy Bapenda | P1 | resolved | v0.2.4 (inventory) | v0.2.5 | [inventory §9](alya/v0.2.5-baseline-inventory.md), §11.1 |
 | F2 | Key forum topic ber-`threadId` tidak cocok dengan pesan proaktif | P2 | resolved (dimitigasi: reply di topic lain `binding=none`) | v0.2.4 | v0.2.5 | [025-02-03 §5.3](alya/v0.2.5-design-025-02-03.md) |
-| F3 | `availableInMCP: true` di semua workflow, termasuk TEMP penulis data | — (risiko akses eksternal) | perlu verifikasi (TEMP diarsipkan; workflow produksi tetap `true`; audit dijanjikan sebelum gateway/Athena) | v0.2.4 | — | [025-04 G3](alya/v0.2.5-design-025-04.md), [alya.md](alya/alya.md) |
+| F3 | `availableInMCP: true` di semua workflow, termasuk TEMP penulis data | — (risiko akses eksternal) | open (diverifikasi 8 Des 2026: 31 workflow ekspor `true`, termasuk tool tulis; jalur MCP dipakai untuk uji agen, gateway App tidak lewat MCP; keputusan pembatasan dibahas sesudah `v0.3.8`) | v0.2.4 | — | [025-04 G3](alya/v0.2.5-design-025-04.md), [alya.md](alya/alya.md) |
 | F4 | Cluster tanpa `errorWorkflow`/retry | — | resolved | v0.2.4 | v0.2.5 | [inventory §9](alya/v0.2.5-baseline-inventory.md) (025-07 E1) |
 | F5 | Image n8n tidak di-pin | — | resolved | v0.2.4 | v0.2.5 | [025-09](alya/v0.2.5-design-025-09.md), commit `da11fba` |
 | F6 | Backup hanya SQLite n8n | — | resolved | v0.2.4 | v0.2.5 | [025-09](alya/v0.2.5-design-025-09.md), commit `26b4d06` |
 | F7 | Port `5678` publik, `N8N_SECURE_COOKIE=false` | — | resolved | v0.2.4 | v0.2.5 | [025-09](alya/v0.2.5-design-025-09.md), commit `da11fba` |
 | F8 | Model hardcode, `OPENAI_MODEL` tidak berlaku global | — | resolved | v0.2.4 | v0.2.5 | [025-08](alya/v0.2.5-design-025-08.md) |
-| F9 | Deskripsi Weekly Review masih "Draft" | — (kosmetik) | perlu verifikasi (inventory §10 mencatat deskripsi diperbarui; regression 025-10 §3 masih mendaftarnya sebagai backlog) | v0.2.4 | — | [inventory](alya/v0.2.5-baseline-inventory.md), [regression 025-10](alya/v0.2.5-regression-025-10.md) |
+| F9 | Deskripsi Weekly Review masih "Draft" | — (kosmetik) | resolved (diverifikasi 8 Des 2026 dari ekspor: deskripsi tanpa "Draft"; daftar backlog 025-10 §3 usang) | v0.2.4 | v0.2.5 | [inventory](alya/v0.2.5-baseline-inventory.md), [regression 025-10](alya/v0.2.5-regression-025-10.md) |
 | F10 | Dua tool update task, risiko salah tool | — (false-completion) | resolved | v0.2.4 | v0.2.5 | [025-04](alya/v0.2.5-design-025-04.md), [025-06](alya/v0.2.5-design-025-06.md) (exec `727`/`744`) |
 | F11 | Tidak peka kontradiksi data (user bilang 0 pengeluaran) | P2 | resolved | v0.2.4 | v0.2.5 | [025-05 §9.5](alya/v0.2.5-design-025-05.md) |
 | F12 | Gmail API belum aktif (403) | P1 | resolved | v0.2.4 | v0.2.5 | [inventory §9](alya/v0.2.5-baseline-inventory.md) (exec `465`) |
@@ -51,7 +51,7 @@ Sumber utama: [alya/v0.2.5-baseline-inventory.md §9](alya/v0.2.5-baseline-inven
 | F-ALANA-01 | Draft PA berbeda dari versi aktif (node Drive yatim) | P2 | resolved | v0.3.0 | v0.3.0 | [preflight-spike](alana/v0.3.0-preflight-spike.md), [fase2-6](alana/v0.3.0-implementation-fase2-6.md) |
 | F-ALANA-02 | Pruning eksekusi/binary mode belum aktif; backup sebelum cleanup | P1 | resolved | v0.3.0 | v0.3.0 | [fase2-6 §5](alana/v0.3.0-implementation-fase2-6.md) (exec `952`) |
 | F-ALANA-03 | Ambang deteksi PDF scan memberi false positive | P2 | resolved (ambang final `totalNonWs < 10`) | v0.3.0 | v0.3.0 | [alana.md §8](alana/alana.md) (SPIKE-03, exec `862`) |
-| F-ALANA-04 | Sesi agen terpotong karena base64 fixture di konteks (proses) | P3 | perlu verifikasi (pelajaran dimasukkan ke brief; tidak ada catatan penutupan) | v0.3.0 | — | [preflight-spike](alana/v0.3.0-preflight-spike.md), [agent-prompt-v0.3.0](alana/agent-prompt-v0.3.0.md) |
+| F-ALANA-04 | Sesi agen terpotong karena base64 fixture di konteks (proses) | P3 | resolved (diverifikasi 8 Des 2026: tidak terulang di v0.3.1–v0.3.7; pelajaran jadi aturan [aturan-pengembangan §8.1](aturan-pengembangan.md) butir 5) | v0.3.0 | v0.3.0 | [preflight-spike](alana/v0.3.0-preflight-spike.md), [agent-prompt-v0.3.0](alana/agent-prompt-v0.3.0.md) |
 | F-ALANA-05 | `Check Doc Guard` membuang `encoded`; tulis gagal | P0 | resolved | v0.3.0 | v0.3.0 | [fase2-6](alana/v0.3.0-implementation-fase2-6.md) |
 | F-ALANA-06 | Konfirmasi hangus bila tulis gagal sesudah "ya" | P2 | resolved (tool Finance) | v0.3.0 | v0.3.1 | [v0.3.1-design](alana/v0.3.1-design.md) |
 | F-ALANA-06b | Pola `F-ALANA-06` untuk 4 write tool non-Finance | P2 | open | v0.3.1 | — | [CHANGELOG v0.3.1](../CHANGELOG.md) |

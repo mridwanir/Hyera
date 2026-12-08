@@ -2,13 +2,13 @@
 
 | Atribut | Keterangan |
 | :--- | :--- |
-| Status | **Disetujui owner 8 Desember 2026 (S1–S5).** Tabel App v0.2 di `versioning.md` §15.5 diganti tautan ke dokumen ini setelah penataan dokumen tahap 2 di-merge (menghindari bentrok dengan agen dokumentasi). Desain: [agent-prompt-app-design-v0.2.md](agent-prompt-app-design-v0.2.md). |
+| Status | **Disetujui owner 8 Desember 2026 (S1–S5).** Tabel App v0.2 lama di [roadmap/app-track.md](../roadmap/app-track.md) §15.5 sudah diganti tautan ke dokumen ini. Desain: [agent-prompt-app-design-v0.2.md](agent-prompt-app-design-v0.2.md). |
 | Baseline | `app-v0.1.5` + `gateway-v0.2.0` + Core `v0.3.7` |
 | Pelaksana | Agen desain App (rancangan layar, `docs/app/design/`) → agen App (Flutter). Perubahan gateway/Core oleh supervisor atau agen workflow. |
 
 ## 1. Kenapa perlu direkonsiliasi
 
-Roadmap App v0.2 (`versioning.md` §15.5) ditulis 30 November 2026, sebelum chat App ada. Sebagian besar isinya sudah dikerjakan lebih awal di `app-v0.1.4`/`v0.1.5` karena gate keamanan membutuhkannya.
+Roadmap App v0.2 (dulu `versioning.md` §15.5, kini [roadmap/app-track.md](../roadmap/app-track.md)) ditulis 30 November 2026, sebelum chat App ada. Sebagian besar isinya sudah dikerjakan lebih awal di `app-v0.1.4`/`v0.1.5` karena gate keamanan membutuhkannya.
 
 | Rencana lama | Isi | Kondisi sekarang |
 | :--- | :--- | :--- |
