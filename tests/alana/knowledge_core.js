@@ -20,7 +20,7 @@ const KB_LIMITS = {
   RESULT_DEFAULT: 6,
   PER_DOC_MAX: 3,                // keberagaman sumber
   RRF_K: 60,
-  VEC_MIN: 0.45,                 // ambang kemiripan kosinus (dikalibrasi di Fase 4)
+  VEC_MIN: 0.50,                 // ambang kemiripan kosinus (Fase 4: 20/20 pada 0,45-0,55; dipilih tengah)
   QUERY_MIN: 2,
   QUERY_MAX: 500,
   MAX_TERMS: 12
