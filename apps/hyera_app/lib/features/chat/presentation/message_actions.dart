@@ -13,8 +13,22 @@ abstract final class MessageActionCopy {
   static const close = 'Tutup';
 }
 
-/// Jarak SnackBar "Disalin" dari bawah agar mengambang di atas kotak tulis.
+/// Jarak SnackBar Chat dari bawah agar mengambang di atas kotak tulis
+/// (tidak menutupi tombol Kirim; Chat layar penuh sejak R8).
 const _snackBarBottomMargin = 88.0;
+
+/// SnackBar Chat: mengambang di atas kotak tulis, tanpa aksi.
+SnackBar chatSnackBar(String text, {Duration? duration}) => SnackBar(
+  content: Text(text),
+  duration: duration ?? const Duration(seconds: 4),
+  behavior: SnackBarBehavior.floating,
+  margin: const EdgeInsets.fromLTRB(
+    SanctuarySpacing.md,
+    0,
+    SanctuarySpacing.md,
+    _snackBarBottomMargin,
+  ),
+);
 
 /// Menyalin [text] **apa adanya** (teks bersih asli, termasuk URL/sitasi)
 /// lalu menampilkan satu umpan balik "Disalin" (2 dtk, tanpa aksi).
@@ -22,16 +36,9 @@ Future<void> copyMessageText(ScaffoldMessengerState? messenger, String text) {
   messenger
     ?..hideCurrentSnackBar()
     ..showSnackBar(
-      const SnackBar(
-        content: Text(MessageActionCopy.copied),
-        duration: Duration(seconds: 2),
-        behavior: SnackBarBehavior.floating,
-        margin: EdgeInsets.fromLTRB(
-          SanctuarySpacing.md,
-          0,
-          SanctuarySpacing.md,
-          _snackBarBottomMargin,
-        ),
+      chatSnackBar(
+        MessageActionCopy.copied,
+        duration: const Duration(seconds: 2),
       ),
     );
   return Clipboard.setData(ClipboardData(text: text));

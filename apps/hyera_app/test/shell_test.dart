@@ -8,6 +8,7 @@ import 'package:hyera_app/core/theme/theme_mode_provider.dart';
 import 'package:hyera_app/core/widgets/not_found_screen.dart';
 import 'package:hyera_app/core/widgets/state_views.dart';
 
+import 'helpers/navigation.dart';
 import 'helpers/test_overrides.dart';
 
 Future<ProviderContainer> _pumpApp(WidgetTester tester) async {
@@ -74,8 +75,7 @@ void main() {
       // Settings memuat tombol mock berlabel panjang yang meluap di lebar
       // sempit; diperbaiki dan diuji di VD-04 (restyle Settings).
       for (final label in ['Chat', 'Beranda']) {
-        await tester.tap(find.text(label).last);
-        await tester.pumpAndSettle();
+        await goToTab(tester, label);
       }
       expect(tester.takeException(), isNull);
     });
@@ -109,8 +109,8 @@ void main() {
     await tester.tap(find.text('Chat').last);
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'draf uji');
-    await tester.tap(find.text('Beranda').last);
-    await tester.pumpAndSettle();
+    // R8: keluar dari Chat lewat ← (kapsul tersembunyi di Chat).
+    await goToTab(tester, 'Beranda');
     await tester.tap(find.text('Chat').last);
     await tester.pumpAndSettle();
     expect(find.text('draf uji'), findsOneWidget);

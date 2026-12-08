@@ -6,7 +6,7 @@
 | Scope | [app-v0.2-scope.md](app-v0.2-scope.md) §2 baris `app-v0.2.0` |
 | Desain | `app-design-v1.1` ([app-design-v1.1-progress.md](app-design-v1.1-progress.md), R1–R8) |
 | Branch | `feat/app-v0.2.0` dari `main` @ `9798eee` (memuat tag `v0.3.8`), worktree `.claude/worktrees/app-v0-2-0-fase-1-d6ea6b` |
-| Status | Fase 1 (D1 + D2) dan Fase 2 (D3 + D4) selesai, commit lokal. Fase 3 berikutnya. |
+| Status | Fase 1 (D1 + D2), Fase 2 (D3 + D4) dan Fase 3 (D5 + R8) selesai, commit lokal. Fase 4 berikutnya. |
 | Kontrak | Tidak berubah: gateway-v0.2-design §4–§4.7, fixture `test/fixtures/v1_*.json` tidak disentuh. |
 
 ## Baseline (`main` @ `9798eee`)
@@ -105,7 +105,43 @@ Test lama yang berubah: tidak ada. Golden yang berubah: tidak ada (menghapus `Se
 
 Catatan: "App kembali ke depan + riwayat dimuat ulang" memakai jalur yang sama (perubahan isi entri terakhir), tanpa test terpisah.
 
+## Fase 3 — D5 tema tersimpan + R8 Chat layar penuh
+
+### Yang dikerjakan
+
+| Item | Perubahan | Berkas |
+| :--- | :--- | :--- |
+| D5 simpan (R6/R7) | `ThemePreferenceStore`: mode server → `flutter_secure_storage` (dependensi yang sudah ada) kunci `hyera_theme_mode`, terpisah dari token; mode mock dan konfigurasi build yang ditolak → in-memory. Hanya nilai `system`/`light`/`dark`; tanpa isi chat, tanpa data pribadi (ADR-APP-005 tetap). | `core/theme/theme_mode_provider.dart` |
+| D5 baca saat mulai | Dibaca saat `themeModeProvider` dibuat. Tanpa kilatan tema salah: frame pertama ditahan (`deferFirstFrame`/`allowFirstFrame`) maksimal 500 ms hanya untuk penyimpanan Keystore. Gagal/kosong/nilai tak dikenal → Sistem tanpa pesan. Pilihan pengguna di sesi ini tidak ditimpa nilai tersimpan yang terlambat. | `theme_mode_provider.dart` |
+| D5 gagal simpan | Tema tetap dipakai sesi ini; `ThemePersistenceNote` (`warningContainer`, live region) tampil di Pengaturan sampai penyimpanan berikutnya berhasil. Teks bantu grup Tampilan: "Pilihan tema disimpan di HP ini." | `settings/presentation/settings_screen.dart` |
+| D5 Keluar | `SessionController.logout` hanya menghapus kunci token (`SecureTokenStore.clear` → `delete(key: token)`), tema tetap. `lib/core/session/**` tidak diubah. | — |
+| R8 | HP (< 840): Chat tanpa kapsul navigasi; ← "Kembali ke Beranda" (48 dp) di header Chat (juga di layar Chat tidak tersedia). Back Android di Chat → Beranda (`PopScope`), App tidak keluar; lembar/halaman di atasnya (menu pesan, Pilih teks) tertutup lebih dulu. Draf, posisi, dan job berjalan tetap (`indexedStack`). Layar lebar (≥ 840): rail tetap, tanpa ←. `router.dart` tidak diubah. | `core/widgets/app_shell.dart`, `chat_screen.dart` |
+| Temuan saat R8 | Chat kini sampai dasar layar: SnackBar "Tulis ulang" (tidak mengambang) menutupi tombol Kirim. Semua SnackBar Chat kini memakai `chatSnackBar` (mengambang 88 dp di atas dasar, seperti "Disalin"). | `message_actions.dart`, `chat_screen.dart` |
+
+### Test
+
+| Perintah | Hasil |
+| :--- | :--- |
+| `dart format lib test` | bersih |
+| `flutter analyze` | No issues found |
+| `flutter test` | **481 lulus** (469 + 12 di `test/app_v020_theme_chat_nav_test.dart`) |
+
+Test baru: tema tersimpan Gelap dipakai saat dibuka; pilih Gelap → tersimpan, tetap setelah Keluar (token terhapus) dan saat App dibuka ulang; gagal simpan → tema tetap + catatan, hilang setelah simpan berikutnya berhasil; gagal membaca → Sistem tanpa pesan; nilai terlambat tidak menimpa pilihan pengguna; Keystore (mock): kunci tema terpisah, `SecureTokenStore.clear` tidak menghapus tema; nilai tak dikenal → kosong. R8: HP tanpa `NavigationBar` di Chat, ← ≥ 48 dp → Beranda; `handlePopRoute` di Chat → Beranda tanpa `SystemNavigator.pop`; menu pesan terbuka → back menutup menu dulu, tetap di Chat; draf + job berjalan tetap setelah keluar-masuk; layar lebar rail tetap tanpa ←.
+
+Test lama yang berubah (setara, alasan: R8 menghapus kapsul di Chat): `navigation_test`, `shell_test` (loop lebar layar dan VQA-10 draf), `accessibility_test`, `screens_vd04_test` kini berpindah tab lewat helper `test/helpers/navigation.dart` (`goToTab`: dari Chat ketuk ← dulu, seperti pengguna). Asersi tidak dikurangi; `navigation_test` menambah asersi tidak ada `NavigationBar` di Chat.
+
+### Golden yang berubah (12)
+
+| Berkas | Alasan |
+| :--- | :--- |
+| `chat_light/dark` | R8: tanpa kapsul, ← di header, kotak tulis di dasar layar |
+| `chat_history_*`, `chat_confirmation_*`, `chat_confirmation_expired_*`, `chat_outcome_unknown_*` (light/dark) | sama (R8) |
+| `settings_light/dark` | D5: teks bantu "Pilihan tema disimpan di HP ini." di grup Tampilan |
+
+Diperiksa visual: `chat_light`, `settings_dark`.
+
 ## Log
 
 - 9 Des 2026 — Fase 1: D1 + D2, token container v1.1. 455 test lulus, analyze bersih. Commit lokal.
 - 9 Des 2026 — Fase 2: D3 + D4. 469 test lulus, analyze bersih. Commit lokal.
+- 9 Des 2026 — Fase 3: D5 + R8. 481 test lulus, analyze bersih. Commit lokal.

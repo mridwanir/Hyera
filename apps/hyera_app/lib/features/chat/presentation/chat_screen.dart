@@ -247,12 +247,15 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
     _inputFocus.requestFocus();
     ScaffoldMessenger.maybeOf(context)
       ?..hideCurrentSnackBar()
-      ..showSnackBar(const SnackBar(content: Text(ChatCopy.rewriteHint)));
+      ..showSnackBar(chatSnackBar(ChatCopy.rewriteHint));
   }
 
   Widget _unavailable({required Widget body}) => Scaffold(
     backgroundColor: Colors.transparent,
-    appBar: AppBar(title: const _ChatTitle(demo: false)),
+    appBar: AppBar(
+      leading: chatBackButton(context),
+      title: const _ChatTitle(demo: false),
+    ),
     body: body,
   );
 
@@ -297,7 +300,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
         entries.isEmpty && !meta.historyLoaded && meta.historyError == null;
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: AppBar(title: _ChatTitle(demo: isMock)),
+      appBar: AppBar(
+        leading: chatBackButton(context),
+        title: _ChatTitle(demo: isMock),
+      ),
       body: ContentWidth(
         child: Column(
           children: [

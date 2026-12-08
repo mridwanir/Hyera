@@ -7,6 +7,7 @@ import '../../../core/backend/repository_providers.dart';
 import '../../../core/config/app_config.dart';
 import '../../../core/session/session_controller.dart';
 import '../../../core/theme/app_tokens.dart';
+import '../../../core/theme/sanctuary_theme.dart';
 import '../../../core/theme/theme_mode_provider.dart';
 import '../../../core/util/date_format.dart';
 import '../../../core/widgets/app_shell.dart';
@@ -65,6 +66,7 @@ class SettingsScreen extends ConsumerWidget {
           children: [
             _Group(
               title: 'Tampilan',
+              help: themeSavedHint,
               children: [
                 Padding(
                   padding: const EdgeInsets.all(SanctuarySpacing.md),
@@ -101,6 +103,10 @@ class SettingsScreen extends ConsumerWidget {
                               ref.read(themeModeProvider.notifier).set(s.first),
                         ),
                       ),
+                      if (ref.watch(themeSaveFailedProvider)) ...[
+                        const SizedBox(height: SanctuarySpacing.sm),
+                        const ThemePersistenceNote(),
+                      ],
                     ],
                   ),
                 ),
@@ -201,11 +207,61 @@ class SettingsScreen extends ConsumerWidget {
 }
 
 /// Grup pengaturan: judul seksi + kartu berisi baris.
+/// Copy D5 (`appV02`).
+const themeSavedHint = 'Pilihan tema disimpan di HP ini.';
+const themeSaveFailedText =
+    'Tema dipakai sekarang, tapi belum bisa disimpan. Saat aplikasi dibuka '
+    'lagi, tema kembali ke Sistem.';
+
+/// `ThemePersistenceNote` (D5): tampil hanya saat menyimpan tema gagal.
+class ThemePersistenceNote extends StatelessWidget {
+  const ThemePersistenceNote({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final sanctuary = SanctuaryTheme.of(context);
+    return Semantics(
+      liveRegion: true,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: sanctuary.warningContainer,
+          borderRadius: BorderRadius.circular(SanctuaryRadius.small),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(SanctuarySpacing.sm),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(
+                Icons.info_outline,
+                size: 16,
+                color: sanctuary.onWarningContainer,
+              ),
+              const SizedBox(width: SanctuarySpacing.xs),
+              Expanded(
+                child: Text(
+                  themeSaveFailedText,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: sanctuary.onWarningContainer,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _Group extends StatelessWidget {
-  const _Group({required this.title, required this.children});
+  const _Group({required this.title, required this.children, this.help});
 
   final String title;
   final List<Widget> children;
+
+  /// Teks bantuan di bawah judul grup (warna `text`, aman di atas gradient).
+  final String? help;
 
   @override
   Widget build(BuildContext context) {
@@ -231,6 +287,21 @@ class _Group extends StatelessWidget {
               ),
             ),
           ),
+          if (help != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                SanctuarySpacing.xs,
+                0,
+                SanctuarySpacing.xs,
+                SanctuarySpacing.xs,
+              ),
+              child: Text(
+                help!,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurface,
+                ),
+              ),
+            ),
           Card(child: Column(children: children)),
         ],
       ),

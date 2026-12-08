@@ -13,6 +13,10 @@ class _Destination {
   final IconData selectedIcon;
 }
 
+/// Indeks cabang (urutan sama dengan `router.dart`).
+const homeBranchIndex = 0;
+const chatBranchIndex = 1;
+
 const _destinations = [
   _Destination('Beranda', Icons.home_outlined, Icons.home),
   _Destination('Chat', Icons.chat_bubble_outline, Icons.chat_bubble),
@@ -67,23 +71,57 @@ class AppShell extends StatelessWidget {
     // Keyboard terbuka: kapsul disembunyikan agar tidak menumpuk di atas
     // keyboard; tinggi dicadangkan lagi saat keyboard menutup.
     final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
-    return Scaffold(
-      body: SanctuaryBackground(
-        clouds: false,
-        child: Column(
-          children: [
-            Expanded(child: navigationShell),
-            if (!keyboardOpen)
-              _FloatingNav(
-                selectedIndex: navigationShell.currentIndex,
-                onSelect: _onSelect,
-              ),
-          ],
+    // R8 "Chat layar penuh": di HP, Chat tanpa kapsul navigasi; back
+    // Android kembali ke Beranda (bukan keluar App). State cabang Chat
+    // (draf, posisi, job) tetap karena `indexedStack`.
+    final inChat = navigationShell.currentIndex == chatBranchIndex;
+    return PopScope(
+      canPop: !inChat,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && inChat) _onSelect(homeBranchIndex);
+      },
+      child: Scaffold(
+        body: SanctuaryBackground(
+          clouds: false,
+          child: Column(
+            children: [
+              Expanded(child: navigationShell),
+              if (!keyboardOpen && !inChat)
+                _FloatingNav(
+                  selectedIndex: navigationShell.currentIndex,
+                  onSelect: _onSelect,
+                ),
+            ],
+          ),
         ),
       ),
     );
   }
 }
+
+/// `ChatBackButton` (R8): ← 48×48 di kiri header Chat, hanya di HP
+/// (< [AppSizes.wideLayoutBreakpoint]) saat kapsul navigasi disembunyikan.
+/// Ketuk → Beranda. `null` bila tidak perlu (layar lebar / di luar shell).
+Widget? chatBackButton(BuildContext context) {
+  final wide =
+      MediaQuery.sizeOf(context).width >= AppSizes.wideLayoutBreakpoint;
+  final shell = StatefulNavigationShell.maybeOf(context);
+  if (wide || shell == null) return null;
+  return IconButton(
+    tooltip: chatBackToHomeLabel,
+    style: IconButton.styleFrom(
+      minimumSize: const Size(
+        SanctuarySizes.touchTargetMin,
+        SanctuarySizes.touchTargetMin,
+      ),
+    ),
+    icon: const Icon(Icons.arrow_back),
+    onPressed: () => shell.goBranch(homeBranchIndex),
+  );
+}
+
+/// Copy `appV02.backToHome`.
+const chatBackToHomeLabel = 'Kembali ke Beranda';
 
 /// Kapsul navigasi: Material [NavigationBar] di dalam permukaan berpadding,
 /// radius 32, inset horizontal 20, mengikuti safe area bawah.
