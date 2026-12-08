@@ -182,3 +182,4 @@ Ditelusuri read-only dengan `gradlew :app:processReleaseManifest` (laporan `buil
 - 9 Des 2026 — Fase 3: D5 + R8. 481 test lulus, analyze bersih. Commit lokal.
 - 9 Des 2026 — Fase 4: signing rilis dari `key.properties` (fallback debug + peringatan); F-APP-11 ditelusuri (usul pertahankan). APK debug dibangun. STOP Fase 5.
 - 9 Des 2026 — APK rilis dibangun atas izin owner; tanda tangan terverifikasi (SHA-256 di Fase 4). STOP Fase 5 menunggu hasil H1–H9.
+- 9 Des 2026 — Koreksi: APK rilis pertama dibangun tanpa `--dart-define-from-file=.env.device` sehingga berjalan mode mock (pairing asli ditolak "kode tidak valid" di HP owner). Dibangun ulang dengan `.env.device` milik owner (isi tidak dibaca agen); sertifikat sama (SHA-256 `fbcf02fa…22ea`), bisa dipasang sebagai pembaruan.
