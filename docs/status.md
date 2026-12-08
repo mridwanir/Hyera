@@ -18,9 +18,10 @@ Kolom **commit** adalah commit yang ditunjuk tag (`git rev-list -n1 <tag>`). **T
 
 | Komponen | Versi | Status | Dokumen |
 | :--- | :--- | :--- | :--- |
+| Core | `v0.3.8` | Rancangan disetujui 8 Des 2026; dikerjakan agen workflow | [v0.3.8-design.md](alana/v0.3.8-design.md), [brief](alana/agent-prompt-v0.3.8.md) |
 | Gateway | — | Tidak ada pekerjaan gateway terbuka; `gateway-v0.2.0` berjalan di server | — |
 
-Tidak ada pekerjaan rilis yang sedang berjalan. Berikutnya (belum dimulai): Core `v0.3.8` Personal Knowledge Retrieval (RAG), App v0.2 conversational interface (prasyarat gate `app-v0.1.5` sudah terpenuhi).
+Berikutnya (belum dimulai): App v0.2 conversational interface (prasyarat gate `app-v0.1.5` sudah terpenuhi).
 
 ---
 
