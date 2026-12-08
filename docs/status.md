@@ -19,9 +19,10 @@ Kolom **commit** adalah commit yang ditunjuk tag (`git rev-list -n1 <tag>`). **T
 | Komponen | Versi | Status | Dokumen |
 | :--- | :--- | :--- | :--- |
 | Core | `v0.3.8` | Rancangan disetujui 8 Des 2026; dikerjakan agen workflow | [v0.3.8-design.md](alana/v0.3.8-design.md), [brief](alana/agent-prompt-v0.3.8.md) |
+| App | `app-design-v1.1` → `app-v0.2.0` | Ruang lingkup App v0.2 disetujui 8 Des 2026; brief desain siap | [app-v0.2-scope.md](app/app-v0.2-scope.md), [brief desain](app/agent-prompt-app-design-v0.2.md) |
 | Gateway | — | Tidak ada pekerjaan gateway terbuka; `gateway-v0.2.0` berjalan di server | — |
 
-Berikutnya (belum dimulai): App v0.2 conversational interface (prasyarat gate `app-v0.1.5` sudah terpenuhi).
+Berikutnya: implementasi App v0.2 (agen App) setelah desain `app-design-v1.1` disetujui owner.
 
 ---
 

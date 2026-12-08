@@ -2,7 +2,7 @@
 
 | Atribut | Keterangan |
 | :--- | :--- |
-| Status | **Draf usulan supervisor (8 Desember 2026).** Menunggu keputusan owner di §4. Setelah disetujui, tabel App v0.2 di `versioning.md` §15.5 diganti tautan ke dokumen ini. |
+| Status | **Disetujui owner 8 Desember 2026 (S1–S5).** Tabel App v0.2 di `versioning.md` §15.5 diganti tautan ke dokumen ini setelah penataan dokumen tahap 2 di-merge (menghindari bentrok dengan agen dokumentasi). Desain: [agent-prompt-app-design-v0.2.md](agent-prompt-app-design-v0.2.md). |
 | Baseline | `app-v0.1.5` + `gateway-v0.2.0` + Core `v0.3.7` |
 | Pelaksana | Agen desain App (rancangan layar, `docs/app/design/`) → agen App (Flutter). Perubahan gateway/Core oleh supervisor atau agen workflow. |
 
@@ -39,9 +39,9 @@ Yang **belum ada** di App hari ini: status kirim per pesan dan kirim ulang yang 
 | Layar Knowledge terpisah (daftar dokumen, cari) | Ditinjau setelah `v0.3.8` dipakai | Di v0.2 cukup lewat chat + chip sumber. |
 | Bahasa Inggris (lokalisasi, VD-B03) | Backlog | Owner memakai Bahasa Indonesia. |
 
-## 4. Keputusan owner
+## 4. Keputusan owner (disetujui 8 Desember 2026)
 
-| # | Keputusan | Rekomendasi |
+| # | Keputusan | Disetujui |
 | :--- | :--- | :--- |
 | S1 | Urutan rilis §2 | Setuju: andal → balas pesan → sumber → gate. |
 | S2 | Pesan Telegram/proaktif di App | Tunda ke App v0.4 (§3). |
