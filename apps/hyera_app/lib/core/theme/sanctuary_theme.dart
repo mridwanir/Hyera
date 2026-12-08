@@ -16,6 +16,9 @@ class SanctuaryTheme extends ThemeExtension<SanctuaryTheme> {
     required this.glassSurface,
     required this.glassBorder,
     required this.cardShadow,
+    required this.warning,
+    required this.warningContainer,
+    required this.onWarningContainer,
   });
 
   /// Gradient latar layar (atas → bawah).
@@ -33,6 +36,12 @@ class SanctuaryTheme extends ThemeExtension<SanctuaryTheme> {
   final Color glassBorder;
 
   final List<BoxShadow> cardShadow;
+
+  /// Peran peringatan (tidak ada di [ColorScheme]): ikon "Hasil belum
+  /// pasti" dan kartu/catatan kuning (app-design-v1.1).
+  final Color warning;
+  final Color warningContainer;
+  final Color onWarningContainer;
 
   factory SanctuaryTheme.fromPalette(SanctuaryPalette p) {
     final isDark = p.brightness == Brightness.dark;
@@ -64,6 +73,9 @@ class SanctuaryTheme extends ThemeExtension<SanctuaryTheme> {
           offset: const Offset(0, SanctuaryEffects.shadowOffsetY),
         ),
       ],
+      warning: p.warning,
+      warningContainer: p.warningContainer,
+      onWarningContainer: p.onWarningContainer,
     );
   }
 
@@ -92,6 +104,9 @@ class SanctuaryTheme extends ThemeExtension<SanctuaryTheme> {
     Color? glassSurface,
     Color? glassBorder,
     List<BoxShadow>? cardShadow,
+    Color? warning,
+    Color? warningContainer,
+    Color? onWarningContainer,
   }) {
     return SanctuaryTheme(
       backgroundGradient: backgroundGradient ?? this.backgroundGradient,
@@ -102,6 +117,9 @@ class SanctuaryTheme extends ThemeExtension<SanctuaryTheme> {
       glassSurface: glassSurface ?? this.glassSurface,
       glassBorder: glassBorder ?? this.glassBorder,
       cardShadow: cardShadow ?? this.cardShadow,
+      warning: warning ?? this.warning,
+      warningContainer: warningContainer ?? this.warningContainer,
+      onWarningContainer: onWarningContainer ?? this.onWarningContainer,
     );
   }
 
@@ -121,6 +139,17 @@ class SanctuaryTheme extends ThemeExtension<SanctuaryTheme> {
       glassSurface: Color.lerp(glassSurface, other.glassSurface, t)!,
       glassBorder: Color.lerp(glassBorder, other.glassBorder, t)!,
       cardShadow: BoxShadow.lerpList(cardShadow, other.cardShadow, t)!,
+      warning: Color.lerp(warning, other.warning, t)!,
+      warningContainer: Color.lerp(
+        warningContainer,
+        other.warningContainer,
+        t,
+      )!,
+      onWarningContainer: Color.lerp(
+        onWarningContainer,
+        other.onWarningContainer,
+        t,
+      )!,
     );
   }
 }

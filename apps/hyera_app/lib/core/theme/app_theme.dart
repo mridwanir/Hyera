@@ -16,11 +16,6 @@ abstract final class AppTheme {
   /// Pemetaan peran Material → token Sanctuary. Publik agar bisa diuji.
   static ColorScheme colorSchemeFor(SanctuaryPalette p) {
     final isDark = p.brightness == Brightness.dark;
-    // Container error: tidak ada di design-tokens.json; diturunkan dari
-    // `error` dan dicek kontrasnya di test.
-    final errorContainer = isDark
-        ? const Color(0xFF4A2A38)
-        : const Color(0xFFFBE3E6);
     return ColorScheme(
       brightness: p.brightness,
       primary: p.primary,
@@ -37,8 +32,8 @@ abstract final class AppTheme {
       onTertiaryContainer: isDark ? p.background : p.text,
       error: p.error,
       onError: isDark ? p.background : p.surface,
-      errorContainer: errorContainer,
-      onErrorContainer: isDark ? p.error : p.text,
+      errorContainer: p.errorContainer,
+      onErrorContainer: p.onErrorContainer,
       surface: p.surface,
       onSurface: p.text,
       onSurfaceVariant: p.textMuted,

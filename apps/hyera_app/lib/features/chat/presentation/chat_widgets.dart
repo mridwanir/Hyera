@@ -2,8 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../core/api/api_failure.dart';
 import '../../../core/backend/models.dart';
 import '../../../core/theme/app_tokens.dart';
+import '../../../core/theme/sanctuary_theme.dart';
 import '../../../core/widgets/hyera_persona.dart';
 import '../domain/chat_entry.dart';
 import 'chat_links.dart';
@@ -22,10 +24,14 @@ const assistantSenderLabel = 'HYERA';
 /// Pesan user (bubble tinted, rata kanan, sudut kanan-bawah lebih kecil
 /// sebagai "ekor") — teks bisa dipilih lewat `SelectionArea` induk. URL
 /// tampil sebagai teks biasa (tidak ada tautan aktif).
+///
+/// [failed] (`FailedUserBubble`, D1/D2): tepi 1,5 dp `error` menggantikan tepi
+/// `primary`; isi tetap utuh (tidak dicoret, tidak transparan).
 class UserBubble extends StatelessWidget {
-  const UserBubble({super.key, required this.text});
+  const UserBubble({super.key, required this.text, this.failed = false});
 
   final String text;
+  final bool failed;
 
   @override
   Widget build(BuildContext context) {
@@ -45,11 +51,13 @@ class UserBubble extends StatelessWidget {
                 color: scheme.primaryContainer,
                 // Tepi primary agar gelembung tidak menyatu dengan gradien
                 // lavender latar (F-APP-18).
-                border: Border.all(
-                  color: scheme.primary.withValues(
-                    alpha: SanctuaryEffects.decorativeBorderOpacity,
-                  ),
-                ),
+                border: failed
+                    ? Border.all(color: scheme.error, width: 1.5)
+                    : Border.all(
+                        color: scheme.primary.withValues(
+                          alpha: SanctuaryEffects.decorativeBorderOpacity,
+                        ),
+                      ),
                 borderRadius: const BorderRadius.only(
                   topLeft: Radius.circular(SanctuaryRadius.card),
                   topRight: Radius.circular(SanctuaryRadius.card),
@@ -128,40 +136,100 @@ class AssistantMessage extends StatelessWidget {
   }
 }
 
-/// Status satu pesan. Tanpa persentase: indikator hanya "sedang berjalan".
-class JobStatusView extends StatelessWidget {
-  const JobStatusView({super.key, required this.entry});
+/// Copy chat App v0.2 (`localization-copy.json` blok `appV02`, ID).
+abstract final class ChatCopy {
+  static const statusSending = 'Mengirim…';
+  static const statusAccepted = 'Terkirim';
+  static const statusRunning = 'Diproses…';
+  static const statusStopping = 'Menghentikan…';
+  static const statusSendFailed = 'Gagal terkirim';
+  static const statusProcessFailed = 'Gagal diproses';
+  static const statusUncertain = 'Hasil belum pasti';
+  static const statusCancelled = 'Dihentikan';
+  static String statusSemantics(String status) => 'Status pesan: $status';
+  static const sendFailedExplain =
+      'Belum sampai ke HYERA. Kirim ulang aman: HYERA tidak akan '
+      'memprosesnya dua kali.';
+  static const sendFailedOffline = 'Tidak ada koneksi.';
+  static const sendFailedRateLimited =
+      'Terlalu banyak pesan dalam waktu singkat.';
+  static const resend = 'Kirim ulang';
+  static String resendCountdown(int n) => 'Kirim ulang ($n)';
+  static const resendWaitActive = 'Tunggu balasan sebelumnya selesai.';
+  static const processFailedTitle = 'HYERA gagal memproses pesan';
+  static const rewrite = 'Tulis ulang';
+  static const rewriteHint =
+      'Teks dimasukkan ke kotak tulis. Tekan Kirim bila masih perlu.';
+  static const uncertainTitle = 'Hasil belum pasti';
+  static const uncertainBody =
+      'Permintaan ini mungkin sudah dijalankan. Cek dulu sebelum mengirim '
+      'lagi.';
+  static const reloadHistory = 'Muat ulang riwayat';
+  static const details = 'Detail';
+  static const supportCode = 'Kode bantuan';
+}
 
-  final ChatEntry entry;
+/// Label status D1 untuk [status].
+String messageStatusLabel(MessageDisplayStatus status) => switch (status) {
+  MessageDisplayStatus.sending => ChatCopy.statusSending,
+  MessageDisplayStatus.accepted => ChatCopy.statusAccepted,
+  MessageDisplayStatus.running => ChatCopy.statusRunning,
+  MessageDisplayStatus.stopping => ChatCopy.statusStopping,
+  MessageDisplayStatus.sendFailed => ChatCopy.statusSendFailed,
+  MessageDisplayStatus.processFailed => ChatCopy.statusProcessFailed,
+  MessageDisplayStatus.uncertain => ChatCopy.statusUncertain,
+  MessageDisplayStatus.cancelled => ChatCopy.statusCancelled,
+};
+
+/// Status yang diumumkan pembaca layar (sekali saat masuk, bukan tiap poll).
+bool _announces(MessageDisplayStatus s) =>
+    s == MessageDisplayStatus.sendFailed ||
+    s == MessageDisplayStatus.processFailed ||
+    s == MessageDisplayStatus.uncertain;
+
+/// `MessageStatusLine` (D1): ikon 16 + label 12/600 di bawah bubble user.
+/// Label selalu warna `text` (aman di atas gradient, VD-B14); warna semantik
+/// hanya untuk ikon. Tanpa persentase dan tanpa label "selesai" (R1).
+class MessageStatusLine extends StatelessWidget {
+  const MessageStatusLine({super.key, required this.status});
+
+  final MessageDisplayStatus status;
 
   @override
   Widget build(BuildContext context) {
-    final (label, icon) = switch (entry.status) {
-      ChatEntryStatus.sending => ('Mengirim…', Icons.schedule),
-      ChatEntryStatus.queued => ('Antre', Icons.hourglass_empty),
-      ChatEntryStatus.running =>
-        entry.cancelRequested
-            ? ('Menghentikan…', Icons.autorenew)
-            : ('Diproses', Icons.autorenew),
-      ChatEntryStatus.done => ('Selesai', Icons.done_all),
-      ChatEntryStatus.error => ('Gagal', Icons.error_outline),
-      ChatEntryStatus.unknown => ('Belum diketahui', Icons.help_outline),
-      ChatEntryStatus.cancelled => ('Dibatalkan', Icons.cancel_outlined),
+    final scheme = Theme.of(context).colorScheme;
+    final sanctuary = SanctuaryTheme.of(context);
+    final label = messageStatusLabel(status);
+    final (icon, iconColor) = switch (status) {
+      MessageDisplayStatus.sending => (Icons.schedule, scheme.onSurfaceVariant),
+      MessageDisplayStatus.accepted => (Icons.check, scheme.onSurfaceVariant),
+      MessageDisplayStatus.running || MessageDisplayStatus.stopping => (
+        Icons.autorenew,
+        scheme.onSurfaceVariant,
+      ),
+      MessageDisplayStatus.sendFailed ||
+      MessageDisplayStatus.processFailed => (Icons.error_outline, scheme.error),
+      MessageDisplayStatus.uncertain => (Icons.help_outline, sanctuary.warning),
+      MessageDisplayStatus.cancelled => (Icons.block, scheme.onSurfaceVariant),
     };
-    final color = Theme.of(context).colorScheme.onSurfaceVariant;
     return Semantics(
-      label: 'Status pesan: $label',
+      label: ChatCopy.statusSemantics(label),
+      liveRegion: _announces(status),
       excludeSemantics: true,
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 14, color: color),
+          Icon(icon, size: 16, color: iconColor),
           const SizedBox(width: AppSpacing.xs),
-          Text(
-            label,
-            style: Theme.of(
-              context,
-            ).textTheme.labelSmall?.copyWith(color: color),
+          Flexible(
+            child: Text(
+              label,
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: scheme.onSurface,
+              ),
+            ),
           ),
         ],
       ),
@@ -169,59 +237,331 @@ class JobStatusView extends StatelessWidget {
   }
 }
 
-/// Teks panduan untuk hasil tidak pasti (§2: jujur soal ketidakpastian).
-const outcomeUnknownText =
-    'Hasil tidak pasti, periksa Tasks/Keuangan atau tanya Hyera.';
-
 /// Teks jujur di samping tombol Hentikan (§4.3).
 const cancelHonestyText =
     'Hentikan hanya berhenti menunggu. Aksi yang sudah berjalan mungkin '
     'tetap terjadi.';
 
-/// Kartu pesan bermasalah: gagal, status belum diketahui, atau dibatalkan.
-class ProblemCard extends StatelessWidget {
-  const ProblemCard({
+/// Kalimat penjelas "Gagal terkirim" (D2).
+String sendFailedExplanation(ChatEntry entry) {
+  if (!entry.canResend) {
+    return entry.errorMessage ?? ChatCopy.statusSendFailed;
+  }
+  final lead = switch (entry.errorCode) {
+    ApiErrorCode.networkUnavailable => '${ChatCopy.sendFailedOffline} ',
+    ApiErrorCode.rateLimited => '${ChatCopy.sendFailedRateLimited} ',
+    _ => '',
+  };
+  return '$lead${ChatCopy.sendFailedExplain}';
+}
+
+/// `FailedMessageActions` (D2) untuk "Gagal terkirim": penjelas + tombol
+/// "Kirim ulang" (key sama). `429` → tombol nonaktif dengan hitung mundur
+/// dari `Retry-After`; ada pesan aktif lain → nonaktif + alasan. Tidak
+/// `retryable` → hanya `safe_message`, tanpa tombol. Tidak ada kirim ulang
+/// otomatis.
+class FailedMessageActions extends StatefulWidget {
+  const FailedMessageActions({
     super.key,
-    required this.message,
-    this.correlationId,
-    this.outcomeUnknown = false,
-    this.actions = const [],
+    required this.entry,
+    required this.busy,
+    required this.now,
+    required this.onResend,
   });
 
-  final String message;
-  final String? correlationId;
-  final bool outcomeUnknown;
-  final List<Widget> actions;
+  final ChatEntry entry;
+
+  /// Ada pesan lain yang masih aktif (satu pesan aktif, §4.7).
+  final bool busy;
+  final DateTime Function() now;
+  final VoidCallback onResend;
+
+  @override
+  State<FailedMessageActions> createState() => _FailedMessageActionsState();
+}
+
+class _FailedMessageActionsState extends State<FailedMessageActions> {
+  Timer? _tick;
+
+  @override
+  void initState() {
+    super.initState();
+    _schedule();
+  }
+
+  @override
+  void didUpdateWidget(FailedMessageActions old) {
+    super.didUpdateWidget(old);
+    if (old.entry.resendAfter != widget.entry.resendAfter) _schedule();
+  }
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    super.dispose();
+  }
+
+  int _remainingSeconds() {
+    final after = widget.entry.resendAfter;
+    if (after == null) return 0;
+    final ms = after.difference(widget.now()).inMilliseconds;
+    return ms <= 0 ? 0 : (ms / 1000).ceil();
+  }
+
+  void _schedule() {
+    _tick?.cancel();
+    if (_remainingSeconds() <= 0) return;
+    _tick = Timer.periodic(const Duration(seconds: 1), (t) {
+      if (!mounted) return t.cancel();
+      setState(() {});
+      if (_remainingSeconds() <= 0) t.cancel();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
+    final entry = widget.entry;
     final scheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
-    final style = textTheme.bodyMedium?.copyWith(
-      color: scheme.onErrorContainer,
+    final body = Theme.of(
+      context,
+    ).textTheme.bodyMedium?.copyWith(fontSize: 14, color: scheme.onSurface);
+    final remaining = _remainingSeconds();
+    final enabled = !widget.busy && remaining == 0;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Text(
+          sendFailedExplanation(entry),
+          textAlign: TextAlign.end,
+          style: body,
+        ),
+        if (entry.canResend) ...[
+          const SizedBox(height: AppSpacing.xs),
+          OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size(
+                AppSizes.minTouchTarget,
+                AppSizes.minTouchTarget,
+              ),
+              shape: const StadiumBorder(),
+            ),
+            onPressed: enabled ? widget.onResend : null,
+            icon: const Icon(Icons.refresh),
+            label: Text(
+              remaining > 0
+                  ? ChatCopy.resendCountdown(remaining)
+                  : ChatCopy.resend,
+            ),
+          ),
+          if (widget.busy)
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.xs),
+              child: Text(
+                ChatCopy.resendWaitActive,
+                textAlign: TextAlign.end,
+                style: body,
+              ),
+            ),
+        ],
+        if (entry.correlationId != null)
+          SupportCodeDetails(
+            correlationId: entry.correlationId!,
+            color: scheme.onSurface,
+            alignEnd: true,
+          ),
+      ],
     );
-    return Card(
-      color: scheme.errorContainer,
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(message, style: style),
-            if (outcomeUnknown) Text(outcomeUnknownText, style: style),
-            if (correlationId != null)
-              Text(
-                'ID: $correlationId',
-                style: textTheme.bodySmall?.copyWith(
-                  color: scheme.onErrorContainer,
+  }
+}
+
+/// Tautan "Detail" yang membuka `correlation_id` sebagai "Kode bantuan"
+/// (bisa dipilih/disalin). Tidak tampil default (VQA-31).
+class SupportCodeDetails extends StatefulWidget {
+  const SupportCodeDetails({
+    super.key,
+    required this.correlationId,
+    required this.color,
+    this.alignEnd = false,
+  });
+
+  final String correlationId;
+  final Color color;
+  final bool alignEnd;
+
+  @override
+  State<SupportCodeDetails> createState() => _SupportCodeDetailsState();
+}
+
+class _SupportCodeDetailsState extends State<SupportCodeDetails> {
+  bool _open = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: widget.alignEnd
+          ? CrossAxisAlignment.end
+          : CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Semantics(
+          expanded: _open,
+          child: TextButton(
+            style: TextButton.styleFrom(
+              foregroundColor: widget.color,
+              minimumSize: const Size(
+                AppSizes.minTouchTarget,
+                AppSizes.minTouchTarget,
+              ),
+            ),
+            onPressed: () => setState(() => _open = !_open),
+            child: const Text(ChatCopy.details),
+          ),
+        ),
+        if (_open)
+          SelectableText(
+            '${ChatCopy.supportCode}: ${widget.correlationId}',
+            style: textTheme.bodySmall?.copyWith(color: widget.color),
+          ),
+      ],
+    );
+  }
+}
+
+/// Jenis [MessageProblemCard].
+enum MessageProblemKind { processFailed, uncertain }
+
+/// `MessageProblemCard` (D2): status **setelah** `202`.
+/// - `processFailed`: kartu merah, isi `safe_message`, aksi "Tulis ulang"
+///   (hanya mengisi kotak tulis, R2).
+/// - `uncertain`: kartu kuning, aksi "Muat ulang riwayat" saja; **tanpa**
+///   kirim ulang/tulis ulang (mencegah aksi tulis ganda).
+class MessageProblemCard extends StatefulWidget {
+  const MessageProblemCard({
+    super.key,
+    required this.kind,
+    this.message,
+    this.correlationId,
+    required this.onAction,
+  });
+
+  final MessageProblemKind kind;
+
+  /// `safe_message` untuk `processFailed`; diabaikan untuk `uncertain`.
+  final String? message;
+  final String? correlationId;
+
+  /// Tulis ulang (`processFailed`) atau Muat ulang riwayat (`uncertain`).
+  final VoidCallback onAction;
+
+  @override
+  State<MessageProblemCard> createState() => _MessageProblemCardState();
+}
+
+class _MessageProblemCardState extends State<MessageProblemCard> {
+  bool _showCode = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final kind = widget.kind;
+    final message = widget.message;
+    final correlationId = widget.correlationId;
+    final scheme = Theme.of(context).colorScheme;
+    final sanctuary = SanctuaryTheme.of(context);
+    final textTheme = Theme.of(context).textTheme;
+    final failed = kind == MessageProblemKind.processFailed;
+    final background = failed
+        ? scheme.errorContainer
+        : sanctuary.warningContainer;
+    final foreground = failed
+        ? scheme.onErrorContainer
+        : sanctuary.onWarningContainer;
+    final iconColor = failed ? scheme.error : sanctuary.warning;
+    final title = failed
+        ? ChatCopy.processFailedTitle
+        : ChatCopy.uncertainTitle;
+    final body = failed
+        ? (message ?? ChatCopy.processFailedTitle)
+        : ChatCopy.uncertainBody;
+    final actionStyle = TextButton.styleFrom(
+      foregroundColor: foreground,
+      minimumSize: const Size(AppSizes.minTouchTarget, AppSizes.minTouchTarget),
+    );
+    return Semantics(
+      container: true,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 560),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: background,
+            borderRadius: BorderRadius.circular(SanctuaryRadius.medium),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(SanctuarySpacing.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(
+                      failed ? Icons.error_outline : Icons.help_outline,
+                      size: 20,
+                      color: iconColor,
+                    ),
+                    const SizedBox(width: SanctuarySpacing.xs),
+                    Expanded(
+                      child: Text(
+                        title,
+                        style: textTheme.labelLarge?.copyWith(
+                          color: foreground,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-            if (actions.isNotEmpty)
-              Align(
-                alignment: Alignment.centerRight,
-                child: Wrap(spacing: AppSpacing.sm, children: actions),
-              ),
-          ],
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  body,
+                  style: textTheme.bodyMedium?.copyWith(color: foreground),
+                ),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: Wrap(
+                    alignment: WrapAlignment.end,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: AppSpacing.sm,
+                    children: [
+                      if (correlationId != null)
+                        Semantics(
+                          expanded: _showCode,
+                          child: TextButton(
+                            style: actionStyle,
+                            onPressed: () =>
+                                setState(() => _showCode = !_showCode),
+                            child: const Text(ChatCopy.details),
+                          ),
+                        ),
+                      TextButton.icon(
+                        style: actionStyle,
+                        onPressed: widget.onAction,
+                        icon: Icon(failed ? Icons.edit : Icons.history),
+                        label: Text(
+                          failed ? ChatCopy.rewrite : ChatCopy.reloadHistory,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (_showCode && correlationId != null)
+                  SelectableText(
+                    '${ChatCopy.supportCode}: $correlationId',
+                    style: textTheme.bodySmall?.copyWith(color: foreground),
+                  ),
+              ],
+            ),
+          ),
         ),
       ),
     );

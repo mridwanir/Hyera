@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hyera_app/app/app.dart';
 import 'package:hyera_app/core/backend/mock_hyera_repository.dart';
+import 'package:hyera_app/features/chat/presentation/chat_widgets.dart';
 
 import 'helpers/test_overrides.dart';
 
@@ -30,7 +31,15 @@ void main() {
 
     expect(find.text('Tampilkan task hari ini'), findsOneWidget);
     expect(find.textContaining('balasan demo'), findsOneWidget);
-    expect(find.text('Selesai'), findsOneWidget);
+    // app-v0.2.0 R1: pesan sukses tanpa label status (dulu "Selesai").
+    for (final label in [
+      ChatCopy.statusSending,
+      ChatCopy.statusAccepted,
+      ChatCopy.statusRunning,
+      ChatCopy.statusSendFailed,
+    ]) {
+      expect(find.text(label), findsNothing);
+    }
   });
 
   testWidgets('tombol Kirim nonaktif untuk teks kosong', (tester) async {
@@ -52,13 +61,20 @@ void main() {
     await tester.tap(find.byTooltip('Kirim'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Gagal'), findsOneWidget);
-    expect(find.textContaining('Tidak dapat terhubung'), findsOneWidget);
+    // app-v0.2.0 D1/D2: "Gagal terkirim" + penjelas tanpa koneksi.
+    expect(find.text(ChatCopy.statusSendFailed), findsOneWidget);
+    expect(
+      find.text('${ChatCopy.sendFailedOffline} ${ChatCopy.sendFailedExplain}'),
+      findsOneWidget,
+    );
+    expect(find.text('Halo'), findsOneWidget);
 
     backend.scenario = MockScenario.normal;
     await tester.tap(find.text('Kirim ulang'));
     await tester.pumpAndSettle();
-    expect(find.text('Selesai'), findsOneWidget);
+    expect(find.textContaining('balasan demo'), findsOneWidget);
+    expect(find.text(ChatCopy.statusSendFailed), findsNothing);
+    expect(find.text('Kirim ulang'), findsNothing);
     expect(backend.repo.storedMessageCount, 1);
   });
 

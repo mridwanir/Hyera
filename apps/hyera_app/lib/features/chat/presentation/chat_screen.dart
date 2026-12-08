@@ -24,6 +24,7 @@ class ChatScreen extends ConsumerStatefulWidget {
 class _ChatScreenState extends ConsumerState<ChatScreen>
     with WidgetsBindingObserver {
   final _input = TextEditingController();
+  final _inputFocus = FocusNode();
   final _scroll = ScrollController();
   bool _historyRequested = false;
   int _lastCount = 0;
@@ -41,6 +42,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _scroll.dispose();
+    _inputFocus.dispose();
     _input.dispose();
     super.dispose();
   }
@@ -95,6 +97,20 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
     if (text.trim().isEmpty || ref.read(chatBusyProvider)) return;
     _input.clear();
     unawaited(ref.read(chatControllerProvider.notifier).send(text));
+  }
+
+  /// "Tulis ulang" (R2): teks pesan yang gagal diproses masuk ke kotak tulis
+  /// sebagai draf. Tidak ada yang dikirim sampai pengguna menekan Kirim, dan
+  /// pesan itu menjadi pesan **baru** (key baru).
+  void _rewrite(String text) {
+    _input.value = TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
+    _inputFocus.requestFocus();
+    ScaffoldMessenger.maybeOf(context)
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(const SnackBar(content: Text(ChatCopy.rewriteHint)));
   }
 
   Widget _unavailable({required Widget body}) => Scaffold(
@@ -175,9 +191,15 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                         itemBuilder: (_, i) {
                           if (meta.loadingOlder) {
                             if (i == 0) return const _OlderLoading();
-                            return _EntryTile(entry: entries[i - 1]);
+                            return _EntryTile(
+                              entry: entries[i - 1],
+                              onRewrite: _rewrite,
+                            );
                           }
-                          return _EntryTile(entry: entries[i]);
+                          return _EntryTile(
+                            entry: entries[i],
+                            onRewrite: _rewrite,
+                          );
                         },
                       ),
                     ),
@@ -197,6 +219,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                     Expanded(
                       child: TextField(
                         controller: _input,
+                        focusNode: _inputFocus,
                         minLines: 1,
                         maxLines: 4,
                         maxLength: maxMessageLength,
@@ -330,9 +353,12 @@ class _ChatTitle extends StatelessWidget {
 }
 
 class _EntryTile extends ConsumerWidget {
-  const _EntryTile({required this.entry});
+  const _EntryTile({required this.entry, required this.onRewrite});
 
   final ChatEntry entry;
+
+  /// "Tulis ulang" (R2): hanya mengisi kotak tulis, tidak mengirim.
+  final void Function(String text) onRewrite;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -343,6 +369,10 @@ class _EntryTile extends ConsumerWidget {
     final now = ref.watch(chatClockProvider);
     final hasCard =
         entry.confirmation != null && entry.assistantMessageId != null;
+    final status = entry.displayStatus;
+    final failedBubble =
+        status == MessageDisplayStatus.sendFailed ||
+        status == MessageDisplayStatus.processFailed;
     return Padding(
       padding: const EdgeInsets.only(bottom: SanctuarySpacing.md),
       child: Column(
@@ -351,13 +381,40 @@ class _EntryTile extends ConsumerWidget {
           if (entry.text.isNotEmpty) ...[
             Align(
               alignment: Alignment.centerRight,
-              child: UserBubble(text: entry.text),
+              child: UserBubble(text: entry.text, failed: failedBubble),
             ),
-            const SizedBox(height: AppSpacing.xs),
-            Align(
-              alignment: Alignment.centerRight,
-              child: JobStatusView(entry: entry),
+            // Label hilang setelah jawaban datang (R1): fade 180 ms,
+            // langsung bila reduced motion.
+            AnimatedSwitcher(
+              duration: SanctuaryMotion.resolve(context, SanctuaryMotion.micro),
+              child: status == null
+                  ? const SizedBox.shrink()
+                  : Padding(
+                      key: ValueKey(status),
+                      padding: const EdgeInsets.only(top: AppSpacing.xs),
+                      child: Align(
+                        alignment: Alignment.centerRight,
+                        child: MessageStatusLine(status: status),
+                      ),
+                    ),
             ),
+            if (status == MessageDisplayStatus.sendFailed)
+              Padding(
+                padding: const EdgeInsets.only(
+                  top: AppSpacing.xs,
+                  left: SanctuarySpacing.xxl,
+                ),
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: FailedMessageActions(
+                    entry: entry,
+                    busy: busy,
+                    now: now,
+                    onResend: () =>
+                        unawaited(controller.resend(entry.clientMessageId)),
+                  ),
+                ),
+              ),
           ],
           if (entry.canCancel || entry.cancelRequested && entry.isActive)
             Padding(
@@ -390,9 +447,21 @@ class _EntryTile extends ConsumerWidget {
               padding: const EdgeInsets.only(top: AppSpacing.xs),
               child: Align(
                 alignment: Alignment.centerRight,
-                child: Text(
-                  entry.notice!,
-                  style: textTheme.labelSmall?.copyWith(color: scheme.error),
+                // Teks gagal tidak merah di atas gradient: merah hanya ikon.
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.error_outline, size: 16, color: scheme.error),
+                    const SizedBox(width: AppSpacing.xs),
+                    Flexible(
+                      child: Text(
+                        entry.notice!,
+                        style: textTheme.labelSmall?.copyWith(
+                          color: scheme.onSurface,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -420,53 +489,29 @@ class _EntryTile extends ConsumerWidget {
                 ),
               ),
             ),
-          if (entry.status == ChatEntryStatus.error)
+          if (status == MessageDisplayStatus.processFailed)
             Padding(
               padding: const EdgeInsets.only(top: AppSpacing.sm),
-              child: ProblemCard(
-                message: entry.errorMessage ?? 'Terjadi kesalahan.',
-                correlationId: entry.correlationId,
-                outcomeUnknown: entry.outcomeUnknown,
-                actions: [
-                  if (entry.canResend)
-                    TextButton.icon(
-                      onPressed: () =>
-                          unawaited(controller.resend(entry.clientMessageId)),
-                      icon: const Icon(Icons.refresh),
-                      label: const Text('Kirim ulang'),
-                    ),
-                ],
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: MessageProblemCard(
+                  kind: MessageProblemKind.processFailed,
+                  message: entry.errorMessage,
+                  correlationId: entry.correlationId,
+                  onAction: () => onRewrite(entry.text),
+                ),
               ),
             ),
-          if (entry.status == ChatEntryStatus.unknown)
+          if (status == MessageDisplayStatus.uncertain)
             Padding(
               padding: const EdgeInsets.only(top: AppSpacing.sm),
-              child: ProblemCard(
-                message: entry.errorMessage ?? unknownStatusMessage,
-                outcomeUnknown: entry.outcomeUnknown,
-                actions: [
-                  TextButton.icon(
-                    onPressed: () => unawaited(controller.loadHistory()),
-                    icon: const Icon(Icons.history),
-                    label: const Text('Muat ulang riwayat'),
-                  ),
-                ],
-              ),
-            ),
-          if (entry.status == ChatEntryStatus.cancelled)
-            Padding(
-              padding: const EdgeInsets.only(top: AppSpacing.sm),
-              child: ProblemCard(
-                message: entry.errorMessage ?? 'Pesan dibatalkan.',
-                outcomeUnknown: entry.outcomeUnknown,
-                actions: [
-                  if (entry.outcomeUnknown)
-                    TextButton.icon(
-                      onPressed: () => unawaited(controller.loadHistory()),
-                      icon: const Icon(Icons.history),
-                      label: const Text('Muat ulang riwayat'),
-                    ),
-                ],
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: MessageProblemCard(
+                  kind: MessageProblemKind.uncertain,
+                  correlationId: entry.correlationId,
+                  onAction: () => unawaited(controller.loadHistory()),
+                ),
               ),
             ),
         ],

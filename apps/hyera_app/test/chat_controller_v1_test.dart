@@ -99,14 +99,21 @@ void main() {
     });
 
     test(
-      '429 saat kirim: retryable, boleh kirim ulang dengan key sama',
+      '429 saat kirim: retryable, kirim ulang key sama setelah Retry-After',
       () async {
         backend.scenario = MockScenario.rateLimited;
         await ctl().send('halo');
         expect(entries().single.canResend, isTrue);
         backend.scenario = MockScenario.normal;
+        // app-v0.2.0 D2: sebelum Retry-After (30 dtk mock) diabaikan.
         await ctl().resend(entries().single.clientMessageId);
+        expect(entries().single.status, ChatEntryStatus.error);
+        expect(backend.repo.storedMessageCount, 0);
+        clock = clock.add(const Duration(seconds: 30));
+        await ctl().resend(entries().single.clientMessageId);
+        expect(entries().single.clientMessageId, 'msg-demo-001');
         expect(entries().single.status, ChatEntryStatus.done);
+        expect(backend.repo.storedMessageCount, 1);
       },
     );
   });

@@ -38,6 +38,21 @@ List<_Pair> _palettePairs(SanctuaryPalette p) => [
   ('warning/background', p.warning, p.background, 4.5),
   ('error/background', p.error, p.background, 4.5),
   ('info/background', p.info, p.background, 4.5),
+  // app-design-v1.1 (4 token container baru, VD-B13).
+  (
+    'onErrorContainer/errorContainer',
+    p.onErrorContainer,
+    p.errorContainer,
+    4.5,
+  ),
+  (
+    'onWarningContainer/warningContainer',
+    p.onWarningContainer,
+    p.warningContainer,
+    4.5,
+  ),
+  ('error/errorContainer (ikon)', p.error, p.errorContainer, 3),
+  ('warning/warningContainer (ikon)', p.warning, p.warningContainer, 3),
 ];
 
 List<_Pair> _schemePairs(ColorScheme s) => [
@@ -107,6 +122,13 @@ void main() {
         expect(theme.scaffoldBackgroundColor, p.background);
         expect(theme.colorScheme.primary, p.primary);
         expect(theme.extension<SanctuaryTheme>(), isNotNull);
+        // app-design-v1.1: container dari token, bukan turunan lokal.
+        expect(s.errorContainer, p.errorContainer);
+        expect(s.onErrorContainer, p.onErrorContainer);
+        final ext = theme.extension<SanctuaryTheme>()!;
+        expect(ext.warning, p.warning);
+        expect(ext.warningContainer, p.warningContainer);
+        expect(ext.onWarningContainer, p.onWarningContainer);
       });
     }
 
