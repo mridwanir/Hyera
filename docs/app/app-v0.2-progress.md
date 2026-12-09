@@ -6,7 +6,7 @@
 | Scope | [app-v0.2-scope.md](app-v0.2-scope.md) §2 baris `app-v0.2.0` |
 | Desain | `app-design-v1.1` ([app-design-v1.1-progress.md](app-design-v1.1-progress.md), R1–R8) |
 | Branch | `feat/app-v0.2.0` dari `main` @ `9798eee` (memuat tag `v0.3.8`), worktree `.claude/worktrees/app-v0-2-0-fase-1-d6ea6b` |
-| Status | Fase 1 (D1 + D2), Fase 2 (D3 + D4) dan Fase 3 (D5 + R8) dan Fase 4 (F-APP-04 + F-APP-11) selesai, commit lokal. **STOP Fase 5**: uji HP owner. |
+| Status | Fase 1–6 selesai, commit lokal. Uji HP owner H1–H9 lulus (9 Des 2026). Menunggu OK push, merge, tag `app-v0.2.0`. |
 | Kontrak | Tidak berubah: gateway-v0.2-design §4–§4.7, fixture `test/fixtures/v1_*.json` tidak disentuh. |
 
 ## Baseline (`main` @ `9798eee`)
@@ -182,7 +182,7 @@ APK rilis (konfigurasi server dari `.env.device` owner, SHA-256 sertifikat `fbcf
 | # | Hasil |
 | :--- | :--- |
 | H1–H6, H8, H9 | Lulus (laporan owner) |
-| H7 | Lulus lewat "Tanya HYERA". **Gagal** lewat kapsul navigasi langsung setelah App dibuka: back Android menutup App. Diperbaiki (F-APP-24), menunggu uji ulang owner. |
+| H7 | Lulus lewat "Tanya HYERA". **Gagal** lewat kapsul navigasi langsung setelah App dibuka: back Android menutup App. Diperbaiki (F-APP-24); **uji ulang owner lulus** dengan APK rilis baru (kapsul dan "Tanya HYERA"). |
 
 ### F-APP-24 (P2, diperbaiki) — back keluar App dari Chat (predictive back)
 
@@ -191,6 +191,20 @@ Penyebab: Android 16 dengan targetSdk 36 memakai *predictive back* secara bawaan
 Perbaikan: `AppShell` memasang `NotificationListener<NavigationNotification>`. Saat di Chat, laporan `canHandlePop: false` dari cabang diganti `true`. Di luar Chat tidak berubah (back di Beranda tetap keluar App). Berkas: `core/widgets/app_shell.dart`.
 
 Test baru (2, di `test/app_v020_theme_chat_nav_test.dart`): masuk Chat lewat kapsul dan lewat "Tanya HYERA" segera setelah App dibuka → `setFrameworkHandlesBack` terakhir `true`; kembali ke Beranda → `false`. Sebelum perbaikan keduanya gagal (`Expected: true, Actual: false`). `flutter test`: **483 lulus**, analyze bersih. APK rilis dibangun ulang, sertifikat sama.
+
+## Fase 6 — Penutupan
+
+| Item | Nilai |
+| :--- | :--- |
+| Versi | `pubspec.yaml` `0.2.0+7`; `AppConfig.appVersion = 'app-v0.2.0'` |
+| Matrix | `docs/app/README.md` §4: `app-v0.2.0` ↔ `gateway-v0.2.0` ↔ Core `v0.3.8`, `/api/v1` tidak berubah |
+| Kontrak | Tidak berubah; fixture `test/fixtures/v1_*.json` tidak disentuh |
+| Test | `flutter analyze` 0 issue; `flutter test` **483 lulus** (baseline 416 → +67) |
+| Golden berubah | 12 berkas unik: 10 golden Chat (diubah di Fase 1 dan lagi di Fase 3) + `settings_light/dark` (Fase 3) |
+| Uji HP | H1–H9 lulus (H7 setelah perbaikan F-APP-24) |
+| APK rilis | Ditandatangani keystore owner, SHA-256 `fbcf02fa…22ea`; konfigurasi server dari `.env.device` owner |
+| Temuan baru | F-APP-23 (P3, ke `app-v0.2.1`), F-APP-24 (P2, diperbaiki). F-APP-11: usul pertahankan izin, manifest tidak diubah |
+| Belum dikerjakan | Push, merge ke `main`, tag `app-v0.2.0`: menunggu OK owner |
 
 ## Log
 
@@ -201,3 +215,4 @@ Test baru (2, di `test/app_v020_theme_chat_nav_test.dart`): masuk Chat lewat kap
 - 9 Des 2026 — APK rilis dibangun atas izin owner; tanda tangan terverifikasi (SHA-256 di Fase 4). STOP Fase 5 menunggu hasil H1–H9.
 - 9 Des 2026 — Koreksi: APK rilis pertama dibangun tanpa `--dart-define-from-file=.env.device` sehingga berjalan mode mock (pairing asli ditolak "kode tidak valid" di HP owner). Dibangun ulang dengan `.env.device` milik owner (isi tidak dibaca agen); sertifikat sama (SHA-256 `fbcf02fa…22ea`), bisa dipasang sebagai pembaruan.
 - 9 Des 2026 — Uji HP: H1–H9 lulus kecuali H7 lewat kapsul navigasi (F-APP-24). Diperbaiki, 483 test lulus, APK rilis dibangun ulang. Menunggu uji ulang H7.
+- 9 Des 2026 — Uji ulang H7 lulus. Fase 6: versi `0.2.0+7`, matrix README. 483 test lulus. Menunggu OK push/merge/tag.

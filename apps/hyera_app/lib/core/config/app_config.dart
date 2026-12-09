@@ -60,7 +60,7 @@ class AppConfig {
   static const String mockBaseUrl = 'http://localhost';
 
   /// Versi aplikasi yang ditampilkan di Settings dan dikirim saat pairing.
-  static const String appVersion = 'app-v0.1.5';
+  static const String appVersion = 'app-v0.2.0';
 
   final String apiBaseUrl;
   final RepositoryMode repositoryMode;
