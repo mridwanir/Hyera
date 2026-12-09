@@ -58,6 +58,10 @@ class SanctuaryPalette {
     required this.success,
     required this.warning,
     required this.error,
+    required this.errorContainer,
+    required this.onErrorContainer,
+    required this.warningContainer,
+    required this.onWarningContainer,
     required this.info,
     required this.disabledText,
     required this.disabledSurface,
@@ -83,6 +87,13 @@ class SanctuaryPalette {
   final Color success;
   final Color warning;
   final Color error;
+
+  /// Container status (app-design-v1.1, menutup VD-B13): kartu "Gagal
+  /// diproses" (error) dan "Hasil belum pasti"/catatan tema (warning).
+  final Color errorContainer;
+  final Color onErrorContainer;
+  final Color warningContainer;
+  final Color onWarningContainer;
   final Color info;
   final Color disabledText;
   final Color disabledSurface;
@@ -108,6 +119,10 @@ class SanctuaryPalette {
     success: Color(0xFF357A58),
     warning: Color(0xFF895714),
     error: Color(0xFFB73D4F),
+    errorContainer: Color(0xFFFBE3E6),
+    onErrorContainer: Color(0xFF5A4065),
+    warningContainer: Color(0xFFFBEBD3),
+    onWarningContainer: Color(0xFF5A4065),
     info: Color(0xFF405C97),
     disabledText: Color(0xFF75647E),
     disabledSurface: Color(0xFFEDE5F0),
@@ -134,6 +149,10 @@ class SanctuaryPalette {
     success: Color(0xFF83D5AA),
     warning: Color(0xFFFFD18B),
     error: Color(0xFFFFB1BC),
+    errorContainer: Color(0xFF4A2A38),
+    onErrorContainer: Color(0xFFFFB1BC),
+    warningContainer: Color(0xFF43361F),
+    onWarningContainer: Color(0xFFFFD18B),
     info: Color(0xFFAFC5FF),
     disabledText: Color(0xFFB2A1C0),
     disabledSurface: Color(0xFF3D304E),

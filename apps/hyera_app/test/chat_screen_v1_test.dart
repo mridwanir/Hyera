@@ -103,17 +103,27 @@ void main() {
 
     await tester.tap(find.text('Hentikan'));
     await tester.pumpAndSettle();
-    expect(find.text('Dibatalkan'), findsWidgets);
+    // app-v0.2.0: mock membatalkan dengan `outcome_unknown: true` (aksi
+    // mungkin tetap terjadi) → "Hasil belum pasti", tanpa kirim/tulis ulang.
+    expect(find.text(ChatCopy.statusUncertain), findsWidgets);
+    expect(find.text(ChatCopy.uncertainBody), findsOneWidget);
+    expect(find.text('Kirim ulang'), findsNothing);
+    expect(find.text(ChatCopy.rewrite), findsNothing);
+    expect(b.repo.storedMessageCount, 1);
   });
 
   testWidgets(
-    'VQA-16: batas polling → "Status belum diketahui", tanpa kirim ulang',
+    'VQA-16: batas polling → "Hasil belum pasti", tanpa kirim ulang',
     (tester) async {
       await _openChat(tester, scenario: MockScenario.slowJob);
       await _type(tester, 'Halo');
       await tester.pumpAndSettle();
-      expect(find.textContaining('Status belum diketahui'), findsOneWidget);
+      // app-v0.2.0 D2: kartu kuning "Hasil belum pasti" (dulu teks
+      // "Status belum diketahui").
+      expect(find.text(ChatCopy.statusUncertain), findsWidgets);
+      expect(find.text(ChatCopy.uncertainBody), findsOneWidget);
       expect(find.text('Kirim ulang'), findsNothing);
+      expect(find.text(ChatCopy.rewrite), findsNothing);
       expect(find.text('Muat ulang riwayat'), findsOneWidget);
       expect(find.textContaining('%'), findsNothing);
     },
@@ -125,8 +135,13 @@ void main() {
     await _openChat(tester, scenario: MockScenario.jobTimeout);
     await _type(tester, 'Halo');
     await tester.pumpAndSettle();
-    expect(find.text(outcomeUnknownText), findsOneWidget);
+    // app-v0.2.0 D2: `outcome_unknown` → kartu kuning (dulu
+    // `outcomeUnknownText` di kartu merah).
+    expect(find.text(ChatCopy.uncertainBody), findsOneWidget);
+    expect(find.text(ChatCopy.processFailedTitle), findsNothing);
     expect(find.text('Kirim ulang'), findsNothing);
+    expect(find.text(ChatCopy.rewrite), findsNothing);
+    expect(find.text(ChatCopy.reloadHistory), findsOneWidget);
   });
 
   group('VQA-18 kartu konfirmasi', () {

@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hyera_app/app/app.dart';
 import 'package:hyera_app/core/theme/app_tokens.dart';
 
+import 'helpers/navigation.dart';
 import 'helpers/test_overrides.dart';
 
 Future<void> _pump(WidgetTester tester, {bool signedIn = true}) async {
@@ -38,8 +39,7 @@ void main() {
       _view(tester, scale);
       await _pump(tester);
       for (final label in ['Beranda', 'Chat', 'Pengaturan']) {
-        await tester.tap(find.text(label).last);
-        await tester.pumpAndSettle();
+        await goToTab(tester, label);
         expect(tester.takeException(), isNull, reason: '$label @ $scale');
       }
     });
@@ -66,8 +66,7 @@ void main() {
     _view(tester, 1.0, h: 900);
     await _pump(tester);
     for (final label in ['Beranda', 'Chat', 'Pengaturan']) {
-      await tester.tap(find.text(label).last);
-      await tester.pumpAndSettle();
+      await goToTab(tester, label);
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
     }

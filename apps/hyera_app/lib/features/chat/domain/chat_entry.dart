@@ -17,6 +17,36 @@ enum ChatEntryStatus {
   cancelled,
 }
 
+/// Status yang **dilihat** pengguna per pesan (app-design-v1.1 D1). Seluruhnya
+/// diturunkan dari [ChatEntryStatus] + data kontrak yang sudah ada; tidak ada
+/// field kontrak baru.
+enum MessageDisplayStatus {
+  /// Belum ada `202`.
+  sending,
+
+  /// `202` diterima, job `queued`.
+  accepted,
+
+  /// Job `running`.
+  running,
+
+  /// User menekan Hentikan, menunggu status akhir server.
+  stopping,
+
+  /// Gagal sebelum `202`: pesan belum (pasti) sampai ke server.
+  sendFailed,
+
+  /// Job `failed` dengan `outcome_unknown: false`: hasil pasti tidak terjadi.
+  processFailed,
+
+  /// `outcome_unknown: true`, status `unknown`, batas polling, atau status
+  /// pesan yang sudah diterima tidak bisa dipastikan.
+  uncertain,
+
+  /// Job `cancelled` dengan `outcome_unknown: false`.
+  cancelled,
+}
+
 /// Jawaban yang sudah dikirim App untuk kartu konfirmasi.
 enum ConfirmationAnswer { yes, no }
 
@@ -44,6 +74,9 @@ class ChatEntry {
     this.notice,
     this.createdAt,
     this.fromHistory = false,
+    this.errorCode,
+    this.resendAfter,
+    this.processFailed = false,
   });
 
   /// ID stabil pesan, sekaligus `Idempotency-Key`. Untuk entri dari riwayat:
@@ -89,6 +122,49 @@ class ChatEntry {
   final DateTime? createdAt;
   final bool fromHistory;
 
+  /// Kode [ApiFailure] untuk kegagalan sebelum `202` (memilih kalimat
+  /// penjelas: tanpa koneksi / terlalu banyak pesan). Tidak pernah tampil.
+  final String? errorCode;
+
+  /// `429` + `Retry-After`: kirim ulang baru boleh pada/sesudah waktu ini
+  /// (jam [chatClockProvider]).
+  final DateTime? resendAfter;
+
+  /// Server memastikan job `failed` (bukan sekadar status tidak terbaca).
+  final bool processFailed;
+
+  /// Status tampilan D1. `null` = tanpa label: pesan selesai (R1), pesan
+  /// riwayat yang aktif/selesai (K-1 tidak dikerjakan), atau entri yang
+  /// hanya berisi jawaban asisten.
+  MessageDisplayStatus? get displayStatus {
+    switch (status) {
+      case ChatEntryStatus.done:
+        return null;
+      case ChatEntryStatus.sending:
+        return fromHistory ? null : MessageDisplayStatus.sending;
+      case ChatEntryStatus.queued:
+        return fromHistory ? null : MessageDisplayStatus.accepted;
+      case ChatEntryStatus.running:
+        if (fromHistory) return null;
+        return cancelRequested
+            ? MessageDisplayStatus.stopping
+            : MessageDisplayStatus.running;
+      case ChatEntryStatus.error:
+        if (jobId == null && messageId == null) {
+          return MessageDisplayStatus.sendFailed;
+        }
+        return processFailed && !outcomeUnknown
+            ? MessageDisplayStatus.processFailed
+            : MessageDisplayStatus.uncertain;
+      case ChatEntryStatus.unknown:
+        return MessageDisplayStatus.uncertain;
+      case ChatEntryStatus.cancelled:
+        return outcomeUnknown
+            ? MessageDisplayStatus.uncertain
+            : MessageDisplayStatus.cancelled;
+    }
+  }
+
   /// Composer terkunci selama ada entri aktif.
   bool get isActive =>
       status == ChatEntryStatus.sending ||
@@ -126,6 +202,9 @@ class ChatEntry {
     bool? cancelRequested,
     String? notice,
     bool clearNotice = false,
+    String? errorCode,
+    DateTime? resendAfter,
+    bool? processFailed,
   }) => ChatEntry(
     clientMessageId: clientMessageId ?? this.clientMessageId,
     text: text,
@@ -150,6 +229,9 @@ class ChatEntry {
     notice: clearNotice ? null : notice ?? this.notice,
     createdAt: createdAt,
     fromHistory: fromHistory,
+    errorCode: clearError ? null : errorCode ?? this.errorCode,
+    resendAfter: clearError ? null : resendAfter ?? this.resendAfter,
+    processFailed: clearError ? false : processFailed ?? this.processFailed,
   );
 }
 

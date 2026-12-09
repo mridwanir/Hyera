@@ -6,6 +6,7 @@ import 'package:hyera_app/core/theme/app_theme.dart';
 import 'package:hyera_app/features/home/presentation/home_screen.dart';
 import 'package:hyera_app/features/pairing/presentation/qr_scanner_frame.dart';
 
+import 'helpers/navigation.dart';
 import 'helpers/test_overrides.dart';
 
 Future<TestBackend> _pump(
@@ -263,8 +264,7 @@ void main() {
       addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
       await _pump(tester);
       for (final label in ['Chat', 'Pengaturan', 'Beranda']) {
-        await tester.tap(find.text(label).last);
-        await tester.pumpAndSettle();
+        await goToTab(tester, label);
         await expectLater(tester, meetsGuideline(textContrastGuideline));
         await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       }

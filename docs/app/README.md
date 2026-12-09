@@ -153,6 +153,22 @@ gates: "APP-G01..G08 PASS; ADR-APP-001..005 Accepted"
 test_evidence: "docs/app/app-v0.1.5-gate-checklist.md; docs/app/app-v0.1-progress.md (flutter analyze 0 issue, flutter test 416/416 mock, uji HP owner 7-8 Des 2026)"
 ```
 
+`app-v0.2.0` (9 Desember 2026, tag `app-v0.2.0` menunggu OK owner):
+
+```yaml
+app_version: "app-v0.2.0"
+android_build_number: 7
+core_version: "v0.3.8" # tag v0.3.8
+gateway_version: "gateway-v0.2.0"
+api_contract_version: "/api/v1" # gateway-v0.2-design.md §4 + §4.7, tidak berubah
+capabilities:
+  text_chat: true # + status per pesan, kirim ulang aman, salin/pilih teks, posisi baca
+  attachments: false
+  push_notifications: false
+signing: "APK rilis ditandatangani keystore owner (F-APP-04), SHA-256 sertifikat fbcf02fa…22ea"
+test_evidence: "docs/app/app-v0.2-progress.md (flutter analyze 0 issue, flutter test 483/483 mock, uji HP owner H1-H9 lulus 9 Des 2026)"
+```
+
 ---
 
 ## 5. Daftar Keputusan Terbuka Owner (Untuk Dicicil Sambil `v0.3.0` Berjalan)

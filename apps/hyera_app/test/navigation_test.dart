@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hyera_app/app/app.dart';
 import 'package:hyera_app/app/router.dart';
 
+import 'helpers/navigation.dart';
 import 'helpers/test_overrides.dart';
 
 Future<ProviderContainer> _pumpApp(WidgetTester tester) async {
@@ -27,9 +28,10 @@ void main() {
     await tester.tap(find.text('Chat').last);
     await tester.pumpAndSettle();
     expect(find.text('Belum ada pesan'), findsOneWidget);
+    // R8: Chat layar penuh di HP, keluar lewat ←.
+    expect(find.byType(NavigationBar), findsNothing);
 
-    await tester.tap(find.text('Pengaturan').last);
-    await tester.pumpAndSettle();
+    await goToTab(tester, 'Pengaturan');
     expect(find.text('Tema'), findsOneWidget);
 
     await tester.tap(find.text('Beranda').last);

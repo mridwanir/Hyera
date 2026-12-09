@@ -137,6 +137,11 @@ class ChatController extends Notifier<List<ChatEntry>> {
     final entry = _find(clientMessageId);
     if (entry == null || !entry.canResend) return;
     if (state.any((e) => e.isActive)) return;
+    // `429`: hormati `Retry-After` server (tombol juga nonaktif di UI).
+    final after = entry.resendAfter;
+    if (after != null && ref.read(chatClockProvider)().isBefore(after)) {
+      return;
+    }
     _update(
       clientMessageId,
       (e) => e.copyWith(status: ChatEntryStatus.sending, clearError: true),
@@ -160,7 +165,17 @@ class ChatController extends Notifier<List<ChatEntry>> {
     } on ApiFailure catch (f) {
       if (!ref.mounted) return;
       _noteFailure(f);
-      _fail(id, f.safeMessage, f.correlationId, canResend: f.retryable);
+      final retryAfter = f.retryAfter;
+      _fail(
+        id,
+        f.safeMessage,
+        f.correlationId,
+        canResend: f.retryable,
+        errorCode: f.code,
+        resendAfter: retryAfter == null
+            ? null
+            : ref.read(chatClockProvider)().add(retryAfter),
+      );
       // Jawaban konfirmasi yang pasti tidak terkirim: kartu bisa dijawab lagi.
       final src = entry.answerOf;
       if (src != null && !f.retryable) {
@@ -284,6 +299,8 @@ class ChatController extends Notifier<List<ChatEntry>> {
             correlationId: err?.correlationId,
             outcomeUnknown: job.outcomeUnknown,
             canResend: false,
+            // Hanya `failed` yang memastikan hasil tidak terjadi (R2).
+            processFailed: !cancelled,
           ),
         );
       case JobStatus.unknown:
@@ -646,6 +663,8 @@ class ChatController extends Notifier<List<ChatEntry>> {
     String message,
     String? correlationId, {
     bool canResend = false,
+    String? errorCode,
+    DateTime? resendAfter,
   }) => _update(
     id,
     (e) => e.copyWith(
@@ -653,6 +672,8 @@ class ChatController extends Notifier<List<ChatEntry>> {
       errorMessage: message,
       correlationId: correlationId,
       canResend: canResend,
+      errorCode: errorCode,
+      resendAfter: resendAfter,
     ),
   );
 
