@@ -1,6 +1,6 @@
 # Progres Desain `app-design-v1.2` — Chip sumber bertipe + rapikan backlog
 
-Brief: [agent-prompt-app-design-v1.2.md](agent-prompt-app-design-v1.2.md). Basis `main` @ `ded5b74`. Dikerjakan 9 Desember 2026 oleh agen desain App. Tanpa kode Flutter, tanpa token baru, tanpa perubahan kontrak.
+**Status: Dirilis 9 Desember 2026 (tag `app-design-v1.2`).** Brief: [agent-prompt-app-design-v1.2.md](agent-prompt-app-design-v1.2.md). Basis `main` @ `ded5b74`. Dikerjakan 9 Desember 2026 oleh agen desain App. Tanpa kode Flutter, tanpa token baru, tanpa perubahan kontrak.
 
 ## 1. Ringkasan
 

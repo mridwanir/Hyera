@@ -1,5 +1,7 @@
 # Prompt Eksekusi — Desain App `app-design-v1.2` (chip sumber bertipe + rapikan backlog, untuk agen desain App)
 
+> Status brief: DIJALANKAN 9 Desember 2026, hasil: tag `app-design-v1.2` (`c354c2f`)
+
 > Dokumen ini adalah **brief** yang dibaca agen desain App. Brief ini sudah memuat persetujuan owner untuk langkah di bagian **Wewenang**. Hal di luar itu tetap harus ditanyakan.
 
 > **Status per 9 Desember 2026:**

@@ -12,8 +12,8 @@
 
 | | |
 | :--- | :--- |
-| **Versi saat ini** | **RELEASED:** Core `v0.3.8` Alana · Gateway `gateway-v0.2.0` · App `app-v0.2.0` · Desain `app-design-v1.1`. Tag, tanggal, dan matrix kompatibilitas: [docs/status.md](docs/status.md); isi tiap rilis: [CHANGELOG.md](CHANGELOG.md) |
-| **Sedang berjalan** | **IN PROGRESS:** Desain `app-design-v1.2` · **PLANNED:** App `app-v0.2.1` (balas pesan) — rincian di [docs/status.md](docs/status.md) |
+| **Versi saat ini** | **RELEASED:** Core `v0.3.8` Alana · Gateway `gateway-v0.2.0` · App `app-v0.2.0` · Desain `app-design-v1.2`. Tag, tanggal, dan matrix kompatibilitas: [docs/status.md](docs/status.md); isi tiap rilis: [CHANGELOG.md](CHANGELOG.md) |
+| **Sedang berjalan** | **PLANNED:** App `app-v0.2.1` (balas pesan) — rincian di [docs/status.md](docs/status.md) |
 | **Master roadmap** | [docs/versioning.md](docs/versioning.md) (disetujui 30 November 2026; rincian per bagian di [docs/roadmap/](docs/roadmap/) sejak 8 Desember 2026) |
 | **Riwayat rilis** | [CHANGELOG.md](CHANGELOG.md) |
 | **Aturan pengembangan** | [docs/aturan-pengembangan.md](docs/aturan-pengembangan.md) (wajib dibaca sebelum melanjutkan proyek) |

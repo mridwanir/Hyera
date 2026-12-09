@@ -5,7 +5,7 @@
 
 | Atribut | Keterangan |
 | :--- | :--- |
-| Diperbarui | 9 Desember 2026 (tag terakhir: `app-v0.2.0` pada 9 Desember 2026) |
+| Diperbarui | 9 Desember 2026 (tag terakhir: `app-v0.2.0` dan `app-design-v1.2` pada 9 Desember 2026) |
 | Cara memperbarui | Pada commit yang sama dengan pembuatan tag: ubah baris versi itu menjadi `RELEASED` (tag, commit, tanggal), lalu perbarui bagian *Sedang berjalan* dan *Matrix kompatibilitas*. Lihat checklist "Sinkron dokumen" di [aturan-pengembangan.md](aturan-pengembangan.md). |
 | Cek otomatis | `sh scripts/check_docs_status.sh` mendaftar dokumen yang masih menyebut versi ber-tag sebagai belum rilis. |
 | Rincian rilis | [CHANGELOG.md](../CHANGELOG.md) · Temuan: [findings.md](findings.md) · Roadmap: [versioning.md](versioning.md) |
@@ -20,10 +20,9 @@ Kolom **commit** adalah commit yang ditunjuk tag (`git rev-list -n1 <tag>`). **T
 | :--- | :--- | :--- | :--- |
 | Core | — | Tidak ada pekerjaan Core terbuka; temuan `F-ALANA-50`, `52`–`54` di backlog | [findings.md](findings.md) |
 | App | `app-v0.2.1` | Berikutnya: balas pesan tertentu (D6) + "Kirim tanpa kutipan" (`F-APP-23`); brief belum ditulis | [app-v0.2-scope.md](app/app-v0.2-scope.md) |
-| Desain App | `app-design-v1.2` | Chip sumber bertipe `hlm.`/`bagian` (D7 opsi A, owner 8 Des 2026) + rapikan backlog; dikerjakan agen desain | [brief](app/agent-prompt-app-design-v1.2.md) |
 | Gateway | — | Tidak ada pekerjaan gateway terbuka; `gateway-v0.2.0` berjalan di server | — |
 
-Berikutnya: selesaikan `app-design-v1.2` (review owner), lalu brief `app-v0.2.1`.
+Berikutnya: brief `app-v0.2.1` (balas pesan, D6).
 
 ---
 
@@ -72,6 +71,7 @@ Berikutnya: selesaikan `app-design-v1.2` (review owner), lalu brief `app-v0.2.1`
 
 | Versi | Isi | Status | Tag → commit | Tanggal | Dokumen bukti |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| `app-design-v1.2` | Chip sumber bertipe `hlm.`/`bagian` (D7, keputusan owner 8 Des 2026) dengan aturan parser, 29 contoh sintetis, VQA-42–49; backlog desain dirapikan | RELEASED (desain; implementasi `app-v0.2.2`) | `app-design-v1.2` → `c354c2f` | 2026-12-09 | [app/app-design-v1.2-progress.md](app/app-design-v1.2-progress.md), [app/design/CHANGELOG.md](app/design/CHANGELOG.md) |
 | `app-design-v1.1` | App v0.2 — chat andal: status per pesan, kirim ulang aman, salin, posisi baca, tema tersimpan, balas, chip sumber, Chat layar penuh (D1–D7, R8) | RELEASED (desain; implementasi `app-v0.2.x`) | `app-design-v1.1` → `f400c33` | 2026-12-08 | [app/app-design-v1.1-progress.md](app/app-design-v1.1-progress.md), [app/design/CHANGELOG.md](app/design/CHANGELOG.md) |
 | `app-design-v1.0` | *Pure Sanctuary* — tema light/dark, persona, ikon launcher, navigasi kapsul; dirilis ke pengguna lewat `app-v0.1.4` | RELEASED | `app-design-v1.0` → `b757869` | 2026-12-07 | [app/app-design-v1.0-progress.md](app/app-design-v1.0-progress.md), [app/design/README.md](app/design/README.md) |
 

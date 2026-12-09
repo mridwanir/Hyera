@@ -31,6 +31,11 @@ Seluruh perubahan tercatat mengikuti **HYERA Custom Versioning & Namespace Conve
 
 ---
 
+## [app-design-v1.2] — 2026-12-09 · Desain App — Chip sumber bertipe (`tag: app-design-v1.2`)
+
+- D7 chip sumber mengikuti format sitasi Core `v0.3.8`: locator `hlm. N` (halaman) dan `bagian N` (dokumen teks/Brain Dump) tampil sebagai chip berbeda; dedup nama + jenis + nilai; sitasi di URL/kode tidak diurai; format asing dan jawaban yang isinya hanya sitasi tampil apa adanya; Salin tetap teks asli. Keputusan owner D7 opsi A (8 Des 2026, lewat `HYERA-COLLAB-002/003`).
+- 29 contoh sintetis (tabel P2) di [screen-specifications.md](docs/app/design/screen-specifications.md) §D7, VQA-38 diperluas + VQA-42–49, 7 kunci copy baru, prototipe [prototype-v0.2.html](docs/app/design/references/prototype-v0.2.html) diperbarui. Backlog dirapikan (VD-B05/B18 selesai, VD-B08/B10/B14 sebagian, VD-B21 baru). Tanpa token baru atau perubahan kontrak. Rincian: [docs/app/app-design-v1.2-progress.md](docs/app/app-design-v1.2-progress.md). Implementasi di `app-v0.2.2`.
+
 ## [app-v0.2.0] — 2026-12-09 · App — Chat yang andal (`tag: app-v0.2.0`)
 
 - **Chat (desain `app-design-v1.1`):** status per pesan (Mengirim/Terkirim/Diproses; label hilang saat jawaban datang), kirim ulang aman dengan `client_message_id` yang sama + hitung mundur `429`, kartu "Gagal diproses" dengan "Tulis ulang" (tanpa kirim otomatis), kartu "Hasil belum pasti" tanpa kirim ulang, kode bantuan di balik "Detail" (D1/D2); tahan pesan → Salin teks / Pilih teks menggantikan seleksi langsung (D3); posisi baca tidak melompat + pill "Pesan baru" (D4); tema tersimpan di HP, tetap ada setelah Keluar (D5); Chat layar penuh di HP dengan ← dan back Android ke Beranda (R8).
