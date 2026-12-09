@@ -6,7 +6,7 @@
 | Scope | [app-v0.2-scope.md](app-v0.2-scope.md) §2 baris `app-v0.2.0` |
 | Desain | `app-design-v1.1` ([app-design-v1.1-progress.md](app-design-v1.1-progress.md), R1–R8) |
 | Branch | `feat/app-v0.2.0` dari `main` @ `9798eee` (memuat tag `v0.3.8`), worktree `.claude/worktrees/app-v0-2-0-fase-1-d6ea6b` |
-| Status | Fase 1–6 selesai, commit lokal. Uji HP owner H1–H9 lulus (9 Des 2026). Menunggu OK push, merge, tag `app-v0.2.0`. |
+| Status | **Dirilis 9 Desember 2026 (tag `app-v0.2.0`).** Fase 1–6 selesai; uji HP owner H1–H9 lulus (9 Des 2026); supervisor: 483/483 test diulang, server H2 (eks `2718`/`2719`) dan H3 (eks `2714`–`2717`) tanpa duplikat. |
 | Kontrak | Tidak berubah: gateway-v0.2-design §4–§4.7, fixture `test/fixtures/v1_*.json` tidak disentuh. |
 
 ## Baseline (`main` @ `9798eee`)

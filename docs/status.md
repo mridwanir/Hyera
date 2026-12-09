@@ -5,7 +5,7 @@
 
 | Atribut | Keterangan |
 | :--- | :--- |
-| Diperbarui | 8 Desember 2026 (tag terakhir: `v0.3.8` dan `app-design-v1.1` pada 8 Desember 2026) |
+| Diperbarui | 9 Desember 2026 (tag terakhir: `app-v0.2.0` pada 9 Desember 2026) |
 | Cara memperbarui | Pada commit yang sama dengan pembuatan tag: ubah baris versi itu menjadi `RELEASED` (tag, commit, tanggal), lalu perbarui bagian *Sedang berjalan* dan *Matrix kompatibilitas*. Lihat checklist "Sinkron dokumen" di [aturan-pengembangan.md](aturan-pengembangan.md). |
 | Cek otomatis | `sh scripts/check_docs_status.sh` mendaftar dokumen yang masih menyebut versi ber-tag sebagai belum rilis. |
 | Rincian rilis | [CHANGELOG.md](../CHANGELOG.md) · Temuan: [findings.md](findings.md) · Roadmap: [versioning.md](versioning.md) |
@@ -19,11 +19,11 @@ Kolom **commit** adalah commit yang ditunjuk tag (`git rev-list -n1 <tag>`). **T
 | Komponen | Versi | Status | Dokumen |
 | :--- | :--- | :--- | :--- |
 | Core | — | Tidak ada pekerjaan Core terbuka; temuan `F-ALANA-50`, `52`–`54` di backlog | [findings.md](findings.md) |
-| App | `app-v0.2.0` | Desain `app-design-v1.1` dirilis; brief agen App disetujui owner 8 Des 2026 | [app-v0.2-scope.md](app/app-v0.2-scope.md), [brief](app/agent-prompt-app-v0.2.0.md) |
+| App | `app-v0.2.1` | Berikutnya: balas pesan tertentu (D6) + "Kirim tanpa kutipan" (`F-APP-23`); brief belum ditulis | [app-v0.2-scope.md](app/app-v0.2-scope.md) |
 | Desain App | `app-design-v1.2` | Chip sumber bertipe `hlm.`/`bagian` (D7 opsi A, owner 8 Des 2026) + rapikan backlog; dikerjakan agen desain | [brief](app/agent-prompt-app-design-v1.2.md) |
 | Gateway | — | Tidak ada pekerjaan gateway terbuka; `gateway-v0.2.0` berjalan di server | — |
 
-Berikutnya: implementasi `app-v0.2.0` oleh agen App dari brief [agent-prompt-app-v0.2.0.md](app/agent-prompt-app-v0.2.0.md).
+Berikutnya: selesaikan `app-design-v1.2` (review owner), lalu brief `app-v0.2.1`.
 
 ---
 
@@ -58,6 +58,7 @@ Berikutnya: implementasi `app-v0.2.0` oleh agen App dari brief [agent-prompt-app
 
 | Versi | Isi | Status | Tag → commit | Tanggal | Dokumen bukti |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| `app-v0.2.0` | Chat yang andal: status per pesan, kirim ulang aman, salin/pilih teks, posisi baca + "Pesan baru", tema tersimpan, Chat layar penuh (R8); APK rilis bertanda tangan kunci owner (`F-APP-04`) | RELEASED | `app-v0.2.0` → `f528362` | 2026-12-09 | [app/app-v0.2-progress.md](app/app-v0.2-progress.md) |
 | `app-v0.1.5` | Gate fondasi `APP-G01`–`G08` semua PASS, `ADR-APP-001`–`005` `Accepted`; UX chat (F-APP-18/19), tautan bisa diketuk dan berlabel (F-APP-20/21), versi App benar (F-APP-22) | RELEASED | `app-v0.1.5` → `a0e7317` | 2026-12-08 | [app/app-v0.1.5-gate-checklist.md](app/app-v0.1.5-gate-checklist.md), [app/app-v0.1-progress.md](app/app-v0.1-progress.md) |
 | `app-v0.1.4` | Chat teks nyata ke Core, konfirmasi Ya/Batal, Hentikan, riwayat; membawa redesign `app-design-v1.0` | RELEASED | `app-v0.1.4` → `f06dcf5` | 2026-12-07 | [app/app-v0.1-progress.md](app/app-v0.1-progress.md) |
 | `app-v0.1.3` | Pairing QR + token opaque ke `gateway-v0.1.0`, Settings/Logout | RELEASED | `app-v0.1.3` → `fdef108` | 2026-12-04 | [app/app-v0.1-progress.md](app/app-v0.1-progress.md) |
@@ -82,6 +83,7 @@ Kombinasi yang teruji. Matrix rinci per rilis App (YAML, build number, bukti uji
 
 | App | Build Android | Gateway | Core | Kontrak API | `text_chat` | Bukti |
 | :--- | :---: | :--- | :--- | :--- | :---: | :--- |
+| `app-v0.2.0` | 7 | `gateway-v0.2.0` | `v0.3.8` | `/api/v1` (gateway-v0.2-design §4 + §4.7, tidak berubah) | ✅ | uji HP owner H1–H9 9 Des 2026 (APK rilis bertanda tangan); server: H2 eks `2718`/`2719`, H3 eks `2714`–`2717` (1 job, 1 tulis); 483/483 test |
 | `app-v0.1.5` | 6 | `gateway-v0.2.0` | `v0.3.7`, `v0.3.8` | `/api/v1` (gateway-v0.2-design §4 + §4.7) | ✅ | uji HP owner 7–8 Des 2026 (F1–F4, U1–U8), 416/416 test; Core `v0.3.8`: uji owner lewat App 8 Des 2026 (K-01–K-07, [v0.3.8-design §9.7](alana/v0.3.8-design.md)) |
 | `app-v0.1.4` | 5 | `gateway-v0.2.0` | `v0.3.6` | `/api/v1` (gateway-v0.2-design §4 + §4.7) | ✅ | uji HP owner ke server 7 Des 2026; 394/394 test |
 | `app-v0.1.3` | 4 | `gateway-v0.1.0` | — (App belum memanggil Core; tag Core saat itu `v0.3.2`) | `/api/v1` (health, enroll, me, logout) | ❌ | smoke test gateway 31/31; 146/146 test |

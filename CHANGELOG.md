@@ -31,6 +31,13 @@ Seluruh perubahan tercatat mengikuti **HYERA Custom Versioning & Namespace Conve
 
 ---
 
+## [app-v0.2.0] — 2026-12-09 · App — Chat yang andal (`tag: app-v0.2.0`)
+
+- **Chat (desain `app-design-v1.1`):** status per pesan (Mengirim/Terkirim/Diproses; label hilang saat jawaban datang), kirim ulang aman dengan `client_message_id` yang sama + hitung mundur `429`, kartu "Gagal diproses" dengan "Tulis ulang" (tanpa kirim otomatis), kartu "Hasil belum pasti" tanpa kirim ulang, kode bantuan di balik "Detail" (D1/D2); tahan pesan → Salin teks / Pilih teks menggantikan seleksi langsung (D3); posisi baca tidak melompat + pill "Pesan baru" (D4); tema tersimpan di HP, tetap ada setelah Keluar (D5); Chat layar penuh di HP dengan ← dan back Android ke Beranda (R8).
+- **Rilis:** APK ditandatangani keystore owner (`F-APP-04`, kunci di luar repo); izin `ACCESS_NETWORK_STATE` dari ML Kit (`mobile_scanner`) dipertahankan (`F-APP-11`). Perbaikan dari uji HP: back Android dari Chat sempat menutup App (`F-APP-24`, predictive back Android 16).
+- **Bukti:** `flutter analyze` bersih, **483/483 test** (416 + 67, 12 golden Chat/Pengaturan berubah karena R8/D5; diulang supervisor); uji HP owner H1–H9 lulus; server: kirim ulang setelah offline = 1 job (eks `2718`/`2719`), aksi tulis dari App = 1 pencatatan (eks `2714`–`2717`). Versi `0.2.0+7`. Tanpa perubahan kontrak API, gateway, atau Core. Rincian: [docs/app/app-v0.2-progress.md](docs/app/app-v0.2-progress.md).
+- **Ditunda:** "Kirim tanpa kutipan" (`F-APP-23`) ke `app-v0.2.1` bersama fitur Balas.
+
 ## [v0.3.8] — 2026-12-08 · Alana — Personal Knowledge Retrieval / RAG (`tag: v0.3.8`)
 
 - **Pencarian pengetahuan:** tool baru `search_knowledge` (R0, tanpa LLM) menjawab pertanyaan fakta dari dokumen Drive `Hyera` (Docs, PDF berteks, .md, .txt) dan Brain Dump, 5–8 potongan dengan sitasi `[file, bagian N]` / `[file, hlm. N]`; jujur "tidak ketemu" bila tidak ada bukti. Angka keuangan tetap lewat `Cashflow Query`. `Hyera/_privat`, `Hyera/_uji`, `Hyera/Ekspor`, spreadsheet, email, dan chat tidak diindeks (K1/K4).

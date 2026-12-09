@@ -6,7 +6,7 @@
 | Atribut | Keterangan |
 | :--- | :--- |
 | Dibuat | 8 Desember 2026, disusun dari dokumen di `main` per `4f8e2e7` |
-| Cakupan | Alya `F1`–`F18`, `F-ALANA-01`–`54` (+ `06b`), `F-GW-01`–`08`, `F-APP-01`–`22` |
+| Cakupan | Alya `F1`–`F18`, `F-ALANA-01`–`54` (+ `06b`), `F-GW-01`–`08`, `F-APP-01`–`25` |
 | Pemelihara | Siapa pun yang membuat atau menutup temuan memperbarui baris di sini pada commit yang sama dengan dokumen asalnya |
 
 ## Cara membaca
@@ -130,14 +130,14 @@ Sumber utama: [app/app-v0.1-progress.md](app/app-v0.1-progress.md) (bagian Temua
 | F-APP-01 | Cara deteksi versi kontrak belum ditetapkan | — | resolved | app-v0.1.2 | app-v0.1.3 | [app-v0.1-progress](app/app-v0.1-progress.md) |
 | F-APP-02 | Uji mode pesawat tidak berlaku untuk mock | — | resolved (deviasi dicatat) | app-v0.1.2 | app-v0.1.2 | [app-v0.1-progress](app/app-v0.1-progress.md) |
 | F-APP-03 | `namespace`/package Kotlin `id.my.hyera.hyera_app` ≠ `applicationId` | — | deferred (opsional dirapikan kelak) | app-v0.1.0 | — | [app-v0.1-progress](app/app-v0.1-progress.md) |
-| F-APP-04 | Build `release` masih ditandatangani debug key | — | open (target signed build `app-v0.1.5`) | app-v0.1.2 | — | [app-v0.1-progress](app/app-v0.1-progress.md) |
+| F-APP-04 | Build `release` masih ditandatangani debug key | — | resolved (keystore owner via `key.properties`) | app-v0.1.2 | app-v0.2.0 | [app-v0.2-progress](app/app-v0.2-progress.md) Fase 4 |
 | F-APP-05 | Izin `INTERNET` belum di manifest utama | — | resolved | app-v0.1.2 | app-v0.1.3 | [app-v0.1-progress](app/app-v0.1-progress.md) |
 | F-APP-06 | Riverpod 3 mengulang provider gagal otomatis | — | resolved | app-v0.1.2 | app-v0.1.2 | [app-v0.1-progress](app/app-v0.1-progress.md) |
 | F-APP-07 | Branch worktree tanpa upstream (proses) | — | resolved | app-v0.1.2 | app-v0.1.2 | [app-v0.1-progress](app/app-v0.1-progress.md) |
 | F-APP-08 | Pairing kode teks → QR | — | resolved | app-v0.1.3 | app-v0.1.3 | [app-v0.1-progress](app/app-v0.1-progress.md) |
 | F-APP-09 | Normalisasi kode pairing | — | resolved | app-v0.1.3 | app-v0.1.3 | [app-v0.1-progress](app/app-v0.1-progress.md) |
 | F-APP-10 | Model HP tidak terbaca, nama default "HP Android" | — | resolved (diterima) | app-v0.1.3 | app-v0.1.3 | [app-v0.1-progress](app/app-v0.1-progress.md) |
-| F-APP-11 | `ACCESS_NETWORK_STATE` dari dependensi transitif | — | open (ditelusuri sebelum signed build `app-v0.1.5`) | app-v0.1.3 | — | [app-v0.1-progress](app/app-v0.1-progress.md) |
+| F-APP-11 | `ACCESS_NETWORK_STATE` dari dependensi transitif | — | resolved (diterima: dari ML Kit via `mobile_scanner`, izin normal; manifest tidak diubah) | app-v0.1.3 | app-v0.2.0 | [app-v0.2-progress](app/app-v0.2-progress.md) Fase 4 |
 | F-APP-12 | Fase 1–3 dikerjakan ganda di branch lain (proses) | — | resolved | app-v0.1.3 | app-v0.1.3 | [app-v0.1-progress](app/app-v0.1-progress.md) |
 | F-APP-13 | Dua test lama mengharap `conflict`, kini `idempotency_conflict` | — | resolved | app-v0.1.4 | app-v0.1.4 | [app-v0.1-progress](app/app-v0.1-progress.md) |
 | F-APP-14 | Nama array riwayat tidak disebut kontrak (`items`) | — | resolved | app-v0.1.4 | app-v0.1.4 | [app-v0.1-progress](app/app-v0.1-progress.md) |
@@ -149,6 +149,9 @@ Sumber utama: [app/app-v0.1-progress.md](app/app-v0.1-progress.md) (bagian Temua
 | F-APP-20 | Tautan `https` di balasan tidak bisa diketuk | — | resolved | v0.3.7 uji owner | app-v0.1.5 | [v0.3.7-design §B.8](alana/v0.3.7-design.md), [app-v0.1-progress](app/app-v0.1-progress.md) |
 | F-APP-21 | Pola `label (https://…)` menampilkan URL mentah | — | resolved | app-v0.1.5 | app-v0.1.5 | [app-v0.1-progress](app/app-v0.1-progress.md), [checklist gate](app/app-v0.1.5-gate-checklist.md) |
 | F-APP-22 | `AppConfig.appVersion` masih `app-v0.1.3` | — | resolved | app-v0.1.5 | app-v0.1.5 | [app-v0.1-progress](app/app-v0.1-progress.md), [checklist gate](app/app-v0.1.5-gate-checklist.md) |
+| F-APP-23 | "Kirim tanpa kutipan" untuk `404` balasan milik alur Balas (D6) | P3 | open (ke `app-v0.2.1`) | app-v0.2.0 | — | [app-v0.2-progress](app/app-v0.2-progress.md) |
+| F-APP-24 | Back Android dari Chat menutup App (predictive back Android 16) | P2 | resolved | app-v0.2.0 | app-v0.2.0 | [app-v0.2-progress](app/app-v0.2-progress.md) |
+| F-APP-25 | Proses: agen App melewati titik STOP Fase 0 (rencana tidak ditinjau sebelum kode diubah) | P3 | resolved (hasil ditinjau supervisor sebelum merge; brief berikutnya menegaskan STOP Fase 0) | app-v0.2.0 | app-v0.2.0 | laporan supervisor 9 Des 2026 |
 
 ---
 
@@ -159,6 +162,6 @@ Sumber utama: [app/app-v0.1-progress.md](app/app-v0.1-progress.md) (bagian Temua
 | Alya | 1 | 14 | 0 | 1 | 2 |
 | Alana | 22 | 30 | 3 | 0 | 1 |
 | Gateway | 0 | 7 | 0 | 0 | 1 |
-| App | 7 | 14 | 0 | 1 | 0 |
+| App | 6 | 18 | 0 | 1 | 0 |
 
-Catatan penomoran: lanjutkan dari `F-ALANA-55`, `F-GW-10`, `F-APP-23`. Bila sebuah temuan lintas komponen, pakai ID komponen yang memperbaikinya dan sebut ID terkait.
+Catatan penomoran: lanjutkan dari `F-ALANA-55`, `F-GW-10`, `F-APP-26`. Bila sebuah temuan lintas komponen, pakai ID komponen yang memperbaikinya dan sebut ID terkait.
