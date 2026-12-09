@@ -18,11 +18,11 @@ Kolom **commit** adalah commit yang ditunjuk tag (`git rev-list -n1 <tag>`). **T
 
 | Komponen | Versi | Status | Dokumen |
 | :--- | :--- | :--- | :--- |
-| Core | — | Tidak ada pekerjaan Core terbuka; temuan `F-ALANA-50`, `52`–`54` di backlog | [findings.md](findings.md) |
-| App | `app-v0.2.1` | Berikutnya: balas pesan tertentu (D6) + "Kirim tanpa kutipan" (`F-APP-23`); brief belum ditulis | [app-v0.2-scope.md](app/app-v0.2-scope.md) |
+| Core | `v0.3.9` | Konteks pesan yang dibalas untuk App dan Telegram (pasangan `app-v0.2.1`); brief disusun 9 Des 2026 | [brief](alana/agent-prompt-v0.3.9.md) |
+| App | `app-v0.2.1` | Balas pesan tertentu (D6) + "Kirim tanpa kutipan" (`F-APP-23`); brief disusun 9 Des 2026 | [brief](app/agent-prompt-app-v0.2.1.md) |
 | Gateway | — | Tidak ada pekerjaan gateway terbuka; `gateway-v0.2.0` berjalan di server | — |
 
-Berikutnya: brief `app-v0.2.1` (balas pesan, D6).
+Berikutnya: `v0.3.9` (agen workflow) dan `app-v0.2.1` (agen App) paralel setelah brief disetujui owner; uji owner H14–H16 setelah keduanya live.
 
 ---
 
