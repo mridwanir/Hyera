@@ -285,3 +285,14 @@ Golden lama tidak berubah. Diperiksa visual: `chat_reply_light`, `chat_reply_dar
 | :--- | :--- | :--- | :--- |
 | F-APP-26 | P3 | `AnimatedSize` di kartu status Beranda (`features/home/presentation/home_screen.dart`) memakai `SanctuaryMotion.resolve` → durasi 0 saat reduced motion, yang melempar assertion "RenderAnimatedSize was mutated in its own performLayout" (mode debug/test). Ditemukan saat menulis test reduced motion; di `app-v0.2.1` bar kutipan sengaja tidak memakai `AnimatedSize` berdurasi 0. Di build rilis assertion mati, jadi dampak di HP kemungkinan tidak terlihat. Berkas di luar wewenang brief. | Perbaiki di rilis berikut (lewati `AnimatedSize` saat durasi 0). |
 | — | Catatan | Geser kanan yang dimulai dari tepi kiri layar dipakai gesture back sistem Android (→ Beranda, R8), bukan Balas. Tidak bisa dicegah App. | Amati di H10. |
+
+## Fase 3 — Uji HP owner (STOP)
+
+APK rilis: `flutter build apk --release --dart-define-from-file=.env.device` (konfigurasi server dari `.env.device` owner, isi tidak dibaca agen; `key.properties` disalin dari checkout utama tanpa dibuka). Berhasil, `build/app/outputs/flutter-apk/app-release.apk` (66,6 MB). Gradle sempat mencatat kegagalan cache inkremental daemon Kotlin untuk plugin `url_launcher_android`/`mobile_scanner` (worktree baru); build tetap lulus.
+
+`apksigner verify --print-certs`: lulus (exit 0), sertifikat V2 SHA-256 `fbcf02fa…22ea`, sama dengan `app-v0.2.0`, jadi bisa dipasang sebagai pembaruan tanpa pairing ulang. Versi App belum dinaikkan (fase penutupan).
+
+| # | Hasil |
+| :--- | :--- |
+| H10–H13 | Menunggu owner |
+| H14–H16 | Menunggu owner (butuh Core `v0.3.9` publish) |
