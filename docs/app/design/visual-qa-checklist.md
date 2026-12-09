@@ -50,7 +50,23 @@ Status: NOT RUN (desain + prototipe HTML saja). Format bukti sama dengan di atas
 | VQA-35 | P0 | D6 | Balas lewat menu dan geser; ✕; ganti target | `reply_to_message_id` = id pesan asisten yang dipilih; ✕ membuang kutipan, draf tetap; tidak ada "Balas" untuk pesan user/lokal/kartu |
 | VQA-36 | P1 | D6 | Ketuk kutipan di bubble; kutipan riwayat yang aslinya belum dimuat; `404` | Gulir + sorot; teks generik; "Kirim tanpa kutipan" membuat pesan baru |
 | VQA-37 | P0 | D6 | Teks internal | `[Konteks balasan]`, id konfirmasi, uuid tidak pernah tampil di bubble/kutipan/riwayat |
-| VQA-38 | P1 | D7 | Jawaban dengan 0/1/4 sitasi, format tak dikenal, nama panjang, nama mirip id | Chip benar; +N lainnya; fallback teks apa adanya; "Dokumen" untuk nama mirip id; chip tidak bisa diketuk; tautan Drive tetap seperti v0.1.5 |
+| VQA-38 | P1 | D7 | Jawaban dengan 0/1/4 sitasi, format tak dikenal, nama panjang, nama mirip id (diperluas `app-design-v1.2`: lihat VQA-42–49) | Chip benar; +N lainnya; fallback teks apa adanya; "Dokumen" untuk nama mirip id; chip tidak bisa diketuk; tautan Drive tetap seperti v0.1.5 |
 | VQA-39 | P1 | D1–D7 | Lebar 320/360/390/412, skala teks 1,3/2,0, keyboard terbuka | Tanpa overflow; aksi wrap; kotak tulis + kutipan terlihat; target ≥ 48 dp (✕, Kirim ulang, pill, +N) |
 | VQA-40 | P2 | D1–D7 | Reduced motion | Tanpa putar/sorot/geser animasi; status tetap terbaca; tidak ada pengumuman berulang per poll |
 | VQA-41 | P1 | R8 | Buka Chat di HP (360/412) dan tablet ≥ 840; tekan ← dan back Android; keluar-masuk saat job berjalan | HP: tanpa nav kapsul di Chat; ← dan back → Beranda (bukan keluar App); sheet/keyboard ditutup dulu; draf, kutipan, posisi gulir, job tetap. ≥ 840: rail tetap |
+
+## D7 locator bertipe (`app-design-v1.2`, 9 Des 2026)
+
+Status: NOT RUN (desain + prototipe HTML). Kasus P2-xx = tabel contoh di `screen-specifications.md` §D7-E. Setiap baris diuji **terang dan gelap**. Unit/widget test parser boleh memakai tabel D7-E sebagai fixture (input → chip → badan → teks salin).
+
+| ID | Priority | Item | Test | Expected |
+|---|---|---|---|---|
+| VQA-42 | P1 | D7 | P2-01, P2-02, P2-03, P2-04 (halaman, bagian, Brain Dump, campuran) | Chip "nama · hlm. N" / "nama · bagian N" sesuai jenis, urutan sesuai teks; badan tanpa sitasi dan tanpa spasi ganda sebelum tanda baca |
+| VQA-43 | P1 | D7 | P2-05, P2-06, P2-07 (dedup) | Duplikat persis dan ejaan locator beda (`hal 5` = `hlm. 5`) jadi satu chip; nama sama dengan `hlm. 2`/`hlm. 7`/`bagian 2` tetap tiga chip |
+| VQA-44 | P1 | D7 | P2-08, P2-09, P2-10 (> 3 sumber, nama panjang, nama mirip id) | 3 chip + "+2 lainnya" (ketuk → 5 chip); nama dipotong tengah dengan ekstensi; "Dokumen" tanpa id di layar |
+| VQA-45 | P0 | D7 | P2-11a–d, P2-12a–e, P2-13a–b, P2-15, P2-16d (yang tidak boleh jadi chip) | Teks tampil apa adanya, tidak ada teks yang hilang; sitasi di URL/code span/blok kode tetap; jawaban hanya-sitasi tidak kosong; `error`/`empty_source` tanpa chip |
+| VQA-46 | P1 | D7 | P2-14, P2-16a–c, P2-17, P2-18 (partial, rentang, sitasi di baris sendiri, tanpa sitasi) | Catatan partial di bawah chip; rentang "hlm. 8–10" / "bagian 2–3", rentang sama jadi satu angka; baris yang hanya berisi sitasi hilang; tanpa sitasi = tanpa baris "Sumber" |
+| VQA-47 | P0 | D7/D3 | Salin teks pada P2-04, P2-05, P2-10, P2-16a | Papan klip identik dengan `result.text` (termasuk semua sitasi, duplikat, id, dan tanda `-` asli); tidak dirakit dari chip |
+| VQA-48 | P1 | D7 | Skala teks 2,0 di lebar 320 dan 360 untuk P2-04, P2-08, P2-09 | Chip tumbuh tinggi (≥ 32), teks chip wrap, `Wrap` pindah baris; tidak ada overflow horizontal; "+N lainnya" tetap ≥ 48 × 48 dp |
+| VQA-49 | P1 | D7 | TalkBack pada P2-02, P2-08, P2-10, P2-16a | Urutan: teks jawaban → "Sumber" → tiap chip "Sumber: <nama utuh>, halaman N" / "…, bagian N" / "…, halaman 8 sampai 10"; "Dokumen" untuk nama mirip id; "+N" dibaca "Tampilkan 2 sumber lainnya" sebagai tombol; chip tidak diumumkan sebagai tombol |
+

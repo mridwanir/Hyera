@@ -92,7 +92,7 @@ button{cursor:pointer}
 
 .sources{margin-top:8px}
 .sources .lbl{font-size:12px;font-weight:600;color:var(--textMuted);margin-bottom:4px}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .chip{display:inline-flex;align-items:center;gap:6px;min-height:32px;max-width:100%;padding:4px 12px;border-radius:999px;background:var(--surfaceSubtle);border:1px solid var(--border);font-size:12px;font-weight:600;color:var(--text)}
 .chip svg{width:16px;height:16px;color:var(--textMuted);flex:none}
 .chip .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.chip .p{flex:none;white-space:nowrap}
@@ -195,7 +195,7 @@ button{cursor:pointer}
 <button class="drawerToggle" id="drawerToggle" aria-expanded="false" aria-controls="panel">DEMO ▾</button>
 <div class="layout">
   <aside class="panel" id="panel" aria-label="Kontrol demo">
-    <div class="eyebrow">HYERA / APP v0.2 / DESAIN 1.1</div>
+    <div class="eyebrow">HYERA / APP v0.2 / DESAIN 1.2</div>
     <h1>Chat yang andal</h1>
     <p class="demoBadge"><b>DEMO — data sintetis.</b> Tidak terhubung ke Gateway atau HYERA. Semua jawaban, waktu, dan kegagalan disimulasikan. Bukan kontrak API.</p>
 
@@ -218,9 +218,18 @@ button{cursor:pointer}
       <h2>Picu kejadian</h2>
       <div class="btnrow">
         <button class="dbtn" id="btnIncoming">Gulir ke atas + jawaban masuk (D4)</button>
+        <button class="dbtn" id="btnSection">Jawaban sitasi bagian (D7)</button>
+        <button class="dbtn" id="btnMixed">Jawaban sitasi campuran hlm. + bagian (D7)</button>
         <button class="dbtn" id="btnFallback">Jawaban sitasi format asing</button>
         <button class="dbtn" id="btnReset">Reset demo</button>
       </div>
+    </section>
+
+    <section class="group">
+      <h2>Contoh sitasi D7 (tabel P2)</h2>
+      <select id="d7Case" aria-label="Contoh sitasi D7"></select>
+      <div class="btnrow" style="margin-top:8px"><button class="dbtn" id="btnD7">Tampilkan contoh ini</button></div>
+      <p class="hint" style="color:#75647e;margin-top:6px">Sama dengan tabel contoh di screen-specifications.md §D7. Tahan pesan → Salin teks: yang disalin selalu teks asli.</p>
     </section>
 
     <section class="group">
@@ -345,7 +354,7 @@ function seed(){
     {id:nid(),user:'Catat pengeluaran makan siang 45 ribu',status:'done',hist:true,
      hyera:{aid:nid(),text:'Sudah kucatat: makan siang Rp45.000, kategori Makan, hari ini.'}},
     {id:nid(),user:'Ringkas kebijakan cuti dari dokumen kantor',status:'done',hist:true,
-     hyera:{aid:nid(),text:'Cuti tahunan 12 hari kerja per tahun [Panduan Karyawan 2026.pdf, hlm 14]. Pengajuan paling lambat 7 hari sebelumnya [Panduan Karyawan 2026.pdf, hlm 15]. Sisa cuti bisa dibawa ke tahun berikutnya maksimal 5 hari [Memo Kebijakan Cuti.pdf, hlm 2].\n\nDokumen lengkap: Panduan Karyawan (https://drive.google.com/file/d/contoh-sintetis/view)'}},
+     hyera:{aid:nid(),text:'Cuti tahunan 12 hari kerja per tahun [Panduan Karyawan Contoh.pdf, hlm. 14]. Pengajuan paling lambat 7 hari sebelumnya [Panduan Karyawan Contoh.pdf, hlm. 15]. Sisa cuti bisa dibawa ke tahun berikutnya maksimal 5 hari, sesuai rapat terakhir [Catatan Rapat Contoh.md, bagian 2].\n\nDokumen lengkap: Panduan Karyawan (https://drive.google.com/file/d/contoh-sintetis/view)'}},
   ];
   entries.push({id:nid(),user:'Pindahkan rapatnya ke jam 10',status:'done',hist:true,quoteOf:entries[0].hyera.aid,
      hyera:{aid:nid(),text:'Rapat tim besok kupindah ke 10.00. Olahraga 08.00 tetap.'}});
@@ -354,21 +363,47 @@ function seed(){
   replyTo=null;render(true);
 }
 
-/* ---------- sitasi D7 ---------- */
-const CITE=/\s?\[([^\[\]\n]{1,120}?),\s*(?:hlm\.?|hal\.?|halaman|p\.)\s*(\d{1,4}(?:\s*[-–]\s*\d{1,4})?)\]/gi;
-function parseSources(text){
-  const src=[];const seen=new Set();
-  const body=text.replace(CITE,(m,name,page)=>{
-    name=name.trim();if(/:\/\//.test(name))return m;
-    const key=name+'|'+page;if(!seen.has(key)){seen.add(key);src.push({name,page:page.replace(/\s*-\s*/,'–')})}
-    return '';
-  });
-  if(!src.length||!body.trim())return {body:text,src:[]};
+/* ---------- sitasi D7 (app-design-v1.2: locator bertipe hlm./bagian; sama dengan screen-specifications.md §D7) ---------- */
+const CITE=/\[([^\[\]\n]{1,120}?),[ \t]*(hlm\.?|hal\.?|halaman|p\.|bagian)[ \t]*(\d{1,4})(?:[ \t]*[-–][ \t]*(\d{1,4}))?[ \t]*\]/gi;
+const EMBED=/,\s*(?:hlm\.?|hal\.?|halaman|p\.|bagian)\s*\d/i;
+const PROTECT=/```[\s\S]*?(?:```|$)|`[^`\n]+`|https?:\/\/[^\s<>"]+/g;
+function parseSources(text,status){
+  const none={body:text,src:[]};
+  if(status==='error'||status==='empty_source')return none;
+  const prot=[];let m;PROTECT.lastIndex=0;
+  while((m=PROTECT.exec(text))){prot.push([m.index,m.index+m[0].length]);if(!m[0].length)PROTECT.lastIndex++}
+  const hit=(a,b)=>prot.some(([s,e])=>a<e&&b>s);
+  const cuts=[],src=[],seen=new Set();CITE.lastIndex=0;
+  while((m=CITE.exec(text))){
+    let a=m.index,b=a+m[0].length;
+    if(hit(a,b))continue;
+    const name=m[1].trim().replace(/\s+/g,' ');
+    if(!name||name.includes('://')||EMBED.test(m[1]))continue;
+    const kind=/^bagian$/i.test(m[2])?'section':'page';
+    const from=parseInt(m[3],10),to=m[4]?parseInt(m[4],10):from;
+    if(from<1||to<from)continue;
+    const loc=to>from?from+'–'+to:String(from);
+    const key=name+'|'+kind+'|'+loc;
+    if(!seen.has(key)){seen.add(key);src.push({name,kind,loc,from,to})}
+    if(a>0&&/[ \t]/.test(text[a-1]))a--;
+    else if((a===0||text[a-1]==='\n')&&/[ \t]/.test(text[b]||''))b++;
+    cuts.push([a,b]);
+  }
+  if(!src.length)return none;
+  // susun ulang; baris yang kosong karena sitasi dicabut ikut dibuang
+  let body='',pos=0;const touched=new Set();
+  for(const [a,b] of cuts){body+=text.slice(pos,a);touched.add(body.split('\n').length-1);pos=b}
+  body+=text.slice(pos);
+  body=body.split('\n').filter((l,i)=>!(touched.has(i)&&!l.trim())).join('\n');
+  body=body.replace(/[ \t]+$/gm,'').replace(/\s+$/,'');
+  if(!/[\p{L}\p{N}]/u.test(body))return none;
   return {body,src};
 }
 const looksLikeId=n=>/^[A-Za-z0-9_-]{20,}$/.test(n);
 function midTrunc(n){if(n.length<=28)return n;const dot=n.lastIndexOf('.');const ext=dot>0&&n.length-dot<=6?n.slice(dot):'';const keep=28-ext.length-1;return n.slice(0,Math.ceil(keep*.6))+'…'+n.slice(n.length-ext.length-Math.floor(keep*.4),n.length-ext.length)+ext}
 function displayName(n){return looksLikeId(n)?'Dokumen':midTrunc(n)}
+function chipText(s){return displayName(s.name)+' · '+(s.kind==='page'?'hlm. ':'bagian ')+s.loc}
+function chipSem(s){const w=s.kind==='page'?'halaman':'bagian';return 'Sumber: '+(looksLikeId(s.name)?'Dokumen':s.name)+', '+w+' '+(s.to>s.from?s.from+' sampai '+s.to:s.from)}
 
 /* ---------- tautan (perilaku app-v0.1.5, disederhanakan) ---------- */
 function linkify(t){
@@ -425,7 +460,7 @@ function entryHTML(e,expanded){
   }
   if(e.status==='cancelled')h+='';
   if(e.hyera&&e.status==='done'){
-    const {body,src}=parseSources(e.hyera.text);
+    const {body,src}=parseSources(e.hyera.text,e.hyera.sourceStatus);
     h+=`<div class="msgWrap" data-swipe="${e.id}"><div class="assistant" tabindex="0" data-msg="hyera" data-id="${e.id}" id="${e.hyera.aid}" aria-label="Balasan HYERA">
       <span class="swipeIcon" aria-hidden="true">${ic('reply')}</span>
       <img class="avatar" src="${PERSONA}" alt="">
@@ -433,8 +468,8 @@ function entryHTML(e,expanded){
     if(src.length){
       const show=expanded.has(e.id)?src:src.slice(0,3);
       h+=`<div class="sources"><div class="lbl">Sumber</div><div class="chips">`+
-        show.map(s=>`<span class="chip" aria-label="Sumber: ${esc(displayName(s.name))}, halaman ${esc(s.page)}">${ic('doc')}<span class="n">${esc(displayName(s.name))}</span><span class="p">· hlm ${esc(s.page)}</span></span>`).join('')+
-        (src.length>3&&!expanded.has(e.id)?`<button class="chip more" data-act="more" data-id="${e.id}">+${src.length-3} lainnya</button>`:'')+
+        show.map(s=>`<span class="chip" role="img" aria-label="${esc(chipSem(s))}">${ic('doc')}<span class="n">${esc(displayName(s.name))}</span><span class="p">· ${s.kind==='page'?'hlm.':'bagian'} ${esc(s.loc)}</span></span>`).join('')+
+        (src.length>3&&!expanded.has(e.id)?`<button class="chip more" data-act="more" data-id="${e.id}" aria-label="Tampilkan ${src.length-3} sumber lainnya">+${src.length-3} lainnya</button>`:'')+
         `</div>${e.hyera.partial?'<div class="partial">Sebagian sumber tidak terbaca.</div>':''}</div>`;
     }
     h+=`</div></div></div>`;
@@ -487,7 +522,7 @@ $('#pill').addEventListener('click',()=>{
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const REPLIES={
   ok:t=>`Baik, sudah kuterima: "${t.slice(0,60)}". (Jawaban sintetis demo.)`,
-  sources:()=>'Rangkuman SOP pengadaan: pembelian di atas Rp5 juta butuh tiga penawaran [SOP Pengadaan Barang dan Jasa Revisi Terbaru 2026.pdf, hlm 3-4]. Persetujuan oleh kepala bagian [SOP Pengadaan Barang dan Jasa Revisi Terbaru 2026.pdf, hlm 6]. Format formulir ada di lampiran [Formulir Permintaan.pdf, hlm 1]. Batas waktu proses 5 hari kerja [Memo Direksi.pdf, hlm 2]. Catatan tambahan dari arsip [1AbCdEfGhIjKlMnOpQrStUvWx, hlm 9].'
+  sources:()=>'Rangkuman SOP pengadaan: pembelian di atas Rp5 juta butuh tiga penawaran [SOP Pengadaan Barang dan Jasa Contoh 2026.pdf, hlm. 3-4]. Persetujuan oleh kepala bagian [SOP Pengadaan Barang dan Jasa Contoh 2026.pdf, hlm. 6]. Keputusan rapat terakhir [Catatan Rapat Contoh.md, bagian 2]. Ide perbaikan alur [Brain Dump, bagian 5]. Catatan tambahan dari arsip [1AbCdEfGhIjKlMnOpQrStUvWx, hlm. 9].'
 };
 function setE(id,patch){const e=entries.find(x=>x.id===id);if(e)Object.assign(e,patch);return e}
 async function runJob(id,scn,firstTry){
@@ -510,7 +545,7 @@ async function runJob(id,scn,firstTry){
   if(scn==='failed'){setE(id,{status:'processFailed'});render(false);if(atBottom)$('#list').scrollTop=$('#list').scrollHeight;announce('Gagal diproses');log('Job failed, outcome_unknown: false.');return}
   if(scn==='unknown'){setE(id,{status:'uncertain'});render(false);if(atBottom)$('#list').scrollTop=$('#list').scrollHeight;announce('Hasil belum pasti');log('Batas polling / outcome_unknown: true → tanpa kirim ulang.');return}
   const text=(REPLIES[scn]||REPLIES.ok)(e.user);
-  setE(id,{status:'done',hyera:{aid:nid(),text,partial:scn==='sources'}});
+  setE(id,{status:'done',hyera:{aid:nid(),text,partial:scn==='sources',sourceStatus:scn==='sources'?'partial':null}});
   render(false);onIncoming(id,atBottom);
 }
 function send(text,scn,quote){
@@ -616,10 +651,53 @@ $('#btnIncoming').addEventListener('click',()=>{
   const l=$('#list');l.scrollTop=0;
   setTimeout(()=>{const id=nid();entries.push({id,user:'Ingatkan aku bayar listrik Jumat',status:'done',hyera:{aid:nid(),text:'Siap, pengingat bayar listrik Jumat 09.00 sudah kubuat.'}});render(false);onIncoming(id,false);log('Jawaban baru datang saat pengguna di atas → posisi tetap + pill.')},400);
 });
+/* ---------- contoh D7 (tabel P2, data sintetis) ---------- */
+const D7_CASES=[
+['P2-01','Halaman tunggal','Masa garansi produk 24 bulan [Panduan Contoh.pdf, hlm. 2].'],
+['P2-02','Bagian tunggal','Rapat berikutnya hari Kamis pukul 10.00 [Catatan Rapat Contoh.md, bagian 3].'],
+['P2-03','Brain Dump','Ide akhir pekan: jalan pagi di taman kota [Brain Dump, bagian 4].'],
+['P2-04','Campuran halaman + bagian','Biaya pendaftaran Rp150.000 [Panduan Contoh.pdf, hlm. 4]. Jadwal bayar dibahas di rapat [Catatan Rapat Contoh.md, bagian 2].'],
+['P2-05','Duplikat persis','Pengajuan paling lambat 7 hari [Panduan Contoh.pdf, hlm. 5]. Formulir diserahkan ke resepsionis [Panduan Contoh.pdf, hlm. 5].'],
+['P2-06','Duplikat, ejaan locator beda','Pengajuan paling lambat 7 hari [Panduan Contoh.pdf, hlm. 5]. Formulir ada di halaman yang sama [Panduan Contoh.pdf, hal 5].'],
+['P2-07','Nama sama, locator beda','Jam buka 08.00 [Panduan Contoh.pdf, hlm. 2]. Libur nasional tutup [Panduan Contoh.pdf, hlm. 7]. Kontak darurat ada di bagian awal [Panduan Contoh.pdf, bagian 2].'],
+['P2-08','Lebih dari 3 sumber','Ringkasan: A [Panduan Contoh.pdf, hlm. 1], B [Catatan Rapat Contoh.md, bagian 1], C [Brain Dump, bagian 2], D [Jadwal Kelas Contoh.pdf, hlm. 3], E [Memo Contoh.txt, bagian 1].'],
+['P2-09','Nama panjang','Target tahun ini 120 kegiatan [Laporan Kegiatan Tahunan Yayasan Contoh 2026.pdf, hlm. 12].'],
+['P2-10','Nama mirip id','Catatan arsip menyebut tenggat 30 Juni [1AbCdEfGhIjKlMnOpQrStUv, hlm. 3].'],
+['P2-11a','URL sebagai nama','Lihat ringkasan [https://contoh.test/panduan, hlm. 2].'],
+['P2-11b','Sitasi di dalam URL','Tautan: https://contoh.test/cari?q=[Panduan,hlm.2] dan biaya Rp50.000 [Panduan Contoh.pdf, hlm. 3].'],
+['P2-11c','Sitasi di code span','Format sitasi: `[Panduan Contoh.pdf, hlm. 2]`. Biaya Rp50.000 [Panduan Contoh.pdf, hlm. 3].'],
+['P2-11d','Sitasi di blok kode','Contoh:\n```\n[Panduan Contoh.pdf, hlm. 2]\n```\nSelesai.'],
+['P2-12a','Format asing','Lampiran membahas target [lihat lampiran 3] dan [Notulen Contoh.pdf; halaman tiga].'],
+['P2-12b','Locator asing','Lihat slide pembuka [Presentasi Contoh.pdf, slide 4].'],
+['P2-12c','Tanpa angka / kurung tak ditutup','Data ada di [Panduan Contoh.pdf, hlm. ] dan [Panduan Contoh.pdf, hlm. 2'],
+['P2-12d','Dua sitasi dalam satu kurung','Dua sumber [Panduan Contoh.pdf, hlm. 1; Catatan Rapat Contoh.md, bagian 2].'],
+['P2-12e','Angka 0','Sampul [Panduan Contoh.pdf, hlm. 0].'],
+['P2-13a','Isinya hanya sitasi','[Panduan Contoh.pdf, hlm. 2]'],
+['P2-13b','Hanya sitasi + tanda baca','[Panduan Contoh.pdf, hlm. 2] [Catatan Rapat Contoh.md, bagian 1].'],
+['P2-14','source_status partial','Iuran bulanan Rp50.000 [Panduan Contoh.pdf, hlm. 3].','partial'],
+['P2-15','source_status error / empty_source','Iuran bulanan Rp50.000 [Panduan Contoh.pdf, hlm. 3].','error'],
+['P2-16a','Rentang halaman','Prosedur lengkap [Panduan Contoh.pdf, hlm. 8-10].'],
+['P2-16b','Rentang bagian','Keputusan rapat [Catatan Rapat Contoh.md, bagian 2–3].'],
+['P2-16c','Rentang sama','Aturan parkir [Panduan Contoh.pdf, hlm. 3–3].'],
+['P2-16d','Rentang terbalik','Aturan parkir [Panduan Contoh.pdf, hlm. 10–8].'],
+['P2-17','Sitasi di baris sendiri','Poin penting:\n• Iuran Rp50.000\n[Panduan Contoh.pdf, hlm. 3]\n• Rapat Kamis [Catatan Rapat Contoh.md, bagian 1]'],
+['P2-18','Tanpa sitasi','Sama-sama, semoga membantu!'],
+];
+$('#d7Case').innerHTML=D7_CASES.map((c,i)=>`<option value="${i}">${c[0]} — ${esc(c[1])}</option>`).join('');
+function pushAnswer(user,text,status,note){
+  if(tab!=='chat')switchTab('chat');
+  const id=nid();const at=distanceFromBottom()<=160;
+  entries.push({id,user,status:'done',hyera:{aid:nid(),text,sourceStatus:status||null,partial:status==='partial'}});
+  render(false);onIncoming(id,at);if(note)log(note);
+}
+$('#btnD7').addEventListener('click',()=>{const c=D7_CASES[+$('#d7Case').value];const r=parseSources(c[2],c[3]);
+  pushAnswer('Contoh '+c[0]+': '+c[1],c[2],c[3],`${c[0]}: ${r.src.length?r.src.length+' sumber':'tanpa chip (teks apa adanya)'}${c[3]?' · source_status '+c[3]:''}.`)});
+$('#btnSection').addEventListener('click',()=>pushAnswer('Kapan rapat berikutnya?','Rapat berikutnya hari Kamis pukul 10.00 [Catatan Rapat Contoh.md, bagian 3]. Ide agenda tambahan ada di catatanmu [Brain Dump, bagian 4].',null,'Sitasi bagian → chip "nama · bagian N".'));
+$('#btnMixed').addEventListener('click',()=>pushAnswer('Berapa biaya pendaftaran dan kapan dibayar?','Biaya pendaftaran Rp150.000 [Panduan Contoh.pdf, hlm. 4]. Jadwal bayar dibahas di rapat [Catatan Rapat Contoh.md, bagian 2]. Rincian biaya ada di halaman yang sama [Panduan Contoh.pdf, hal 4], syarat lengkap di bagian lampiran [Panduan Contoh.pdf, bagian 4].',null,'Campuran: "hlm. 4" dan "hal 4" digabung (sama); "bagian 4" tetap terpisah dari "hlm. 4".'));
 $('#btnFallback').addEventListener('click',()=>{
   if(tab!=='chat')switchTab('chat');
   const id=nid();const at=distanceFromBottom()<=160;
-  entries.push({id,user:'Apa isi lampiran rapat?',status:'done',hyera:{aid:nid(),text:'Lampiran membahas target kuartal [lihat lampiran 3] dan [Notulen Rapat.pdf; halaman tiga]. Format sitasi ini tidak dikenali, jadi teks tampil apa adanya.'}});
+  entries.push({id,user:'Apa isi lampiran rapat?',status:'done',hyera:{aid:nid(),text:'Lampiran membahas target kuartal [lihat lampiran 3] dan [Notulen Contoh.pdf; halaman tiga]. Format sitasi ini tidak dikenali, jadi teks tampil apa adanya.'}});
   render(false);onIncoming(id,at);log('Sitasi format asing → fallback teks apa adanya, tanpa chip.');
 });
 $('#btnReset').addEventListener('click',()=>{expandedSrc.clear();$('#log').innerHTML='';seed();log('Demo direset.')});

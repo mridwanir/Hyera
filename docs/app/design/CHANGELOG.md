@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.2 — 2026-12-09 (`app-design-v1.2`, D7 typed source chips + backlog cleanup)
+- Brief: [agent-prompt-app-design-v1.2.md](../agent-prompt-app-design-v1.2.md). Owner decision D7 option A (8 Dec 2026, with ChatGPT `HYERA-COLLAB-002/003`): typed locator `hlm.` (page) / `bagian` (section), matching Core `v0.3.8` citations ([v0.3.8-design.md §9.7](../../alana/v0.3.8-design.md)). Owner reviewed the P2 examples, backlog changes and prototype on 9 Dec 2026 and approved closing.
+- `screen-specifications.md` §D7 rewritten (replaces the v1.1 page-only rules): D7-A when the parser runs (`error`/`empty_source` → no chips), D7-B parser rules + reference regex (code blocks, code spans and URLs not parsed; dedup by original name + locator kind + normalized value, page ≠ section, first-occurrence order; fallback keeps unknown formats in text; answer that is only citations → original text), D7-C states, D7-D known limits, D7-E 29 synthetic examples (input → chips → body → copied text).
+- `component-specifications.md` `SourceChipRow`: typed locator, min height 32 that grows with text scale, center-aligned `Wrap` so chips don't stretch next to the 48 dp "+N" button, semantics per kind and range.
+- `localization-copy.json` `appV02`: new keys `sourceChipPage`, `sourceChipSection`, `sourceSemanticsPage`, `sourceSemanticsPageRange`, `sourceSemanticsSection`, `sourceSemanticsSectionRange`, `sourceMoreSemantics`. `sourceChip` and `sourceSemantics` kept and marked `deprecated`.
+- `visual-qa-checklist.md`: VQA-38 extended; new VQA-42..49 (every P2 case, light/dark, text scale 2.0, TalkBack, "+N" 48 dp, copy = original text).
+- `design-backlog.md`: VD-B05 done; VD-B08, VD-B10, VD-B14 partial with what's left; VD-B18 (K-3) done on the design side; new VD-B21 (several sources in one bracket, ranges). Each status change links its evidence.
+- Prototype `references/prototype-v0.2.html`: `parseSources`/`CITE` updated (same code as the spec), demo buttons for section and mixed citations, "Contoh sitasi D7" picker with all P2 cases. Checked at 360/412 dp, light/dark: no JS errors, no horizontal overflow.
+- No tokens, dependencies, assets or contract changes. D1–D6 and R8 untouched.
+- Migration: the App agent implements D7 in `app-v0.2.2` using §D7-E as parser fixtures. Rollback: revert this design commit; v1.1 D7 rules return (page-only, still safe through fallback).
+
 ## 1.1 — 2026-12-08 (`app-design-v1.1`, App v0.2)
 - Scope: [app-v0.2-scope.md](../app-v0.2-scope.md) §2, brief [agent-prompt-app-design-v0.2.md](../agent-prompt-app-design-v0.2.md). Owner reviewed prototype v0.2 and approved R1–R7 (8 Des 2026); owner requested R8 (Chat without bottom navigation on phones).
 - Added "App v0.2" sections (v1.0 text untouched) in components, screens, navigation, motion, color/typography, QA (VQA-27..41) and copy block `appV02`: D1 message status, D2 safe resend vs. uncertain result, D3 copy menu, D4 reading position + "Pesan baru", D5 saved theme, D6 reply with quote, D7 source chips with fallback, R8 full-screen Chat.

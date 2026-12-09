@@ -127,7 +127,7 @@
     }
   },
   "appV02": {
-    "_note": "App v0.2 (app-design-v1.1). Kunci baru; blok strings v1.0 tidak diubah. {n} = angka detik, {count} = jumlah, {file} = nama file, {page} = halaman.",
+    "_note": "App v0.2 (app-design-v1.1). Kunci baru; blok strings v1.0 tidak diubah. {n} = angka detik, {count} = jumlah, {file} = nama file, {page} = halaman. app-design-v1.2: {loc} = locator tampil (angka atau rentang 'N–M' dengan en dash), {from}/{to} = angka awal/akhir locator; kunci bertanda 'deprecated' tidak dihapus.",
     "statusSending": {
       "id": "Mengirim…",
       "en": "Sending…"
@@ -290,15 +290,45 @@
     },
     "sourceChip": {
       "id": "{file} · hlm {page}",
-      "en": "{file} · p. {page}"
+      "en": "{file} · p. {page}",
+      "deprecated": "app-design-v1.2: ganti dengan sourceChipPage / sourceChipSection"
     },
     "sourceSemantics": {
       "id": "Sumber: {file}, halaman {page}",
-      "en": "Source: {file}, page {page}"
+      "en": "Source: {file}, page {page}",
+      "deprecated": "app-design-v1.2: ganti dengan sourceSemanticsPage / sourceSemanticsSection (+ varian Range)"
+    },
+    "sourceChipPage": {
+      "id": "{file} · hlm. {loc}",
+      "en": "{file} · p. {loc}"
+    },
+    "sourceChipSection": {
+      "id": "{file} · bagian {loc}",
+      "en": "{file} · section {loc}"
+    },
+    "sourceSemanticsPage": {
+      "id": "Sumber: {file}, halaman {from}",
+      "en": "Source: {file}, page {from}"
+    },
+    "sourceSemanticsPageRange": {
+      "id": "Sumber: {file}, halaman {from} sampai {to}",
+      "en": "Source: {file}, pages {from} to {to}"
+    },
+    "sourceSemanticsSection": {
+      "id": "Sumber: {file}, bagian {from}",
+      "en": "Source: {file}, section {from}"
+    },
+    "sourceSemanticsSectionRange": {
+      "id": "Sumber: {file}, bagian {from} sampai {to}",
+      "en": "Source: {file}, sections {from} to {to}"
     },
     "sourceMore": {
       "id": "+{count} lainnya",
       "en": "+{count} more"
+    },
+    "sourceMoreSemantics": {
+      "id": "Tampilkan {count} sumber lainnya",
+      "en": "Show {count} more sources"
     },
     "sourceUnnamed": {
       "id": "Dokumen",
