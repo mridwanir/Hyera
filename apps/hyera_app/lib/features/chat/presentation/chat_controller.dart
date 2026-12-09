@@ -104,7 +104,26 @@ class ChatController extends Notifier<List<ChatEntry>> {
 
   /// Kirim pesan baru dengan `client_message_id` baru. Satu pesan aktif:
   /// ditolak (`busy`) bila ada pesan yang belum selesai.
-  Future<SendResult> send(String text) => _sendNew(text);
+  ///
+  /// [replyToMessageId] (D6): `assistant_message_id` pesan HYERA yang
+  /// dibalas. `text` tetap teks pengguna saja; arti balasan ditentukan Core.
+  Future<SendResult> send(String text, {String? replyToMessageId}) =>
+      _sendNew(text, replyToMessageId: replyToMessageId);
+
+  /// "Kirim tanpa kutipan" (D2 baris `404`, F-APP-23): pesan yang ditolak
+  /// karena pesan yang dibalas tidak ditemukan diganti **pesan baru** (key
+  /// baru) tanpa `reply_to_message_id`. Key pesan gagal tidak pernah dipakai
+  /// ulang. Pesan pertama tidak pernah diterima server (`404` sebelum `202`).
+  Future<SendResult> sendWithoutQuote(String clientMessageId) async {
+    final entry = _find(clientMessageId);
+    if (entry == null || !entry.isReplyTargetMissing) return SendResult.empty;
+    if (state.any((e) => e.isActive)) return SendResult.busy;
+    state = [
+      for (final e in state)
+        if (e.clientMessageId != clientMessageId) e,
+    ];
+    return _sendNew(entry.text);
+  }
 
   Future<SendResult> _sendNew(
     String text, {
@@ -699,3 +718,33 @@ class ChatController extends Notifier<List<ChatEntry>> {
 
 final chatControllerProvider =
     NotifierProvider<ChatController, List<ChatEntry>>(ChatController.new);
+
+/// Pesan HYERA yang sedang disiapkan untuk dibalas (D6). [excerpt] diambil
+/// saat "Balas" dipilih sehingga bar tetap utuh walau daftar berubah.
+class ReplyTarget {
+  const ReplyTarget({required this.assistantMessageId, required this.excerpt});
+
+  final String assistantMessageId;
+  final String excerpt;
+}
+
+/// Target balasan di memori (bukan di widget) agar bertahan saat pindah ke
+/// Beranda dan kembali (R8). Dikosongkan saat sesi berakhir.
+class ReplyTargetController extends Notifier<ReplyTarget?> {
+  @override
+  ReplyTarget? build() {
+    ref.listen(sessionProvider.select((s) => s.status), (_, next) {
+      if (next == SessionStatus.signedOut) state = null;
+    });
+    return null;
+  }
+
+  void set(ReplyTarget target) => state = target;
+
+  void clear() => state = null;
+}
+
+final chatReplyTargetProvider =
+    NotifierProvider<ReplyTargetController, ReplyTarget?>(
+      ReplyTargetController.new,
+    );

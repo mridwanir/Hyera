@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show ScrollDirection;
+import 'package:flutter/semantics.dart' show FocusSemanticEvent;
 import 'package:flutter/services.dart' show MaxLengthEnforcement;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -15,6 +17,7 @@ import '../domain/chat_entry.dart';
 import 'chat_controller.dart';
 import 'chat_widgets.dart';
 import 'message_actions.dart';
+import 'reply_widgets.dart';
 
 class ChatScreen extends ConsumerStatefulWidget {
   const ChatScreen({super.key});
@@ -51,6 +54,20 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
   /// Naik setiap pengguna mulai menggulir sendiri; lompat-ke-dasar yang
   /// tertunda berhenti agar tidak melawan jari pengguna.
   int _userScrollGen = 0;
+
+  // ---- D6: lompat ke pesan asli ----
+  final _jumpKey = GlobalKey();
+
+  /// Entri yang jawaban HYERA-nya sedang dituju kutipan (memakai [_jumpKey]).
+  String? _jumpTarget;
+
+  /// Entri yang sedang disorot + generasi sorot (memulai ulang animasi).
+  String? _highlightTarget;
+  int _highlightGen = 0;
+
+  /// Selama lompat ke pesan asli, riwayat lama tidak dimuat (menambah entri
+  /// di atas akan menggeser tujuan di tengah gulir).
+  bool _jumping = false;
 
   @override
   void initState() {
@@ -94,7 +111,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
       }
     }
     final meta = ref.read(chatMetaProvider);
-    if (_scroll.position.pixels <= 80 && meta.hasOlder && !meta.loadingOlder) {
+    if (!_jumping &&
+        _scroll.position.pixels <= 80 &&
+        meta.hasOlder &&
+        !meta.loadingOlder) {
       final before = _scroll.position.maxScrollExtent;
       unawaited(
         ref.read(chatControllerProvider.notifier).loadOlder().then((_) {
@@ -231,9 +251,85 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
   void _send() {
     final text = _input.text;
     if (text.trim().isEmpty || ref.read(chatBusyProvider)) return;
+    final target = ref.read(chatReplyTargetProvider);
     _markOwnSend();
     _input.clear();
-    unawaited(ref.read(chatControllerProvider.notifier).send(text));
+    // Terkirim → kutipan pindah ke bubble, bar hilang (D6).
+    ref.read(chatReplyTargetProvider.notifier).clear();
+    unawaited(
+      ref
+          .read(chatControllerProvider.notifier)
+          .send(text, replyToMessageId: target?.assistantMessageId),
+    );
+  }
+
+  /// "Balas" (menu, geser, atau aksi TalkBack): kutipan di atas kotak tulis
+  /// + fokus ke kotak tulis. Memilih pesan lain mengganti target; draf tetap.
+  void _startReply(ChatEntry entry) {
+    final id = entry.assistantMessageId;
+    final text = entry.replyText;
+    if (!entry.canReply || id == null || text == null) return;
+    ref
+        .read(chatReplyTargetProvider.notifier)
+        .set(ReplyTarget(assistantMessageId: id, excerpt: replyExcerpt(text)));
+    _inputFocus.requestFocus();
+  }
+
+  /// Ketuk kutipan: gulir ke pesan asli (bila sudah dimuat) + sorot lembut
+  /// 1 dtk (reduced motion: tanpa sorot). Fokus pembaca layar pindah ke
+  /// pesan itu. Daftar dibangun malas, jadi bila pesan belum dibangun posisi
+  /// diperkirakan dari indeks lalu diulang sampai ketemu.
+  Future<void> _jumpToAssistant(String assistantMessageId) async {
+    final entries = ref.read(chatControllerProvider);
+    final index = entries.indexWhere(
+      (e) => e.assistantMessageId == assistantMessageId,
+    );
+    if (index < 0) return;
+    final target = entries[index].clientMessageId;
+    _userScrollGen++;
+    _jumping = true;
+    try {
+      await _scrollToEntry(index, entries.length, target);
+    } finally {
+      _jumping = false;
+    }
+  }
+
+  Future<void> _scrollToEntry(int index, int count, String target) async {
+    setState(() => _jumpTarget = target);
+    final duration = SanctuaryMotion.resolve(
+      context,
+      SanctuaryMotion.transition,
+    );
+    await WidgetsBinding.instance.endOfFrame;
+    for (var attempt = 0; attempt < 6; attempt++) {
+      if (!mounted) return;
+      final ctx = _jumpKey.currentContext;
+      if (ctx != null && ctx.mounted) {
+        await Scrollable.ensureVisible(
+          ctx,
+          alignment: 0.2,
+          duration: duration,
+          curve: Curves.easeOutCubic,
+        );
+        if (!mounted) return;
+        setState(() {
+          _highlightTarget = target;
+          _highlightGen++;
+        });
+        if (ctx.mounted) {
+          ctx.findRenderObject()?.sendSemanticsEvent(
+            const FocusSemanticEvent(),
+          );
+        }
+        return;
+      }
+      if (!_scroll.hasClients) return;
+      final p = _scroll.position;
+      final estimate = p.maxScrollExtent * index / math.max(1, count - 1);
+      p.jumpTo(estimate.clamp(0.0, p.maxScrollExtent));
+      await WidgetsBinding.instance.endOfFrame;
+    }
   }
 
   /// "Tulis ulang" (R2): teks pesan yang gagal diproses masuk ke kotak tulis
@@ -293,6 +389,13 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
     }
     final entries = ref.watch(chatControllerProvider);
     final busy = ref.watch(chatBusyProvider);
+    final replyTarget = ref.watch(chatReplyTargetProvider);
+    // Teks jawaban HYERA yang dimuat, untuk kutipan di bubble user (D6).
+    final assistantTexts = <String, String>{
+      for (final e in entries)
+        if (e.assistantMessageId != null && e.replyText != null)
+          e.assistantMessageId!: e.replyText!,
+    };
     final isMock =
         ref.watch(appConfigProvider).repositoryMode == RepositoryMode.mock;
     _trackChanges(entries);
@@ -351,13 +454,34 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                               }
                               final entry =
                                   entries[meta.loadingOlder ? i - 1 : i];
+                              final quoted = entry.replyToMessageId == null
+                                  ? null
+                                  : assistantTexts[entry.replyToMessageId];
+                              final id = entry.clientMessageId;
                               return _EntryTile(
-                                key: entry.clientMessageId == _pillTarget
+                                key: id == _pillTarget
                                     ? _pillTargetKey
-                                    : ValueKey(entry.clientMessageId),
+                                    : ValueKey(id),
                                 entry: entry,
                                 onRewrite: _rewrite,
                                 onOwnSend: _markOwnSend,
+                                onReply: () => _startReply(entry),
+                                quoteExcerpt: quoted == null
+                                    ? null
+                                    : replyExcerpt(quoted),
+                                onQuoteTap: quoted == null
+                                    ? null
+                                    : () => unawaited(
+                                        _jumpToAssistant(
+                                          entry.replyToMessageId!,
+                                        ),
+                                      ),
+                                assistantKey: id == _jumpTarget
+                                    ? _jumpKey
+                                    : null,
+                                highlightGen: id == _highlightTarget
+                                    ? _highlightGen
+                                    : null,
                               );
                             },
                           ),
@@ -385,70 +509,98 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                   SanctuarySpacing.md,
                   SanctuarySpacing.xs,
                 ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Expanded(
-                      child: TextField(
-                        controller: _input,
-                        focusNode: _inputFocus,
-                        minLines: 1,
-                        maxLines: 4,
-                        maxLength: maxMessageLength,
-                        maxLengthEnforcement: MaxLengthEnforcement.enforced,
-                        buildCounter:
-                            (
-                              _, {
-                              required currentLength,
-                              required isFocused,
-                              required maxLength,
-                            }) => currentLength >= maxMessageLength - 500
-                            ? Text('$currentLength/$maxMessageLength')
-                            : null,
-                        // F-APP-19: Enter menambah baris baru; pesan hanya
-                        // terkirim lewat tombol Kirim. Composer tumbuh sampai
-                        // [maxLines] lalu isinya bergulir.
-                        keyboardType: TextInputType.multiline,
-                        textInputAction: TextInputAction.newline,
-                        decoration: InputDecoration(
-                          hintText: busy ? 'Menunggu balasan…' : 'Tulis pesan…',
-                          labelText: 'Pesan',
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(
-                              SanctuaryRadius.composer,
+                    // D6: bar kutipan tumbuh/mengecil 180 ms (reduced motion:
+                    // langsung; `AnimatedSize` berdurasi 0 tidak dipakai).
+                    _ReplyBarSlot(
+                      child: replyTarget == null
+                          ? null
+                          : Padding(
+                              padding: const EdgeInsets.only(
+                                bottom: SanctuarySpacing.xs,
+                              ),
+                              child: ReplyPreviewBar(
+                                excerpt: replyTarget.excerpt,
+                                onCancel: () {
+                                  ref
+                                      .read(chatReplyTargetProvider.notifier)
+                                      .clear();
+                                  _inputFocus.requestFocus();
+                                },
+                              ),
                             ),
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(
-                              SanctuaryRadius.composer,
+                    ),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            controller: _input,
+                            focusNode: _inputFocus,
+                            minLines: 1,
+                            maxLines: 4,
+                            maxLength: maxMessageLength,
+                            maxLengthEnforcement: MaxLengthEnforcement.enforced,
+                            buildCounter:
+                                (
+                                  _, {
+                                  required currentLength,
+                                  required isFocused,
+                                  required maxLength,
+                                }) => currentLength >= maxMessageLength - 500
+                                ? Text('$currentLength/$maxMessageLength')
+                                : null,
+                            // F-APP-19: Enter menambah baris baru; pesan hanya
+                            // terkirim lewat tombol Kirim. Composer tumbuh sampai
+                            // [maxLines] lalu isinya bergulir.
+                            keyboardType: TextInputType.multiline,
+                            textInputAction: TextInputAction.newline,
+                            decoration: InputDecoration(
+                              hintText: busy
+                                  ? 'Menunggu balasan…'
+                                  : 'Tulis pesan…',
+                              labelText: 'Pesan',
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(
+                                  SanctuaryRadius.composer,
+                                ),
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(
+                                  SanctuaryRadius.composer,
+                                ),
+                                borderSide: BorderSide(
+                                  color: Theme.of(context).colorScheme.outline,
+                                ),
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(
+                                  SanctuaryRadius.composer,
+                                ),
+                                borderSide: BorderSide(
+                                  color: Theme.of(context).colorScheme.primary,
+                                  width: 2,
+                                ),
+                              ),
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: SanctuarySpacing.lg,
+                                vertical: SanctuarySpacing.sm,
+                              ),
                             ),
-                            borderSide: BorderSide(
-                              color: Theme.of(context).colorScheme.outline,
-                            ),
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(
-                              SanctuaryRadius.composer,
-                            ),
-                            borderSide: BorderSide(
-                              color: Theme.of(context).colorScheme.primary,
-                              width: 2,
-                            ),
-                          ),
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: SanctuarySpacing.lg,
-                            vertical: SanctuarySpacing.sm,
                           ),
                         ),
-                      ),
-                    ),
-                    const SizedBox(width: SanctuarySpacing.xs),
-                    IconButton.filled(
-                      tooltip: 'Kirim',
-                      onPressed: busy || _input.text.trim().isEmpty
-                          ? null
-                          : _send,
-                      icon: const Icon(Icons.send),
+                        const SizedBox(width: SanctuarySpacing.xs),
+                        IconButton.filled(
+                          tooltip: 'Kirim',
+                          onPressed: busy || _input.text.trim().isEmpty
+                              ? null
+                              : _send,
+                          icon: const Icon(Icons.send),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -530,9 +682,28 @@ class _EntryTile extends ConsumerWidget {
     required this.entry,
     required this.onRewrite,
     required this.onOwnSend,
+    required this.onReply,
+    this.quoteExcerpt,
+    this.onQuoteTap,
+    this.assistantKey,
+    this.highlightGen,
   });
 
   final ChatEntry entry;
+
+  /// D6: "Balas" pada jawaban HYERA entri ini.
+  final VoidCallback onReply;
+
+  /// D6: cuplikan pesan HYERA yang dibalas entri ini (`null` = belum dimuat,
+  /// tampil generik). Hanya dipakai bila `replyToMessageId` ada.
+  final String? quoteExcerpt;
+  final VoidCallback? onQuoteTap;
+
+  /// Kunci jawaban HYERA saat dituju kutipan.
+  final GlobalKey? assistantKey;
+
+  /// Generasi sorot bila jawaban HYERA entri ini sedang disorot.
+  final int? highlightGen;
 
   /// Kirim ulang / jawaban Ya-Batal adalah kiriman pengguna (D4).
   final VoidCallback onOwnSend;
@@ -568,6 +739,9 @@ class _EntryTile extends ConsumerWidget {
                 child: UserBubble(
                   text: entry.text,
                   failed: failedBubble,
+                  quote: entry.replyToMessageId == null
+                      ? null
+                      : QuotedReply(excerpt: quoteExcerpt, onTap: onQuoteTap),
                   semanticsActions: entry.status == ChatEntryStatus.sending
                       ? null
                       : copySemanticsAction(context, entry.text),
@@ -604,6 +778,12 @@ class _EntryTile extends ConsumerWidget {
                     onResend: () {
                       onOwnSend();
                       unawaited(controller.resend(entry.clientMessageId));
+                    },
+                    onSendWithoutQuote: () {
+                      onOwnSend();
+                      unawaited(
+                        controller.sendWithoutQuote(entry.clientMessageId),
+                      );
                     },
                   ),
                 ),
@@ -662,15 +842,23 @@ class _EntryTile extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.only(top: SanctuarySpacing.sm),
               child: Align(
+                key: assistantKey,
                 alignment: Alignment.centerLeft,
-                child: MessageActions(
-                  text: entry.replyText!,
-                  child: AssistantMessage(
-                    text: entry.replyText!,
-                    footer: entry.partial ? 'Sebagian (partial)' : null,
-                    semanticsActions: copySemanticsAction(
-                      context,
-                      entry.replyText!,
+                child: _Highlight(
+                  generation: highlightGen,
+                  child: SwipeToReply(
+                    onReply: entry.canReply ? onReply : null,
+                    child: MessageActions(
+                      text: entry.replyText!,
+                      onReply: entry.canReply ? onReply : null,
+                      child: AssistantMessage(
+                        text: entry.replyText!,
+                        footer: entry.partial ? 'Sebagian (partial)' : null,
+                        semanticsActions: {
+                          ...copySemanticsAction(context, entry.replyText!),
+                          if (entry.canReply) ...replySemanticsAction(onReply),
+                        },
+                      ),
                     ),
                   ),
                 ),
@@ -719,6 +907,56 @@ class _EntryTile extends ConsumerWidget {
             ),
         ],
       ),
+    );
+  }
+}
+
+/// Sorot lembut pesan asli saat kutipan diketuk (D6): latar
+/// `surfaceElevated` memudar dalam 1 dtk. Reduced motion: tanpa sorot.
+class _Highlight extends StatelessWidget {
+  const _Highlight({required this.generation, required this.child});
+
+  final int? generation;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final gen = generation;
+    if (gen == null || MediaQuery.disableAnimationsOf(context)) return child;
+    final color = Theme.of(context).colorScheme.surfaceContainerHigh;
+    return TweenAnimationBuilder<double>(
+      key: ValueKey(gen),
+      tween: Tween(begin: 1, end: 0),
+      duration: const Duration(seconds: 1),
+      curve: Curves.easeOutCubic,
+      child: child,
+      builder: (context, t, child) => DecoratedBox(
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: t),
+          borderRadius: BorderRadius.circular(SanctuaryRadius.medium),
+        ),
+        child: child,
+      ),
+    );
+  }
+}
+
+/// Tempat `ReplyPreviewBar`: tumbuh/mengecil 180 ms; reduced motion langsung.
+class _ReplyBarSlot extends StatelessWidget {
+  const _ReplyBarSlot({required this.child});
+
+  final Widget? child;
+
+  @override
+  Widget build(BuildContext context) {
+    final content = child ?? const SizedBox(width: double.infinity);
+    final duration = SanctuaryMotion.resolve(context, SanctuaryMotion.micro);
+    if (duration == Duration.zero) return content;
+    return AnimatedSize(
+      duration: duration,
+      curve: Curves.easeOutCubic,
+      alignment: Alignment.bottomCenter,
+      child: content,
     );
   }
 }

@@ -3,6 +3,7 @@ import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:flutter/services.dart';
 
 import '../../../core/theme/app_tokens.dart';
+import 'reply_widgets.dart';
 
 /// Copy D3 (`localization-copy.json` blok `appV02`, ID).
 abstract final class MessageActionCopy {
@@ -44,9 +45,15 @@ Future<void> copyMessageText(ScaffoldMessengerState? messenger, String text) {
   return Clipboard.setData(ClipboardData(text: text));
 }
 
-/// `MessageActionSheet` (D3): pratinjau 2 baris + Salin teks + Pilih teks.
-/// "Balas" belum tampil (D6 = `app-v0.2.1`). Back/geser bawah menutup.
-Future<void> showMessageActionSheet(BuildContext context, String text) {
+/// `MessageActionSheet` (D3/D6): pratinjau 2 baris + Salin teks + Balas +
+/// Pilih teks. "Balas" hanya bila [onReply] ada (jawaban HYERA dengan
+/// `assistant_message_id`); selain itu baris tidak tampil. Back/geser bawah
+/// menutup.
+Future<void> showMessageActionSheet(
+  BuildContext context,
+  String text, {
+  VoidCallback? onReply,
+}) {
   final messenger = ScaffoldMessenger.maybeOf(context);
   final navigator = Navigator.of(context, rootNavigator: true);
   return showModalBottomSheet<void>(
@@ -91,6 +98,15 @@ Future<void> showMessageActionSheet(BuildContext context, String text) {
                 copyMessageText(messenger, text);
               },
             ),
+            if (onReply != null)
+              _SheetAction(
+                icon: Icons.reply,
+                label: ReplyCopy.menuReply,
+                onTap: () {
+                  Navigator.of(sheetContext).pop();
+                  onReply();
+                },
+              ),
             _SheetAction(
               icon: Icons.text_fields,
               label: MessageActionCopy.select,
@@ -182,6 +198,11 @@ Map<CustomSemanticsAction, VoidCallback> copySemanticsAction(
       copyMessageText(ScaffoldMessenger.maybeOf(context), text),
 };
 
+/// Aksi kustom TalkBack "Balas" (D6) langsung di node pesan HYERA.
+Map<CustomSemanticsAction, VoidCallback> replySemanticsAction(
+  VoidCallback onReply,
+) => {const CustomSemanticsAction(label: ReplyCopy.menuReply): onReply};
+
 /// Membungkus satu pesan (bubble user / jawaban HYERA): tahan 500 ms →
 /// haptic ringan + [showMessageActionSheet]. [enabled] `false` (mis. pesan
 /// `sending`) → tanpa menu.
@@ -191,11 +212,15 @@ class MessageActions extends StatelessWidget {
     required this.text,
     required this.child,
     this.enabled = true,
+    this.onReply,
   });
 
   final String text;
   final Widget child;
   final bool enabled;
+
+  /// D6: menampilkan baris "Balas" di menu.
+  final VoidCallback? onReply;
 
   @override
   Widget build(BuildContext context) {
@@ -204,7 +229,7 @@ class MessageActions extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       onLongPress: () {
         HapticFeedback.lightImpact();
-        showMessageActionSheet(context, text);
+        showMessageActionSheet(context, text, onReply: onReply);
       },
       child: child,
     );
