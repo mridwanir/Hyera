@@ -80,18 +80,29 @@ class AppShell extends StatelessWidget {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop && inChat) _onSelect(homeBranchIndex);
       },
-      child: Scaffold(
-        body: SanctuaryBackground(
-          clouds: false,
-          child: Column(
-            children: [
-              Expanded(child: navigationShell),
-              if (!keyboardOpen && !inChat)
-                _FloatingNav(
-                  selectedIndex: navigationShell.currentIndex,
-                  onSelect: _onSelect,
-                ),
-            ],
+      // Predictive back (Android 13+, default di targetSdk 36): navigator
+      // cabang yang baru dibuat melapor "tidak bisa menangani back" dan
+      // laporan itu menimpa PopScope di atas, sehingga back keluar App.
+      // Di Chat laporan semacam itu diganti "App menangani back".
+      child: NotificationListener<NavigationNotification>(
+        onNotification: (notification) {
+          if (!inChat || notification.canHandlePop) return false;
+          const NavigationNotification(canHandlePop: true).dispatch(context);
+          return true;
+        },
+        child: Scaffold(
+          body: SanctuaryBackground(
+            clouds: false,
+            child: Column(
+              children: [
+                Expanded(child: navigationShell),
+                if (!keyboardOpen && !inChat)
+                  _FloatingNav(
+                    selectedIndex: navigationShell.currentIndex,
+                    onSelect: _onSelect,
+                  ),
+              ],
+            ),
           ),
         ),
       ),

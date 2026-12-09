@@ -97,6 +97,28 @@ List<String> _recordSystemPops(WidgetTester tester) {
   return pops;
 }
 
+/// Nilai terakhir `SystemNavigator.setFrameworkHandlesBack` (predictive back
+/// Android 13+/16): `false` → back ditangani sistem → App keluar.
+List<bool> _recordFrameworkHandlesBack(WidgetTester tester) {
+  final values = <bool>[];
+  tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+    SystemChannels.platform,
+    (call) async {
+      if (call.method == 'SystemNavigator.setFrameworkHandlesBack') {
+        values.add(call.arguments as bool);
+      }
+      return null;
+    },
+  );
+  addTearDown(
+    () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      null,
+    ),
+  );
+  return values;
+}
+
 void main() {
   group('D5: tema tersimpan', () {
     testWidgets('tema tersimpan Gelap dipakai saat App dibuka', (tester) async {
@@ -218,6 +240,32 @@ void main() {
       expect(find.textContaining('Selamat '), findsOneWidget);
       expect(find.byType(NavigationBar), findsOneWidget);
     });
+
+    for (final entry in ['kapsul navigasi', 'Tanya HYERA']) {
+      testWidgets('masuk Chat lewat $entry sejak App dibuka: back ditangani '
+          'App (bukan keluar), kembali ke Beranda → sistem lagi', (
+        tester,
+      ) async {
+        final handles = _recordFrameworkHandlesBack(tester);
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        );
+        await _pumpApp(tester);
+        handles.clear();
+        await tester.tap(
+          entry == 'Tanya HYERA'
+              ? find.text('Tanya HYERA…')
+              : find.text('Chat').last,
+        );
+        await tester.pumpAndSettle();
+        expect(handles, isNotEmpty);
+        expect(handles.last, isTrue);
+
+        await tester.tap(find.byTooltip(chatBackToHomeLabel));
+        await tester.pumpAndSettle();
+        expect(handles.last, isFalse);
+      });
+    }
 
     testWidgets('back Android di Chat → Beranda, App tidak keluar', (
       tester,

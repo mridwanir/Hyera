@@ -175,6 +175,23 @@ Ditelusuri read-only dengan `gradlew :app:processReleaseManifest` (laporan `buil
 | `flutter test` | **481 lulus** |
 | `flutter build apk --debug` | berhasil, `build/app/outputs/flutter-apk/app-debug.apk` (± 168 MB, debug). Peringatan Kotlin KT-73255 berasal dari sumber plugin `mobile_scanner`, bukan kode App. |
 
+## Fase 5 — Uji HP owner
+
+APK rilis (konfigurasi server dari `.env.device` owner, SHA-256 sertifikat `fbcf02fa…22ea`). Hasil owner: H1–H9 lulus, dengan satu catatan di H7.
+
+| # | Hasil |
+| :--- | :--- |
+| H1–H6, H8, H9 | Lulus (laporan owner) |
+| H7 | Lulus lewat "Tanya HYERA". **Gagal** lewat kapsul navigasi langsung setelah App dibuka: back Android menutup App. Diperbaiki (F-APP-24), menunggu uji ulang owner. |
+
+### F-APP-24 (P2, diperbaiki) — back keluar App dari Chat (predictive back)
+
+Penyebab: Android 16 dengan targetSdk 36 memakai *predictive back* secara bawaan, sehingga sistem memutuskan sendiri apakah back ditangani App lewat `SystemNavigator.setFrameworkHandlesBack`. Navigator cabang Chat yang baru dibuat melaporkan `NavigationNotification(canHandlePop: false)` setelah `PopScope` melapor `true`, sehingga laporan terakhir ke sistem adalah "App tidak menangani back" dan App keluar. `tester.binding.handlePopRoute` (test R8 lama) melewati mekanisme ini, jadi test lama tetap hijau.
+
+Perbaikan: `AppShell` memasang `NotificationListener<NavigationNotification>`. Saat di Chat, laporan `canHandlePop: false` dari cabang diganti `true`. Di luar Chat tidak berubah (back di Beranda tetap keluar App). Berkas: `core/widgets/app_shell.dart`.
+
+Test baru (2, di `test/app_v020_theme_chat_nav_test.dart`): masuk Chat lewat kapsul dan lewat "Tanya HYERA" segera setelah App dibuka → `setFrameworkHandlesBack` terakhir `true`; kembali ke Beranda → `false`. Sebelum perbaikan keduanya gagal (`Expected: true, Actual: false`). `flutter test`: **483 lulus**, analyze bersih. APK rilis dibangun ulang, sertifikat sama.
+
 ## Log
 
 - 9 Des 2026 — Fase 1: D1 + D2, token container v1.1. 455 test lulus, analyze bersih. Commit lokal.
@@ -183,3 +200,4 @@ Ditelusuri read-only dengan `gradlew :app:processReleaseManifest` (laporan `buil
 - 9 Des 2026 — Fase 4: signing rilis dari `key.properties` (fallback debug + peringatan); F-APP-11 ditelusuri (usul pertahankan). APK debug dibangun. STOP Fase 5.
 - 9 Des 2026 — APK rilis dibangun atas izin owner; tanda tangan terverifikasi (SHA-256 di Fase 4). STOP Fase 5 menunggu hasil H1–H9.
 - 9 Des 2026 — Koreksi: APK rilis pertama dibangun tanpa `--dart-define-from-file=.env.device` sehingga berjalan mode mock (pairing asli ditolak "kode tidak valid" di HP owner). Dibangun ulang dengan `.env.device` milik owner (isi tidak dibaca agen); sertifikat sama (SHA-256 `fbcf02fa…22ea`), bisa dipasang sebagai pembaruan.
+- 9 Des 2026 — Uji HP: H1–H9 lulus kecuali H7 lewat kapsul navigasi (F-APP-24). Diperbaiki, 483 test lulus, APK rilis dibangun ulang. Menunggu uji ulang H7.
