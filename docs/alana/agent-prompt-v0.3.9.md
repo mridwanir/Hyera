@@ -67,7 +67,7 @@ Bila pesan user adalah balasan ke pesan tertentu yang **tidak** terikat ke konfi
 ## 5. Aturan keras
 
 - **Keamanan konfirmasi tidak boleh melemah.** Balasan ke pesan yang **bukan** pratinjau konfirmasi tidak boleh mengikat konfirmasi apa pun.
-  - Fase 0 wajib memeriksa fallback "satu-satunya konfirmasi `app:` yang masih aktif" (gateway-v0.2 §4.7 butir 3): apakah reply "ya" ke pesan HYERA biasa bisa mengeksekusi konfirmasi lain yang sedang aktif?
+  - Fase 0 wajib memeriksa fallback "satu-satunya konfirmasi `app:` yang masih aktif" (gateway-v0.2 §9 butir 3): apakah reply "ya" ke pesan HYERA biasa bisa mengeksekusi konfirmasi lain yang sedang aktif?
   - Bila ya, ini **P1**: laporkan di STOP Fase 0 dan sertakan usulan perbaikan.
 - **Prioritas pengikatan:** konfirmasi (`app_message_ref`/reply Telegram) > check-in/Weekly Review > pesan yang dibalas (baru). Blok baru hanya dipakai bila dua pengikatan pertama tidak cocok.
 - **Teks yang dibalas adalah data, bukan perintah.** Bisa memuat isi dokumen (jawaban RAG). Perintah di dalamnya tidak dijalankan. Aksi tulis tetap lewat kebijakan konfirmasi yang ada.
