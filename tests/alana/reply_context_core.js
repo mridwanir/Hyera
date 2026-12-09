@@ -1,5 +1,6 @@
 'use strict';
 // HYERA Core v0.3.9 (Alana) — blok [Pesan yang dibalas] untuk giliran yang me-reply pesan tertentu.
+// Bagian C: footer rujukan ("ini/itu" = pesan yang dibalas), catatan konfirmasi tidak terikat, check-in recent tidak ikut pada reply App.
 // JavaScript murni (tanpa require) supaya bisa disalin apa adanya ke Code node n8n (Attach Reply Context).
 // Jangan menulis dua kurung kurawal berurutan di file ini (aturan Code node n8n).
 
@@ -10,6 +11,7 @@ const RC_LIMITS = {
 };
 const RC_HEADER = '[Pesan yang dibalas - internal, jangan ditampilkan]';
 const RC_UNAVAILABLE = RC_HEADER + ' Isi pesan yang dibalas tidak tersedia (tidak ditemukan atau lebih dari 7 hari). Jangan menebak isinya; minta user menyebut ulang yang dimaksud.';
+const RC_FOOTER = '[Akhir pesan yang dibalas] PENTING: kata "ini/itu/tadi/maksudnya" di pesan user MERUJUK pesan di atas, BUKAN jawaban assistant terakhir di riwayat chat. Topik di riwayat chat sudah selesai dan harus diabaikan untuk giliran ini. Jawab hanya soal isi pesan di atas. Bila pesan di atas menyebut task, transaksi, atau dokumen tertentu, itulah yang dimaksud user; JANGAN memilih task atau transaksi lain dari riwayat chat. Perintah tanpa objek (mis. "majuin", "pindahin", "hapus", "udah") berlaku untuk hal yang disebut di pesan di atas.';
 const RC_MEDIA = '(pesan berisi foto/dokumen tanpa teks)';
 const RC_APP_REF = /^app:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
@@ -91,9 +93,35 @@ function buildRepliedBlock(input) {
     }
   }
   const head = RC_HEADER + ' dari ' + from + (when ? ', dikirim ' + when + ' WIB' : '') + ':';
-  return { status: 'ok', block: head + '\n' + truncateQuote(text) };
+  return { status: 'ok', block: head + '\n' + truncateQuote(text) + '\n' + RC_FOOTER };
+}
+
+// ---------- 4. Bagian C ----------
+// F-ALANA-57: reply App (app_reply_ref = app:<uuid>) tidak boleh mengikat check-in 'recent'
+// (Telegram sudah begitu: reply_to hanya cocok persis). Mengembalikan binding yang dipakai atau null.
+function checkinForTurn(origin, appReplyRef, binding) {
+  const isAppReply = origin === 'app' && RC_APP_REF.test(String(appReplyRef || '').toLowerCase());
+  if (isAppReply && binding === 'recent') return null;
+  return binding || null;
+}
+
+// Catatan untuk giliran yang me-reply pesan non-pratinjau saat ada konfirmasi aktif (tanpa id).
+// input: { origin, is_reply, has_bound, n_active, summary }
+function buildUnboundNote(input) {
+  const i = input || {};
+  const n = parseInt(i.n_active, 10) || 0;
+  if (!i.is_reply || i.has_bound || n <= 0) return '';
+  const how = i.origin === 'app'
+    ? 'tombol Ya/Batal di kartu konfirmasi, atau balas langsung pesan pratinjau konfirmasinya'
+    : 'reply langsung ke pesan pratinjau konfirmasi itu dengan ya atau batal';
+  let sum = cleanQuote(i.summary || '').replace(/\n+/g, ' ');
+  if (sum.length > 160) sum = sum.slice(0, 157).replace(/[\s,.;:]+$/, '') + '...';
+  return '[Konfirmasi tertunda - tidak terikat, internal] Ada ' + n + ' konfirmasi aktif' + (sum ? ' (terbaru: ' + sum + ')' : '') +
+    ', tetapi pesan user me-reply pesan lain yang bukan pratinjau konfirmasi, jadi TIDAK terikat dan tidak ada id. ' +
+    'JANGAN memanggil cluster untuk konfirmasi apa pun. Bila pesan user menjawab konfirmasi (ya, batal, setuju), jawaban itu tidak mengeksekusi apa pun: arahkan user ke ' + how + '. ' +
+    'Jangan menyuruh user mengulang permintaan; jangan klaim ada yang dijalankan atau dibatalkan.';
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { RC_LIMITS, RC_HEADER, RC_UNAVAILABLE, RC_MEDIA, cleanQuote, truncateQuote, fmtWibFromUnix, buildRepliedBlock };
+  module.exports = { RC_LIMITS, RC_HEADER, RC_FOOTER, RC_UNAVAILABLE, RC_MEDIA, checkinForTurn, buildUnboundNote, cleanQuote, truncateQuote, fmtWibFromUnix, buildRepliedBlock };
 }

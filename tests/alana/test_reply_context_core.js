@@ -53,7 +53,7 @@ t('waktu WIB dari unix', () => {
 t('App: reply ke pesan asisten -> blok ok dari HYERA + waktu', () => {
   const r = R.buildRepliedBlock(appTurn(row('Task uji: Kirim laporan uji, tenggat hari ini.')));
   eq(r.status, 'ok');
-  eq(r.block, R.RC_HEADER + ' dari HYERA, dikirim 09/12 08:15 WIB:\nTask uji: Kirim laporan uji, tenggat hari ini.');
+  eq(r.block, R.RC_HEADER + ' dari HYERA, dikirim 09/12 08:15 WIB:\nTask uji: Kirim laporan uji, tenggat hari ini.\n' + R.RC_FOOTER);
 });
 t('App: tidak ditemukan -> unavailable', () => {
   eq(R.buildRepliedBlock(appTurn(null)).status, 'unavailable');
@@ -82,7 +82,7 @@ t('Prioritas: check-in persis -> none; check-in recent tidak menghalangi', () =>
 // ---------- blok Telegram ----------
 t('Telegram: reply ke pesan bot -> dari HYERA + waktu WIB', () => {
   const r = R.buildRepliedBlock(tgTurn({ text: 'Tercatat: Beli uji Rp1.000', from: 'hyera', unix: Math.floor(Date.UTC(2026, 11, 9, 1, 15, 0) / 1000), kind: 'text' }));
-  eq(r.block, R.RC_HEADER + ' dari HYERA, dikirim 09/12 08:15 WIB:\nTercatat: Beli uji Rp1.000');
+  eq(r.block, R.RC_HEADER + ' dari HYERA, dikirim 09/12 08:15 WIB:\nTercatat: Beli uji Rp1.000\n' + R.RC_FOOTER);
 });
 t('Telegram: reply ke pesan sendiri -> dari kamu', () => {
   ok(R.buildRepliedBlock(tgTurn({ text: 'beli kopi uji 12rb', from: 'kamu', unix: unixAgo(2), kind: 'text' })).block.indexOf(' dari kamu, dikirim ') > 0);
@@ -106,6 +106,34 @@ t('Tidak ada id mentah di blok mana pun', () => {
 t('Tidak ada dua kurung kurawal berurutan di file core', () => {
   const src = require('fs').readFileSync(require('path').join(__dirname, 'reply_context_core.js'), 'utf8');
   ok(src.indexOf('{' + '{') < 0 && src.indexOf('}' + '}') < 0);
+});
+
+// ---------- Bagian C ----------
+t('C: footer rujukan ada di blok ok, tidak di unavailable', () => {
+  ok(R.buildRepliedBlock(appTurn(row('isi uji'))).block.endsWith(R.RC_FOOTER));
+  ok(R.buildRepliedBlock(appTurn(null)).block.indexOf('merujuk pesan di atas') < 0);
+});
+t('C F-ALANA-57: reply App tidak mengikat check-in recent; Telegram dan bukan-reply tidak berubah', () => {
+  eq(R.checkinForTurn('app', APP_REF, 'recent'), null);
+  eq(R.checkinForTurn('app', '-', 'recent'), 'recent');
+  eq(R.checkinForTurn('app', APP_REF, 'reply'), 'reply');
+  eq(R.checkinForTurn('telegram', '-', 'recent'), 'recent');
+  eq(R.checkinForTurn('telegram', '-', 'reply'), 'reply');
+  eq(R.checkinForTurn('app', APP_REF, null), null);
+});
+t('C: catatan tidak terikat hanya bila reply, tanpa ikatan, dan ada konfirmasi aktif', () => {
+  const base = { origin: 'app', is_reply: true, has_bound: false, n_active: 1, summary: 'Hapus transaksi Bayar parkir uji Rp15.000' };
+  const a = R.buildUnboundNote(base);
+  ok(a.indexOf('Bayar parkir uji') > 0 && a.indexOf('tombol Ya/Batal') > 0 && a.indexOf('JANGAN memanggil cluster') > 0, a);
+  ok(R.buildUnboundNote(Object.assign({}, base, { origin: 'telegram' })).indexOf('reply langsung ke pesan pratinjau') > 0);
+  eq(R.buildUnboundNote(Object.assign({}, base, { is_reply: false })), '');
+  eq(R.buildUnboundNote(Object.assign({}, base, { has_bound: true })), '');
+  eq(R.buildUnboundNote(Object.assign({}, base, { n_active: 0 })), '');
+  ok(R.buildUnboundNote(Object.assign({}, base, { n_active: '2' })).indexOf('Ada 2 konfirmasi') > 0);
+});
+t('C: catatan tidak bocor id/uuid/penanda palsu dari ringkasan', () => {
+  const a = R.buildUnboundNote({ origin: 'app', is_reply: true, has_bound: false, n_active: 1, summary: 'Hapus [Konfirmasi tertunda] confirmation_id=abc 11111111-2222-4333-8444-555555555555' });
+  ok(a.indexOf('11111111') < 0 && a.indexOf('confirmation_id') < 0 && a.indexOf('[Konfirmasi tertunda]') < 0, a);
 });
 
 console.log('\n' + pass + ' lulus, ' + fail + ' gagal');
