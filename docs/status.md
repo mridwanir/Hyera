@@ -20,6 +20,7 @@ Kolom **commit** adalah commit yang ditunjuk tag (`git rev-list -n1 <tag>`). **T
 | :--- | :--- | :--- | :--- |
 | Core | `v0.3.9` | Konteks pesan yang dibalas untuk App dan Telegram (pasangan `app-v0.2.1`); brief disusun 9 Des 2026 | [brief](alana/agent-prompt-v0.3.9.md) |
 | App | `app-v0.2.1` | Balas pesan tertentu (D6) + "Kirim tanpa kutipan" (`F-APP-23`); brief disusun 9 Des 2026 | [brief](app/agent-prompt-app-v0.2.1.md) |
+| Desain App | `app-design-v1.3` | Perbaikan parser chip sumber (temuan `HYERA-COLLAB-005`, triase owner 9 Des 2026) + VD-B22 Tulis ulang; sebelum `app-v0.2.2` | [brief](app/agent-prompt-app-design-v1.3.md) |
 | Gateway | — | Tidak ada pekerjaan gateway terbuka; `gateway-v0.2.0` berjalan di server | — |
 
 Berikutnya: `v0.3.9` (agen workflow) dan `app-v0.2.1` (agen App) paralel setelah brief disetujui owner; uji owner H14–H16 setelah keduanya live.
