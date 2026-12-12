@@ -11,6 +11,7 @@ import '../../../core/theme/sanctuary_theme.dart';
 import '../../../core/theme/theme_mode_provider.dart';
 import '../../../core/util/date_format.dart';
 import '../../../core/widgets/app_shell.dart';
+import '../../../core/widgets/hyera_icons.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -85,19 +86,18 @@ class SettingsScreen extends ConsumerWidget {
                             ButtonSegment(
                               value: ThemeMode.system,
                               label: Text('Sistem'),
-                              icon: Icon(Icons.brightness_auto),
                             ),
                             ButtonSegment(
                               value: ThemeMode.light,
                               label: Text('Terang'),
-                              icon: Icon(Icons.light_mode),
                             ),
                             ButtonSegment(
                               value: ThemeMode.dark,
                               label: Text('Gelap'),
-                              icon: Icon(Icons.dark_mode),
                             ),
                           ],
+                          // Prototype: segmen teks saja; terpilih = isi warna.
+                          showSelectedIcon: false,
                           selected: {mode},
                           onSelectionChanged: (s) =>
                               ref.read(themeModeProvider.notifier).set(s.first),
@@ -116,7 +116,7 @@ class SettingsScreen extends ConsumerWidget {
               title: 'Perangkat',
               children: [
                 ListTile(
-                  leading: const Icon(Icons.smartphone),
+                  leading: const HyeraIcon(HyeraIcons.phone),
                   title: Text(me?.device.deviceName ?? 'Memuat…'),
                   subtitle: Text(
                     me == null
@@ -152,7 +152,7 @@ class SettingsScreen extends ConsumerWidget {
                   ),
                   ListTile(
                     enabled: me != null,
-                    leading: const Icon(Icons.block),
+                    leading: const HyeraIcon(HyeraIcons.stopped),
                     title: const Text('Cabut perangkat ini'),
                     subtitle: const Text('Meniru CLI revoke'),
                     minTileHeight: AppSizes.minTouchTarget,
@@ -169,12 +169,12 @@ class SettingsScreen extends ConsumerWidget {
               title: 'Tentang dan sistem',
               children: [
                 const ListTile(
-                  leading: Icon(Icons.info_outline),
+                  leading: HyeraIcon(HyeraIcons.alert),
                   title: Text('Versi aplikasi'),
                   subtitle: Text('${AppConfig.appVersion} (debug)'),
                 ),
                 ListTile(
-                  leading: const Icon(Icons.storage_outlined),
+                  leading: const HyeraIcon(HyeraIcons.storage),
                   title: const Text('Sumber data'),
                   subtitle: Text(
                     config.repositoryMode == RepositoryMode.mock
@@ -183,7 +183,7 @@ class SettingsScreen extends ConsumerWidget {
                   ),
                 ),
                 ListTile(
-                  leading: const Icon(Icons.description_outlined),
+                  leading: const HyeraIcon(HyeraIcons.doc),
                   title: const Text('Kontrak API'),
                   subtitle: Text(contract ?? 'belum terdeteksi'),
                 ),
@@ -192,7 +192,7 @@ class SettingsScreen extends ConsumerWidget {
             const SizedBox(height: SanctuarySpacing.xs),
             OutlinedButton.icon(
               onPressed: () => _logout(context, ref, me),
-              icon: const Icon(Icons.logout),
+              icon: const HyeraIcon(HyeraIcons.logout),
               label: const Text('Logout'),
               style: OutlinedButton.styleFrom(
                 foregroundColor: scheme.error,
@@ -232,8 +232,8 @@ class ThemePersistenceNote extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(
-                Icons.info_outline,
+              HyeraIcon(
+                HyeraIcons.alert,
                 size: 16,
                 color: sanctuary.onWarningContainer,
               ),

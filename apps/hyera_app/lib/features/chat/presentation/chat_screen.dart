@@ -11,6 +11,7 @@ import '../../../core/backend/repository_providers.dart';
 import '../../../core/config/app_config.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/app_shell.dart';
+import '../../../core/widgets/hyera_icons.dart';
 import '../../../core/widgets/hyera_persona.dart';
 import '../../../core/widgets/state_views.dart';
 import '../domain/chat_entry.dart';
@@ -400,7 +401,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                 onRetry: () => ref.invalidate(meProvider),
               )
             : const EmptyView(
-                icon: Icons.chat_bubble_outline,
+                icon: HyeraIcons.chat,
                 title: 'Chat belum tersedia',
                 message:
                     'Server HYERA belum membuka chat untuk aplikasi. Gunakan '
@@ -451,7 +452,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                   ? const LoadingView(label: 'Memuat riwayat…')
                   : entries.isEmpty
                   ? EmptyView(
-                      icon: Icons.chat_bubble_outline,
+                      icon: HyeraIcons.chat,
                       title: 'Belum ada pesan',
                       message: isMock
                           ? 'Pesan di sini dijawab oleh mock sintetis, bukan '
@@ -630,7 +631,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                           onPressed: busy || _input.text.trim().isEmpty
                               ? null
                               : _send,
-                          icon: const Icon(Icons.send),
+                          icon: const HyeraIcon(HyeraIcons.send),
                         ),
                       ],
                     ),
@@ -838,7 +839,7 @@ class _EntryTile extends ConsumerWidget {
                       TextButton.icon(
                         onPressed: () =>
                             unawaited(controller.cancel(entry.clientMessageId)),
-                        icon: const Icon(Icons.stop_circle_outlined),
+                        icon: const HyeraIcon(HyeraIcons.stop),
                         label: const Text('Hentikan'),
                       ),
                     Text(
@@ -861,7 +862,7 @@ class _EntryTile extends ConsumerWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.error_outline, size: 16, color: scheme.error),
+                    HyeraIcon(HyeraIcons.alert, size: 16, color: scheme.error),
                     const SizedBox(width: AppSpacing.xs),
                     Flexible(
                       child: Text(

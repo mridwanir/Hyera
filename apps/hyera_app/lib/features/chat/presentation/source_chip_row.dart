@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart' show FocusSemanticEvent;
 
 import '../../../core/theme/app_tokens.dart';
+import '../../../core/widgets/hyera_icons.dart';
 import '../domain/source_parser.dart';
 
 /// Copy D7 (`localization-copy.json` blok `appV02`, ID).
@@ -144,8 +145,8 @@ class _SourceChip extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
-                  Icons.description_outlined,
+                HyeraIcon(
+                  HyeraIcons.doc,
                   size: 16,
                   color: scheme.onSurfaceVariant,
                 ),

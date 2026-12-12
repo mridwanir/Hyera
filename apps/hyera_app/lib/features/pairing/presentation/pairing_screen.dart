@@ -11,6 +11,7 @@ import '../../../core/session/session_controller.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/util/date_format.dart';
 import '../../../core/widgets/app_shell.dart';
+import '../../../core/widgets/hyera_icons.dart';
 import '../../../core/widgets/hyera_persona.dart';
 import '../../../core/widgets/sanctuary_background.dart';
 
@@ -135,7 +136,7 @@ class _PairingScreenState extends ConsumerState<PairingScreen> {
               const SizedBox(height: AppSpacing.lg),
               FilledButton.icon(
                 onPressed: _busy ? null : _scan,
-                icon: const Icon(Icons.qr_code_scanner),
+                icon: const HyeraIcon(HyeraIcons.scan),
                 label: const Text('Pindai QR'),
               ),
               const SizedBox(height: AppSpacing.lg),
@@ -180,7 +181,11 @@ class _PairingScreenState extends ConsumerState<PairingScreen> {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(Icons.error_outline, color: scheme.error, size: 20),
+                      HyeraIcon(
+                        HyeraIcons.alert,
+                        color: scheme.error,
+                        size: 20,
+                      ),
                       const SizedBox(width: AppSpacing.sm),
                       Expanded(
                         child: Text(
@@ -196,7 +201,7 @@ class _PairingScreenState extends ConsumerState<PairingScreen> {
                 const SizedBox(height: AppSpacing.xl),
                 Card(
                   child: ListTile(
-                    leading: const Icon(Icons.science_outlined),
+                    leading: const HyeraIcon(HyeraIcons.flask),
                     title: const Text('Mode demo'),
                     subtitle: const Text(
                       'Tidak terhubung ke server. Buat kode demo (meniru CLI '

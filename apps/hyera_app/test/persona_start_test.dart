@@ -4,9 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hyera_app/core/theme/app_theme.dart';
+import 'package:hyera_app/core/widgets/hyera_icons.dart';
 import 'package:hyera_app/core/widgets/hyera_persona.dart';
 import 'package:hyera_app/core/widgets/sanctuary_background.dart';
 import 'package:hyera_app/features/start/presentation/start_screen.dart';
+
+import 'helpers/icons.dart';
 
 /// Bundle yang selalu gagal memuat aset (untuk menguji fallback).
 class _FailingBundle extends CachingAssetBundle {
@@ -96,7 +99,7 @@ void main() {
     );
     await tester.pump();
     await tester.pump();
-    expect(find.byIcon(Icons.auto_awesome), findsOneWidget);
+    expect(findHyeraIcon(HyeraIcons.spark), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

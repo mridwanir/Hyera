@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hyera_app/app/app.dart';
 import 'package:hyera_app/core/backend/mock_hyera_repository.dart';
+import 'package:hyera_app/core/widgets/hyera_icons.dart';
 import 'package:hyera_app/features/chat/presentation/chat_widgets.dart';
 
+import 'helpers/icons.dart';
 import 'helpers/test_overrides.dart';
 
 Future<TestBackend> _openChat(WidgetTester tester) async {
@@ -45,7 +47,10 @@ void main() {
   testWidgets('tombol Kirim nonaktif untuk teks kosong', (tester) async {
     await _openChat(tester);
     final button = tester.widget<IconButton>(
-      find.widgetWithIcon(IconButton, Icons.send),
+      find.ancestor(
+        of: findHyeraIcon(HyeraIcons.send),
+        matching: find.byType(IconButton),
+      ),
     );
     expect(button.onPressed, isNull);
   });

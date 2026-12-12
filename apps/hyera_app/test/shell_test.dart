@@ -5,6 +5,7 @@ import 'package:hyera_app/app/app.dart';
 import 'package:hyera_app/app/router.dart';
 import 'package:hyera_app/core/theme/app_theme.dart';
 import 'package:hyera_app/core/theme/theme_mode_provider.dart';
+import 'package:hyera_app/core/widgets/app_shell.dart';
 import 'package:hyera_app/core/widgets/not_found_screen.dart';
 import 'package:hyera_app/core/widgets/state_views.dart';
 
@@ -39,7 +40,7 @@ void main() {
 
   testWidgets('kapsul tidak menutupi konten (VQA-10)', (tester) async {
     await _pumpApp(tester);
-    final nav = tester.getTopLeft(find.byType(NavigationBar)).dy;
+    final nav = tester.getTopLeft(find.byType(SanctuaryNavBar)).dy;
     final content = tester.getBottomLeft(find.byType(ListView).first).dy;
     expect(content, lessThanOrEqualTo(nav));
   });
@@ -47,7 +48,15 @@ void main() {
   testWidgets('kapsul punya inset 20 dp dan radius besar', (tester) async {
     _size(tester, 360, 800);
     await _pumpApp(tester);
-    final rect = tester.getRect(find.byType(NavigationBar));
+    // Kapsul yang tampak (bukan widget beserta padding luarnya).
+    final rect = tester.getRect(
+      find
+          .descendant(
+            of: find.byType(SanctuaryNavBar),
+            matching: find.byType(Material),
+          )
+          .first,
+    );
     expect(rect.left, greaterThanOrEqualTo(20));
     expect(360 - rect.right, greaterThanOrEqualTo(20));
   });
@@ -56,14 +65,14 @@ void main() {
     tester,
   ) async {
     await _pumpApp(tester);
-    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byType(SanctuaryNavBar), findsOneWidget);
     tester.view.viewInsets = const FakeViewPadding(bottom: 300);
     addTearDown(tester.view.resetViewInsets);
     await tester.pumpAndSettle();
-    expect(find.byType(NavigationBar), findsNothing);
+    expect(find.byType(SanctuaryNavBar), findsNothing);
     tester.view.resetViewInsets();
     await tester.pumpAndSettle();
-    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byType(SanctuaryNavBar), findsOneWidget);
   });
 
   for (final w in [320.0, 360.0, 390.0, 430.0]) {
@@ -97,7 +106,7 @@ void main() {
     _size(tester, 1200, 800);
     await _pumpApp(tester);
     expect(find.byType(NavigationRail), findsOneWidget);
-    expect(find.byType(NavigationBar), findsNothing);
+    expect(find.byType(SanctuaryNavBar), findsNothing);
     final w = tester.getSize(find.byType(ListView).first).width;
     expect(w, lessThanOrEqualTo(720));
   });

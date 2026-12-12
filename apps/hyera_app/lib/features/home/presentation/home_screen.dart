@@ -8,6 +8,7 @@ import '../../../core/backend/repository_providers.dart';
 import '../../../core/config/app_config.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/app_shell.dart';
+import '../../../core/widgets/hyera_icons.dart';
 import '../../../core/widgets/hyera_persona.dart';
 import '../../../core/widgets/state_views.dart';
 
@@ -67,7 +68,7 @@ class HomeScreen extends ConsumerWidget {
                 const SizedBox(height: SanctuarySpacing.sm),
                 const Card(
                   child: ListTile(
-                    leading: Icon(Icons.science_outlined),
+                    leading: HyeraIcon(HyeraIcons.flask),
                     title: Text('Mode demo'),
                     subtitle: Text(
                       'Belum terhubung ke backend HYERA. Semua data di '
@@ -116,7 +117,7 @@ class _ChatEntry extends StatelessWidget {
     if (!caps.textChat) {
       return const Card(
         child: ListTile(
-          leading: Icon(Icons.chat_bubble_outline),
+          leading: HyeraIcon(HyeraIcons.chat),
           title: Text('Chat belum tersedia'),
           subtitle: Text(
             'Server HYERA belum membuka chat untuk aplikasi. Gunakan '
@@ -155,7 +156,7 @@ class _ChatEntry extends StatelessWidget {
                       ),
                     ),
                   ),
-                  Icon(Icons.arrow_forward, color: scheme.primary),
+                  HyeraIcon(HyeraIcons.send, color: scheme.primary),
                 ],
               ),
             ),
@@ -197,8 +198,8 @@ class _ServiceStatusCard extends ConsumerWidget {
           ..invalidate(meProvider);
       },
       data: (d) => ListTile(
-        leading: Icon(
-          Icons.cloud_done_outlined,
+        leading: HyeraIcon(
+          HyeraIcons.cloudDone,
           color: Theme.of(context).colorScheme.primary,
         ),
         title: const Text('Terhubung ke HYERA'),

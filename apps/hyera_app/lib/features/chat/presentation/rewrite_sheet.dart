@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_tokens.dart';
+import '../../../core/widgets/hyera_icons.dart';
 
 /// Copy VD-B22 (`localization-copy.json` blok `appV02`, ID).
 abstract final class RewriteCopy {
@@ -82,7 +83,7 @@ class _RewriteSheetState extends State<_RewriteSheet> {
 
   Widget _action(
     ThemeData theme, {
-    required IconData icon,
+    required HyeraIconData icon,
     required String label,
     required bool replace,
   }) => ConstrainedBox(
@@ -90,7 +91,11 @@ class _RewriteSheetState extends State<_RewriteSheet> {
     child: ListTile(
       // Fokus awal pada pilihan yang tidak menghilangkan apa pun.
       autofocus: !replace,
-      leading: Icon(icon, size: SanctuarySizes.icon),
+      leading: HyeraIcon(
+        icon,
+        size: SanctuarySizes.icon,
+        color: theme.colorScheme.primary,
+      ),
       title: Text(label, style: theme.textTheme.bodyLarge),
       onTap: () => _close(replace),
     ),
@@ -139,13 +144,13 @@ class _RewriteSheetState extends State<_RewriteSheet> {
             ),
             _action(
               theme,
-              icon: Icons.close,
+              icon: HyeraIcons.close,
               label: RewriteCopy.keep,
               replace: false,
             ),
             _action(
               theme,
-              icon: Icons.edit,
+              icon: HyeraIcons.edit,
               label: RewriteCopy.replace,
               replace: true,
             ),

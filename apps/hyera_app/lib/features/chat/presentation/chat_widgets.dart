@@ -8,6 +8,7 @@ import '../../../core/api/api_failure.dart';
 import '../../../core/backend/models.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/theme/sanctuary_theme.dart';
+import '../../../core/widgets/hyera_icons.dart';
 import '../../../core/widgets/hyera_persona.dart';
 import '../domain/chat_entry.dart';
 import '../domain/source_parser.dart';
@@ -254,16 +255,25 @@ class MessageStatusLine extends StatelessWidget {
     final sanctuary = SanctuaryTheme.of(context);
     final label = messageStatusLabel(status);
     final (icon, iconColor) = switch (status) {
-      MessageDisplayStatus.sending => (Icons.schedule, scheme.onSurfaceVariant),
-      MessageDisplayStatus.accepted => (Icons.check, scheme.onSurfaceVariant),
+      MessageDisplayStatus.sending => (
+        HyeraIcons.clock,
+        scheme.onSurfaceVariant,
+      ),
+      MessageDisplayStatus.accepted => (
+        HyeraIcons.check,
+        scheme.onSurfaceVariant,
+      ),
       MessageDisplayStatus.running || MessageDisplayStatus.stopping => (
-        Icons.autorenew,
+        HyeraIcons.spin,
         scheme.onSurfaceVariant,
       ),
       MessageDisplayStatus.sendFailed ||
-      MessageDisplayStatus.processFailed => (Icons.error_outline, scheme.error),
-      MessageDisplayStatus.uncertain => (Icons.help_outline, sanctuary.warning),
-      MessageDisplayStatus.cancelled => (Icons.block, scheme.onSurfaceVariant),
+      MessageDisplayStatus.processFailed => (HyeraIcons.alert, scheme.error),
+      MessageDisplayStatus.uncertain => (HyeraIcons.help, sanctuary.warning),
+      MessageDisplayStatus.cancelled => (
+        HyeraIcons.stopped,
+        scheme.onSurfaceVariant,
+      ),
     };
     return Semantics(
       label: ChatCopy.statusSemantics(label),
@@ -272,7 +282,7 @@ class MessageStatusLine extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 16, color: iconColor),
+          HyeraIcon(icon, size: 16, color: iconColor),
           const SizedBox(width: AppSpacing.xs),
           Flexible(
             child: Text(
@@ -405,7 +415,7 @@ class _FailedMessageActionsState extends State<FailedMessageActions> {
               shape: const StadiumBorder(),
             ),
             onPressed: widget.busy ? null : widget.onSendWithoutQuote,
-            icon: const Icon(Icons.refresh),
+            icon: const HyeraIcon(HyeraIcons.retry),
             label: const Text(ReplyCopy.sendWithoutQuote),
           ),
           if (widget.busy)
@@ -429,7 +439,7 @@ class _FailedMessageActionsState extends State<FailedMessageActions> {
               shape: const StadiumBorder(),
             ),
             onPressed: enabled ? widget.onResend : null,
-            icon: const Icon(Icons.refresh),
+            icon: const HyeraIcon(HyeraIcons.retry),
             label: Text(
               remaining > 0
                   ? ChatCopy.resendCountdown(remaining)
@@ -606,8 +616,8 @@ class _MessageProblemCardState extends State<MessageProblemCard> {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(
-                      failed ? Icons.error_outline : Icons.help_outline,
+                    HyeraIcon(
+                      failed ? HyeraIcons.alert : HyeraIcons.help,
                       size: 20,
                       color: iconColor,
                     ),
@@ -650,7 +660,9 @@ class _MessageProblemCardState extends State<MessageProblemCard> {
                         focusNode: _actionFocus,
                         style: actionStyle,
                         onPressed: _runAction,
-                        icon: Icon(failed ? Icons.edit : Icons.history),
+                        icon: HyeraIcon(
+                          failed ? HyeraIcons.edit : HyeraIcons.history,
+                        ),
                         label: Text(
                           failed ? ChatCopy.rewrite : ChatCopy.reloadHistory,
                         ),
@@ -881,8 +893,8 @@ class NewMessagesPill extends StatelessWidget {
                                     ),
                               ),
                               const SizedBox(width: AppSpacing.xs),
-                              Icon(
-                                Icons.arrow_downward,
+                              HyeraIcon(
+                                HyeraIcons.down,
                                 size: 18,
                                 color: scheme.onPrimary,
                               ),

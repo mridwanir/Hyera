@@ -4,6 +4,7 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../../../core/session/pairing_code.dart';
 import '../../../core/theme/app_tokens.dart';
+import '../../../core/widgets/hyera_icons.dart';
 import '../../../core/widgets/state_views.dart';
 import 'qr_scanner_frame.dart';
 
@@ -114,8 +115,8 @@ class _QrScanScreenState extends State<QrScanScreen> {
                     padding: const EdgeInsets.all(AppSpacing.md),
                     child: Row(
                       children: [
-                        Icon(
-                          Icons.error_outline,
+                        HyeraIcon(
+                          HyeraIcons.alert,
                           color: Theme.of(context).colorScheme.onErrorContainer,
                         ),
                         const SizedBox(width: AppSpacing.sm),

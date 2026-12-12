@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../widgets/hyera_icons.dart';
 import 'app_tokens.dart';
 import 'sanctuary_theme.dart';
 
@@ -159,11 +160,9 @@ abstract final class AppTheme {
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(minimumSize: minSize),
       ),
-      navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: p.surface,
-        surfaceTintColor: Colors.transparent,
-        indicatorColor: p.surfaceElevated,
-        height: SanctuarySizes.navItemMinHeight + SanctuarySpacing.sm,
+      // Tombol kembali otomatis `AppBar` memakai ikon prototype.
+      actionIconTheme: ActionIconThemeData(
+        backButtonIconBuilder: (_) => const HyeraIcon(HyeraIcons.back),
       ),
       navigationRailTheme: NavigationRailThemeData(
         backgroundColor: p.surface,

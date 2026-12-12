@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/theme/app_tokens.dart';
+import '../../../core/widgets/hyera_icons.dart';
 import '../domain/source_parser.dart';
 
 /// Copy D6 (`localization-copy.json` blok `appV02`, ID).
@@ -147,7 +148,7 @@ class ReplyPreviewBar extends StatelessWidget {
                 SanctuarySizes.touchTargetMin,
               ),
             ),
-            icon: const Icon(Icons.close),
+            icon: const HyeraIcon(HyeraIcons.close),
             onPressed: onCancel,
           ),
         ],
@@ -354,7 +355,11 @@ class _SwipeToReplyState extends State<SwipeToReply>
                   child: ExcludeSemantics(
                     child: Opacity(
                       opacity: math.min(1, dx / swipeReplyThreshold),
-                      child: Icon(Icons.reply, size: 24, color: primary),
+                      child: HyeraIcon(
+                        HyeraIcons.reply,
+                        size: 24,
+                        color: primary,
+                      ),
                     ),
                   ),
                 ),

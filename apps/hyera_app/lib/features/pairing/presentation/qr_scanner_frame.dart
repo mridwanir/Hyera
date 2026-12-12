@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_tokens.dart';
+import '../../../core/widgets/hyera_icons.dart';
 
 /// Overlay pemindai: bingkai sudut + petunjuk + jalan keluar ke input manual.
 /// Murni presentasi; tidak menyentuh kamera atau validator.
@@ -43,7 +44,7 @@ class QrScannerFrame extends StatelessWidget {
                       const SizedBox(height: SanctuarySpacing.xs),
                       TextButton.icon(
                         onPressed: onManual,
-                        icon: const Icon(Icons.keyboard_outlined),
+                        icon: const HyeraIcon(HyeraIcons.keyboard),
                         label: const Text('Ketik kode manual'),
                       ),
                     ],

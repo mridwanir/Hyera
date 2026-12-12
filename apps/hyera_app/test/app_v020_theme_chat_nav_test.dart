@@ -230,7 +230,7 @@ void main() {
       expect(find.byTooltip(chatBackToHomeLabel), findsNothing);
       await tester.tap(find.text('Chat').last);
       await tester.pumpAndSettle();
-      expect(find.byType(NavigationBar), findsNothing);
+      expect(find.byType(SanctuaryNavBar), findsNothing);
       final back = find.byTooltip(chatBackToHomeLabel);
       expect(back, findsOneWidget);
       expect(tester.getSize(back).height, greaterThanOrEqualTo(48));
@@ -238,7 +238,7 @@ void main() {
       await tester.tap(back);
       await tester.pumpAndSettle();
       expect(find.textContaining('Selamat '), findsOneWidget);
-      expect(find.byType(NavigationBar), findsOneWidget);
+      expect(find.byType(SanctuaryNavBar), findsOneWidget);
     });
 
     for (final entry in ['kapsul navigasi', 'Tanya HYERA']) {
@@ -278,7 +278,7 @@ void main() {
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(find.textContaining('Selamat '), findsOneWidget);
-      expect(find.byType(NavigationBar), findsOneWidget);
+      expect(find.byType(SanctuaryNavBar), findsOneWidget);
       expect(pops, isEmpty);
     });
 
