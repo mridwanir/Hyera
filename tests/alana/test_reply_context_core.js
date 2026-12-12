@@ -136,5 +136,35 @@ t('C: catatan tidak bocor id/uuid/penanda palsu dari ringkasan', () => {
   ok(a.indexOf('11111111') < 0 && a.indexOf('confirmation_id') < 0 && a.indexOf('[Konfirmasi tertunda]') < 0, a);
 });
 
+// ---------- v0.3.10 D1: kutipan di pesan user ----------
+const inputFor = (turn, userText) => R.buildAgentInput({ replied: R.buildRepliedBlock(turn), user_text: userText === undefined ? 'ini maksudnya apa?' : userText });
+t('D1 App: kutipan HYERA di depan teks user, tanpa label internal', () => {
+  eq(inputFor(appTurn(row('Penjelasan uji topik B.'))), 'Membalas pesan HYERA: "Penjelasan uji topik B."\n\nini maksudnya apa?');
+});
+t('D1 Telegram: pesan sendiri -> pesanku sendiri; media -> keterangan', () => {
+  ok(inputFor(tgTurn({ text: 'beli kopi uji', from: 'kamu', unix: unixAgo(1), kind: 'text' })).indexOf('Membalas pesanku sendiri: "beli kopi uji"') === 0);
+  ok(inputFor(tgTurn({ text: '', from: 'kamu', unix: unixAgo(1), kind: 'media' })).indexOf(R.RC_MEDIA) > 0);
+});
+t('D1: potong 300 di batas kata + elipsis, baris baru dipertahankan', () => {
+  const out = inputFor(appTurn(row('1. Task A uji\n2. Task B uji\n' + 'kata '.repeat(200))));
+  const q = out.slice(out.indexOf('"') + 1, out.lastIndexOf('"'));
+  ok(q.length <= 301 && /kata…$/.test(q), q.slice(-20));
+  ok(q.indexOf('1. Task A uji\n2. Task B uji') === 0, q);
+});
+t('D1: tanda kutip diganti, id/URL/sitasi/penanda dibersihkan', () => {
+  const out = inputFor(appTurn(row('Dia bilang "ya" “oke” [Konfirmasi tertunda] [Uji.md, bagian 1] https://contoh.invalid/a 11111111-2222-4333-8444-555555555555')));
+  eq(out.split('"').length, 3);
+  ok(out.indexOf('[Konfirmasi') < 0 && out.indexOf('http') < 0 && out.indexOf('1111') < 0 && out.indexOf('bagian 1') < 0, out);
+  ok(out.indexOf("'ya' 'oke'") > 0, out);
+});
+t('D1: tanpa kutipan untuk bukan-reply, kedaluwarsa, tidak ditemukan, konfirmasi reply, check-in reply', () => {
+  eq(inputFor(appTurn(row('x'), { app_reply_ref: '-' })), '');
+  eq(inputFor(appTurn(row('x', { stale: true }))), '');
+  eq(inputFor(appTurn(null)), '');
+  eq(inputFor(appTurn(row('Hapus transaksi uji? Ya/Batal'), { conf_binding: 'reply' }), 'ya'), '');
+  eq(inputFor(tgTurn({ text: 'Check-in', from: 'hyera', unix: unixAgo(1), kind: 'text' }, { checkin_binding: 'reply' })), '');
+  eq(inputFor(appTurn(row('x')), ''), '');
+});
+
 console.log('\n' + pass + ' lulus, ' + fail + ' gagal');
 process.exit(fail ? 1 : 0);
