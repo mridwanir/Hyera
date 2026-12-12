@@ -1,13 +1,15 @@
 'use strict';
 // HYERA Core v0.3.9 (Alana) — blok [Pesan yang dibalas] untuk giliran yang me-reply pesan tertentu.
 // Bagian C: footer rujukan ("ini/itu" = pesan yang dibalas), catatan konfirmasi tidak terikat, check-in recent tidak ikut pada reply App.
+// v0.3.10 (D1): kutipan netral pesan yang dibalas di depan teks user (buildAgentInput).
 // JavaScript murni (tanpa require) supaya bisa disalin apa adanya ke Code node n8n (Attach Reply Context).
 // Jangan menulis dua kurung kurawal berurutan di file ini (aturan Code node n8n).
 
 const RC_LIMITS = {
   MAX_IN: 4000,      // teks mentah yang diproses (App: left(text, 4000) di SQL; Telegram: dipotong di Turn Context)
   MAX_QUOTE: 800,    // cuplikan yang masuk ke prompt
-  STALE_DAYS: 7      // lebih tua dari ini -> isi tidak dipakai
+  STALE_DAYS: 7,     // lebih tua dari ini -> isi tidak dipakai
+  MAX_INPUT_QUOTE: 300 // v0.3.10: kutipan di pesan user (tersimpan di memori)
 };
 const RC_HEADER = '[Pesan yang dibalas - internal, jangan ditampilkan]';
 const RC_UNAVAILABLE = RC_HEADER + ' Isi pesan yang dibalas tidak tersedia (tidak ditemukan atau lebih dari 7 hari). Jangan menebak isinya; minta user menyebut ulang yang dimaksud.';
@@ -58,7 +60,7 @@ function fmtWibFromUnix(unixSec) {
 //   app_row: baris Resolve Replied Message { text, sent_at_wib, stale } atau null
 //   tg: { text, from: 'hyera' | 'kamu', unix, kind: 'text' | 'media' } atau null
 //   now_ms: waktu sekarang (ms)
-// output: { status: 'none' | 'ok' | 'unavailable', block }
+// output: { status: 'none' | 'ok' | 'unavailable', block }; bila ok juga { from: 'HYERA' | 'kamu', quote: teks bersih utuh }
 function buildRepliedBlock(input) {
   const i = input || {};
   const none = { status: 'none', block: '' };
@@ -93,7 +95,20 @@ function buildRepliedBlock(input) {
     }
   }
   const head = RC_HEADER + ' dari ' + from + (when ? ', dikirim ' + when + ' WIB' : '') + ':';
-  return { status: 'ok', block: head + '\n' + truncateQuote(text) + '\n' + RC_FOOTER };
+  return { status: 'ok', block: head + '\n' + truncateQuote(text) + '\n' + RC_FOOTER, from, quote: text };
+}
+
+// ---------- 3b. v0.3.10 D1: kutipan di pesan user ----------
+// Teks input Agent untuk giliran balasan. Tanpa label internal karena ikut tersimpan di memori.
+// Mengembalikan '' bila tidak berlaku (Agent memakai clean_text apa adanya). Jalur konfirmasi tetap memakai clean_text.
+function buildAgentInput(input) {
+  const i = input || {};
+  const r = i.replied || {};
+  const userText = String(i.user_text == null ? '' : i.user_text);
+  if (r.status !== 'ok' || !r.quote || !userText) return '';
+  const q = truncateQuote(String(r.quote).replace(/["“”]/g, "'"), RC_LIMITS.MAX_INPUT_QUOTE);
+  const who = r.from === 'kamu' ? 'pesanku sendiri' : 'pesan HYERA';
+  return 'Membalas ' + who + ': "' + q + '"\n\n' + userText;
 }
 
 // ---------- 4. Bagian C ----------
@@ -123,5 +138,5 @@ function buildUnboundNote(input) {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { RC_LIMITS, RC_HEADER, RC_FOOTER, RC_UNAVAILABLE, RC_MEDIA, checkinForTurn, buildUnboundNote, cleanQuote, truncateQuote, fmtWibFromUnix, buildRepliedBlock };
+  module.exports = { RC_LIMITS, RC_HEADER, RC_FOOTER, RC_UNAVAILABLE, RC_MEDIA, checkinForTurn, buildUnboundNote, cleanQuote, truncateQuote, fmtWibFromUnix, buildRepliedBlock, buildAgentInput };
 }
