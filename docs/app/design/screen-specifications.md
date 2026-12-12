@@ -90,10 +90,29 @@ Hanya pesan terakhir yang sedang aktif yang menampilkan Mengirim/Terkirim/Dipros
 | `429 rate_limited` | "Gagal terkirim · terlalu banyak pesan" + tombol nonaktif "Kirim ulang (12)" menghitung mundur dari `Retry-After` | Kirim ulang setelah 0 | Server membatasi; key sama. |
 | `409/413/422/503` | "Gagal terkirim" + `safe_message` | — (pengguna bisa Salin teks dari menu) | Tidak `retryable`. |
 | `404` pesan yang dibalas tidak ditemukan (D6) | "Gagal terkirim" + "Pesan yang dibalas tidak ditemukan." | **Kirim tanpa kutipan** → pesan baru (key baru), kutipan dibuang | Pesan pertama tidak pernah diterima (`404` sebelum `202`). |
-| Job `failed` (diterima, hasil pasti gagal) | "Gagal diproses" + kartu merah `safe_message` | **Tulis ulang** → teks masuk kotak tulis; pengguna menekan Kirim sendiri (pesan baru) | Tidak ada kirim ulang key sama setelah `202` (§4.7). |
+| Job `failed` (diterima, hasil pasti gagal) | "Gagal diproses" + kartu merah `safe_message` | **Tulis ulang** → teks masuk kotak tulis; pengguna menekan Kirim sendiri (pesan baru). Bila kotak tulis berisi draf lain: tidak ditimpa diam-diam, lihat D2-B (VD-B22) | Tidak ada kirim ulang key sama setelah `202` (§4.7). |
 | `outcome_unknown` / `unknown` | "Hasil belum pasti" + kartu kuning: "Permintaan ini mungkin sudah dijalankan. Cek dulu sebelum mengirim lagi." | **Muat ulang riwayat** saja. Tidak ada Kirim ulang/Tulis ulang. | Mencegah aksi tulis ganda. |
 
 Selama ada pesan aktif, Kirim ulang nonaktif dengan alasan "Tunggu balasan sebelumnya selesai" (satu pesan aktif, §4.7). Pesan gagal tetap di layar sampai riwayat menggantinya atau App ditutup (in-memory, ADR-APP-005; tidak disimpan lokal).
+
+#### D2-B — Tulis ulang saat kotak tulis sudah berisi draf (`app-design-v1.3`, VD-B22)
+
+Berlaku untuk aksi **Tulis ulang** di `MessageProblemCard` (job `failed`). Yang dibandingkan: teks kotak tulis dan teks pesan yang gagal, keduanya dipangkas spasi di tepi. **Tulis ulang tidak boleh menimpa draf diam-diam.** Tetap tanpa kirim otomatis.
+
+| Isi kotak tulis | Perilaku |
+|---|---|
+| Kosong (atau hanya spasi) | Seperti sebelumnya: kotak tulis diisi teks pesan yang gagal, fokus ke kotak tulis, SnackBar `rewriteHint`. |
+| Sama dengan teks pesan yang gagal | Sama seperti baris di atas. Tidak ada sheet (tidak ada yang hilang). |
+| Draf lain (tidak kosong dan berbeda) | Draf **tidak diubah**. `SanctuarySheet` lokal terbuka (tabel di bawah). |
+
+Isi sheet, dari atas: judul `rewriteConflictTitle`; satu kalimat `rewriteConflictBody`; dua pratinjau maksimal 2 baris, berlabel `rewriteConflictCurrent` (draf sekarang) dan `rewriteConflictFailed` (pesan yang gagal); dua baris aksi tinggi 56: **Pertahankan draf** (pertama, fokus awal) dan **Ganti draf**. Tidak ada token baru: `SanctuarySheet` dan warna yang sudah ada.
+
+| Aksi pengguna | Hasil |
+|---|---|
+| **Pertahankan draf**, ketuk di luar sheet, geser ke bawah, tombol back, Escape | Sheet tertutup. Draf utuh, tidak ada yang terkirim, kartu merah tetap dengan "Tulis ulang" aktif. Fokus kembali ke tombol "Tulis ulang". Tidak ada SnackBar. **Menutup sheet sama dengan mempertahankan.** |
+| **Ganti draf** | Kotak tulis diisi teks pesan yang gagal, fokus ke kotak tulis, SnackBar `rewriteHint`. Draf lama tidak disimpan dan tidak ada urungkan; itu sebabnya sheet bertanya lebih dulu. |
+
+Aturan: satu ketukan satu aksi (ketuk ganda tidak mengganti dua kali); `ReplyPreviewBar` dan kutipan tidak berubah; `uncertain` tidak punya "Tulis ulang" sehingga tidak terkena aturan ini; TalkBack mengumumkan judul sheet dan fokus pertama ada di "Pertahankan draf". Sheet muat di layar 320 dp dan skala teks 2,0 (isi menggulir, dua aksi tetap terlihat). Implementasi di patch App berikutnya, **bukan** `app-v0.2.1`. Prototipe: tombol demo "Tulis ulang saat ada draf (VD-B22)".
 
 ### D3 — Salin teks (`app-v0.2.0`)
 
@@ -133,6 +152,7 @@ Riwayat: item user dengan `reply_to_message_id` menampilkan `QuotedReply` bila p
 ### D7 — Chip sumber (`app-v0.2.2`, setelah Core `v0.3.8`)
 
 > **Diperbarui `app-design-v1.2` (9 Des 2026).** Keputusan owner D7 opsi A (8 Des 2026): locator bertipe **halaman** (`hlm.`) atau **bagian**. Aturan di bawah menggantikan aturan D7 `app-design-v1.1` (yang hanya mengenal halaman). Implementasi acuan yang identik ada di prototipe (`parseSources` di [references/prototype-v0.2.html](references/prototype-v0.2.html)); semua contoh di tabel D7-E dapat dicoba lewat panel demo "Contoh sitasi D7".
+> **Diperbarui `app-design-v1.3` (9 Des 2026).** Perbaikan kasus tepi parser dari review `HYERA-COLLAB-005` (T1–T8, terverifikasi supervisor pada kode `app-design-v1.2`; T9 = koreksi contoh P2-06). Prinsipnya: **kalau ragu, tampilkan teks asli apa adanya**. Parser tidak mengubah teks di luar sitasi yang dicabut, kecuali perapian spasi/tanda baca lokal di batas pencabutan (aturan 7). Yang berubah: aturan 1, 4, 7, 8, 9, 12 dan baris D7-C/D7-D; yang lain (dedup, halaman ≠ bagian, urutan pertama, nama mirip id → "Dokumen", Salin = teks asli, keputusan owner D7 opsi A dan R5) **tidak berubah**. Kode acuan di prototipe sama dengan aturan ini; tabel D7-E dijalankan sebagai fixture terhadap kode itu.
 
 **Format Core `v0.3.8` (teramati):** `[<nama sumber>, <locator>]`, satu sitasi per kurung siku. Locator `bagian N` untuk dokumen teks (Docs, `.md`, `.txt`) dan Brain Dump; `hlm. N` untuk PDF berteks. Nama sumber = nama file (Google Doc tanpa ekstensi) atau `Brain Dump`. Yang teramati hanya satu angka per sitasi; rentang belum pernah teramati (didukung bila muncul, aman bila tidak). Bukti: [v0.3.8-design.md §9.7](../../alana/v0.3.8-design.md).
 
@@ -145,47 +165,59 @@ Riwayat: item user dengan `reply_to_message_id` menampilkan `QuotedReply` bila p
 
 #### D7-B — Aturan parser (presentasi saja, tanpa memanggil apa pun)
 
-1. **Daerah yang tidak diurai.** Tandai dulu: blok kode (dari ```` ``` ```` sampai ```` ``` ```` berikutnya; bila tidak ditutup, sampai akhir teks), code span (`` `…` `` dalam satu baris), dan URL (`http://`/`https://` sampai spasi pertama). Sitasi yang **bersinggungan** dengan daerah ini dibiarkan di teks. Backtick tetap tampil apa adanya (App merender teks biasa).
+1. **Daerah yang dilindungi (tidak diurai, tidak diubah).** Tandai dulu, **tanpa peka huruf besar/kecil**: blok kode (dari ```` ``` ```` sampai ```` ``` ```` berikutnya; bila tidak ditutup, sampai akhir teks), code span (`` `…` `` dalam satu baris), **tautan Markdown** `[label](tujuan)` (`](` menempel, tujuan tanpa spasi, sampai `)` pertama), dan URL (`http://` atau `https://`, juga `HTTPS://`, sampai spasi pertama). Regex acuan, flag global + tidak peka huruf besar/kecil (sama di Dart dan JS):
+   ````
+   ```[\s\S]*?(?:```|$)|`[^`\n]+`|\[[^\[\]\n]*\]\([^()\s]*\)|https?:\/\/[^\s<>"]+
+   ````
+   Sitasi yang **bersinggungan** dengan daerah ini dibiarkan di teks dan tidak jadi chip, termasuk yang berupa label tautan Markdown (T1) atau yang berada di URL berhuruf besar (T2). **Byte di dalam daerah ini tidak pernah berubah** (T7): spasi di akhir baris kode, backtick, dan isi URL tetap. Ini bukan renderer Markdown; pola lain (`**`, `#`, daftar) tidak dikenali dan App tetap merender teks biasa.
 2. **Cari pola** (case-insensitive, global). Regex acuan (sama di Dart dan JS):
    ```
    \[([^\[\]\n]{1,120}?),[ \t]*(hlm\.?|hal\.?|halaman|p\.|bagian)[ \t]*(\d{1,4})(?:[ \t]*[-–][ \t]*(\d{1,4}))?[ \t]*\]
    ```
    Grup 1 = nama, grup 2 = kata locator, grup 3 = angka awal, grup 4 = angka akhir (opsional).
 3. **Jenis locator.** `bagian` → `section`. `hlm`, `hlm.`, `hal`, `hal.`, `halaman`, `p.` → `page`. Kata lain (mis. `slide`, `bab`) tidak cocok → tetap di teks.
-4. **Validasi kecocokan.** Kecocokan diabaikan (tetap di teks, tidak jadi chip) bila: nama kosong setelah dirapikan; nama memuat `://`; nama sendiri memuat `, <kata locator> <angka>` (tanda dua sitasi dalam satu kurung, mis. `[A, hlm. 1; B, bagian 2]`); angka awal `0`; angka akhir lebih kecil dari angka awal.
+4. **Validasi kecocokan.** Kecocokan diabaikan (tetap di teks, tidak jadi chip) bila: nama kosong setelah dirapikan; nama memuat `://`; nama sendiri memuat `, <kata locator> <angka>` (tanda dua sitasi dalam satu kurung, mis. `[A, hlm. 1; B, bagian 2]`); angka awal `0`; angka akhir lebih kecil dari angka awal; atau kecocokan itu **tepat didahului `[` atau tepat diikuti `]`** (kurung bersarang/ter-escape, mis. `[[A.pdf, hlm. 2]]`, T3). Yang dibiarkan hanya kecocokan itu; sitasi valid lain di jawaban yang sama tetap diproses.
 5. **Normalisasi.**
    - Nama: buang spasi di awal/akhir, spasi berurutan jadi satu. Huruf besar/kecil **tidak** diubah.
    - Angka: tanpa nol di depan (`02` → `2`).
    - Rentang: `N-M` / `N – M` → `N–M` (en dash, tanpa spasi). Bila `N = M` → `N` saja.
 6. **Dedup.** Kunci = nama ternormalisasi (nama asli, **sebelum** disamarkan) + jenis locator + nilai locator ternormalisasi. Halaman dan bagian **tidak** disamakan (`hlm. 2` ≠ `bagian 2`). `hlm 5`, `hlm. 5`, `hal 5` = sama. Urutan chip = urutan kemunculan pertama.
-7. **Cabut dari badan teks.** Setiap kecocokan valid (termasuk duplikat) dihapus beserta **satu** spasi/tab tepat di depannya; bila sitasi di awal baris, satu spasi/tab di belakangnya yang dihapus. Baris yang menjadi kosong karena pencabutan ikut dihapus. Spasi di akhir baris dan di akhir teks dirapikan.
-8. **Fallback ke teks asli (tanpa chip)** bila: tidak ada kecocokan valid; atau badan setelah pencabutan tidak berisi satu pun huruf/angka (mis. hanya sitasi, atau sitasi + tanda baca).
-9. **Nama tampil.** Nama mirip id (≥ 20 karakter `[A-Za-z0-9_-]`, tanpa spasi dan tanpa titik) → "Dokumen" (`sourceUnnamed`). Selain itu dipotong tengah sampai 28 karakter, ekstensi (≤ 5 karakter setelah titik terakhir) tetap terlihat. Label pembaca layar memakai nama **utuh** (tetap disamarkan bila mirip id).
+7. **Cabut dari badan teks.** Hanya sitasi yang lolos aturan 4 **dan** 7b yang dicabut. Teks lain tidak berubah.
+   - **7a. Kelompok (T5).** Sitasi valid yang berurutan dan hanya dipisah spasi/tab/NBSP serta paling banyak **satu** `,` atau `;` dicabut sebagai **satu kelompok**; pemisahnya ikut dibuang. Pemisah lain (`dan`, `/`, kata apa pun) memutus kelompok. Duplikat tetap ikut dicabut (aturan 6 hanya mengatur chip).
+   - **7b. Label yatim (T6).** Bila sesudah pencabutan sebuah kelompok barisnya berakhir `:` (mis. `Sumber: [X, hlm. 2]`), kelompok itu **tidak dicabut**: sitasinya tetap di teks dan tidak jadi chip. Aturan ini tidak memakai daftar kata label, jadi tidak menebak.
+   - **7c. Spasi hanya di batas pencabutan (T4).** Seluruh rangkaian spasi/tab/NBSP tepat di depan dan di belakang kelompok dibuang, lalu diganti **satu spasi** bila teks berlanjut dengan karakter lain, atau **tanpa spasi** bila yang berikut `. , ; : ! ? ) ] }`, akhir baris, atau akhir teks. Sitasi di awal baris: hanya spasi di belakangnya yang dibuang, indentasi tetap. NBSP **hanya** dihitung sebagai spasi di batas ini; NBSP di tempat lain tidak diubah. `\r\n` dipertahankan.
+   - **7d. Pagar tanda baca (T5).** Bila pencabutan membuat dua tanda baca `. , ; : ! ?` bertemu langsung yang tadinya dipisah sitasi (mis. `Biaya naik, [X].` → `Biaya naik,.`), **seluruh jawaban** fallback ke teks asli (aturan 8).
+   - **7e. Baris kosong dan pemangkasan.** Baris yang menjadi kosong karena pencabutan ikut dihapus. **Tidak ada** pemangkasan spasi lain di badan teks: tidak ada trim di akhir baris atau akhir teks di luar batas pencabutan (T7).
+8. **Fallback ke teks asli (tanpa chip, tanpa perubahan apa pun)** bila: tidak ada sitasi yang dicabut; badan setelah pencabutan tidak berisi satu pun huruf/angka (mis. hanya sitasi, atau sitasi + tanda baca); atau pagar 7d kena.
+9. **Nama tampil.** Nama mirip id (≥ 20 karakter `[A-Za-z0-9_-]`, tanpa spasi dan tanpa titik) → "Dokumen" (`sourceUnnamed`). Selain itu dipotong tengah sampai 28 **karakter yang terlihat (grapheme cluster)**, bukan unit kode UTF-16, supaya emoji dan karakter gabungan tidak terbelah; ekstensi (≤ 5 karakter setelah titik terakhir) tetap terlihat. Label pembaca layar memakai nama **utuh** (tetap disamarkan bila mirip id).
 10. **Teks chip & label.** `page` → `sourceChipPage` "`<nama> · hlm. <loc>`"; `section` → `sourceChipSection` "`<nama> · bagian <loc>`". Label: `sourceSemanticsPage`/`Section` "Sumber: <nama>, halaman N" / "Sumber: <nama>, bagian N"; rentang → varian `…Range` "halaman N sampai M" / "bagian N sampai M".
 11. **Salin** (D3) selalu menyalin teks asli lengkap (`result.text`/teks riwayat) termasuk sitasi; teks **tidak** dirakit ulang dari chip. Cuplikan kutipan (D6) memakai badan setelah pencabutan.
-12. **Tidak mengarang.** Chip hanya dari sitasi yang ada di teks. Tidak ada sumber, locator, atau tautan tambahan. Tautan di badan teks tetap dirender `LinkifiedText` seperti `app-v0.1.5`. Chip tidak bisa diketuk sampai K-4.
+12. **Tidak mengarang.** Chip hanya dari sitasi yang ada di teks. Tidak ada sumber, locator, atau tautan tambahan. Tautan di badan teks tetap dirender `LinkifiedText` seperti `app-v0.1.5` (pola `label (https://…)` tampil sebagai label yang bisa diketuk; tidak berubah). Tautan Markdown `[…](…)` **tidak** dirender sebagai Markdown: tampil apa adanya sebagai teks. Chip tidak bisa diketuk sampai K-4.
 
 #### D7-C — State tampilan
 
 | State | UI |
 |---|---|
 | 1–3 sumber | "Sumber" + chip. |
-| > 3 sumber | 3 chip + "+N lainnya" (target 48 dp; label "Tampilkan N sumber lainnya"; ketuk → semua chip tampil, tidak dilipat lagi sampai layar dibuka ulang). |
+| > 3 sumber | 3 chip + "+N lainnya" (target 48 dp; label "Tampilkan N sumber lainnya"; ketuk → semua chip tampil). Status "diperluas" tersimpan **per pesan** selama App berjalan: tetap saat daftar digulir, tab berganti, atau Chat dibuka ulang; hilang saat App ditutup. Setelah "+N" hilang, fokus pembaca layar pindah ke **chip pertama yang baru muncul** (chip ke-4), bukan ke awal daftar. |
 | Nama panjang | Potong tengah, ekstensi tetap ("Laporan Kegiat…ntoh 2026.pdf"). |
-| `source_status: partial` | Chip seperti biasa + baris kecil di bawahnya "Sebagian sumber tidak terbaca." (menggantikan footer "Sebagian (partial)"). |
+| `source_status: partial` | Chip seperti biasa + baris kecil di bawahnya "Sebagian sumber tidak terbaca." (menggantikan footer "Sebagian (partial)"). Dibaca pembaca layar **setelah** chip terakhir. |
+| `partial` tetapi tanpa chip (fallback atau tanpa sitasi valid) | Catatan "Sebagian sumber tidak terbaca." tetap tampil, tepat di bawah jawaban, **tanpa** label "Sumber" dan tanpa baris chip kosong (T8). Catatan tidak bergantung pada ada atau tidaknya chip. |
 | `source_status: empty_source`/`error` | Tanpa chip, teks apa adanya (D7-A). |
 | Format tidak dikenal / rusak | Teks apa adanya untuk sitasi itu; sitasi lain yang valid di jawaban yang sama tetap jadi chip. |
-| Skala teks 2,0 | Chip tumbuh tinggi (min 32), teks chip boleh wrap; `Wrap` pindah baris; tanpa overflow horizontal. |
+| Skala teks 2,0 | Chip tumbuh tinggi (min 32), teks chip (nama + locator) boleh wrap dan tidak melebihi lebar kolom jawaban; `Wrap` pindah baris; tanpa overflow horizontal di 320 dan 360 dp, juga untuk nama 28 karakter + locator panjang (mis. `hlm. 1234–1240`); "+N lainnya" tetap ≥ 48 × 48 dp. |
 
 #### D7-D — Batas yang diketahui (aman lewat fallback)
 
 - Sitasi yang menempel langsung ke URL tanpa spasi (`https://contoh.test/x[Panduan Contoh.pdf, hlm. 2]`) dianggap bagian URL → tetap di teks.
 - Dua id berbeda yang sama-sama disamarkan bisa menghasilkan dua chip "Dokumen · hlm. 3" (dedup memakai nama asli, sesuai keputusan owner).
-- Lebih dari satu sitasi dalam satu kurung belum teramati dari Core; bila muncul, tetap di teks (VD-B21).
+- Dua sitasi dalam satu kurung tetap di teks (VD-B21). Dua sitasi **terpisah** yang berurutan dengan `,`/`;` ditangani (7a).
+- Kata penghubung di antara sitasi tidak dikenali, jadi bisa tersisa menggantung: `Biaya naik [A, hlm. 1] dan [B, hlm. 2].` → badan `Biaya naik dan.` Teks lain tidak rusak dan Salin tetap teks asli; tidak ada daftar kata penghubung karena itu menebak.
+- Tautan Markdown ditandai hanya bila `](` menempel; `[X, hlm. 2] (https://…)` (ada spasi) bukan tautan Markdown, sitasinya tetap dicabut dan URL-nya tetap utuh karena URL dilindungi sendiri.
 
 #### D7-E — Contoh sintetis (input → tampilan)
 
-Semua nama fiktif. "Badan tampil" = teks di bubble setelah sitasi dicabut. "Disalin" = isi papan klip lewat Salin teks. `⏎` = ganti baris. Hasil dicek dengan implementasi acuan prototipe.
+Semua nama fiktif. "Badan tampil" = teks di bubble setelah sitasi dicabut. "Disalin" = isi papan klip lewat Salin teks. `⏎` = ganti baris, `␍⏎` = CRLF, `␣` = spasi (hanya ditulis bila beberapa atau di ujung baris), `⍽` = NBSP. Hasil dicek dengan implementasi acuan prototipe: 51 input dijalankan sebagai fixture (Node, kode `parseSources` yang sama dengan prototipe), semuanya cocok dengan kolom chip dan badan. Baris P2-19 s.d. P2-32 baru di `app-design-v1.3` (T1–T8, nama berkoma, unicode, CRLF, NBSP, fence tak ditutup, banyak sitasi); P2-06 dikoreksi (T9).
 
 | # | Kasus | Input persis (`result.text`) | Chip yang tampil (urutan) | Badan tampil | Disalin |
 |---|---|---|---|---|---|
@@ -194,7 +226,7 @@ Semua nama fiktif. "Badan tampil" = teks di bubble setelah sitasi dicabut. "Disa
 | P2-03 | Brain Dump | `Ide akhir pekan: jalan pagi di taman kota [Brain Dump, bagian 4].` | `Brain Dump · bagian 4` | `Ide akhir pekan: jalan pagi di taman kota.` | input persis |
 | P2-04 | Campuran halaman + bagian | `Biaya pendaftaran Rp150.000 [Panduan Contoh.pdf, hlm. 4]. Jadwal bayar dibahas di rapat [Catatan Rapat Contoh.md, bagian 2].` | `Panduan Contoh.pdf · hlm. 4`, `Catatan Rapat Contoh.md · bagian 2` | `Biaya pendaftaran Rp150.000. Jadwal bayar dibahas di rapat.` | input persis |
 | P2-05 | Duplikat persis | `Pengajuan paling lambat 7 hari [Panduan Contoh.pdf, hlm. 5]. Formulir diserahkan ke resepsionis [Panduan Contoh.pdf, hlm. 5].` | `Panduan Contoh.pdf · hlm. 5` (satu chip) | `Pengajuan paling lambat 7 hari. Formulir diserahkan ke resepsionis.` | input persis (dua sitasi tetap ada) |
-| P2-06 | Duplikat, ejaan locator beda | `… 7 hari [Panduan Contoh.pdf, hlm. 5]. Formulir ada di halaman yang sama [Panduan Contoh.pdf, hal 5].` | `Panduan Contoh.pdf · hlm. 5` (satu chip; `hal 5` = `hlm. 5`) | `Pengajuan paling lambat 7 hari. Formulir ada di halaman yang sama.` | input persis |
+| P2-06 | Duplikat, ejaan locator beda | `Pengajuan paling lambat 7 hari [Panduan Contoh.pdf, hlm. 5]. Formulir ada di halaman yang sama [Panduan Contoh.pdf, hal 5].` | `Panduan Contoh.pdf · hlm. 5` (satu chip; `hal 5` = `hlm. 5`) | `Pengajuan paling lambat 7 hari. Formulir ada di halaman yang sama.` | input persis |
 | P2-07 | Nama sama, locator beda | `Jam buka 08.00 [Panduan Contoh.pdf, hlm. 2]. Libur nasional tutup [Panduan Contoh.pdf, hlm. 7]. Kontak darurat ada di bagian awal [Panduan Contoh.pdf, bagian 2].` | `Panduan Contoh.pdf · hlm. 2`, `Panduan Contoh.pdf · hlm. 7`, `Panduan Contoh.pdf · bagian 2` | `Jam buka 08.00. Libur nasional tutup. Kontak darurat ada di bagian awal.` | input persis |
 | P2-08 | Lebih dari 3 sumber | `Ringkasan: A [Panduan Contoh.pdf, hlm. 1], B [Catatan Rapat Contoh.md, bagian 1], C [Brain Dump, bagian 2], D [Jadwal Kelas Contoh.pdf, hlm. 3], E [Memo Contoh.txt, bagian 1].` | `Panduan Contoh.pdf · hlm. 1`, `Catatan Rapat Contoh.md · bagian 1`, `Brain Dump · bagian 2`, **`+2 lainnya`** → ketuk: + `Jadwal Kelas Contoh.pdf · hlm. 3`, `Memo Contoh.txt · bagian 1` | `Ringkasan: A, B, C, D, E.` | input persis |
 | P2-09 | Nama panjang | `Target tahun ini 120 kegiatan [Laporan Kegiatan Tahunan Yayasan Contoh 2026.pdf, hlm. 12].` | `Laporan Kegiat…ntoh 2026.pdf · hlm. 12` (label memakai nama utuh) | `Target tahun ini 120 kegiatan.` | input persis |
@@ -218,6 +250,30 @@ Semua nama fiktif. "Badan tampil" = teks di bubble setelah sitasi dicabut. "Disa
 | P2-16d | Rentang terbalik | `Aturan parkir [Panduan Contoh.pdf, hlm. 10–8].` | — | sama dengan input | input persis |
 | P2-17 | Sitasi di baris sendiri | `Poin penting:⏎• Iuran Rp50.000⏎[Panduan Contoh.pdf, hlm. 3]⏎• Rapat Kamis [Catatan Rapat Contoh.md, bagian 1]` | `Panduan Contoh.pdf · hlm. 3`, `Catatan Rapat Contoh.md · bagian 1` | `Poin penting:⏎• Iuran Rp50.000⏎• Rapat Kamis` | input persis |
 | P2-18 | Tanpa sitasi | `Sama-sama, semoga membantu!` | — (tanpa baris "Sumber") | sama dengan input | input persis |
+| P2-19a | T1 tautan Markdown | `Baca [Panduan.pdf, hlm. 2](https://contoh.test/file).` | — | sama dengan input | input persis |
+| P2-19b | T1 tautan Markdown + sitasi lain | `Baca [Panduan.pdf, hlm. 2](https://contoh.test/file) dulu. Biaya Rp50.000 [Panduan Contoh.pdf, hlm. 3].` | `Panduan Contoh.pdf · hlm. 3` | `Baca [Panduan.pdf, hlm. 2](https://contoh.test/file) dulu. Biaya Rp50.000.` | input persis |
+| P2-20 | T2 skema URL huruf besar | `Lihat HTTPS://contoh.test/q=[A.pdf,hlm.2] dan lanjut.` | — | sama dengan input | input persis |
+| P2-21a | T3 kurung bersarang | `Contoh [[Panduan.pdf, hlm. 2]].` | — | sama dengan input | input persis |
+| P2-21b | T3 + sitasi valid lain | `Contoh [[Panduan.pdf, hlm. 2]] dan biaya Rp50.000 [Catatan Rapat Contoh.md, bagian 1].` | `Catatan Rapat Contoh.md · bagian 1` | `Contoh [[Panduan.pdf, hlm. 2]] dan biaya Rp50.000.` | input persis |
+| P2-22a | T4 dua spasi di depan | `Iuran Rp50.000␣␣[Panduan Contoh.pdf, hlm. 2].` | `Panduan Contoh.pdf · hlm. 2` | `Iuran Rp50.000.` | input persis |
+| P2-22b | T4 spasi di tengah kalimat | `Iuran␣␣[Panduan Contoh.pdf, hlm. 2]␣␣␣dibayar tiap bulan.` | `Panduan Contoh.pdf · hlm. 2` | `Iuran dibayar tiap bulan.` | input persis |
+| P2-23a | T5 kelompok dipisah koma | `Biaya naik [Panduan Contoh.pdf, hlm. 1], [Catatan Rapat Contoh.md, bagian 2].` | `Panduan Contoh.pdf · hlm. 1`, `Catatan Rapat Contoh.md · bagian 2` | `Biaya naik.` | input persis |
+| P2-23b | T5 kelompok campur ; dan , | `Aturan baru [Panduan Contoh.pdf, hlm. 1]; [Catatan Rapat Contoh.md, bagian 2], [Brain Dump, bagian 3] berlaku.` | `Panduan Contoh.pdf · hlm. 1`, `Catatan Rapat Contoh.md · bagian 2`, `Brain Dump · bagian 3` | `Aturan baru berlaku.` | input persis |
+| P2-23c | T5 pagar: tanda baca bertumpuk | `Biaya naik, [Panduan Contoh.pdf, hlm. 1].` | — | sama dengan input | input persis |
+| P2-24a | T6 label yatim | `Sumber: [Panduan Contoh.pdf, hlm. 2]` | — | sama dengan input | input persis |
+| P2-24b | T6 label yatim + sitasi lain | `Iuran Rp50.000 [Panduan Contoh.pdf, hlm. 3].⏎Sumber: [Catatan Rapat Contoh.md, bagian 1]` | `Panduan Contoh.pdf · hlm. 3` | `Iuran Rp50.000.⏎Sumber: [Catatan Rapat Contoh.md, bagian 1]` | input persis |
+| P2-25 | T7 spasi di blok kode | `` Contoh:⏎```⏎x = 1␣␣␣⏎```⏎Biaya Rp50.000 [Panduan Contoh.pdf, hlm. 3]. `` | `Panduan Contoh.pdf · hlm. 3` | `` Contoh:⏎```⏎x = 1␣␣␣⏎```⏎Biaya Rp50.000. `` | input persis |
+| P2-26a | T8 partial tanpa sitasi valid | `Iuran bulanan Rp50.000 [Panduan Contoh.pdf, hlm. ].` | — + catatan "Sebagian sumber tidak terbaca." | sama dengan input | input persis |
+| P2-26b | T8 partial, hanya sitasi | `[Panduan Contoh.pdf, hlm. 2]` | — + catatan "Sebagian sumber tidak terbaca." | sama dengan input | input persis |
+| P2-27 | Nama berkoma | `Data [Laporan, Desember.pdf, hlm. 3].` | `Laporan, Desember.pdf · hlm. 3` | `Data.` | input persis |
+| P2-28 | Nama unicode/emoji panjang | `Ringkasan [Laporan 👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧 Tahunan Yayasan Contoh 2026.pdf, hlm. 5].` | `Laporan 👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧 T…ntoh 2026.pdf · hlm. 5` | `Ringkasan.` | input persis |
+| P2-29 | CRLF | `Iuran Rp50.000 [Panduan Contoh.pdf, hlm. 3].␍⏎[Catatan Rapat Contoh.md, bagian 1]␍⏎Selesai.` | `Panduan Contoh.pdf · hlm. 3`, `Catatan Rapat Contoh.md · bagian 1` | `Iuran Rp50.000.␍⏎Selesai.` | input persis |
+| P2-30a | NBSP di depan sitasi | `Iuran Rp50.000⍽[Panduan Contoh.pdf, hlm. 3].` | `Panduan Contoh.pdf · hlm. 3` | `Iuran Rp50.000.` | input persis |
+| P2-30b | NBSP di tengah teks tetap | `Harga Rp 50.000⍽per bulan [Panduan Contoh.pdf, hlm. 3].` | `Panduan Contoh.pdf · hlm. 3` | `Harga Rp 50.000⍽per bulan.` | input persis |
+| P2-31 | Fence belum ditutup | `` Biaya Rp50.000 [Panduan Contoh.pdf, hlm. 3].⏎```⏎[Catatan Rapat Contoh.md, bagian 1]⏎belum ditutup `` | `Panduan Contoh.pdf · hlm. 3` | `` Biaya Rp50.000.⏎```⏎[Catatan Rapat Contoh.md, bagian 1]⏎belum ditutup `` | input persis |
+| P2-32 | Beberapa sitasi satu baris | `Hasil: A [Panduan Contoh.pdf, hlm. 1] dan B [Catatan Rapat Contoh.md, bagian 2] serta C [Panduan Contoh.pdf, hlm. 1].` | `Panduan Contoh.pdf · hlm. 1`, `Catatan Rapat Contoh.md · bagian 2` | `Hasil: A dan B serta C.` | input persis |
+
+Keterangan baris baru: P2-19/20 = T1/T2 (tautan Markdown, skema URL huruf besar); P2-21 = T3; P2-22 = T4; P2-23 = T5 (kelompok dan pagar fallback); P2-24 = T6; P2-25 = T7; P2-26 = T8; P2-27 s.d. P2-32 = nama berkoma, unicode, CRLF, NBSP, fence tak ditutup, banyak sitasi.
 
 Format final Core sudah diketahui (K-3 selesai di sisi desain, `app-design-v1.2`). Pemetaan chip → tautan (chip bisa diketuk) di luar v0.2 (K-4).
 

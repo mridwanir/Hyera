@@ -70,3 +70,21 @@ Status: NOT RUN (desain + prototipe HTML). Kasus P2-xx = tabel contoh di `screen
 | VQA-48 | P1 | D7 | Skala teks 2,0 di lebar 320 dan 360 untuk P2-04, P2-08, P2-09 | Chip tumbuh tinggi (≥ 32), teks chip wrap, `Wrap` pindah baris; tidak ada overflow horizontal; "+N lainnya" tetap ≥ 48 × 48 dp |
 | VQA-49 | P1 | D7 | TalkBack pada P2-02, P2-08, P2-10, P2-16a | Urutan: teks jawaban → "Sumber" → tiap chip "Sumber: <nama utuh>, halaman N" / "…, bagian N" / "…, halaman 8 sampai 10"; "Dokumen" untuk nama mirip id; "+N" dibaca "Tampilkan 2 sumber lainnya" sebagai tombol; chip tidak diumumkan sebagai tombol |
 
+## D7 parser v1.3, aksesibilitas chip, dan "Tulis ulang" vs draf (`app-design-v1.3`, 9 Des 2026)
+
+Status: NOT RUN di HP. Sudah diverifikasi di desain: 51 input tabel D7-E dijalankan sebagai fixture terhadap kode parser prototipe (semua cocok), dan prototipe dicoba di lebar 360 dan 412, terang dan gelap, tanpa error console. Skala teks 2,0 dan TalkBack belum bisa disimulasikan di prototipe. Kasus P2-xx = tabel di `screen-specifications.md` §D7-E; "VD-B22" = §D2-B. Setiap baris diuji **terang dan gelap**.
+
+| ID | Priority | Item | Test | Expected |
+|---|---|---|---|---|
+| VQA-50 | P0 | D7 | P2-19a/b, P2-20, P2-21a/b, P2-25, P2-31 (tautan Markdown, `HTTPS://`, kurung bersarang, blok kode, fence tak ditutup) | Teks tampil apa adanya bila tidak ada sitasi valid; sitasi valid lain di jawaban yang sama tetap jadi chip; tidak ada chip dari label tautan atau isi URL; tidak ada `Baca(`; byte di daerah kode/URL/tautan tidak berubah (spasi di akhir baris kode tetap). Unit test membandingkan byte |
+| VQA-51 | P1 | D7 | P2-22a/b, P2-29, P2-30a/b, P2-32 (spasi ganda, CRLF, NBSP, banyak sitasi satu baris) | Spasi dirapikan hanya di batas pencabutan; tidak ada spasi sebelum tanda baca; `
+` utuh; NBSP di tempat lain tidak berubah |
+| VQA-52 | P1 | D7 | P2-23a/b/c, P2-24a/b (kelompok sitasi, tanda baca bertumpuk, label yatim) | Kelompok berpemisah `,`/`;` jadi `Biaya naik.` dengan semua chip; tanda baca bertumpuk → teks asli tanpa chip; baris berakhir `:` → sitasi itu tetap di teks, sitasi lain tetap jadi chip |
+| VQA-53 | P1 | D7 | P2-14, P2-26a/b dengan `source_status: partial` | Catatan "Sebagian sumber tidak terbaca." tampil dengan chip (di bawah chip) dan tanpa chip (di bawah jawaban, tanpa label "Sumber" kosong); TalkBack membacanya setelah chip terakhir |
+| VQA-54 | P1 | D7 | P2-27, P2-28 (nama berkoma, nama unicode/emoji panjang) | `Laporan, Desember.pdf · hlm. 3` satu chip; potong tengah di batas grapheme (tidak ada emoji terbelah atau karakter pengganti); label pembaca layar memakai nama utuh |
+| VQA-55 | P1 | D7/a11y | TalkBack pada P2-08, ketuk "+2 lainnya" | Satu node per chip, ikon dan potongan teks tidak dibaca terpisah; setelah ketuk, fokus pindah ke chip ke-4 ("Sumber: Jadwal Kelas Contoh.pdf, halaman 3"), tidak melompat ke awal daftar atau hilang |
+| VQA-56 | P1 | D7/a11y | Skala teks 2,0 di lebar 320 dan 360 dp: P2-09 dan satu sitasi bernama 28 karakter dengan `hlm. 1234–1240` | Teks chip wrap di dalam chip, chip tidak lebih lebar dari kolom jawaban, tanpa overflow horizontal; "+N lainnya" tetap ≥ 48 × 48 dp |
+| VQA-57 | P1 | D7 | P2-08: ketuk "+N", gulir, ganti tab, kembali ke Chat; pesan lain dengan > 3 sumber; tutup lalu buka App | Pesan yang diperluas tetap diperluas; pesan lain tetap terlipat; setelah App ditutup semua terlipat lagi |
+| VQA-58 | P0 | D2-B | Job `failed`, kotak tulis berisi draf lain → Tulis ulang; ulangi dengan kotak kosong dan dengan teks yang sama | Draf berbeda: sheet muncul dan draf tidak berubah sebelum memilih. Pertahankan / ketuk luar / geser bawah / back → draf utuh, 0 pesan terkirim, fokus kembali ke "Tulis ulang". Ganti → kotak tulis berisi pesan gagal, tanpa kirim otomatis. Kosong atau sama → tanpa sheet |
+| VQA-59 | P1 | D2-B | Sheet VD-B22 di 320/360, skala teks 2,0, TalkBack | Judul diumumkan, fokus awal di "Pertahankan draf"; dua aksi tinggi ≥ 56 dp tetap terlihat (isi menggulir); ketuk ganda tidak mengganti dua kali; tanpa warna hardcode atau token baru |
+

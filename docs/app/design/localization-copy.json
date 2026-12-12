@@ -208,6 +208,30 @@
       "id": "Teks dimasukkan ke kotak tulis. Tekan Kirim bila masih perlu.",
       "en": "Text moved to the composer. Tap Send if you still need it."
     },
+    "rewriteConflictTitle": {
+      "id": "Ganti draf yang sedang kamu tulis?",
+      "en": "Replace the draft you're writing?"
+    },
+    "rewriteConflictBody": {
+      "id": "Kotak tulis sudah berisi draf. Kalau diganti, draf itu hilang.",
+      "en": "The composer already has a draft. If you replace it, that draft is lost."
+    },
+    "rewriteConflictCurrent": {
+      "id": "Draf sekarang",
+      "en": "Current draft"
+    },
+    "rewriteConflictFailed": {
+      "id": "Pesan yang gagal",
+      "en": "Failed message"
+    },
+    "rewriteConflictKeep": {
+      "id": "Pertahankan draf",
+      "en": "Keep draft"
+    },
+    "rewriteConflictReplace": {
+      "id": "Ganti draf",
+      "en": "Replace draft"
+    },
     "uncertainTitle": {
       "id": "Hasil belum pasti",
       "en": "Result uncertain"
