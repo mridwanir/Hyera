@@ -11,6 +11,7 @@ import '../../../core/backend/repository_providers.dart';
 import '../../../core/config/app_config.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/app_shell.dart';
+import '../../../core/widgets/hyera_icons.dart';
 import '../../../core/widgets/hyera_persona.dart';
 import '../../../core/widgets/state_views.dart';
 import '../domain/chat_entry.dart';
@@ -18,6 +19,7 @@ import 'chat_controller.dart';
 import 'chat_widgets.dart';
 import 'message_actions.dart';
 import 'reply_widgets.dart';
+import 'rewrite_sheet.dart';
 
 class ChatScreen extends ConsumerStatefulWidget {
   const ChatScreen({super.key});
@@ -271,7 +273,12 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
     if (!entry.canReply || id == null || text == null) return;
     ref
         .read(chatReplyTargetProvider.notifier)
-        .set(ReplyTarget(assistantMessageId: id, excerpt: replyExcerpt(text)));
+        .set(
+          ReplyTarget(
+            assistantMessageId: id,
+            excerpt: replyExcerpt(text, entry.sourceStatus),
+          ),
+        );
     _inputFocus.requestFocus();
   }
 
@@ -332,10 +339,33 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
     }
   }
 
-  /// "Tulis ulang" (R2): teks pesan yang gagal diproses masuk ke kotak tulis
-  /// sebagai draf. Tidak ada yang dikirim sampai pengguna menekan Kirim, dan
-  /// pesan itu menjadi pesan **baru** (key baru).
-  void _rewrite(String text) {
+  bool _rewriteSheetOpen = false;
+
+  /// "Tulis ulang" (R2 + VD-B22): draf lain tidak ditimpa diam-diam. Bernilai
+  /// `true` bila pengguna memilih mempertahankan drafnya.
+  Future<bool> _rewrite(String text) async {
+    final draft = _input.text.trim();
+    if (draft.isEmpty || draft == text.trim()) {
+      _fillComposer(text);
+      return false;
+    }
+    if (_rewriteSheetOpen) return false;
+    _rewriteSheetOpen = true;
+    final replace = await showRewriteSheet(
+      context,
+      draft: _input.text,
+      failed: text,
+    );
+    _rewriteSheetOpen = false;
+    if (!mounted) return false;
+    if (replace) _fillComposer(text);
+    return !replace;
+  }
+
+  /// Teks pesan yang gagal diproses masuk ke kotak tulis sebagai draf. Tidak
+  /// ada yang dikirim sampai pengguna menekan Kirim, dan pesan itu menjadi
+  /// pesan **baru** (key baru).
+  void _fillComposer(String text) {
     _input.value = TextEditingValue(
       text: text,
       selection: TextSelection.collapsed(offset: text.length),
@@ -371,7 +401,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                 onRetry: () => ref.invalidate(meProvider),
               )
             : const EmptyView(
-                icon: Icons.chat_bubble_outline,
+                icon: HyeraIcons.chat,
                 title: 'Chat belum tersedia',
                 message:
                     'Server HYERA belum membuka chat untuk aplikasi. Gunakan '
@@ -390,11 +420,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
     final entries = ref.watch(chatControllerProvider);
     final busy = ref.watch(chatBusyProvider);
     final replyTarget = ref.watch(chatReplyTargetProvider);
-    // Teks jawaban HYERA yang dimuat, untuk kutipan di bubble user (D6).
-    final assistantTexts = <String, String>{
+    // Jawaban HYERA yang dimuat, untuk kutipan di bubble user (D6).
+    final assistantReplies = <String, ChatEntry>{
       for (final e in entries)
         if (e.assistantMessageId != null && e.replyText != null)
-          e.assistantMessageId!: e.replyText!,
+          e.assistantMessageId!: e,
     };
     final isMock =
         ref.watch(appConfigProvider).repositoryMode == RepositoryMode.mock;
@@ -422,7 +452,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                   ? const LoadingView(label: 'Memuat riwayat…')
                   : entries.isEmpty
                   ? EmptyView(
-                      icon: Icons.chat_bubble_outline,
+                      icon: HyeraIcons.chat,
                       title: 'Belum ada pesan',
                       message: isMock
                           ? 'Pesan di sini dijawab oleh mock sintetis, bukan '
@@ -456,7 +486,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                                   entries[meta.loadingOlder ? i - 1 : i];
                               final quoted = entry.replyToMessageId == null
                                   ? null
-                                  : assistantTexts[entry.replyToMessageId];
+                                  : assistantReplies[entry.replyToMessageId];
                               final id = entry.clientMessageId;
                               return _EntryTile(
                                 key: id == _pillTarget
@@ -468,7 +498,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                                 onReply: () => _startReply(entry),
                                 quoteExcerpt: quoted == null
                                     ? null
-                                    : replyExcerpt(quoted),
+                                    : replyExcerpt(
+                                        quoted.replyText!,
+                                        quoted.sourceStatus,
+                                      ),
                                 onQuoteTap: quoted == null
                                     ? null
                                     : () => unawaited(
@@ -598,7 +631,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                           onPressed: busy || _input.text.trim().isEmpty
                               ? null
                               : _send,
-                          icon: const Icon(Icons.send),
+                          icon: const HyeraIcon(HyeraIcons.send),
                         ),
                       ],
                     ),
@@ -709,7 +742,7 @@ class _EntryTile extends ConsumerWidget {
   final VoidCallback onOwnSend;
 
   /// "Tulis ulang" (R2): hanya mengisi kotak tulis, tidak mengirim.
-  final void Function(String text) onRewrite;
+  final Future<bool> Function(String text) onRewrite;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -718,6 +751,11 @@ class _EntryTile extends ConsumerWidget {
     final controller = ref.read(chatControllerProvider.notifier);
     final busy = ref.watch(chatBusyProvider);
     final now = ref.watch(chatClockProvider);
+    // D7: status "+N" per pesan, bertahan selama App berjalan.
+    final sourceKey = entry.assistantMessageId ?? entry.clientMessageId;
+    final sourcesExpanded = ref.watch(
+      expandedSourcesProvider.select((ids) => ids.contains(sourceKey)),
+    );
     final hasCard =
         entry.confirmation != null && entry.assistantMessageId != null;
     final status = entry.displayStatus;
@@ -801,7 +839,7 @@ class _EntryTile extends ConsumerWidget {
                       TextButton.icon(
                         onPressed: () =>
                             unawaited(controller.cancel(entry.clientMessageId)),
-                        icon: const Icon(Icons.stop_circle_outlined),
+                        icon: const HyeraIcon(HyeraIcons.stop),
                         label: const Text('Hentikan'),
                       ),
                     Text(
@@ -824,7 +862,7 @@ class _EntryTile extends ConsumerWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.error_outline, size: 16, color: scheme.error),
+                    HyeraIcon(HyeraIcons.alert, size: 16, color: scheme.error),
                     const SizedBox(width: AppSpacing.xs),
                     Flexible(
                       child: Text(
@@ -853,7 +891,12 @@ class _EntryTile extends ConsumerWidget {
                       onReply: entry.canReply ? onReply : null,
                       child: AssistantMessage(
                         text: entry.replyText!,
-                        footer: entry.partial ? 'Sebagian (partial)' : null,
+                        sourceStatus: entry.sourceStatus,
+                        partial: entry.partial,
+                        sourcesExpanded: sourcesExpanded,
+                        onExpandSources: () => ref
+                            .read(expandedSourcesProvider.notifier)
+                            .expand(sourceKey),
                         semanticsActions: {
                           ...copySemanticsAction(context, entry.replyText!),
                           if (entry.canReply) ...replySemanticsAction(onReply),
@@ -901,7 +944,10 @@ class _EntryTile extends ConsumerWidget {
                 child: MessageProblemCard(
                   kind: MessageProblemKind.uncertain,
                   correlationId: entry.correlationId,
-                  onAction: () => unawaited(controller.loadHistory()),
+                  onAction: () {
+                    unawaited(controller.loadHistory());
+                    return false;
+                  },
                 ),
               ),
             ),

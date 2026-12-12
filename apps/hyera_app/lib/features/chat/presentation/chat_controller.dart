@@ -748,3 +748,22 @@ final chatReplyTargetProvider =
     NotifierProvider<ReplyTargetController, ReplyTarget?>(
       ReplyTargetController.new,
     );
+
+/// D7: pesan yang daftar sumbernya sudah diperluas ("+N lainnya"). Hanya di
+/// memori; dikosongkan saat sesi berakhir.
+class ExpandedSourcesController extends Notifier<Set<String>> {
+  @override
+  Set<String> build() {
+    ref.listen(sessionProvider.select((s) => s.status), (_, next) {
+      if (next == SessionStatus.signedOut) state = const {};
+    });
+    return const {};
+  }
+
+  void expand(String messageId) => state = {...state, messageId};
+}
+
+final expandedSourcesProvider =
+    NotifierProvider<ExpandedSourcesController, Set<String>>(
+      ExpandedSourcesController.new,
+    );

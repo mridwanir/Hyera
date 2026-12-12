@@ -1,0 +1,915 @@
+[
+ {
+  "id": "P2-01",
+  "kasus": "Halaman tunggal",
+  "statuses": [
+   "ok",
+   null,
+   "partial"
+  ],
+  "input": "Masa garansi produk 24 bulan [Panduan Contoh.pdf, hlm. 2].",
+  "body": "Masa garansi produk 24 bulan.",
+  "chips": [
+   {
+    "text": "Panduan Contoh.pdf · hlm. 2",
+    "name": "Panduan Contoh.pdf",
+    "semantics": "Sumber: Panduan Contoh.pdf, halaman 2"
+   }
+  ],
+  "partialNote": false
+ },
+ {
+  "id": "P2-02",
+  "kasus": "Bagian tunggal",
+  "statuses": [
+   "ok",
+   null,
+   "partial"
+  ],
+  "input": "Rapat berikutnya hari Kamis pukul 10.00 [Catatan Rapat Contoh.md, bagian 3].",
+  "body": "Rapat berikutnya hari Kamis pukul 10.00.",
+  "chips": [
+   {
+    "text": "Catatan Rapat Contoh.md · bagian 3",
+    "name": "Catatan Rapat Contoh.md",
+    "semantics": "Sumber: Catatan Rapat Contoh.md, bagian 3"
+   }
+  ],
+  "partialNote": false
+ },
+ {
+  "id": "P2-03",
+  "kasus": "Brain Dump",
+  "statuses": [
+   "ok",
+   null,
+   "partial"
+  ],
+  "input": "Ide akhir pekan: jalan pagi di taman kota [Brain Dump, bagian 4].",
+  "body": "Ide akhir pekan: jalan pagi di taman kota.",
+  "chips": [
+   {
+    "text": "Brain Dump · bagian 4",
+    "name": "Brain Dump",
+    "semantics": "Sumber: Brain Dump, bagian 4"
+   }
+  ],
+  "partialNote": false
+ },
+ {
+  "id": "P2-04",
+  "kasus": "Campuran halaman + bagian",
+  "statuses": [
+   "ok",
+   null,
+   "partial"
+  ],
+  "input": "Biaya pendaftaran Rp150.000 [Panduan Contoh.pdf, hlm. 4]. Jadwal bayar dibahas di rapat [Catatan Rapat Contoh.md, bagian 2].",
+  "body": "Biaya pendaftaran Rp150.000. Jadwal bayar dibahas di rapat.",
+  "chips": [
+   {
+    "text": "Panduan Contoh.pdf · hlm. 4",
+    "name": "Panduan Contoh.pdf",
+    "semantics": "Sumber: Panduan Contoh.pdf, halaman 4"
+   },
+   {
+    "text": "Catatan Rapat Contoh.md · bagian 2",
+    "name": "Catatan Rapat Contoh.md",
+    "semantics": "Sumber: Catatan Rapat Contoh.md, bagian 2"
+   }
+  ],
+  "partialNote": false
+ },
+ {
+  "id": "P2-05",
+  "kasus": "Duplikat persis",
+  "statuses": [
+   "ok",
+   null,
+   "partial"
+  ],
+  "input": "Pengajuan paling lambat 7 hari [Panduan Contoh.pdf, hlm. 5]. Formulir diserahkan ke resepsionis [Panduan Contoh.pdf, hlm. 5].",
+  "body": "Pengajuan paling lambat 7 hari. Formulir diserahkan ke resepsionis.",
+  "chips": [
+   {
+    "text": "Panduan Contoh.pdf · hlm. 5",
+    "name": "Panduan Contoh.pdf",
+    "semantics": "Sumber: Panduan Contoh.pdf, halaman 5"
+   }
+  ],
+  "partialNote": false
+ },
+ {
+  "id": "P2-06",
+  "kasus": "Duplikat, ejaan locator beda",
+  "statuses": [
+   "ok",
+   null,
+   "partial"
+  ],
+  "input": "Pengajuan paling lambat 7 hari [Panduan Contoh.pdf, hlm. 5]. Formulir ada di halaman yang sama [Panduan Contoh.pdf, hal 5].",
+  "body": "Pengajuan paling lambat 7 hari. Formulir ada di halaman yang sama.",
+  "chips": [
+   {
+    "text": "Panduan Contoh.pdf · hlm. 5",
+    "name": "Panduan Contoh.pdf",
+    "semantics": "Sumber: Panduan Contoh.pdf, halaman 5"
+   }
+  ],
+  "partialNote": false
+ },
+ {
+  "id": "P2-07",
+  "kasus": "Nama sama, locator beda",
+  "statuses": [
+   "ok",
+   null,
+   "partial"
+  ],
+  "input": "Jam buka 08.00 [Panduan Contoh.pdf, hlm. 2]. Libur nasional tutup [Panduan Contoh.pdf, hlm. 7]. Kontak darurat ada di bagian awal [Panduan Contoh.pdf, bagian 2].",
+  "body": "Jam buka 08.00. Libur nasional tutup. Kontak darurat ada di bagian awal.",
+  "chips": [
+   {
+    "text": "Panduan Contoh.pdf · hlm. 2",
+    "name": "Panduan Contoh.pdf",
+    "semantics": "Sumber: Panduan Contoh.pdf, halaman 2"
+   },
+   {
+    "text": "Panduan Contoh.pdf · hlm. 7",
+    "name": "Panduan Contoh.pdf",
+    "semantics": "Sumber: Panduan Contoh.pdf, halaman 7"
+   },
+   {
+    "text": "Panduan Contoh.pdf · bagian 2",
+    "name": "Panduan Contoh.pdf",
+    "semantics": "Sumber: Panduan Contoh.pdf, bagian 2"
+   }
+  ],
+  "partialNote": false
+ },
+ {
+  "id": "P2-08",
+  "kasus": "Lebih dari 3 sumber",
+  "statuses": [
+   "ok",
+   null,
+   "partial"
+  ],
+  "input": "Ringkasan: A [Panduan Contoh.pdf, hlm. 1], B [Catatan Rapat Contoh.md, bagian 1], C [Brain Dump, bagian 2], D [Jadwal Kelas Contoh.pdf, hlm. 3], E [Memo Contoh.txt, bagian 1].",
+  "body": "Ringkasan: A, B, C, D, E.",
+  "chips": [
+   {
+    "text": "Panduan Contoh.pdf · hlm. 1",
+    "name": "Panduan Contoh.pdf",
+    "semantics": "Sumber: Panduan Contoh.pdf, halaman 1"
+   },
+   {
+    "text": "Catatan Rapat Contoh.md · bagian 1",
+    "name": "Catatan Rapat Contoh.md",
+    "semantics": "Sumber: Catatan Rapat Contoh.md, bagian 1"
+   },
+   {
+    "text": "Brain Dump · bagian 2",
+    "name": "Brain Dump",
+    "semantics": "Sumber: Brain Dump, bagian 2"
+   },
+   {
+    "text": "Jadwal Kelas Contoh.pdf · hlm. 3",
+    "name": "Jadwal Kelas Contoh.pdf",
+    "semantics": "Sumber: Jadwal Kelas Contoh.pdf, halaman 3"
+   },
+   {
+    "text": "Memo Contoh.txt · bagian 1",
+    "name": "Memo Contoh.txt",
+    "semantics": "Sumber: Memo Contoh.txt, bagian 1"
+   }
+  ],
+  "partialNote": false
+ },
+ {
+  "id": "P2-09",
+  "kasus": "Nama panjang",
+  "statuses": [
+   "ok",
+   null,
+   "partial"
+  ],
+  "input": "Target tahun ini 120 kegiatan [Laporan Kegiatan Tahunan Yayasan Contoh 2026.pdf, hlm. 12].",
+  "body": "Target tahun ini 120 kegiatan.",
+  "chips": [
+   {
+    "text": "Laporan Kegiat…ntoh 2026.pdf · hlm. 12",
+    "name": "Laporan Kegiatan Tahunan Yayasan Contoh 2026.pdf",
+    "semantics": "Sumber: Laporan Kegiatan Tahunan Yayasan Contoh 2026.pdf, halaman 12"
+   }
+  ],
+  "partialNote": false
+ },
+ {
+  "id": "P2-10",
+  "kasus": "Nama mirip id",
+  "statuses": [
+   "ok",
+   null,
+   "partial"
+  ],
+  "input": "Catatan arsip menyebut tenggat 30 Juni [1AbCdEfGhIjKlMnOpQrStUv, hlm. 3].",
+  "body": "Catatan arsip menyebut tenggat 30 Juni.",
+  "chips": [
+   {
+    "text": "Dokumen · hlm. 3",
+    "name": "1AbCdEfGhIjKlMnOpQrStUv",
+    "semantics": "Sumber: Dokumen, halaman 3"
+   }
+  ],
+  "partialNote": false
+ },
+ {
+  "id": "P2-11a",
+  "kasus": "URL sebagai nama",
+  "statuses": [
+   "ok",
+   null,
+   "partial"
+  ],
+  "input": "Lihat ringkasan [https://contoh.test/panduan, hlm. 2].",
+  "body": "Lihat ringkasan [https://contoh.test/panduan, hlm. 2].",
+  "chips": [],
+  "partialNote": false
+ },
+ {
+  "id": "P2-11b",
+  "kasus": "Sitasi di dalam URL",
+  "statuses": [
+   "ok",
+   null,
+   "partial"
+  ],
+  "input": "Tautan: https://contoh.test/cari?q=[Panduan,hlm.2] dan biaya Rp50.000 [Panduan Contoh.pdf, hlm. 3].",
+  "body": "Tautan: https://contoh.test/cari?q=[Panduan,hlm.2] dan biaya Rp50.000.",
+  "chips": [
+   {
+    "text": "Panduan Contoh.pdf · hlm. 3",
+    "name": "Panduan Contoh.pdf",
+    "semantics": "Sumber: Panduan Contoh.pdf, halaman 3"
+   }
+  ],
+  "partialNote": false
+ },
+ {
+  "id": "P2-11c",
+  "kasus": "Sitasi di code span",
+  "statuses": [
+   "ok",
+   null,
+   "partial"
+  ],
+  "input": "Format sitasi: `[Panduan Contoh.pdf, hlm. 2]`. Biaya Rp50.000 [Panduan Contoh.pdf, hlm. 3].",
+  "body": "Format sitasi: `[Panduan Contoh.pdf, hlm. 2]`. Biaya Rp50.000.",
+  "chips": [
+   {
+    "text": "Panduan Contoh.pdf · hlm. 3",
+    "name": "Panduan Contoh.pdf",
+    "semantics": "Sumber: Panduan Contoh.pdf, halaman 3"
+   }
+  ],
+  "partialNote": false
+ },
+ {
+  "id": "P2-11d",
+  "kasus": "Sitasi di blok kode",
+  "statuses": [
+   "ok",
+   null,
+   "partial"
+  ],
+  "input": "Contoh:\n```\n[Panduan Contoh.pdf, hlm. 2]\n```\nSelesai.",
+  "body": "Contoh:\n```\n[Panduan Contoh.pdf, hlm. 2]\n```\nSelesai.",
+  "chips": [],
+  "partialNote": false
+ },
+ {
+  "id": "P2-12a",
+  "kasus": "Format asing",
+  "statuses": [
+   "ok",
+   null,
+   "partial"
+  ],
+  "input": "Lampiran membahas target [lihat lampiran 3] dan [Notulen Contoh.pdf; halaman tiga].",
+  "body": "Lampiran membahas target [lihat lampiran 3] dan [Notulen Contoh.pdf; halaman tiga].",
+  "chips": [],
+  "partialNote": false
+ },
+ {
+  "id": "P2-12b",
+  "kasus": "Locator asing",
+  "statuses": [
+   "ok",
+   null,
+   "partial"
+  ],
+  "input": "Lihat slide pembuka [Presentasi Contoh.pdf, slide 4].",
+  "body": "Lihat slide pembuka [Presentasi Contoh.pdf, slide 4].",
+  "chips": [],
+  "partialNote": false
+ },
+ {
+  "id": "P2-12c",
+  "kasus": "Tanpa angka / kurung tak ditutup",
+  "statuses": [
+   "ok",
+   null,
+   "partial"
+  ],
+  "input": "Data ada di [Panduan Contoh.pdf, hlm. ] dan [Panduan Contoh.pdf, hlm. 2",
+  "body": "Data ada di [Panduan Contoh.pdf, hlm. ] dan [Panduan Contoh.pdf, hlm. 2",
+  "chips": [],
+  "partialNote": false
+ },
+ {
+  "id": "P2-12d",
+  "kasus": "Dua sitasi dalam satu kurung",
+  "statuses": [
+   "ok",
+   null,
+   "partial"
+  ],
+  "input": "Dua sumber [Panduan Contoh.pdf, hlm. 1; Catatan Rapat Contoh.md, bagian 2].",
+  "body": "Dua sumber [Panduan Contoh.pdf, hlm. 1; Catatan Rapat Contoh.md, bagian 2].",
+  "chips": [],
+  "partialNote": false
+ },
+ {
+  "id": "P2-12e",
+  "kasus": "Angka 0",
+  "statuses": [
+   "ok",
+   null,
+   "partial"
+  ],
+  "input": "Sampul [Panduan Contoh.pdf, hlm. 0].",
+  "body": "Sampul [Panduan Contoh.pdf, hlm. 0].",
+  "chips": [],
+  "partialNote": false
+ },
+ {
+  "id": "P2-13a",
+  "kasus": "Isinya hanya sitasi",
+  "statuses": [
+   "ok",
+   null,
+   "partial"
+  ],
+  "input": "[Panduan Contoh.pdf, hlm. 2]",
+  "body": "[Panduan Contoh.pdf, hlm. 2]",
+  "chips": [],
+  "partialNote": false
+ },
+ {
+  "id": "P2-13b",
+  "kasus": "Hanya sitasi + tanda baca",
+  "statuses": [
+   "ok",
+   null,
+   "partial"
+  ],
+  "input": "[Panduan Contoh.pdf, hlm. 2] [Catatan Rapat Contoh.md, bagian 1].",
+  "body": "[Panduan Contoh.pdf, hlm. 2] [Catatan Rapat Contoh.md, bagian 1].",
+  "chips": [],
+  "partialNote": false
+ },
+ {
+  "id": "P2-14",
+  "kasus": "`source_status: partial`",
+  "statuses": [
+   "partial"
+  ],
+  "input": "Iuran bulanan Rp50.000 [Panduan Contoh.pdf, hlm. 3].",
+  "body": "Iuran bulanan Rp50.000.",
+  "chips": [
+   {
+    "text": "Panduan Contoh.pdf · hlm. 3",
+    "name": "Panduan Contoh.pdf",
+    "semantics": "Sumber: Panduan Contoh.pdf, halaman 3"
+   }
+  ],
+  "partialNote": true
+ },
+ {
+  "id": "P2-15",
+  "kasus": "`source_status: error` / `empty_source`",
+  "statuses": [
+   "error",
+   "empty_source"
+  ],
+  "input": "Iuran bulanan Rp50.000 [Panduan Contoh.pdf, hlm. 3].",
+  "body": "Iuran bulanan Rp50.000 [Panduan Contoh.pdf, hlm. 3].",
+  "chips": [],
+  "partialNote": false
+ },
+ {
+  "id": "P2-16a",
+  "kasus": "Rentang halaman (belum teramati)",
+  "statuses": [
+   "ok",
+   null,
+   "partial"
+  ],
+  "input": "Prosedur lengkap [Panduan Contoh.pdf, hlm. 8-10].",
+  "body": "Prosedur lengkap.",
+  "chips": [
+   {
+    "text": "Panduan Contoh.pdf · hlm. 8–10",
+    "name": "Panduan Contoh.pdf",
+    "semantics": "Sumber: Panduan Contoh.pdf, halaman 8 sampai 10"
+   }
+  ],
+  "partialNote": false
+ },
+ {
+  "id": "P2-16b",
+  "kasus": "Rentang bagian (belum teramati)",
+  "statuses": [
+   "ok",
+   null,
+   "partial"
+  ],
+  "input": "Keputusan rapat [Catatan Rapat Contoh.md, bagian 2–3].",
+  "body": "Keputusan rapat.",
+  "chips": [
+   {
+    "text": "Catatan Rapat Contoh.md · bagian 2–3",
+    "name": "Catatan Rapat Contoh.md",
+    "semantics": "Sumber: Catatan Rapat Contoh.md, bagian 2 sampai 3"
+   }
+  ],
+  "partialNote": false
+ },
+ {
+  "id": "P2-16c",
+  "kasus": "Rentang sama",
+  "statuses": [
+   "ok",
+   null,
+   "partial"
+  ],
+  "input": "Aturan parkir [Panduan Contoh.pdf, hlm. 3–3].",
+  "body": "Aturan parkir.",
+  "chips": [
+   {
+    "text": "Panduan Contoh.pdf · hlm. 3",
+    "name": "Panduan Contoh.pdf",
+    "semantics": "Sumber: Panduan Contoh.pdf, halaman 3"
+   }
+  ],
+  "partialNote": false
+ },
+ {
+  "id": "P2-16d",
+  "kasus": "Rentang terbalik",
+  "statuses": [
+   "ok",
+   null,
+   "partial"
+  ],
+  "input": "Aturan parkir [Panduan Contoh.pdf, hlm. 10–8].",
+  "body": "Aturan parkir [Panduan Contoh.pdf, hlm. 10–8].",
+  "chips": [],
+  "partialNote": false
+ },
+ {
+  "id": "P2-17",
+  "kasus": "Sitasi di baris sendiri",
+  "statuses": [
+   "ok",
+   null,
+   "partial"
+  ],
+  "input": "Poin penting:\n• Iuran Rp50.000\n[Panduan Contoh.pdf, hlm. 3]\n• Rapat Kamis [Catatan Rapat Contoh.md, bagian 1]",
+  "body": "Poin penting:\n• Iuran Rp50.000\n• Rapat Kamis",
+  "chips": [
+   {
+    "text": "Panduan Contoh.pdf · hlm. 3",
+    "name": "Panduan Contoh.pdf",
+    "semantics": "Sumber: Panduan Contoh.pdf, halaman 3"
+   },
+   {
+    "text": "Catatan Rapat Contoh.md · bagian 1",
+    "name": "Catatan Rapat Contoh.md",
+    "semantics": "Sumber: Catatan Rapat Contoh.md, bagian 1"
+   }
+  ],
+  "partialNote": false
+ },
+ {
+  "id": "P2-18",
+  "kasus": "Tanpa sitasi",
+  "statuses": [
+   "ok",
+   null,
+   "partial"
+  ],
+  "input": "Sama-sama, semoga membantu!",
+  "body": "Sama-sama, semoga membantu!",
+  "chips": [],
+  "partialNote": false
+ },
+ {
+  "id": "P2-19a",
+  "kasus": "T1 tautan Markdown",
+  "statuses": [
+   "ok",
+   null,
+   "partial"
+  ],
+  "input": "Baca [Panduan.pdf, hlm. 2](https://contoh.test/file).",
+  "body": "Baca [Panduan.pdf, hlm. 2](https://contoh.test/file).",
+  "chips": [],
+  "partialNote": false
+ },
+ {
+  "id": "P2-19b",
+  "kasus": "T1 tautan Markdown + sitasi lain",
+  "statuses": [
+   "ok",
+   null,
+   "partial"
+  ],
+  "input": "Baca [Panduan.pdf, hlm. 2](https://contoh.test/file) dulu. Biaya Rp50.000 [Panduan Contoh.pdf, hlm. 3].",
+  "body": "Baca [Panduan.pdf, hlm. 2](https://contoh.test/file) dulu. Biaya Rp50.000.",
+  "chips": [
+   {
+    "text": "Panduan Contoh.pdf · hlm. 3",
+    "name": "Panduan Contoh.pdf",
+    "semantics": "Sumber: Panduan Contoh.pdf, halaman 3"
+   }
+  ],
+  "partialNote": false
+ },
+ {
+  "id": "P2-20",
+  "kasus": "T2 skema URL huruf besar",
+  "statuses": [
+   "ok",
+   null,
+   "partial"
+  ],
+  "input": "Lihat HTTPS://contoh.test/q=[A.pdf,hlm.2] dan lanjut.",
+  "body": "Lihat HTTPS://contoh.test/q=[A.pdf,hlm.2] dan lanjut.",
+  "chips": [],
+  "partialNote": false
+ },
+ {
+  "id": "P2-21a",
+  "kasus": "T3 kurung bersarang",
+  "statuses": [
+   "ok",
+   null,
+   "partial"
+  ],
+  "input": "Contoh [[Panduan.pdf, hlm. 2]].",
+  "body": "Contoh [[Panduan.pdf, hlm. 2]].",
+  "chips": [],
+  "partialNote": false
+ },
+ {
+  "id": "P2-21b",
+  "kasus": "T3 + sitasi valid lain",
+  "statuses": [
+   "ok",
+   null,
+   "partial"
+  ],
+  "input": "Contoh [[Panduan.pdf, hlm. 2]] dan biaya Rp50.000 [Catatan Rapat Contoh.md, bagian 1].",
+  "body": "Contoh [[Panduan.pdf, hlm. 2]] dan biaya Rp50.000.",
+  "chips": [
+   {
+    "text": "Catatan Rapat Contoh.md · bagian 1",
+    "name": "Catatan Rapat Contoh.md",
+    "semantics": "Sumber: Catatan Rapat Contoh.md, bagian 1"
+   }
+  ],
+  "partialNote": false
+ },
+ {
+  "id": "P2-22a",
+  "kasus": "T4 dua spasi di depan",
+  "statuses": [
+   "ok",
+   null,
+   "partial"
+  ],
+  "input": "Iuran Rp50.000  [Panduan Contoh.pdf, hlm. 2].",
+  "body": "Iuran Rp50.000.",
+  "chips": [
+   {
+    "text": "Panduan Contoh.pdf · hlm. 2",
+    "name": "Panduan Contoh.pdf",
+    "semantics": "Sumber: Panduan Contoh.pdf, halaman 2"
+   }
+  ],
+  "partialNote": false
+ },
+ {
+  "id": "P2-22b",
+  "kasus": "T4 spasi di tengah kalimat",
+  "statuses": [
+   "ok",
+   null,
+   "partial"
+  ],
+  "input": "Iuran  [Panduan Contoh.pdf, hlm. 2]   dibayar tiap bulan.",
+  "body": "Iuran dibayar tiap bulan.",
+  "chips": [
+   {
+    "text": "Panduan Contoh.pdf · hlm. 2",
+    "name": "Panduan Contoh.pdf",
+    "semantics": "Sumber: Panduan Contoh.pdf, halaman 2"
+   }
+  ],
+  "partialNote": false
+ },
+ {
+  "id": "P2-23a",
+  "kasus": "T5 kelompok dipisah koma",
+  "statuses": [
+   "ok",
+   null,
+   "partial"
+  ],
+  "input": "Biaya naik [Panduan Contoh.pdf, hlm. 1], [Catatan Rapat Contoh.md, bagian 2].",
+  "body": "Biaya naik.",
+  "chips": [
+   {
+    "text": "Panduan Contoh.pdf · hlm. 1",
+    "name": "Panduan Contoh.pdf",
+    "semantics": "Sumber: Panduan Contoh.pdf, halaman 1"
+   },
+   {
+    "text": "Catatan Rapat Contoh.md · bagian 2",
+    "name": "Catatan Rapat Contoh.md",
+    "semantics": "Sumber: Catatan Rapat Contoh.md, bagian 2"
+   }
+  ],
+  "partialNote": false
+ },
+ {
+  "id": "P2-23b",
+  "kasus": "T5 kelompok campur ; dan ,",
+  "statuses": [
+   "ok",
+   null,
+   "partial"
+  ],
+  "input": "Aturan baru [Panduan Contoh.pdf, hlm. 1]; [Catatan Rapat Contoh.md, bagian 2], [Brain Dump, bagian 3] berlaku.",
+  "body": "Aturan baru berlaku.",
+  "chips": [
+   {
+    "text": "Panduan Contoh.pdf · hlm. 1",
+    "name": "Panduan Contoh.pdf",
+    "semantics": "Sumber: Panduan Contoh.pdf, halaman 1"
+   },
+   {
+    "text": "Catatan Rapat Contoh.md · bagian 2",
+    "name": "Catatan Rapat Contoh.md",
+    "semantics": "Sumber: Catatan Rapat Contoh.md, bagian 2"
+   },
+   {
+    "text": "Brain Dump · bagian 3",
+    "name": "Brain Dump",
+    "semantics": "Sumber: Brain Dump, bagian 3"
+   }
+  ],
+  "partialNote": false
+ },
+ {
+  "id": "P2-23c",
+  "kasus": "T5 pagar: tanda baca bertumpuk",
+  "statuses": [
+   "ok",
+   null,
+   "partial"
+  ],
+  "input": "Biaya naik, [Panduan Contoh.pdf, hlm. 1].",
+  "body": "Biaya naik, [Panduan Contoh.pdf, hlm. 1].",
+  "chips": [],
+  "partialNote": false
+ },
+ {
+  "id": "P2-24a",
+  "kasus": "T6 label yatim",
+  "statuses": [
+   "ok",
+   null,
+   "partial"
+  ],
+  "input": "Sumber: [Panduan Contoh.pdf, hlm. 2]",
+  "body": "Sumber: [Panduan Contoh.pdf, hlm. 2]",
+  "chips": [],
+  "partialNote": false
+ },
+ {
+  "id": "P2-24b",
+  "kasus": "T6 label yatim + sitasi lain",
+  "statuses": [
+   "ok",
+   null,
+   "partial"
+  ],
+  "input": "Iuran Rp50.000 [Panduan Contoh.pdf, hlm. 3].\nSumber: [Catatan Rapat Contoh.md, bagian 1]",
+  "body": "Iuran Rp50.000.\nSumber: [Catatan Rapat Contoh.md, bagian 1]",
+  "chips": [
+   {
+    "text": "Panduan Contoh.pdf · hlm. 3",
+    "name": "Panduan Contoh.pdf",
+    "semantics": "Sumber: Panduan Contoh.pdf, halaman 3"
+   }
+  ],
+  "partialNote": false
+ },
+ {
+  "id": "P2-25",
+  "kasus": "T7 spasi di blok kode",
+  "statuses": [
+   "ok",
+   null,
+   "partial"
+  ],
+  "input": "Contoh:\n```\nx = 1   \n```\nBiaya Rp50.000 [Panduan Contoh.pdf, hlm. 3].",
+  "body": "Contoh:\n```\nx = 1   \n```\nBiaya Rp50.000.",
+  "chips": [
+   {
+    "text": "Panduan Contoh.pdf · hlm. 3",
+    "name": "Panduan Contoh.pdf",
+    "semantics": "Sumber: Panduan Contoh.pdf, halaman 3"
+   }
+  ],
+  "partialNote": false
+ },
+ {
+  "id": "P2-26a",
+  "kasus": "T8 partial tanpa sitasi valid",
+  "statuses": [
+   "partial"
+  ],
+  "input": "Iuran bulanan Rp50.000 [Panduan Contoh.pdf, hlm. ].",
+  "body": "Iuran bulanan Rp50.000 [Panduan Contoh.pdf, hlm. ].",
+  "chips": [],
+  "partialNote": true
+ },
+ {
+  "id": "P2-26b",
+  "kasus": "T8 partial, hanya sitasi",
+  "statuses": [
+   "partial"
+  ],
+  "input": "[Panduan Contoh.pdf, hlm. 2]",
+  "body": "[Panduan Contoh.pdf, hlm. 2]",
+  "chips": [],
+  "partialNote": true
+ },
+ {
+  "id": "P2-27",
+  "kasus": "Nama berkoma",
+  "statuses": [
+   "ok",
+   null,
+   "partial"
+  ],
+  "input": "Data [Laporan, Desember.pdf, hlm. 3].",
+  "body": "Data.",
+  "chips": [
+   {
+    "text": "Laporan, Desember.pdf · hlm. 3",
+    "name": "Laporan, Desember.pdf",
+    "semantics": "Sumber: Laporan, Desember.pdf, halaman 3"
+   }
+  ],
+  "partialNote": false
+ },
+ {
+  "id": "P2-28",
+  "kasus": "Nama unicode/emoji panjang",
+  "statuses": [
+   "ok",
+   null,
+   "partial"
+  ],
+  "input": "Ringkasan [Laporan 👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧 Tahunan Yayasan Contoh 2026.pdf, hlm. 5].",
+  "body": "Ringkasan.",
+  "chips": [
+   {
+    "text": "Laporan 👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧 T…ntoh 2026.pdf · hlm. 5",
+    "name": "Laporan 👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧 Tahunan Yayasan Contoh 2026.pdf",
+    "semantics": "Sumber: Laporan 👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧 Tahunan Yayasan Contoh 2026.pdf, halaman 5"
+   }
+  ],
+  "partialNote": false
+ },
+ {
+  "id": "P2-29",
+  "kasus": "CRLF",
+  "statuses": [
+   "ok",
+   null,
+   "partial"
+  ],
+  "input": "Iuran Rp50.000 [Panduan Contoh.pdf, hlm. 3].\r\n[Catatan Rapat Contoh.md, bagian 1]\r\nSelesai.",
+  "body": "Iuran Rp50.000.\r\nSelesai.",
+  "chips": [
+   {
+    "text": "Panduan Contoh.pdf · hlm. 3",
+    "name": "Panduan Contoh.pdf",
+    "semantics": "Sumber: Panduan Contoh.pdf, halaman 3"
+   },
+   {
+    "text": "Catatan Rapat Contoh.md · bagian 1",
+    "name": "Catatan Rapat Contoh.md",
+    "semantics": "Sumber: Catatan Rapat Contoh.md, bagian 1"
+   }
+  ],
+  "partialNote": false
+ },
+ {
+  "id": "P2-30a",
+  "kasus": "NBSP di depan sitasi",
+  "statuses": [
+   "ok",
+   null,
+   "partial"
+  ],
+  "input": "Iuran Rp50.000 [Panduan Contoh.pdf, hlm. 3].",
+  "body": "Iuran Rp50.000.",
+  "chips": [
+   {
+    "text": "Panduan Contoh.pdf · hlm. 3",
+    "name": "Panduan Contoh.pdf",
+    "semantics": "Sumber: Panduan Contoh.pdf, halaman 3"
+   }
+  ],
+  "partialNote": false
+ },
+ {
+  "id": "P2-30b",
+  "kasus": "NBSP di tengah teks tetap",
+  "statuses": [
+   "ok",
+   null,
+   "partial"
+  ],
+  "input": "Harga Rp 50.000 per bulan [Panduan Contoh.pdf, hlm. 3].",
+  "body": "Harga Rp 50.000 per bulan.",
+  "chips": [
+   {
+    "text": "Panduan Contoh.pdf · hlm. 3",
+    "name": "Panduan Contoh.pdf",
+    "semantics": "Sumber: Panduan Contoh.pdf, halaman 3"
+   }
+  ],
+  "partialNote": false
+ },
+ {
+  "id": "P2-31",
+  "kasus": "Fence belum ditutup",
+  "statuses": [
+   "ok",
+   null,
+   "partial"
+  ],
+  "input": "Biaya Rp50.000 [Panduan Contoh.pdf, hlm. 3].\n```\n[Catatan Rapat Contoh.md, bagian 1]\nbelum ditutup",
+  "body": "Biaya Rp50.000.\n```\n[Catatan Rapat Contoh.md, bagian 1]\nbelum ditutup",
+  "chips": [
+   {
+    "text": "Panduan Contoh.pdf · hlm. 3",
+    "name": "Panduan Contoh.pdf",
+    "semantics": "Sumber: Panduan Contoh.pdf, halaman 3"
+   }
+  ],
+  "partialNote": false
+ },
+ {
+  "id": "P2-32",
+  "kasus": "Beberapa sitasi satu baris",
+  "statuses": [
+   "ok",
+   null,
+   "partial"
+  ],
+  "input": "Hasil: A [Panduan Contoh.pdf, hlm. 1] dan B [Catatan Rapat Contoh.md, bagian 2] serta C [Panduan Contoh.pdf, hlm. 1].",
+  "body": "Hasil: A dan B serta C.",
+  "chips": [
+   {
+    "text": "Panduan Contoh.pdf · hlm. 1",
+    "name": "Panduan Contoh.pdf",
+    "semantics": "Sumber: Panduan Contoh.pdf, halaman 1"
+   },
+   {
+    "text": "Catatan Rapat Contoh.md · bagian 2",
+    "name": "Catatan Rapat Contoh.md",
+    "semantics": "Sumber: Catatan Rapat Contoh.md, bagian 2"
+   }
+  ],
+  "partialNote": false
+ }
+]

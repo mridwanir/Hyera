@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_tokens.dart';
 import '../theme/sanctuary_theme.dart';
+import 'hyera_icons.dart';
 
 /// Persona HYERA (kelinci krem) dari aset asli `neutral.png`.
 ///
@@ -116,8 +117,8 @@ class _PersonaFallback extends StatelessWidget {
       ),
       child: SizedBox.square(
         dimension: size,
-        child: Icon(
-          Icons.auto_awesome,
+        child: HyeraIcon(
+          HyeraIcons.spark,
           size: size * 0.45,
           color: scheme.onPrimaryContainer,
         ),

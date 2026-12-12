@@ -18,6 +18,7 @@ import 'package:hyera_app/core/backend/models.dart';
 import 'package:hyera_app/core/backend/repository_providers.dart';
 import 'package:hyera_app/core/config/app_config.dart';
 import 'package:hyera_app/core/session/session_controller.dart';
+import 'package:hyera_app/core/widgets/hyera_icons.dart';
 import 'package:hyera_app/features/chat/domain/chat_entry.dart';
 import 'package:hyera_app/features/chat/presentation/chat_controller.dart';
 import 'package:hyera_app/features/chat/presentation/chat_screen.dart';
@@ -26,6 +27,7 @@ import 'package:hyera_app/features/chat/presentation/message_actions.dart';
 import 'package:hyera_app/features/chat/presentation/reply_widgets.dart';
 
 import 'helpers/fake_server_adapter.dart';
+import 'helpers/icons.dart';
 import 'helpers/navigation.dart';
 import 'helpers/test_overrides.dart';
 
@@ -424,7 +426,10 @@ void main() {
       expect(find.byType(ReplyPreviewBar), findsOneWidget);
       await _type(tester, 'yang ini');
       final send = tester.widget<IconButton>(
-        find.widgetWithIcon(IconButton, Icons.send),
+        find.ancestor(
+          of: findHyeraIcon(HyeraIcons.send),
+          matching: find.byType(IconButton),
+        ),
       );
       expect(send.onPressed, isNull);
       await tester.pump(const Duration(seconds: 205));

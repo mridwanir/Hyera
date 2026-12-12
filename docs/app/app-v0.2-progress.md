@@ -309,3 +309,101 @@ Data nyata yang berubah karena uji: satu transaksi uji terhapus (H13) dan satu t
 - Versi `0.2.1+8`, `AppConfig.appVersion` = `app-v0.2.1`. APK yang diuji owner dibangun sebelum kenaikan versi (label di Settings masih `app-v0.2.0`); kode fitur identik. Build ulang APK rilis cukup bila owner ingin label versi yang benar.
 - Diulang supervisor sebelum merge: `flutter analyze` No issues found; `flutter test` **514 lulus**. Golden `settings_light/dark.png` diperbarui karena label versi di Pengaturan berubah menjadi `app-v0.2.1` (selisih 0,50%, hanya baris versi; diperiksa visual).
 - Temuan terbuka: `F-APP-26` (P3, `AnimatedSize` saat reduced motion). `F-APP-23` resolved.
+
+---
+
+# Progres — HYERA App `app-v0.2.2` (chip sumber D7 + Tulis ulang vs draf)
+
+| Atribut | Keterangan |
+| :--- | :--- |
+| Brief | [agent-prompt-app-v0.2.2.md](agent-prompt-app-v0.2.2.md) |
+| Desain | `app-design-v1.2` + `v1.3`: §D7, §D2-B |
+| Branch | `feat/app-v0.2.2` dari `main` @ `5da4581` (memuat tag `app-v0.2.1`, `app-design-v1.3`), worktree `.claude/worktrees/agent-prompt-app-fase-0-276fb2` |
+| Status | Fase 0–5 selesai (13 Des 2026, lokal). Menunggu OK push, merge, dan tag. |
+| Kontrak | Tidak berubah. Fixture `test/fixtures/v1_*.json` tidak disentuh. |
+
+## Fase 0 — Preflight (12 Des 2026)
+
+`flutter analyze` bersih, `flutter test` **514 lulus**. `parseSources` prototipe (Node) terhadap tabel D7-E: badan dan teks chip **51/51**. Rencana disetujui supervisor dengan keputusan:
+
+| # | Keputusan |
+| :--- | :--- |
+| 1 | **Penyimpangan desain (VD-B14):** label "Sumber" dan catatan `partial` memakai warna `text`, bukan `textMuted`, karena berada di atas gradient (kontras AA). |
+| 2 | Teks `partial` mengikuti D7-C ("Sebagian sumber tidak terbaca."), menggantikan "Sebagian (partial)". Kontrak tidak diubah. |
+| 3 | Riwayat tanpa `source_status` diterima sebagai batas kontrak (kandidat `F-APP-27`). |
+| 4 | Sheet VD-B22 tanpa ✕ (mengikuti §D2-B), memakai `showModalBottomSheet`. |
+| 5 | Cuplikan balasan tetap mempertahankan URL; potongan 200 karakter tidak membelah emoji; sitasi yang dilindungi tetap tampil (D7-B aturan 11). |
+| 6 | `characters: ^1.4.1` menjadi dependensi langsung (versi lock tidak berubah). |
+
+## Fase 1–3
+
+| Item | Perubahan | Berkas (di `apps/hyera_app/lib/`) |
+| :--- | :--- | :--- |
+| Parser D7 | `parseSources` port prototipe sebagai fungsi murni (D7-A, D7-B 1–10) | `features/chat/domain/source_parser.dart` (baru) |
+| `SourceChipRow` | Chip halaman/bagian, "+N lainnya" (diperluas per pesan, di memori), catatan `partial` dengan/tanpa chip, satu node pembaca layar per chip, fokus ke chip ke-4 | `presentation/source_chip_row.dart` (baru), `chat_widgets.dart`, `chat_screen.dart`, `chat_controller.dart` |
+| Salin | Tetap `result.text` asli | tidak berubah |
+| Cuplikan balasan | Memakai parser yang sama + `source_status`; regex lama dihapus | `presentation/reply_widgets.dart` |
+| VD-B22 | Sheet lokal saat draf lain; menutup = pertahankan, fokus kembali ke "Tulis ulang"; Ganti draf + `rewriteHint`; tanpa kirim otomatis | `presentation/rewrite_sheet.dart` (baru), `chat_screen.dart`, `chat_widgets.dart` |
+| `F-APP-26` | Kartu status Beranda tidak memasang `AnimatedSize` saat durasi 0 (test baru gagal sebelum perbaikan) | `features/home/presentation/home_screen.dart` |
+
+### Test
+
+| Perintah | Hasil |
+| :--- | :--- |
+| `dart format lib test` | bersih |
+| `flutter analyze` | No issues found |
+| `flutter test` | **599 lulus** (baseline 514) |
+| Fixture D7-E (`test/fixtures/d7e_cases.json`, diturunkan dari tabel desain) | **51/51**: badan, chip, label pembaca layar |
+
+Berkas test baru: `source_parser_test.dart`, `chat_v022_sources_test.dart`, `chat_v022_rewrite_test.dart`, `home_reduced_motion_test.dart`, `golden_chat_v022_test.dart`, `helpers/seeded_chat.dart`. Test lama tidak diubah.
+
+### Golden
+
+| Berkas | Alasan |
+| :--- | :--- |
+| `chat_sources_light/dark.png` (**baru**) | D7: chip (nama panjang, "Dokumen"), "+N lainnya", `partial` dengan dan tanpa chip |
+
+Golden lama tidak berubah.
+
+### Temuan
+
+| ID | Prioritas | Temuan | Usulan |
+| :--- | :--- | :--- | :--- |
+| F-APP-26 | P3 | `AnimatedSize` saat reduced motion | **Diperbaiki** di rilis ini. |
+| F-APP-27 (kandidat) | P3 | Item riwayat tidak membawa `source_status`: setelah App dibuka ulang, catatan `partial` hilang dan jawaban `error`/`empty_source` ikut diurai (sesuai D7-A). | Pertimbangkan `source_status` di item riwayat pada perubahan kontrak berikutnya. |
+
+## Fase 4 — Uji HP owner (STOP)
+
+APK rilis dibangun 12 Des 2026 (`--dart-define-from-file=.env.device`; `.env.device` dan `key.properties` disalin dari checkout utama tanpa dibuka). Sertifikat V2 SHA-256 `fbcf02fa…22ea`, sama dengan `app-v0.2.1`. Versi belum dinaikkan saat diuji, jadi Pengaturan masih menulis `app-v0.2.1`. APK yang terpasang di HP identik dengan APK yang dibangun (sha256 sama).
+
+**Hasil H17–H22: lulus menurut owner (13 Des 2026).** Pemeriksaan log server (eksekusi PA 2917, 2920, 2923, 2939, semua dipanggil App Intake):
+
+| Yang terlihat di log | Hasil |
+| :--- | :--- |
+| Empat pesan dari App | semua `success`, tanpa node error; nihil crash App di logcat |
+| Jawaban bersumber (2923) | parser memberi dua chip `PDF · hlm. 1` dan `Google Docs · hlm. 1`; teks dan tautan utuh |
+| Jawaban tanpa sitasi (2917 bertautan, 2920, 2939) | tidak diperiksa per baris; tidak mengandung pola sitasi D7 yang terlihat |
+| H18 (> 3 sumber), H19 (salin), H21 (Tulis ulang), H22 (TalkBack) | tidak tampak di log server; bukti = pernyataan owner + test |
+
+## Tambahan sesudah uji — ikon dan menu sesuai prototype (permintaan owner, 13 Des 2026)
+
+| Item | Perubahan |
+| :--- | :--- |
+| Ikon | Semua ikon Material diganti `HyeraIcon` (`core/widgets/hyera_icons.dart`, baru): path SVG disalin dari prototype v0.2; `spark`, `phone`, `scan` dari prototype v1.0. Tanpa dependensi baru. |
+| Ikon tanpa padanan | `logout`, `storage`, `flask`, `keyboard`, `inbox`, `cloudDone` digambar baru dengan gaya garis yang sama. Catatan tema dan "Versi aplikasi" memakai `alert`. |
+| Menu bawah | `SanctuaryNavBar` mengikuti `.nav` v0.2: ikon di atas label, seluruh tujuan terpilih berlatar `surfaceElevated`. Inset tetap 20 dp (spesifikasi; prototype memakai 16). Rail layar lebar tetap. |
+| Menu pesan dan sheet VD-B22 | Ikon berwarna `primary`. |
+| Pengaturan | Pilihan tema teks saja, tanpa ikon dan tanpa centang. |
+| Tidak diubah | Susunan Beranda. Lonceng, mikrofon, dan Planner di prototype v1.0 adalah fitur yang belum ada, jadi tidak dipasang. |
+
+Test: finder ikon dan `NavigationBar` di test lama diganti padanannya (`test/helpers/icons.dart`, `SanctuaryNavBar`); test inset kini mengukur kapsul yang tampak. Ketegasan assertion sama. Baru: `test/hyera_icons_test.dart`. `flutter analyze` bersih, `flutter test` **602 lulus**.
+
+Golden: **semua 22 berkas diperbarui** karena ikon dan menu berubah; `settings_light/dark.png` juga karena pilihan tema dan label versi.
+
+**Belum diuji di HP:** tampilan ikon dan menu baru.
+
+## Temuan sesudah uji
+
+| ID | Prioritas | Temuan | Usulan |
+| :--- | :--- | :--- | :--- |
+| F-APP-28 (kandidat, Core) | P3 | Sitasi memakai jenis berkas sebagai nama (`[PDF, hal. 1]`), sehingga chip tidak menyebut judul dokumen. | Core menulis nama berkas di sitasi. |

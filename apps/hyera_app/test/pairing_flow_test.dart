@@ -6,6 +6,7 @@ import 'package:hyera_app/app/router.dart';
 import 'package:hyera_app/core/backend/mock_hyera_repository.dart';
 import 'package:hyera_app/core/backend/repository_providers.dart';
 import 'package:hyera_app/core/session/session_controller.dart';
+import 'package:hyera_app/core/widgets/app_shell.dart';
 import 'package:hyera_app/features/pairing/presentation/qr_scan_screen.dart';
 
 import 'helpers/test_overrides.dart';
@@ -31,7 +32,7 @@ void main() {
     await _pump(tester, TestBackend());
     expect(find.text('Hubungkan HP'), findsOneWidget);
     expect(find.textContaining('Selamat '), findsNothing);
-    expect(find.byType(NavigationBar), findsNothing);
+    expect(find.byType(SanctuaryNavBar), findsNothing);
   });
 
   testWidgets('pairing sukses (ketik manual) → Home dengan nama dari me', (

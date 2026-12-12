@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../theme/app_tokens.dart';
+import 'hyera_icons.dart';
 
 /// Kerangka bersama untuk tiga state: ikon/indikator, judul, pesan, aksi.
 class _StateLayout extends StatelessWidget {
@@ -109,13 +110,13 @@ class EmptyView extends StatelessWidget {
     super.key,
     required this.title,
     this.message,
-    this.icon = Icons.inbox_outlined,
+    this.icon = HyeraIcons.inbox,
     this.action,
   });
 
   final String title;
   final String? message;
-  final IconData icon;
+  final HyeraIconData icon;
   final Widget? action;
 
   @override
@@ -123,7 +124,7 @@ class EmptyView extends StatelessWidget {
     return _StateLayout(
       leading: _IconBadge(
         background: Theme.of(context).colorScheme.primaryContainer,
-        child: Icon(
+        child: HyeraIcon(
           icon,
           size: 36,
           color: Theme.of(context).colorScheme.onPrimaryContainer,
@@ -157,8 +158,8 @@ class ErrorView extends StatelessWidget {
       child: _StateLayout(
         leading: _IconBadge(
           background: Theme.of(context).colorScheme.errorContainer,
-          child: Icon(
-            Icons.error_outline,
+          child: HyeraIcon(
+            HyeraIcons.alert,
             size: 36,
             color: Theme.of(context).colorScheme.error,
             semanticLabel: 'Error',
@@ -170,7 +171,7 @@ class ErrorView extends StatelessWidget {
             ? null
             : FilledButton.icon(
                 onPressed: onRetry,
-                icon: const Icon(Icons.refresh),
+                icon: const HyeraIcon(HyeraIcons.retry),
                 label: const Text('Coba lagi'),
               ),
       ),

@@ -14,11 +14,13 @@ import 'package:hyera_app/core/backend/mock_hyera_repository.dart';
 import 'package:hyera_app/core/backend/repository_providers.dart';
 import 'package:hyera_app/core/config/app_config.dart';
 import 'package:hyera_app/core/theme/app_theme.dart';
+import 'package:hyera_app/core/widgets/hyera_icons.dart';
 import 'package:hyera_app/features/chat/domain/chat_entry.dart';
 import 'package:hyera_app/features/chat/presentation/chat_controller.dart';
 import 'package:hyera_app/features/chat/presentation/chat_widgets.dart';
 
 import 'helpers/fake_server_adapter.dart';
+import 'helpers/icons.dart';
 import 'helpers/test_overrides.dart';
 
 const _post = 'POST /api/v1/messages';
@@ -412,7 +414,7 @@ void main() {
         final scheme = Theme.of(ctx).colorScheme;
         final text = tester.widget<Text>(find.text(ChatCopy.statusSendFailed));
         expect(text.style?.color, scheme.onSurface);
-        final icon = tester.widget<Icon>(find.byIcon(Icons.error_outline));
+        final icon = tester.widget<HyeraIcon>(findHyeraIcon(HyeraIcons.alert));
         expect(icon.color, scheme.error);
       }
     });
@@ -461,7 +463,7 @@ void main() {
     ButtonStyleButton resendButton(WidgetTester tester) =>
         tester.widget<ButtonStyleButton>(
           find.ancestor(
-            of: find.byIcon(Icons.refresh),
+            of: findHyeraIcon(HyeraIcons.retry),
             matching: find.bySubtype<ButtonStyleButton>(),
           ),
         );

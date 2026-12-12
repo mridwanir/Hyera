@@ -8,6 +8,7 @@ import '../../../core/backend/repository_providers.dart';
 import '../../../core/config/app_config.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/app_shell.dart';
+import '../../../core/widgets/hyera_icons.dart';
 import '../../../core/widgets/hyera_persona.dart';
 import '../../../core/widgets/state_views.dart';
 
@@ -67,7 +68,7 @@ class HomeScreen extends ConsumerWidget {
                 const SizedBox(height: SanctuarySpacing.sm),
                 const Card(
                   child: ListTile(
-                    leading: Icon(Icons.science_outlined),
+                    leading: HyeraIcon(HyeraIcons.flask),
                     title: Text('Mode demo'),
                     subtitle: Text(
                       'Belum terhubung ke backend HYERA. Semua data di '
@@ -116,7 +117,7 @@ class _ChatEntry extends StatelessWidget {
     if (!caps.textChat) {
       return const Card(
         child: ListTile(
-          leading: Icon(Icons.chat_bubble_outline),
+          leading: HyeraIcon(HyeraIcons.chat),
           title: Text('Chat belum tersedia'),
           subtitle: Text(
             'Server HYERA belum membuka chat untuk aplikasi. Gunakan '
@@ -155,7 +156,7 @@ class _ChatEntry extends StatelessWidget {
                       ),
                     ),
                   ),
-                  Icon(Icons.arrow_forward, color: scheme.primary),
+                  HyeraIcon(HyeraIcons.send, color: scheme.primary),
                 ],
               ),
             ),
@@ -187,29 +188,32 @@ class _ServiceStatusCard extends ConsumerWidget {
       ) => AsyncError<(HealthStatus, Me)>(error, stackTrace),
       _ => const AsyncLoading<(HealthStatus, Me)>(),
     };
-    return Card(
-      child: AnimatedSize(
-        duration: SanctuaryMotion.resolve(context, SanctuaryMotion.micro),
-        child: AsyncValueView<(HealthStatus, Me)>(
-          value: combined,
-          empty: const SizedBox.shrink(),
-          errorMessage: 'Status layanan belum bisa dimuat.',
-          onRetry: () {
-            ref
-              ..invalidate(healthProvider)
-              ..invalidate(meProvider);
-          },
-          data: (d) => ListTile(
-            leading: Icon(
-              Icons.cloud_done_outlined,
-              color: Theme.of(context).colorScheme.primary,
-            ),
-            title: const Text('Terhubung ke HYERA'),
-            subtitle: Text('Layanan: ${d.$1.status}'),
-            minTileHeight: AppSizes.minTouchTarget,
-          ),
+    final view = AsyncValueView<(HealthStatus, Me)>(
+      value: combined,
+      empty: const SizedBox.shrink(),
+      errorMessage: 'Status layanan belum bisa dimuat.',
+      onRetry: () {
+        ref
+          ..invalidate(healthProvider)
+          ..invalidate(meProvider);
+      },
+      data: (d) => ListTile(
+        leading: HyeraIcon(
+          HyeraIcons.cloudDone,
+          color: Theme.of(context).colorScheme.primary,
         ),
+        title: const Text('Terhubung ke HYERA'),
+        subtitle: Text('Layanan: ${d.$1.status}'),
+        minTileHeight: AppSizes.minTouchTarget,
       ),
+    );
+    // F-APP-26: `AnimatedSize` berdurasi 0 melempar assertion; dengan reduced
+    // motion kartu berubah ukuran langsung tanpa widget itu.
+    final duration = SanctuaryMotion.resolve(context, SanctuaryMotion.micro);
+    return Card(
+      child: duration == Duration.zero
+          ? view
+          : AnimatedSize(duration: duration, child: view),
     );
   }
 }

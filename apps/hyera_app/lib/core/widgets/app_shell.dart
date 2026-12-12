@@ -3,14 +3,14 @@ import 'package:go_router/go_router.dart';
 
 import '../theme/app_tokens.dart';
 import '../theme/sanctuary_theme.dart';
+import 'hyera_icons.dart';
 import 'sanctuary_background.dart';
 
 class _Destination {
-  const _Destination(this.label, this.icon, this.selectedIcon);
+  const _Destination(this.label, this.icon);
 
   final String label;
-  final IconData icon;
-  final IconData selectedIcon;
+  final HyeraIconData icon;
 }
 
 /// Indeks cabang (urutan sama dengan `router.dart`).
@@ -18,12 +18,12 @@ const homeBranchIndex = 0;
 const chatBranchIndex = 1;
 
 const _destinations = [
-  _Destination('Beranda', Icons.home_outlined, Icons.home),
-  _Destination('Chat', Icons.chat_bubble_outline, Icons.chat_bubble),
-  _Destination('Pengaturan', Icons.settings_outlined, Icons.settings),
+  _Destination('Beranda', HyeraIcons.home),
+  _Destination('Chat', HyeraIcons.chat),
+  _Destination('Pengaturan', HyeraIcons.settings),
 ];
 
-/// Kerangka navigasi responsif Pure Sanctuary: kapsul `NavigationBar`
+/// Kerangka navigasi responsif Pure Sanctuary: kapsul [SanctuaryNavBar]
 /// mengambang di HP, `NavigationRail` di layar lebar (>=
 /// [AppSizes.wideLayoutBreakpoint]). Perilaku cabang tidak berubah
 /// (`goBranch` + state cabang dipertahankan oleh `StatefulShellRoute`).
@@ -55,8 +55,7 @@ class AppShell extends StatelessWidget {
                 destinations: [
                   for (final d in _destinations)
                     NavigationRailDestination(
-                      icon: Icon(d.icon),
-                      selectedIcon: Icon(d.selectedIcon),
+                      icon: HyeraIcon(d.icon),
                       label: Text(d.label),
                     ),
                 ],
@@ -97,7 +96,7 @@ class AppShell extends StatelessWidget {
               children: [
                 Expanded(child: navigationShell),
                 if (!keyboardOpen && !inChat)
-                  _FloatingNav(
+                  SanctuaryNavBar(
                     selectedIndex: navigationShell.currentIndex,
                     onSelect: _onSelect,
                   ),
@@ -126,7 +125,7 @@ Widget? chatBackButton(BuildContext context) {
         SanctuarySizes.touchTargetMin,
       ),
     ),
-    icon: const Icon(Icons.arrow_back),
+    icon: const HyeraIcon(HyeraIcons.back),
     onPressed: () => shell.goBranch(homeBranchIndex),
   );
 }
@@ -134,10 +133,16 @@ Widget? chatBackButton(BuildContext context) {
 /// Copy `appV02.backToHome`.
 const chatBackToHomeLabel = 'Kembali ke Beranda';
 
-/// Kapsul navigasi: Material [NavigationBar] di dalam permukaan berpadding,
-/// radius 32, inset horizontal 20, mengikuti safe area bawah.
-class _FloatingNav extends StatelessWidget {
-  const _FloatingNav({required this.selectedIndex, required this.onSelect});
+/// Kapsul navigasi sesuai prototype v0.2 (`.nav`): tiap tujuan berupa ikon di
+/// atas label, dan seluruh tujuan terpilih diberi latar `surfaceElevated`.
+/// `NavigationBar` Material hanya bisa mewarnai belakang ikon, sehingga tidak
+/// dipakai.
+class SanctuaryNavBar extends StatelessWidget {
+  const SanctuaryNavBar({
+    super.key,
+    required this.selectedIndex,
+    required this.onSelect,
+  });
 
   final int selectedIndex;
   final ValueChanged<int> onSelect;
@@ -153,7 +158,7 @@ class _FloatingNav extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.fromLTRB(
           SanctuarySizes.navInset,
-          SanctuarySpacing.xs,
+          SanctuarySpacing.xxs,
           SanctuarySizes.navInset,
           SanctuarySpacing.sm,
         ),
@@ -170,22 +175,91 @@ class _FloatingNav extends StatelessWidget {
                 color: scheme.surface,
                 shape: RoundedRectangleBorder(
                   borderRadius: radius,
-                  side: BorderSide(color: sanctuary.glassBorder),
+                  side: BorderSide(color: scheme.outlineVariant),
                 ),
-                clipBehavior: Clip.antiAlias,
-                child: NavigationBar(
-                  backgroundColor: Colors.transparent,
-                  selectedIndex: selectedIndex,
-                  onDestinationSelected: onSelect,
-                  destinations: [
-                    for (final d in _destinations)
-                      NavigationDestination(
-                        icon: Icon(d.icon),
-                        selectedIcon: Icon(d.selectedIcon),
-                        label: d.label,
-                      ),
-                  ],
+                child: Padding(
+                  padding: const EdgeInsets.all(SanctuarySpacing.xxs),
+                  // Label dibatasi 1,3× (sama dengan `NavigationBar`) agar
+                  // "Pengaturan" tidak terpotong di tengah kata.
+                  child: MediaQuery.withClampedTextScaling(
+                    maxScaleFactor: 1.3,
+                    child: Row(
+                      children: [
+                        for (final (i, d) in _destinations.indexed)
+                          Expanded(
+                            child: _NavItem(
+                              destination: d,
+                              index: i,
+                              selected: i == selectedIndex,
+                              onTap: () => onSelect(i),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
                 ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _NavItem extends StatelessWidget {
+  const _NavItem({
+    required this.destination,
+    required this.index,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final _Destination destination;
+  final int index;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final color = selected ? scheme.onSurface : scheme.onSurfaceVariant;
+    final radius = BorderRadius.circular(28);
+    return Semantics(
+      container: true,
+      button: true,
+      selected: selected,
+      hint: MaterialLocalizations.of(
+        context,
+      ).tabLabel(tabIndex: index + 1, tabCount: _destinations.length),
+      child: Material(
+        color: selected ? scheme.surfaceContainerHighest : Colors.transparent,
+        borderRadius: radius,
+        child: InkWell(
+          borderRadius: radius,
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 56),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                vertical: SanctuarySpacing.xxs,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  HyeraIcon(destination.icon, size: 22, color: color),
+                  const SizedBox(height: 2),
+                  Text(
+                    destination.label,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: color,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                    ),
+                  ),
+                ],
               ),
             ),
           ),

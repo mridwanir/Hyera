@@ -3,9 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hyera_app/app/app.dart';
 import 'package:hyera_app/core/backend/mock_hyera_repository.dart';
+import 'package:hyera_app/core/widgets/hyera_icons.dart';
 import 'package:hyera_app/features/chat/presentation/chat_controller.dart';
 import 'package:hyera_app/features/chat/presentation/chat_widgets.dart';
 
+import 'helpers/icons.dart';
 import 'helpers/test_overrides.dart';
 
 late DateTime _clock;
@@ -94,7 +96,10 @@ void main() {
     await _type(tester, 'Halo');
     await tester.pump(const Duration(seconds: 3));
     final send = tester.widget<IconButton>(
-      find.widgetWithIcon(IconButton, Icons.send),
+      find.ancestor(
+        of: findHyeraIcon(HyeraIcons.send),
+        matching: find.byType(IconButton),
+      ),
     );
     expect(send.onPressed, isNull);
     expect(find.text('Hentikan'), findsOneWidget);

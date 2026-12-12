@@ -1,16 +1,20 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/semantics.dart' show CustomSemanticsAction;
+import 'package:flutter/semantics.dart'
+    show CustomSemanticsAction, FocusSemanticEvent;
 
 import '../../../core/api/api_failure.dart';
 import '../../../core/backend/models.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/theme/sanctuary_theme.dart';
+import '../../../core/widgets/hyera_icons.dart';
 import '../../../core/widgets/hyera_persona.dart';
 import '../domain/chat_entry.dart';
+import '../domain/source_parser.dart';
 import 'chat_links.dart';
 import 'reply_widgets.dart';
+import 'source_chip_row.dart';
 
 /// Lebar maksimum gelembung user terhadap lebar kolom chat (spesifikasi
 /// `ChatMessage`: "user tinted bubble max ~85%").
@@ -121,12 +125,20 @@ class AssistantMessage extends StatelessWidget {
   const AssistantMessage({
     super.key,
     required this.text,
-    this.footer,
+    this.sourceStatus,
+    this.partial = false,
+    this.sourcesExpanded = false,
+    this.onExpandSources,
     this.semanticsActions,
   });
 
+  /// Teks asli jawaban. Chip D7 hanya presentasi: salin/pilih teks tetap
+  /// memakai teks ini.
   final String text;
-  final String? footer;
+  final String? sourceStatus;
+  final bool partial;
+  final bool sourcesExpanded;
+  final VoidCallback? onExpandSources;
 
   /// Aksi kustom pembaca layar (D3 "Salin teks").
   final Map<CustomSemanticsAction, VoidCallback>? semanticsActions;
@@ -135,7 +147,7 @@ class AssistantMessage extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
-    final muted = scheme.onSurfaceVariant;
+    final parsed = parseSources(text, sourceStatus);
     return Semantics(
       container: true,
       label: assistantMessageSemantics,
@@ -161,12 +173,13 @@ class AssistantMessage extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: AppSpacing.xs),
-                  LinkifiedText(text, style: textTheme.bodyLarge),
-                  if (footer != null)
-                    Text(
-                      footer!,
-                      style: textTheme.labelSmall?.copyWith(color: muted),
-                    ),
+                  LinkifiedText(parsed.body, style: textTheme.bodyLarge),
+                  SourceChipRow(
+                    sources: parsed.sources,
+                    partial: partial || sourceStatus == 'partial',
+                    expanded: sourcesExpanded,
+                    onExpand: onExpandSources,
+                  ),
                 ],
               ),
             ),
@@ -242,16 +255,25 @@ class MessageStatusLine extends StatelessWidget {
     final sanctuary = SanctuaryTheme.of(context);
     final label = messageStatusLabel(status);
     final (icon, iconColor) = switch (status) {
-      MessageDisplayStatus.sending => (Icons.schedule, scheme.onSurfaceVariant),
-      MessageDisplayStatus.accepted => (Icons.check, scheme.onSurfaceVariant),
+      MessageDisplayStatus.sending => (
+        HyeraIcons.clock,
+        scheme.onSurfaceVariant,
+      ),
+      MessageDisplayStatus.accepted => (
+        HyeraIcons.check,
+        scheme.onSurfaceVariant,
+      ),
       MessageDisplayStatus.running || MessageDisplayStatus.stopping => (
-        Icons.autorenew,
+        HyeraIcons.spin,
         scheme.onSurfaceVariant,
       ),
       MessageDisplayStatus.sendFailed ||
-      MessageDisplayStatus.processFailed => (Icons.error_outline, scheme.error),
-      MessageDisplayStatus.uncertain => (Icons.help_outline, sanctuary.warning),
-      MessageDisplayStatus.cancelled => (Icons.block, scheme.onSurfaceVariant),
+      MessageDisplayStatus.processFailed => (HyeraIcons.alert, scheme.error),
+      MessageDisplayStatus.uncertain => (HyeraIcons.help, sanctuary.warning),
+      MessageDisplayStatus.cancelled => (
+        HyeraIcons.stopped,
+        scheme.onSurfaceVariant,
+      ),
     };
     return Semantics(
       label: ChatCopy.statusSemantics(label),
@@ -260,7 +282,7 @@ class MessageStatusLine extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 16, color: iconColor),
+          HyeraIcon(icon, size: 16, color: iconColor),
           const SizedBox(width: AppSpacing.xs),
           Flexible(
             child: Text(
@@ -393,7 +415,7 @@ class _FailedMessageActionsState extends State<FailedMessageActions> {
               shape: const StadiumBorder(),
             ),
             onPressed: widget.busy ? null : widget.onSendWithoutQuote,
-            icon: const Icon(Icons.refresh),
+            icon: const HyeraIcon(HyeraIcons.retry),
             label: const Text(ReplyCopy.sendWithoutQuote),
           ),
           if (widget.busy)
@@ -417,7 +439,7 @@ class _FailedMessageActionsState extends State<FailedMessageActions> {
               shape: const StadiumBorder(),
             ),
             onPressed: enabled ? widget.onResend : null,
-            icon: const Icon(Icons.refresh),
+            icon: const HyeraIcon(HyeraIcons.retry),
             label: Text(
               remaining > 0
                   ? ChatCopy.resendCountdown(remaining)
@@ -523,7 +545,9 @@ class MessageProblemCard extends StatefulWidget {
   final String? correlationId;
 
   /// Tulis ulang (`processFailed`) atau Muat ulang riwayat (`uncertain`).
-  final VoidCallback onAction;
+  /// `true` = pengguna menutup dialog tanpa memakai aksinya, jadi fokus
+  /// dikembalikan ke tombol (VD-B22).
+  final FutureOr<bool> Function() onAction;
 
   @override
   State<MessageProblemCard> createState() => _MessageProblemCardState();
@@ -531,6 +555,23 @@ class MessageProblemCard extends StatefulWidget {
 
 class _MessageProblemCardState extends State<MessageProblemCard> {
   bool _showCode = false;
+  final _actionKey = GlobalKey();
+  final _actionFocus = FocusNode();
+
+  @override
+  void dispose() {
+    _actionFocus.dispose();
+    super.dispose();
+  }
+
+  Future<void> _runAction() async {
+    final returnFocus = await widget.onAction();
+    if (!returnFocus || !mounted) return;
+    _actionFocus.requestFocus();
+    _actionKey.currentContext?.findRenderObject()?.sendSemanticsEvent(
+      const FocusSemanticEvent(),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -575,8 +616,8 @@ class _MessageProblemCardState extends State<MessageProblemCard> {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(
-                      failed ? Icons.error_outline : Icons.help_outline,
+                    HyeraIcon(
+                      failed ? HyeraIcons.alert : HyeraIcons.help,
                       size: 20,
                       color: iconColor,
                     ),
@@ -615,9 +656,13 @@ class _MessageProblemCardState extends State<MessageProblemCard> {
                           ),
                         ),
                       TextButton.icon(
+                        key: _actionKey,
+                        focusNode: _actionFocus,
                         style: actionStyle,
-                        onPressed: widget.onAction,
-                        icon: Icon(failed ? Icons.edit : Icons.history),
+                        onPressed: _runAction,
+                        icon: HyeraIcon(
+                          failed ? HyeraIcons.edit : HyeraIcons.history,
+                        ),
                         label: Text(
                           failed ? ChatCopy.rewrite : ChatCopy.reloadHistory,
                         ),
@@ -848,8 +893,8 @@ class NewMessagesPill extends StatelessWidget {
                                     ),
                               ),
                               const SizedBox(width: AppSpacing.xs),
-                              Icon(
-                                Icons.arrow_downward,
+                              HyeraIcon(
+                                HyeraIcons.down,
                                 size: 18,
                                 color: scheme.onPrimary,
                               ),

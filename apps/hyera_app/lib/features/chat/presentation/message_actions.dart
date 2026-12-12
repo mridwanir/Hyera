@@ -3,6 +3,7 @@ import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:flutter/services.dart';
 
 import '../../../core/theme/app_tokens.dart';
+import '../../../core/widgets/hyera_icons.dart';
 import 'reply_widgets.dart';
 
 /// Copy D3 (`localization-copy.json` blok `appV02`, ID).
@@ -91,7 +92,7 @@ Future<void> showMessageActionSheet(
               ),
             ),
             _SheetAction(
-              icon: Icons.content_copy,
+              icon: HyeraIcons.copy,
               label: MessageActionCopy.copy,
               onTap: () {
                 Navigator.of(sheetContext).pop();
@@ -100,7 +101,7 @@ Future<void> showMessageActionSheet(
             ),
             if (onReply != null)
               _SheetAction(
-                icon: Icons.reply,
+                icon: HyeraIcons.reply,
                 label: ReplyCopy.menuReply,
                 onTap: () {
                   Navigator.of(sheetContext).pop();
@@ -108,7 +109,7 @@ Future<void> showMessageActionSheet(
                 },
               ),
             _SheetAction(
-              icon: Icons.text_fields,
+              icon: HyeraIcons.select,
               label: MessageActionCopy.select,
               onTap: () {
                 Navigator.of(sheetContext).pop();
@@ -135,7 +136,7 @@ class _SheetAction extends StatelessWidget {
     required this.onTap,
   });
 
-  final IconData icon;
+  final HyeraIconData icon;
   final String label;
   final VoidCallback onTap;
 
@@ -144,7 +145,11 @@ class _SheetAction extends StatelessWidget {
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 56),
       child: ListTile(
-        leading: Icon(icon, size: SanctuarySizes.icon),
+        leading: HyeraIcon(
+          icon,
+          size: SanctuarySizes.icon,
+          color: Theme.of(context).colorScheme.primary,
+        ),
         title: Text(label, style: Theme.of(context).textTheme.bodyLarge),
         onTap: onTap,
       ),
@@ -171,7 +176,7 @@ class SelectTextPage extends StatelessWidget {
               SanctuarySizes.touchTargetMin,
             ),
           ),
-          icon: const Icon(Icons.close),
+          icon: const HyeraIcon(HyeraIcons.close),
           onPressed: () => Navigator.of(context).pop(),
         ),
       ),
