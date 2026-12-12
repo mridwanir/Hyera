@@ -1,7 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/semantics.dart' show CustomSemanticsAction;
+import 'package:flutter/semantics.dart'
+    show CustomSemanticsAction, FocusSemanticEvent;
 
 import '../../../core/api/api_failure.dart';
 import '../../../core/backend/models.dart';
@@ -534,7 +535,9 @@ class MessageProblemCard extends StatefulWidget {
   final String? correlationId;
 
   /// Tulis ulang (`processFailed`) atau Muat ulang riwayat (`uncertain`).
-  final VoidCallback onAction;
+  /// `true` = pengguna menutup dialog tanpa memakai aksinya, jadi fokus
+  /// dikembalikan ke tombol (VD-B22).
+  final FutureOr<bool> Function() onAction;
 
   @override
   State<MessageProblemCard> createState() => _MessageProblemCardState();
@@ -542,6 +545,23 @@ class MessageProblemCard extends StatefulWidget {
 
 class _MessageProblemCardState extends State<MessageProblemCard> {
   bool _showCode = false;
+  final _actionKey = GlobalKey();
+  final _actionFocus = FocusNode();
+
+  @override
+  void dispose() {
+    _actionFocus.dispose();
+    super.dispose();
+  }
+
+  Future<void> _runAction() async {
+    final returnFocus = await widget.onAction();
+    if (!returnFocus || !mounted) return;
+    _actionFocus.requestFocus();
+    _actionKey.currentContext?.findRenderObject()?.sendSemanticsEvent(
+      const FocusSemanticEvent(),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -626,8 +646,10 @@ class _MessageProblemCardState extends State<MessageProblemCard> {
                           ),
                         ),
                       TextButton.icon(
+                        key: _actionKey,
+                        focusNode: _actionFocus,
                         style: actionStyle,
-                        onPressed: widget.onAction,
+                        onPressed: _runAction,
                         icon: Icon(failed ? Icons.edit : Icons.history),
                         label: Text(
                           failed ? ChatCopy.rewrite : ChatCopy.reloadHistory,

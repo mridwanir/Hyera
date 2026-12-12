@@ -187,29 +187,32 @@ class _ServiceStatusCard extends ConsumerWidget {
       ) => AsyncError<(HealthStatus, Me)>(error, stackTrace),
       _ => const AsyncLoading<(HealthStatus, Me)>(),
     };
-    return Card(
-      child: AnimatedSize(
-        duration: SanctuaryMotion.resolve(context, SanctuaryMotion.micro),
-        child: AsyncValueView<(HealthStatus, Me)>(
-          value: combined,
-          empty: const SizedBox.shrink(),
-          errorMessage: 'Status layanan belum bisa dimuat.',
-          onRetry: () {
-            ref
-              ..invalidate(healthProvider)
-              ..invalidate(meProvider);
-          },
-          data: (d) => ListTile(
-            leading: Icon(
-              Icons.cloud_done_outlined,
-              color: Theme.of(context).colorScheme.primary,
-            ),
-            title: const Text('Terhubung ke HYERA'),
-            subtitle: Text('Layanan: ${d.$1.status}'),
-            minTileHeight: AppSizes.minTouchTarget,
-          ),
+    final view = AsyncValueView<(HealthStatus, Me)>(
+      value: combined,
+      empty: const SizedBox.shrink(),
+      errorMessage: 'Status layanan belum bisa dimuat.',
+      onRetry: () {
+        ref
+          ..invalidate(healthProvider)
+          ..invalidate(meProvider);
+      },
+      data: (d) => ListTile(
+        leading: Icon(
+          Icons.cloud_done_outlined,
+          color: Theme.of(context).colorScheme.primary,
         ),
+        title: const Text('Terhubung ke HYERA'),
+        subtitle: Text('Layanan: ${d.$1.status}'),
+        minTileHeight: AppSizes.minTouchTarget,
       ),
+    );
+    // F-APP-26: `AnimatedSize` berdurasi 0 melempar assertion; dengan reduced
+    // motion kartu berubah ukuran langsung tanpa widget itu.
+    final duration = SanctuaryMotion.resolve(context, SanctuaryMotion.micro);
+    return Card(
+      child: duration == Duration.zero
+          ? view
+          : AnimatedSize(duration: duration, child: view),
     );
   }
 }

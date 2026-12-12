@@ -18,6 +18,7 @@ import 'chat_controller.dart';
 import 'chat_widgets.dart';
 import 'message_actions.dart';
 import 'reply_widgets.dart';
+import 'rewrite_sheet.dart';
 
 class ChatScreen extends ConsumerStatefulWidget {
   const ChatScreen({super.key});
@@ -337,10 +338,33 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
     }
   }
 
-  /// "Tulis ulang" (R2): teks pesan yang gagal diproses masuk ke kotak tulis
-  /// sebagai draf. Tidak ada yang dikirim sampai pengguna menekan Kirim, dan
-  /// pesan itu menjadi pesan **baru** (key baru).
-  void _rewrite(String text) {
+  bool _rewriteSheetOpen = false;
+
+  /// "Tulis ulang" (R2 + VD-B22): draf lain tidak ditimpa diam-diam. Bernilai
+  /// `true` bila pengguna memilih mempertahankan drafnya.
+  Future<bool> _rewrite(String text) async {
+    final draft = _input.text.trim();
+    if (draft.isEmpty || draft == text.trim()) {
+      _fillComposer(text);
+      return false;
+    }
+    if (_rewriteSheetOpen) return false;
+    _rewriteSheetOpen = true;
+    final replace = await showRewriteSheet(
+      context,
+      draft: _input.text,
+      failed: text,
+    );
+    _rewriteSheetOpen = false;
+    if (!mounted) return false;
+    if (replace) _fillComposer(text);
+    return !replace;
+  }
+
+  /// Teks pesan yang gagal diproses masuk ke kotak tulis sebagai draf. Tidak
+  /// ada yang dikirim sampai pengguna menekan Kirim, dan pesan itu menjadi
+  /// pesan **baru** (key baru).
+  void _fillComposer(String text) {
     _input.value = TextEditingValue(
       text: text,
       selection: TextSelection.collapsed(offset: text.length),
@@ -717,7 +741,7 @@ class _EntryTile extends ConsumerWidget {
   final VoidCallback onOwnSend;
 
   /// "Tulis ulang" (R2): hanya mengisi kotak tulis, tidak mengirim.
-  final void Function(String text) onRewrite;
+  final Future<bool> Function(String text) onRewrite;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -919,7 +943,10 @@ class _EntryTile extends ConsumerWidget {
                 child: MessageProblemCard(
                   kind: MessageProblemKind.uncertain,
                   correlationId: entry.correlationId,
-                  onAction: () => unawaited(controller.loadHistory()),
+                  onAction: () {
+                    unawaited(controller.loadHistory());
+                    return false;
+                  },
                 ),
               ),
             ),
