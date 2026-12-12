@@ -63,6 +63,14 @@
 
 **Anti-scope:** SSH bebas ke host, penggunaan token administrator, auto-merge ke main, akses repo tempat kerja tanpa izin, menyebarkan secret, atau self-modification production.
 
+**Catatan worker dan penegakan push (13 Desember 2026, [ADR-ROADMAP-001](ADR-ROADMAP-001-percepatan-dan-capability-mapping.md), [ADR-LLM-001](ADR-LLM-001-konteks-pemakaian-model.md)):**
+
+- **Rumusan:** Brianna = *controlled orchestration of existing coding CLIs*. HYERA tidak membangun coding agent; job spec, approval, antrean, isolasi, dan pengumpulan bukti tetap dibangun HYERA.
+- **Worker target (G1, disetujui owner 13 Des 2026):** laptop owner dengan **akun Windows terpisah**, tanpa akses keystore rilis Android, kredensial pribadi, dan kredensial push; hanya folder kerja allowlist. Tidak dipasang sebelum prasyarat `v1.3.2` (D5).
+- **Push dicegah secara teknis:** akun worker tidak punya token atau SSH key remote. HYERA atau owner yang push setelah review dan persetujuan terpisah.
+- **Commit dibatasi:** aturan tool CLI + hook di workspace worker; HYERA memeriksa tidak ada commit baru sebelum review. Kerja hanya di branch/worktree sementara (`v1.3.3`).
+- **Pilot `v1.3.1`:** Claude Code (langganan Pro, mode non-`--bare`) sebagai jalur utama, Codex CLI sebagai pembanding; repo dummy, interaktif. Setelan worker wajib menolak hook dan server MCP dari folder proyek.
+
 ### 7.5 🖥️ v1.4 Brenda — Multi-Platform Personal Hub
 
 **Dependensi:** Android production Beatrice, profile Bianca, approval Bella. Flutter shared codebase diuji untuk web Windows terlebih dahulu; desktop executable opsional dengan Windows SDK/toolchain jika diperlukan. Nomor v1.3 lama dipindahkan karena belum dirilis. Jika Athena go, evaluasi channel adapter Hermes tanpa mengaktifkan dua pemilik bot atau jadwal; satu identity dan action gateway tetap wajib.

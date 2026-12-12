@@ -36,6 +36,7 @@
 - [13. Backlog, dependensi, dan prioritas](#13-backlog-dependensi-dan-prioritas)
 - [14. Migrasi roadmap dan tata kelola dokumentasi](#14-migrasi-roadmap-dan-tata-kelola-dokumentasi)
 - [15. HYERA App — parallel development track](roadmap/app-track.md#15-hyera-app--parallel-development-track)
+- Pendamping (13 Desember 2026): [model operasi owner](roadmap/operating-model.md), [ADR-ROADMAP-001](roadmap/ADR-ROADMAP-001-percepatan-dan-capability-mapping.md) (urutan kerja, gate wajib, capability mapping), [ADR-LLM-001](roadmap/ADR-LLM-001-konteks-pemakaian-model.md) (tiga konteks pemakaian model)
 
 ---
 

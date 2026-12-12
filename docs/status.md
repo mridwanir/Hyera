@@ -23,7 +23,7 @@ Kolom **commit** adalah commit yang ditunjuk tag (`git rev-list -n1 <tag>`). **T
 | Desain App | — | Tidak ada pekerjaan desain terbuka | — |
 | Gateway | — | Tidak ada pekerjaan gateway terbuka; `gateway-v0.2.0` berjalan di server | — |
 
-Berikutnya: dokumen arah (operating model, ADR-ROADMAP-001, ADR-LLM-001); uji `F-ALANA-58` dari App saat dipakai sehari-hari.
+Berikutnya ([ADR-ROADMAP-001](roadmap/ADR-ROADMAP-001-percepatan-dan-capability-mapping.md)): Core `v0.3.11` (`F-ALANA-11`, `F-ALANA-06b`), lalu Astrid MVP "Executive Morning"; rotasi token gateway oleh owner ([langkah](app/gateway-token-rotation.md)); uji `F-ALANA-58` dari App saat dipakai sehari-hari.
 
 ---
 
