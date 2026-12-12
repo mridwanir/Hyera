@@ -185,6 +185,22 @@ signing: "APK rilis ditandatangani keystore owner, SHA-256 sertifikat fbcf02faâ€
 test_evidence: "docs/app/app-v0.2-progress.md (flutter test 514 mock, uji HP owner H10-H16 9-12 Des 2026)"
 ```
 
+`app-v0.2.2` (13 Desember 2026, tag belum dibuat):
+
+```yaml
+app_version: "app-v0.2.2"
+android_build_number: 9
+core_version: "v0.3.9"
+gateway_version: "gateway-v0.2.0"
+api_contract_version: "/api/v1" # tidak berubah
+capabilities:
+  text_chat: true # + chip sumber dokumen (D7), Tulis ulang tidak menimpa draf (VD-B22), ikon dan menu sesuai prototype
+  attachments: false
+  push_notifications: false
+signing: "APK rilis ditandatangani keystore owner, SHA-256 sertifikat fbcf02faâ€¦22ea (sama dengan app-v0.2.1)"
+test_evidence: "docs/app/app-v0.2-progress.md (flutter test 602 mock, uji HP owner H17-H22 13 Des 2026)"
+```
+
 ---
 
 ## 5. Daftar Keputusan Terbuka Owner (Untuk Dicicil Sambil `v0.3.0` Berjalan)

@@ -319,7 +319,7 @@ Data nyata yang berubah karena uji: satu transaksi uji terhapus (H13) dan satu t
 | Brief | [agent-prompt-app-v0.2.2.md](agent-prompt-app-v0.2.2.md) |
 | Desain | `app-design-v1.2` + `v1.3`: §D7, §D2-B |
 | Branch | `feat/app-v0.2.2` dari `main` @ `5da4581` (memuat tag `app-v0.2.1`, `app-design-v1.3`), worktree `.claude/worktrees/agent-prompt-app-fase-0-276fb2` |
-| Status | Fase 0–3 selesai (12 Des 2026, lokal, belum push). Menunggu uji HP owner H17–H22. |
+| Status | Fase 0–5 selesai (13 Des 2026, lokal). Menunggu OK push, merge, dan tag. |
 | Kontrak | Tidak berubah. Fixture `test/fixtures/v1_*.json` tidak disentuh. |
 
 ## Fase 0 — Preflight (12 Des 2026)
@@ -374,4 +374,36 @@ Golden lama tidak berubah.
 
 ## Fase 4 — Uji HP owner (STOP)
 
-APK rilis dibangun 12 Des 2026 (`--dart-define-from-file=.env.device`; `.env.device` dan `key.properties` disalin dari checkout utama tanpa dibuka). Sertifikat V2 SHA-256 `fbcf02fa…22ea`, sama dengan `app-v0.2.1`. Versi belum dinaikkan (Fase 5), jadi Pengaturan masih menulis `app-v0.2.1`. Hasil H17–H22: menunggu.
+APK rilis dibangun 12 Des 2026 (`--dart-define-from-file=.env.device`; `.env.device` dan `key.properties` disalin dari checkout utama tanpa dibuka). Sertifikat V2 SHA-256 `fbcf02fa…22ea`, sama dengan `app-v0.2.1`. Versi belum dinaikkan saat diuji, jadi Pengaturan masih menulis `app-v0.2.1`. APK yang terpasang di HP identik dengan APK yang dibangun (sha256 sama).
+
+**Hasil H17–H22: lulus menurut owner (13 Des 2026).** Pemeriksaan log server (eksekusi PA 2917, 2920, 2923, 2939, semua dipanggil App Intake):
+
+| Yang terlihat di log | Hasil |
+| :--- | :--- |
+| Empat pesan dari App | semua `success`, tanpa node error; nihil crash App di logcat |
+| Jawaban bersumber (2923) | parser memberi dua chip `PDF · hlm. 1` dan `Google Docs · hlm. 1`; teks dan tautan utuh |
+| Jawaban tanpa sitasi (2917 bertautan, 2920, 2939) | tidak diperiksa per baris; tidak mengandung pola sitasi D7 yang terlihat |
+| H18 (> 3 sumber), H19 (salin), H21 (Tulis ulang), H22 (TalkBack) | tidak tampak di log server; bukti = pernyataan owner + test |
+
+## Tambahan sesudah uji — ikon dan menu sesuai prototype (permintaan owner, 13 Des 2026)
+
+| Item | Perubahan |
+| :--- | :--- |
+| Ikon | Semua ikon Material diganti `HyeraIcon` (`core/widgets/hyera_icons.dart`, baru): path SVG disalin dari prototype v0.2; `spark`, `phone`, `scan` dari prototype v1.0. Tanpa dependensi baru. |
+| Ikon tanpa padanan | `logout`, `storage`, `flask`, `keyboard`, `inbox`, `cloudDone` digambar baru dengan gaya garis yang sama. Catatan tema dan "Versi aplikasi" memakai `alert`. |
+| Menu bawah | `SanctuaryNavBar` mengikuti `.nav` v0.2: ikon di atas label, seluruh tujuan terpilih berlatar `surfaceElevated`. Inset tetap 20 dp (spesifikasi; prototype memakai 16). Rail layar lebar tetap. |
+| Menu pesan dan sheet VD-B22 | Ikon berwarna `primary`. |
+| Pengaturan | Pilihan tema teks saja, tanpa ikon dan tanpa centang. |
+| Tidak diubah | Susunan Beranda. Lonceng, mikrofon, dan Planner di prototype v1.0 adalah fitur yang belum ada, jadi tidak dipasang. |
+
+Test: finder ikon dan `NavigationBar` di test lama diganti padanannya (`test/helpers/icons.dart`, `SanctuaryNavBar`); test inset kini mengukur kapsul yang tampak. Ketegasan assertion sama. Baru: `test/hyera_icons_test.dart`. `flutter analyze` bersih, `flutter test` **602 lulus**.
+
+Golden: **semua 22 berkas diperbarui** karena ikon dan menu berubah; `settings_light/dark.png` juga karena pilihan tema dan label versi.
+
+**Belum diuji di HP:** tampilan ikon dan menu baru.
+
+## Temuan sesudah uji
+
+| ID | Prioritas | Temuan | Usulan |
+| :--- | :--- | :--- | :--- |
+| F-APP-28 (kandidat, Core) | P3 | Sitasi memakai jenis berkas sebagai nama (`[PDF, hal. 1]`), sehingga chip tidak menyebut judul dokumen. | Core menulis nama berkas di sitasi. |
