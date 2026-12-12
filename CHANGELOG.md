@@ -31,6 +31,21 @@ Seluruh perubahan tercatat mengikuti **HYERA Custom Versioning & Namespace Conve
 
 ---
 
+## [v0.3.9] — 2026-12-12 · Alana — Konteks pesan yang dibalas (`tag: v0.3.9`)
+
+- **Konfirmasi lebih aman (`F-ALANA-55`, P1):** "ya" yang di-reply ke pesan yang bukan pratinjau konfirmasi tidak lagi mengikat konfirmasi aktif. "ya" tanpa reply, reply ke pratinjau, dan tombol Ya/Batal App tidak berubah.
+- **Pesan yang dibalas:** isi pesan HYERA yang di-reply (Telegram lewat kutipan, App lewat `hyera_messages`) diberikan ke model sebagai blok data; reply App tidak lagi mengikat check-in lama (`F-ALANA-57`); catatan konfirmasi tertunda tanpa id saat "ya" tidak terikat.
+- **Known issue (`F-ALANA-58`):** rujukan "ini/itu" kadang dijawab dengan topik terakhir di memori. Dirilis apa adanya atas keputusan owner; kandidat perbaikan D1/D2.
+- **Pesan proaktif ditata ulang (`F-ALANA-60`):** Check-in, Morning Briefing, dan Weekly Review kini disusun kode (daftar task bernomor dengan status per baris, tanggal seragam, pengingat cashflow yang lembut, rekap ringkas); model hanya menulis sapaan. Eksekusi uji diberi label dan tidak menulis memori.
+- **Keamanan:** `Hyera App Intake` tidak lagi menyimpan data eksekusi sukses (header permintaan, `F-ALANA-59`, dimitigasi); TEMP terakhir diarsipkan; `F3` diperbarui (tool tulis tidak bisa dijalankan lewat MCP).
+- **Bukti:** unit test core 25 lulus; harness TEMP §6–§7; uji owner H10–H16 bersama `app-v0.2.1`. Versi aktif: PA `e21a68be`, Check-in `a036bab1`, Morning Briefing `c3ad1a72`, Weekly Review `398d2b10`; rollback di [docs/alana/v0.3.9-design.md](docs/alana/v0.3.9-design.md) §7.7 dan §8.4.
+
+## [app-v0.2.1] — 2026-12-12 · App — Balas pesan tertentu (`tag: app-v0.2.1`)
+
+- Balas jawaban HYERA lewat menu tahan atau geser kanan; bar "Membalas HYERA" dengan cuplikan; kutipan di bubble dan riwayat, ketuk untuk lompat ke pesan asli; TalkBack "Membalas: …". Pratinjau konfirmasi tetap dijawab lewat tombol.
+- `F-APP-23`: balasan ke pesan yang tidak ditemukan (`404`) menampilkan "Kirim tanpa kutipan" (pesan baru tanpa `reply_to_message_id`).
+- Versi `0.2.1+8`; kontrak `/api/v1` tidak berubah. Bukti: `flutter test` 514/514, uji HP owner H10–H16. Temuan baru `F-APP-26` (P3).
+
 ## [app-design-v1.2] — 2026-12-09 · Desain App — Chip sumber bertipe (`tag: app-design-v1.2`)
 
 - D7 chip sumber mengikuti format sitasi Core `v0.3.8`: locator `hlm. N` (halaman) dan `bagian N` (dokumen teks/Brain Dump) tampil sebagai chip berbeda; dedup nama + jenis + nilai; sitasi di URL/kode tidak diurai; format asing dan jawaban yang isinya hanya sitasi tampil apa adanya; Salin tetap teks asli. Keputusan owner D7 opsi A (8 Des 2026, lewat `HYERA-COLLAB-002/003`).

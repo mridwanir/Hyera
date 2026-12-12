@@ -1,5 +1,7 @@
 # Prompt Eksekusi — HYERA App `app-v0.2.1` Balas Pesan Tertentu (untuk agen Claude Code App)
 
+> Status brief: DIJALANKAN 9–12 Desember 2026, hasil: tag `app-v0.2.1` (`07f91b1`)
+
 > Dokumen ini adalah **brief** yang dibaca agen App. Owner membuka sesi Claude Code baru di folder project `D:\Project\Hyera`; worktree dibuat otomatis di `.claude/worktrees/`.
 > Brief ini sudah memuat persetujuan owner untuk semua langkah di bagian **Wewenang**. Hal di luar itu tetap harus ditanyakan.
 

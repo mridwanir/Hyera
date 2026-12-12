@@ -5,7 +5,7 @@
 
 | Atribut | Keterangan |
 | :--- | :--- |
-| Diperbarui | 9 Desember 2026 (tag terakhir: `app-v0.2.0` dan `app-design-v1.2` pada 9 Desember 2026) |
+| Diperbarui | 12 Desember 2026 (tag terakhir: `v0.3.9` dan `app-v0.2.1` pada 12 Desember 2026) |
 | Cara memperbarui | Pada commit yang sama dengan pembuatan tag: ubah baris versi itu menjadi `RELEASED` (tag, commit, tanggal), lalu perbarui bagian *Sedang berjalan* dan *Matrix kompatibilitas*. Lihat checklist "Sinkron dokumen" di [aturan-pengembangan.md](aturan-pengembangan.md). |
 | Cek otomatis | `sh scripts/check_docs_status.sh` mendaftar dokumen yang masih menyebut versi ber-tag sebagai belum rilis. |
 | Rincian rilis | [CHANGELOG.md](../CHANGELOG.md) · Temuan: [findings.md](findings.md) · Roadmap: [versioning.md](versioning.md) |
@@ -18,12 +18,11 @@ Kolom **commit** adalah commit yang ditunjuk tag (`git rev-list -n1 <tag>`). **T
 
 | Komponen | Versi | Status | Dokumen |
 | :--- | :--- | :--- | :--- |
-| Core | `v0.3.9` | Konteks pesan yang dibalas untuk App dan Telegram (pasangan `app-v0.2.1`); brief disusun 9 Des 2026 | [brief](alana/agent-prompt-v0.3.9.md) |
-| App | `app-v0.2.1` | Balas pesan tertentu (D6) + "Kirim tanpa kutipan" (`F-APP-23`); brief disusun 9 Des 2026 | [brief](app/agent-prompt-app-v0.2.1.md) |
+| Core | — | Berikutnya: keputusan roadmap D1–D5 (owner, 12 Des 2026); kandidat perbaikan `F-ALANA-58` (D1/D2) | [findings](findings.md) |
 | Desain App | `app-design-v1.3` | Perbaikan parser chip sumber (temuan `HYERA-COLLAB-005`, triase owner 9 Des 2026) + VD-B22 Tulis ulang; sebelum `app-v0.2.2` | [brief](app/agent-prompt-app-design-v1.3.md) |
 | Gateway | — | Tidak ada pekerjaan gateway terbuka; `gateway-v0.2.0` berjalan di server | — |
 
-Berikutnya: `v0.3.9` (agen workflow) dan `app-v0.2.1` (agen App) paralel setelah brief disetujui owner; uji owner H14–H16 setelah keduanya live.
+Berikutnya: rilis `app-design-v1.3` setelah review owner, lalu brief `app-v0.2.2` (chip sumber D7).
 
 ---
 
@@ -31,6 +30,7 @@ Berikutnya: `v0.3.9` (agen workflow) dan `app-v0.2.1` (agen App) paralel setelah
 
 | Versi | Codename / isi | Status | Tag → commit | Tanggal | Dokumen bukti |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| `v0.3.9` | Alana — konteks pesan yang dibalas (App dan Telegram), "ya" ke pesan non-pratinjau tidak mengikat konfirmasi (`F-ALANA-55`); ikut dirilis: pesan proaktif disusun kode (`F-ALANA-60`). Known issue rujukan "ini/itu" (`F-ALANA-58`) | RELEASED | `v0.3.9` → `77f569f` | 2026-12-12 | [alana/v0.3.9-design.md](alana/v0.3.9-design.md) |
 | `v0.3.8` | Alana — Personal Knowledge Retrieval (RAG): pencarian dokumen Drive `Hyera` + Brain Dump bersitasi | RELEASED | `v0.3.8` → `461292b` | 2026-12-08 | [alana/v0.3.8-design.md](alana/v0.3.8-design.md) |
 | `v0.3.7` | Alana — konfirmasi deterministik (ya/batal langsung, pratinjau dari sistem) & Export dokumen | RELEASED | `v0.3.7` → `269918f` | 2026-12-08 | [alana/v0.3.7-design.md](alana/v0.3.7-design.md) |
 | `v0.3.6` | Alana — konfirmasi andal + pintu App (`Hyera App Intake`) | RELEASED | `v0.3.6` → `f06dcf5` | 2026-12-07 | [alana/v0.3.6-design.md](alana/v0.3.6-design.md) |
@@ -58,6 +58,7 @@ Berikutnya: `v0.3.9` (agen workflow) dan `app-v0.2.1` (agen App) paralel setelah
 
 | Versi | Isi | Status | Tag → commit | Tanggal | Dokumen bukti |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| `app-v0.2.1` | Balas pesan HYERA tertentu (menu, geser, bar kutipan, kutipan di bubble, lompat ke pesan asli) + "Kirim tanpa kutipan" (`F-APP-23`) | RELEASED | `app-v0.2.1` → `07f91b1` | 2026-12-12 | [app/app-v0.2-progress.md](app/app-v0.2-progress.md) |
 | `app-v0.2.0` | Chat yang andal: status per pesan, kirim ulang aman, salin/pilih teks, posisi baca + "Pesan baru", tema tersimpan, Chat layar penuh (R8); APK rilis bertanda tangan kunci owner (`F-APP-04`) | RELEASED | `app-v0.2.0` → `f528362` | 2026-12-09 | [app/app-v0.2-progress.md](app/app-v0.2-progress.md) |
 | `app-v0.1.5` | Gate fondasi `APP-G01`–`G08` semua PASS, `ADR-APP-001`–`005` `Accepted`; UX chat (F-APP-18/19), tautan bisa diketuk dan berlabel (F-APP-20/21), versi App benar (F-APP-22) | RELEASED | `app-v0.1.5` → `a0e7317` | 2026-12-08 | [app/app-v0.1.5-gate-checklist.md](app/app-v0.1.5-gate-checklist.md), [app/app-v0.1-progress.md](app/app-v0.1-progress.md) |
 | `app-v0.1.4` | Chat teks nyata ke Core, konfirmasi Ya/Batal, Hentikan, riwayat; membawa redesign `app-design-v1.0` | RELEASED | `app-v0.1.4` → `f06dcf5` | 2026-12-07 | [app/app-v0.1-progress.md](app/app-v0.1-progress.md) |
@@ -84,6 +85,7 @@ Kombinasi yang teruji. Matrix rinci per rilis App (YAML, build number, bukti uji
 
 | App | Build Android | Gateway | Core | Kontrak API | `text_chat` | Bukti |
 | :--- | :---: | :--- | :--- | :--- | :---: | :--- |
+| `app-v0.2.1` | 8 | `gateway-v0.2.0` | `v0.3.9` | `/api/v1` (`reply_to_message_id`, tidak berubah) | ✅ | uji HP owner H10–H16 9–12 Des 2026 (App Intake eks `2728`–`2777`; H12/H16 diterima owner); 514/514 test |
 | `app-v0.2.0` | 7 | `gateway-v0.2.0` | `v0.3.8` | `/api/v1` (gateway-v0.2-design §4 + §4.7, tidak berubah) | ✅ | uji HP owner H1–H9 9 Des 2026 (APK rilis bertanda tangan); server: H2 eks `2718`/`2719`, H3 eks `2714`–`2717` (1 job, 1 tulis); 483/483 test |
 | `app-v0.1.5` | 6 | `gateway-v0.2.0` | `v0.3.7`, `v0.3.8` | `/api/v1` (gateway-v0.2-design §4 + §4.7) | ✅ | uji HP owner 7–8 Des 2026 (F1–F4, U1–U8), 416/416 test; Core `v0.3.8`: uji owner lewat App 8 Des 2026 (K-01–K-07, [v0.3.8-design §9.7](alana/v0.3.8-design.md)) |
 | `app-v0.1.4` | 5 | `gateway-v0.2.0` | `v0.3.6` | `/api/v1` (gateway-v0.2-design §4 + §4.7) | ✅ | uji HP owner ke server 7 Des 2026; 394/394 test |

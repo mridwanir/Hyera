@@ -6,7 +6,7 @@
 | Atribut | Keterangan |
 | :--- | :--- |
 | Dibuat | 8 Desember 2026, disusun dari dokumen di `main` per `4f8e2e7` |
-| Cakupan | Alya `F1`–`F18`, `F-ALANA-01`–`54` (+ `06b`), `F-GW-01`–`08`, `F-APP-01`–`25` |
+| Cakupan | Alya `F1`–`F18`, `F-ALANA-01`–`60` (+ `06b`), `F-GW-01`–`08`, `F-APP-01`–`26` |
 | Pemelihara | Siapa pun yang membuat atau menutup temuan memperbarui baris di sini pada commit yang sama dengan dokumen asalnya |
 
 ## Cara membaca
@@ -27,7 +27,7 @@ Sumber utama: [alya/v0.2.5-baseline-inventory.md §9](alya/v0.2.5-baseline-inven
 | :--- | :--- | :---: | :--- | :--- | :--- | :--- |
 | F1 | Domain Router merutekan pesan personal ke agent legacy Bapenda | P1 | resolved | v0.2.4 (inventory) | v0.2.5 | [inventory §9](alya/v0.2.5-baseline-inventory.md), §11.1 |
 | F2 | Key forum topic ber-`threadId` tidak cocok dengan pesan proaktif | P2 | resolved (dimitigasi: reply di topic lain `binding=none`) | v0.2.4 | v0.2.5 | [025-02-03 §5.3](alya/v0.2.5-design-025-02-03.md) |
-| F3 | `availableInMCP: true` di semua workflow, termasuk TEMP penulis data | — (risiko akses eksternal) | open (diverifikasi 8 Des 2026: 31 workflow ekspor `true`, termasuk tool tulis; jalur MCP dipakai untuk uji agen, gateway App tidak lewat MCP; keputusan pembatasan dibahas sesudah `v0.3.8`) | v0.2.4 | — | [025-04 G3](alya/v0.2.5-design-025-04.md), [alya.md](alya/alya.md) |
+| F3 | `availableInMCP: true` di semua workflow, termasuk TEMP penulis data | — (risiko akses eksternal) | open, risiko diturunkan (12 Des 2026: 34 workflow `true`. Uji langsung: lewat MCP hanya trigger Schedule/Webhook/Form/Chat yang bisa dijalankan; semua tool tulis (sub-workflow) dan PA **tidak bisa** dieksekusi lewat MCP. Sisa risiko: pemegang token MCP bisa mengedit workflow, jadi token MCP diperlakukan seperti kunci admin. Toggle `availableInMCP` hanya bisa diubah di UI n8n. TEMP terakhir diarsipkan; header App Intake di riwayat eksekusi: `F-ALANA-59`) | v0.2.4 | — | [025-04 G3](alya/v0.2.5-design-025-04.md), [alya.md](alya/alya.md), [v0.3.9-design §8.3](alana/v0.3.9-design.md) |
 | F4 | Cluster tanpa `errorWorkflow`/retry | — | resolved | v0.2.4 | v0.2.5 | [inventory §9](alya/v0.2.5-baseline-inventory.md) (025-07 E1) |
 | F5 | Image n8n tidak di-pin | — | resolved | v0.2.4 | v0.2.5 | [025-09](alya/v0.2.5-design-025-09.md), commit `da11fba` |
 | F6 | Backup hanya SQLite n8n | — | resolved | v0.2.4 | v0.2.5 | [025-09](alya/v0.2.5-design-025-09.md), commit `26b4d06` |
@@ -104,6 +104,12 @@ Sumber utama: [alya/v0.2.5-baseline-inventory.md §9](alya/v0.2.5-baseline-inven
 | F-ALANA-52 | "Semua catatan tentang X" di Brain Dump hanya sebagian (batas 3 potongan per dokumen) | — (rendah) | open | v0.3.8 | — | [v0.3.8-design §9.8](alana/v0.3.8-design.md) (eks `2618`, `2621`) |
 | F-ALANA-53 | Id dokumen Brain Dump literal di workflow yang diekspor (sejak v0.2.2, kini juga Indexer) | — (rendah) | open | v0.3.8 | — | [v0.3.8-design §9.8](alana/v0.3.8-design.md) |
 | F-ALANA-54 | Telegram mengubah ".md" di label sitasi menjadi tautan | — (rendah, kosmetik) | open | v0.3.8 | — | [v0.3.8-design §9.8](alana/v0.3.8-design.md) (eks `2650`) |
+| F-ALANA-55 | Fallback `recent` mengikat konfirmasi aktif walau user me-reply pesan lain ("ya" ke pesan biasa bisa mengeksekusi konfirmasi) | P1 | resolved (PA `2bea2212`) | v0.3.9 | v0.3.9 | [v0.3.9-design §1.2, §6.1](alana/v0.3.9-design.md) (eks `2722`, `2723`, live `2769`/`2771`) |
+| F-ALANA-56 | Tool tulis menerima `confirmation_id` dari model bila tidak ada ikatan giliran ini (pertahanan berlapis butuh 7 workflow tool) | — (sedang, backlog) | open | v0.3.9 | — | [v0.3.9-design §6.3](alana/v0.3.9-design.md) |
+| F-ALANA-57 | Reply dari App ikut mengikat check-in `recent`, menambah konteks yang bersaing | — | resolved (PA `e21a68be`) | v0.3.9 | v0.3.9 | [v0.3.9-design §7.2–7.3](alana/v0.3.9-design.md) |
+| F-ALANA-58 | Rujukan "ini/itu" pada reply dijawab dengan topik terakhir di memori, bukan pesan yang dibalas (known issue) | — (sedang) | open (dirilis apa adanya, keputusan owner 9 Des 2026; kandidat D1/D2) | v0.3.9 | — | [v0.3.9-design §8.1](alana/v0.3.9-design.md) (eks `2812`, `2813`, `2776`) |
+| F-ALANA-59 | Eksekusi sukses `Hyera App Intake` menyimpan header permintaan (token gateway, HMAC) di riwayat eksekusi n8n | — (keamanan) | open (dimitigasi 12 Des 2026: `saveDataSuccessExecution: none`; menunggu rotasi token gateway oleh owner) | v0.3.9 | — | [v0.3.9-design §8.3](alana/v0.3.9-design.md) |
+| F-ALANA-60 | Pesan proaktif (Check-in, Morning Briefing, Weekly Review) berantakan dan saling bertentangan; pengingat cashflow terasa menginterogasi | — (sedang, UX) | resolved (isi disusun kode, model hanya sapaan) | v0.3.9 uji owner | v0.3.9 | [v0.3.9-design §8.4](alana/v0.3.9-design.md) |
 
 ## 3. Gateway (`gateway-v0.x`)
 
@@ -149,19 +155,20 @@ Sumber utama: [app/app-v0.1-progress.md](app/app-v0.1-progress.md) (bagian Temua
 | F-APP-20 | Tautan `https` di balasan tidak bisa diketuk | — | resolved | v0.3.7 uji owner | app-v0.1.5 | [v0.3.7-design §B.8](alana/v0.3.7-design.md), [app-v0.1-progress](app/app-v0.1-progress.md) |
 | F-APP-21 | Pola `label (https://…)` menampilkan URL mentah | — | resolved | app-v0.1.5 | app-v0.1.5 | [app-v0.1-progress](app/app-v0.1-progress.md), [checklist gate](app/app-v0.1.5-gate-checklist.md) |
 | F-APP-22 | `AppConfig.appVersion` masih `app-v0.1.3` | — | resolved | app-v0.1.5 | app-v0.1.5 | [app-v0.1-progress](app/app-v0.1-progress.md), [checklist gate](app/app-v0.1.5-gate-checklist.md) |
-| F-APP-23 | "Kirim tanpa kutipan" untuk `404` balasan milik alur Balas (D6) | P3 | open (ke `app-v0.2.1`) | app-v0.2.0 | — | [app-v0.2-progress](app/app-v0.2-progress.md) |
+| F-APP-23 | "Kirim tanpa kutipan" untuk `404` balasan milik alur Balas (D6) | P3 | resolved | app-v0.2.0 | app-v0.2.1 | [app-v0.2-progress](app/app-v0.2-progress.md) |
 | F-APP-24 | Back Android dari Chat menutup App (predictive back Android 16) | P2 | resolved | app-v0.2.0 | app-v0.2.0 | [app-v0.2-progress](app/app-v0.2-progress.md) |
 | F-APP-25 | Proses: agen App melewati titik STOP Fase 0 (rencana tidak ditinjau sebelum kode diubah) | P3 | resolved (hasil ditinjau supervisor sebelum merge; brief berikutnya menegaskan STOP Fase 0) | app-v0.2.0 | app-v0.2.0 | laporan supervisor 9 Des 2026 |
+| F-APP-26 | `AnimatedSize` kartu status Beranda melempar assertion saat reduced motion (durasi 0; mode debug/test) | P3 | open | app-v0.2.1 | — | [app-v0.2-progress](app/app-v0.2-progress.md) |
 
 ---
 
-## Ringkasan per 8 Desember 2026
+## Ringkasan per 12 Desember 2026
 
 | Komponen | open | resolved | resolved (menunggu tag) | deferred | perlu verifikasi |
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | Alya | 1 | 14 | 0 | 1 | 2 |
-| Alana | 22 | 30 | 3 | 0 | 1 |
+| Alana | 25 | 33 | 3 | 0 | 1 |
 | Gateway | 0 | 7 | 0 | 0 | 1 |
-| App | 6 | 18 | 0 | 1 | 0 |
+| App | 6 | 19 | 0 | 1 | 0 |
 
-Catatan penomoran: lanjutkan dari `F-ALANA-55`, `F-GW-10`, `F-APP-26`. Bila sebuah temuan lintas komponen, pakai ID komponen yang memperbaikinya dan sebut ID terkait.
+Catatan penomoran: lanjutkan dari `F-ALANA-61`, `F-GW-10`, `F-APP-27`. Bila sebuah temuan lintas komponen, pakai ID komponen yang memperbaikinya dan sebut ID terkait.

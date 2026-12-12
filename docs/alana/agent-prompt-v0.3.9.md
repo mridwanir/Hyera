@@ -1,5 +1,7 @@
 # Prompt Eksekusi — HYERA Core `v0.3.9` Alana: Konteks Pesan yang Dibalas (untuk agen workflow)
 
+> Status brief: DIJALANKAN 9–12 Desember 2026, hasil: tag `v0.3.9` (`77f569f`)
+
 > Dokumen ini adalah **brief** yang dibaca agen workflow. Brief ini sudah memuat persetujuan owner untuk semua langkah di bagian **Wewenang**. Hal di luar itu tetap harus ditanyakan.
 
 > **Status per 9 Desember 2026:** Core `v0.3.8` sudah di-tag. PA live = `7288a74e`. Pasangan brief ini adalah [agent-prompt-app-v0.2.1.md](../app/agent-prompt-app-v0.2.1.md): agen App menambah fitur "Balas" di App secara paralel. Kontrak gateway **tidak berubah**, karena gateway sudah meneruskan `reply_to_ref = app:<assistant_message_id>` untuk pesan asisten mana pun ([gateway-v0.2-design §4.7](../app/gateway-v0.2-design.md)).
