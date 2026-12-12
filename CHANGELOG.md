@@ -31,6 +31,11 @@ Seluruh perubahan tercatat mengikuti **HYERA Custom Versioning & Namespace Conve
 
 ---
 
+## [app-design-v1.3] — 2026-12-12 · Desain App — Perbaikan parser chip sumber + Tulis ulang vs draf (`tag: app-design-v1.3`)
+
+- Aturan parser D7 tidak pernah merusak teks: tautan `[…](…)`, URL (skema huruf besar/kecil), dan kode dilindungi; kurung bersarang dan tanda baca bertumpuk → teks asli; spasi dirapikan hanya di batas pencabutan; sitasi berderet dicabut sebagai satu kelompok; label "Sumber:" yatim dibiarkan; catatan `partial` tampil walau tanpa chip (T1–T9, `HYERA-COLLAB-005`). Tabel contoh 51 kasus sintetis, cocok 51/51 dengan prototipe.
+- VD-B22: "Tulis ulang" tidak menimpa draf lain diam-diam (pilihan Ganti/Pertahankan, menutup = pertahankan). Aksesibilitas chip sumber diperjelas; VQA-50–59. Keputusan owner T5/T6/VD-B22 12 Des 2026: [docs/app/app-design-v1.3-progress.md](docs/app/app-design-v1.3-progress.md). Implementasi di `app-v0.2.2`.
+
 ## [v0.3.9] — 2026-12-12 · Alana — Konteks pesan yang dibalas (`tag: v0.3.9`)
 
 - **Konfirmasi lebih aman (`F-ALANA-55`, P1):** "ya" yang di-reply ke pesan yang bukan pratinjau konfirmasi tidak lagi mengikat konfirmasi aktif. "ya" tanpa reply, reply ke pratinjau, dan tombol Ya/Batal App tidak berubah.

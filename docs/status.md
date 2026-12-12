@@ -5,7 +5,7 @@
 
 | Atribut | Keterangan |
 | :--- | :--- |
-| Diperbarui | 12 Desember 2026 (tag terakhir: `v0.3.9` dan `app-v0.2.1` pada 12 Desember 2026) |
+| Diperbarui | 12 Desember 2026 (tag terakhir: `v0.3.9`, `app-v0.2.1`, dan `app-design-v1.3` pada 12 Desember 2026) |
 | Cara memperbarui | Pada commit yang sama dengan pembuatan tag: ubah baris versi itu menjadi `RELEASED` (tag, commit, tanggal), lalu perbarui bagian *Sedang berjalan* dan *Matrix kompatibilitas*. Lihat checklist "Sinkron dokumen" di [aturan-pengembangan.md](aturan-pengembangan.md). |
 | Cek otomatis | `sh scripts/check_docs_status.sh` mendaftar dokumen yang masih menyebut versi ber-tag sebagai belum rilis. |
 | Rincian rilis | [CHANGELOG.md](../CHANGELOG.md) · Temuan: [findings.md](findings.md) · Roadmap: [versioning.md](versioning.md) |
@@ -19,10 +19,10 @@ Kolom **commit** adalah commit yang ditunjuk tag (`git rev-list -n1 <tag>`). **T
 | Komponen | Versi | Status | Dokumen |
 | :--- | :--- | :--- | :--- |
 | Core | — | Berikutnya: keputusan roadmap D1–D5 (owner, 12 Des 2026); kandidat perbaikan `F-ALANA-58` (D1/D2) | [findings](findings.md) |
-| Desain App | `app-design-v1.3` | Perbaikan parser chip sumber (temuan `HYERA-COLLAB-005`, triase owner 9 Des 2026) + VD-B22 Tulis ulang; sebelum `app-v0.2.2` | [brief](app/agent-prompt-app-design-v1.3.md) |
+| Desain App | — | Tidak ada pekerjaan desain terbuka; implementasi D7 + VD-B22 di `app-v0.2.2` | — |
 | Gateway | — | Tidak ada pekerjaan gateway terbuka; `gateway-v0.2.0` berjalan di server | — |
 
-Berikutnya: rilis `app-design-v1.3` setelah review owner, lalu brief `app-v0.2.2` (chip sumber D7).
+Berikutnya: brief `app-v0.2.2` (chip sumber D7 dengan fixture §D7-E `app-design-v1.3`, VD-B22, `F-APP-26`).
 
 ---
 
@@ -73,6 +73,7 @@ Berikutnya: rilis `app-design-v1.3` setelah review owner, lalu brief `app-v0.2.2
 
 | Versi | Isi | Status | Tag → commit | Tanggal | Dokumen bukti |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| `app-design-v1.3` | Perbaikan parser chip sumber D7 (T1–T9 dari `HYERA-COLLAB-005`: tautan/URL/kode dilindungi, kurung bersarang, spasi, kelompok sitasi, label yatim, `partial`), 51 contoh sintetis, aksesibilitas chip, VD-B22 Tulis ulang vs draf, VQA-50–59 | RELEASED (desain; implementasi `app-v0.2.2`) | `app-design-v1.3` → `f3fb643` | 2026-12-12 | [app/app-design-v1.3-progress.md](app/app-design-v1.3-progress.md), [app/design/CHANGELOG.md](app/design/CHANGELOG.md) |
 | `app-design-v1.2` | Chip sumber bertipe `hlm.`/`bagian` (D7, keputusan owner 8 Des 2026) dengan aturan parser, 29 contoh sintetis, VQA-42–49; backlog desain dirapikan | RELEASED (desain; implementasi `app-v0.2.2`) | `app-design-v1.2` → `c354c2f` | 2026-12-09 | [app/app-design-v1.2-progress.md](app/app-design-v1.2-progress.md), [app/design/CHANGELOG.md](app/design/CHANGELOG.md) |
 | `app-design-v1.1` | App v0.2 — chat andal: status per pesan, kirim ulang aman, salin, posisi baca, tema tersimpan, balas, chip sumber, Chat layar penuh (D1–D7, R8) | RELEASED (desain; implementasi `app-v0.2.x`) | `app-design-v1.1` → `f400c33` | 2026-12-08 | [app/app-design-v1.1-progress.md](app/app-design-v1.1-progress.md), [app/design/CHANGELOG.md](app/design/CHANGELOG.md) |
 | `app-design-v1.0` | *Pure Sanctuary* — tema light/dark, persona, ikon launcher, navigasi kapsul; dirilis ke pengguna lewat `app-v0.1.4` | RELEASED | `app-design-v1.0` → `b757869` | 2026-12-07 | [app/app-design-v1.0-progress.md](app/app-design-v1.0-progress.md), [app/design/README.md](app/design/README.md) |

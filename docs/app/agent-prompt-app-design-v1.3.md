@@ -1,5 +1,7 @@
 # Prompt Eksekusi — Desain App `app-design-v1.3` (perbaikan parser chip sumber + Tulis ulang, untuk agen desain App)
 
+> Status brief: DIJALANKAN 9–12 Desember 2026, hasil: tag `app-design-v1.3` (`f3fb643`)
+
 > Dokumen ini adalah **brief** yang dibaca agen desain App. Brief ini sudah memuat persetujuan owner untuk langkah di bagian **Wewenang**. Hal di luar itu tetap harus ditanyakan.
 
 > **Status per 9 Desember 2026:**
