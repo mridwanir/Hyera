@@ -371,3 +371,7 @@ Golden lama tidak berubah.
 | :--- | :--- | :--- | :--- |
 | F-APP-26 | P3 | `AnimatedSize` saat reduced motion | **Diperbaiki** di rilis ini. |
 | F-APP-27 (kandidat) | P3 | Item riwayat tidak membawa `source_status`: setelah App dibuka ulang, catatan `partial` hilang dan jawaban `error`/`empty_source` ikut diurai (sesuai D7-A). | Pertimbangkan `source_status` di item riwayat pada perubahan kontrak berikutnya. |
+
+## Fase 4 — Uji HP owner (STOP)
+
+APK rilis dibangun 12 Des 2026 (`--dart-define-from-file=.env.device`; `.env.device` dan `key.properties` disalin dari checkout utama tanpa dibuka). Sertifikat V2 SHA-256 `fbcf02fa…22ea`, sama dengan `app-v0.2.1`. Versi belum dinaikkan (Fase 5), jadi Pengaturan masih menulis `app-v0.2.1`. Hasil H17–H22: menunggu.
