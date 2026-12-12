@@ -271,7 +271,12 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
     if (!entry.canReply || id == null || text == null) return;
     ref
         .read(chatReplyTargetProvider.notifier)
-        .set(ReplyTarget(assistantMessageId: id, excerpt: replyExcerpt(text)));
+        .set(
+          ReplyTarget(
+            assistantMessageId: id,
+            excerpt: replyExcerpt(text, entry.sourceStatus),
+          ),
+        );
     _inputFocus.requestFocus();
   }
 
@@ -390,11 +395,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
     final entries = ref.watch(chatControllerProvider);
     final busy = ref.watch(chatBusyProvider);
     final replyTarget = ref.watch(chatReplyTargetProvider);
-    // Teks jawaban HYERA yang dimuat, untuk kutipan di bubble user (D6).
-    final assistantTexts = <String, String>{
+    // Jawaban HYERA yang dimuat, untuk kutipan di bubble user (D6).
+    final assistantReplies = <String, ChatEntry>{
       for (final e in entries)
         if (e.assistantMessageId != null && e.replyText != null)
-          e.assistantMessageId!: e.replyText!,
+          e.assistantMessageId!: e,
     };
     final isMock =
         ref.watch(appConfigProvider).repositoryMode == RepositoryMode.mock;
@@ -456,7 +461,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                                   entries[meta.loadingOlder ? i - 1 : i];
                               final quoted = entry.replyToMessageId == null
                                   ? null
-                                  : assistantTexts[entry.replyToMessageId];
+                                  : assistantReplies[entry.replyToMessageId];
                               final id = entry.clientMessageId;
                               return _EntryTile(
                                 key: id == _pillTarget
@@ -468,7 +473,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                                 onReply: () => _startReply(entry),
                                 quoteExcerpt: quoted == null
                                     ? null
-                                    : replyExcerpt(quoted),
+                                    : replyExcerpt(
+                                        quoted.replyText!,
+                                        quoted.sourceStatus,
+                                      ),
                                 onQuoteTap: quoted == null
                                     ? null
                                     : () => unawaited(
@@ -718,6 +726,11 @@ class _EntryTile extends ConsumerWidget {
     final controller = ref.read(chatControllerProvider.notifier);
     final busy = ref.watch(chatBusyProvider);
     final now = ref.watch(chatClockProvider);
+    // D7: status "+N" per pesan, bertahan selama App berjalan.
+    final sourceKey = entry.assistantMessageId ?? entry.clientMessageId;
+    final sourcesExpanded = ref.watch(
+      expandedSourcesProvider.select((ids) => ids.contains(sourceKey)),
+    );
     final hasCard =
         entry.confirmation != null && entry.assistantMessageId != null;
     final status = entry.displayStatus;
@@ -853,7 +866,12 @@ class _EntryTile extends ConsumerWidget {
                       onReply: entry.canReply ? onReply : null,
                       child: AssistantMessage(
                         text: entry.replyText!,
-                        footer: entry.partial ? 'Sebagian (partial)' : null,
+                        sourceStatus: entry.sourceStatus,
+                        partial: entry.partial,
+                        sourcesExpanded: sourcesExpanded,
+                        onExpandSources: () => ref
+                            .read(expandedSourcesProvider.notifier)
+                            .expand(sourceKey),
                         semanticsActions: {
                           ...copySemanticsAction(context, entry.replyText!),
                           if (entry.canReply) ...replySemanticsAction(onReply),

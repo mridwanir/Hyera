@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/theme/app_tokens.dart';
+import '../domain/source_parser.dart';
 
 /// Copy D6 (`localization-copy.json` blok `appV02`, ID).
 abstract final class ReplyCopy {
@@ -18,33 +19,27 @@ abstract final class ReplyCopy {
   static const sendWithoutQuote = 'Kirim tanpa kutipan';
 }
 
-/// Regex sitasi acuan D7-B (screen-specifications). Di `app-v0.2.1` hanya
-/// dipakai untuk membuang sitasi dari cuplikan; parser chip D7 (`app-v0.2.2`)
-/// menggantikan fungsi ini.
-final _citation = RegExp(
-  r'\[([^\[\]\n]{1,120}?),[ \t]*(hlm\.?|hal\.?|halaman|p\.|bagian)[ \t]*'
-  r'(\d{1,4})(?:[ \t]*[-–][ \t]*(\d{1,4}))?[ \t]*\]',
-  caseSensitive: false,
-);
 final _whitespace = RegExp(r'\s+');
-final _letterOrDigit = RegExp(r'[\p{L}\p{N}]', unicode: true);
 
-/// Panjang maksimum cuplikan (karakter). Tampilan memotong lagi dengan
+/// Panjang maksimum cuplikan (unit kode). Tampilan memotong lagi dengan
 /// ellipsis sesuai jumlah baris.
 const replyExcerptMaxLength = 200;
 
-/// Cuplikan bersih pesan HYERA untuk kutipan (D6): sitasi `[file, hlm. N]` /
-/// `[file, bagian N]` dan spasi berlebih dibuang, lalu dipotong. Bila tanpa
-/// sitasi tidak ada lagi huruf/angka, teks asli (dirapikan) yang dipakai.
-String replyExcerpt(String text) {
-  String collapse(String s) => s.replaceAll(_whitespace, ' ').trim();
-  var out = collapse(text.replaceAll(_citation, ''));
-  out = out.replaceAllMapped(RegExp(r' ([.,;:!?])'), (m) => m[1]!);
-  if (!_letterOrDigit.hasMatch(out)) out = collapse(text);
-  if (out.length > replyExcerptMaxLength) {
-    out = '${out.substring(0, replyExcerptMaxLength - 1).trimRight()}…';
+/// Cuplikan bersih pesan HYERA untuk kutipan (D6): badan setelah sitasi
+/// dicabut parser D7 (aturan 11), spasi berlebih dirapikan, lalu dipotong di
+/// batas grapheme. Sitasi yang dibiarkan parser tetap ada di cuplikan.
+String replyExcerpt(String text, [String? sourceStatus]) {
+  final out = parseSources(
+    text,
+    sourceStatus,
+  ).body.replaceAll(_whitespace, ' ').trim();
+  if (out.length <= replyExcerptMaxLength) return out;
+  final cut = StringBuffer();
+  for (final g in out.characters) {
+    if (cut.length + g.length > replyExcerptMaxLength - 1) break;
+    cut.write(g);
   }
-  return out;
+  return '${cut.toString().trimRight()}…';
 }
 
 /// Latar + garis kiri 3 dp `primary` (dipakai bar dan kutipan).

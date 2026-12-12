@@ -9,8 +9,10 @@ import '../../../core/theme/app_tokens.dart';
 import '../../../core/theme/sanctuary_theme.dart';
 import '../../../core/widgets/hyera_persona.dart';
 import '../domain/chat_entry.dart';
+import '../domain/source_parser.dart';
 import 'chat_links.dart';
 import 'reply_widgets.dart';
+import 'source_chip_row.dart';
 
 /// Lebar maksimum gelembung user terhadap lebar kolom chat (spesifikasi
 /// `ChatMessage`: "user tinted bubble max ~85%").
@@ -121,12 +123,20 @@ class AssistantMessage extends StatelessWidget {
   const AssistantMessage({
     super.key,
     required this.text,
-    this.footer,
+    this.sourceStatus,
+    this.partial = false,
+    this.sourcesExpanded = false,
+    this.onExpandSources,
     this.semanticsActions,
   });
 
+  /// Teks asli jawaban. Chip D7 hanya presentasi: salin/pilih teks tetap
+  /// memakai teks ini.
   final String text;
-  final String? footer;
+  final String? sourceStatus;
+  final bool partial;
+  final bool sourcesExpanded;
+  final VoidCallback? onExpandSources;
 
   /// Aksi kustom pembaca layar (D3 "Salin teks").
   final Map<CustomSemanticsAction, VoidCallback>? semanticsActions;
@@ -135,7 +145,7 @@ class AssistantMessage extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
-    final muted = scheme.onSurfaceVariant;
+    final parsed = parseSources(text, sourceStatus);
     return Semantics(
       container: true,
       label: assistantMessageSemantics,
@@ -161,12 +171,13 @@ class AssistantMessage extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: AppSpacing.xs),
-                  LinkifiedText(text, style: textTheme.bodyLarge),
-                  if (footer != null)
-                    Text(
-                      footer!,
-                      style: textTheme.labelSmall?.copyWith(color: muted),
-                    ),
+                  LinkifiedText(parsed.body, style: textTheme.bodyLarge),
+                  SourceChipRow(
+                    sources: parsed.sources,
+                    partial: partial || sourceStatus == 'partial',
+                    expanded: sourcesExpanded,
+                    onExpand: onExpandSources,
+                  ),
                 ],
               ),
             ),
