@@ -227,7 +227,7 @@ Test baru (2, di `test/app_v020_theme_chat_nav_test.dart`): masuk Chat lewat kap
 | Desain | `app-design-v1.1` D6 + D2 baris `404` (`F-APP-23`) |
 | Branch | `feat/app-v0.2.1` dari `main` @ `aeeb7d6` (memuat tag `app-v0.2.0`), worktree `.claude/worktrees/agent-prompt-app-fase-0-921708` |
 | Pasangan | Core `v0.3.9` ([agent-prompt-v0.3.9.md](../alana/agent-prompt-v0.3.9.md)): isi pesan yang dibalas diteruskan ke model |
-| Status | Fase 0–2 selesai. Fase 3 (uji HP owner): menunggu. |
+| Status | **Dirilis 12 Desember 2026 (tag `app-v0.2.1`).** Fase 0–3 selesai; uji HP owner H10–H16 lulus (H12 dan H16 diterima owner tanpa bukti server terpisah); supervisor mengulang `flutter test` sebelum merge. |
 | Kontrak | Tidak berubah: `reply_to_message_id` (gateway-v0.2-design §4.1/§4.4/§4.7). Fixture `test/fixtures/v1_*.json` tidak disentuh. |
 
 ## Fase 0 — Preflight (9 Des 2026)
@@ -294,5 +294,18 @@ APK rilis: `flutter build apk --release --dart-define-from-file=.env.device` (ko
 
 | # | Hasil |
 | :--- | :--- |
-| H10–H13 | Menunggu owner |
-| H14–H16 | Menunggu owner (butuh Core `v0.3.9` publish) |
+| H10 | Lulus. Balasan dari App tiba di server dengan `reply_to_message_id` jawaban HYERA yang dipilih (eks App Intake 2728–2777, 9 Des 2026). |
+| H11 | Lulus. Kutipan tampil di riwayat, ketuk membawa ke pesan asli (uji owner). |
+| H12 | Diterima owner (12 Des 2026) tanpa bukti server terpisah. |
+| H13 | Lulus. Pratinjau konfirmasi → tombol Ya → aksi uji dijalankan sekali (hapus transaksi uji). |
+| H14 | Lulus. Task yang dibalas dipindah ke tanggal yang diminta (eks 2732). Kualitas rujukan "ini/itu" di luar penilaian (Core `F-ALANA-58`). |
+| H15 | Lulus. Jawaban jujur tanpa aksi (eks 2737). |
+| H16 | Diterima owner (12 Des 2026). |
+
+Data nyata yang berubah karena uji: satu transaksi uji terhapus (H13) dan satu task dipindah tanggal (H14), keduanya disetujui owner saat uji.
+
+## Fase 4 — Penutupan (supervisor, 12 Des 2026)
+
+- Versi `0.2.1+8`, `AppConfig.appVersion` = `app-v0.2.1`. APK yang diuji owner dibangun sebelum kenaikan versi (label di Settings masih `app-v0.2.0`); kode fitur identik. Build ulang APK rilis cukup bila owner ingin label versi yang benar.
+- Diulang supervisor sebelum merge: `flutter analyze` No issues found; `flutter test` **514 lulus**. Golden `settings_light/dark.png` diperbarui karena label versi di Pengaturan berubah menjadi `app-v0.2.1` (selisih 0,50%, hanya baris versi; diperiksa visual).
+- Temuan terbuka: `F-APP-26` (P3, `AnimatedSize` saat reduced motion). `F-APP-23` resolved.
