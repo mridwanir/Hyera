@@ -18,11 +18,12 @@ Kolom **commit** adalah commit yang ditunjuk tag (`git rev-list -n1 <tag>`). **T
 
 | Komponen | Versi | Status | Dokumen |
 | :--- | :--- | :--- | :--- |
-| Core | — | Berikutnya: keputusan roadmap D1–D5 (owner, 12 Des 2026); kandidat perbaikan `F-ALANA-58` (D1/D2) | [findings](findings.md) |
+| Core | `v0.3.10` | Brief siap: perbaikan `F-ALANA-58` (kutipan netral D1, cadangan D2); menunggu sesi agen workflow | [agent-prompt-v0.3.10](alana/agent-prompt-v0.3.10.md) |
+| App | `app-v0.2.2` | Brief siap: chip sumber D7 (fixture §D7-E 51 kasus), VD-B22, `F-APP-26`; menunggu sesi agen App | [agent-prompt-app-v0.2.2](app/agent-prompt-app-v0.2.2.md) |
 | Desain App | — | Tidak ada pekerjaan desain terbuka; implementasi D7 + VD-B22 di `app-v0.2.2` | — |
 | Gateway | — | Tidak ada pekerjaan gateway terbuka; `gateway-v0.2.0` berjalan di server | — |
 
-Berikutnya: brief `app-v0.2.2` (chip sumber D7 dengan fixture §D7-E `app-design-v1.3`, VD-B22, `F-APP-26`).
+Berikutnya: jalankan `app-v0.2.2` dan Core `v0.3.10` (paralel, tanpa saling bergantung); lalu dokumen arah (operating model, ADR-ROADMAP-001, ADR-LLM-001).
 
 ---
 
