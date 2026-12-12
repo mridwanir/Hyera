@@ -1,5 +1,7 @@
 # Prompt Eksekusi — Penataan Dokumen Tahap 2 (untuk agen dokumentasi)
 
+> Status brief: DIJALANKAN Desember 2026, hasil: `versioning.md` dipecah ke `docs/roadmap/` (baseline-alya, era-0 s.d. era-3, arsitektur, keamanan, kualitas, app-track), status dipusatkan di `docs/status.md`. Ditandai supervisor 12 Desember 2026.
+
 > Dokumen ini adalah **brief** yang dibaca agen dokumentasi. Brief ini sudah memuat persetujuan owner untuk langkah di bagian **Wewenang**. Hal di luar itu tetap harus ditanyakan.
 
 > **Status per 8 Desember 2026:** tahap 1 selesai (`docs/status.md` sebagai sumber status tunggal, `docs/findings.md`, `scripts/check_docs_status.sh`, aturan-pengembangan §8–§10). Agen workflow sedang mengerjakan Core `v0.3.8` di worktree lain; lihat tabel kepemilikan §1.

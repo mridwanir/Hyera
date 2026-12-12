@@ -1,5 +1,10 @@
 # Changelog
 
+## Perapian dokumen — 2026-12-12 (tanpa versi desain baru)
+- Dihapus `implementation-brief.md` (brief awal paket v1.0, sudah digantikan brief `docs/app/agent-prompt-app-design-*.md`) dan `flutter-implementation.md` (snapshot App 0.1.3, usang). Isinya tetap ada di riwayat Git.
+- `README.md` dan `visual-qa-checklist.md`: baris status diperbarui (implementasi Flutter sudah ada; hasil VQA dicatat di dokumen progres).
+- Tidak ada perubahan token, spesifikasi, aset, atau kontrak.
+
 ## 1.3 — 2026-12-12 (`app-design-v1.3`, D7 parser fixes + VD-B22)
 - Brief: [agent-prompt-app-design-v1.3.md](../agent-prompt-app-design-v1.3.md). Findings T1–T9 from ChatGPT review `HYERA-COLLAB-005`, re-run by the supervisor on the v1.2 prototype; owner approved the triage (9 Dec 2026) and the decisions below (12 Dec 2026).
 - `screen-specifications.md` §D7-B: protected regions now cover Markdown links `[…](…)`, case-insensitive URL schemes and code (T1, T2, T7: bytes inside are never changed); nested/escaped brackets fall back (T3); whitespace tidied only at the removal boundary (T4); consecutive citations separated by one `,`/`;` removed as one group, and stacked punctuation after removal falls back for the whole answer (T5); a line left ending in `:` keeps its citation in the text (T6, no label word list); `partial` note shown with or without chips (T8). §D7-E grows to 51 synthetic examples (P2-19..P2-32: links, `HTTPS://`, nesting, spacing, groups, orphan label, code spaces, partial, comma names, emoji names, CRLF, NBSP, unclosed fence, several per line); P2-06 corrected (T9).

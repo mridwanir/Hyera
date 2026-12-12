@@ -1,6 +1,6 @@
 # Visual QA & Acceptance Gate
 
-Status: NOT RUN against Flutter implementation. Owner accepted HTML concept only. Each row requires actual evidence, result PASS/FAIL/SKIP with reason, build/commit, device, date, theme and locale. P0/P1 failures block design release in affected scope; P2/P3 backlog with owner decision. Do not substitute screenshots for security tests.
+Status: dijalankan per rilis App terhadap implementasi Flutter; hasil dan bukti tiap baris dicatat di dokumen progres ([app-design-v1.0-progress](../app-design-v1.0-progress.md), [app-v0.1-progress](../app-v0.1-progress.md), [app-v0.2-progress](../app-v0.2-progress.md)). Baris tanpa bukti di dokumen progres berarti belum dijalankan. Each row requires actual evidence, result PASS/FAIL/SKIP with reason, build/commit, device, date, theme and locale. P0/P1 failures block design release in affected scope; P2/P3 backlog with owner decision. Do not substitute screenshots for security tests.
 
 | ID | Priority | Test | Expected |
 |---|---|---|---|
