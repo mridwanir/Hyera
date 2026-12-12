@@ -1,6 +1,6 @@
 # Prompt Eksekusi — HYERA Core `v0.3.10` Alana: Rujukan "ini/itu" pada Balasan (`F-ALANA-58`) (untuk agen workflow)
 
-> Status brief: SIAP DIJALANKAN (ditulis supervisor 12 Desember 2026)
+> Status brief: DIJALANKAN 12–13 Desember 2026, hasil: tag `v0.3.10` (`61a714a`)
 
 > Dokumen ini adalah **brief** yang dibaca agen workflow. Brief ini sudah memuat persetujuan owner untuk semua langkah di bagian **Wewenang**. Hal di luar itu tetap harus ditanyakan.
 

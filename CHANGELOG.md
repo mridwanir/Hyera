@@ -31,6 +31,19 @@ Seluruh perubahan tercatat mengikuti **HYERA Custom Versioning & Namespace Conve
 
 ---
 
+## [v0.3.10] — 2026-12-13 · Alana — Rujukan "ini/itu" pada balasan (`tag: v0.3.10`)
+
+- **Perbaikan `F-ALANA-58` (D1):** saat user membalas pesan HYERA, kutipan netral pesan itu (maks. 300 karakter) masuk ke input Agent lewat field `agent_input`, sehingga "ini/itu" merujuk ke pesan yang dibalas, bukan topik terakhir di memori. Jalur konfirmasi tetap memakai teks asli.
+- **Bukti:** unit test 30 lulus; regresi R5–R10 di harness TEMP (diarsipkan); uji owner L1–L4 di Telegram lulus (eks `2906`, `2907`, `2910`, `2911`). Versi aktif PA `bb419083`, rollback `e21a68be`. Rincian: [docs/alana/v0.3.10-design.md](docs/alana/v0.3.10-design.md).
+- **Batas:** kegagalan lama tidak tereproduksi di harness, dan pintu App belum diuji, jadi `F-ALANA-58` berstatus perlu verifikasi. Temuan baru: `F-ALANA-61`–`64`.
+
+## [app-v0.2.2] — 2026-12-13 · App — Chip sumber dan Tulis ulang aman (`tag: app-v0.2.2`)
+
+- **Chip sumber D7 (`app-design-v1.2` + `v1.3`):** sitasi `[file, hlm. N]` / `[file, bagian N]` di jawaban tampil sebagai chip di bawah bubble; parser hanya presentasi dan tidak merusak tautan, URL, atau kode (fixture §D7-E 51/51); Salin tetap teks asli.
+- **VD-B22:** "Tulis ulang" menawarkan Ganti/Pertahankan bila kolom pesan sudah berisi draf lain. **`F-APP-26`:** kartu status Beranda aman saat animasi dimatikan.
+- **Tampilan:** ikon dan menu bawah mengikuti prototype (ikon `HyeraIcon`, tanpa dependensi baru; semua golden diperbarui). Dependensi langsung `characters` (versi lock tidak berubah).
+- **Bukti:** `flutter analyze` bersih, **602/602 test** (diulang supervisor), uji HP owner H17–H22 lulus 13 Des 2026. Versi `0.2.2+9`; kontrak `/api/v1` tidak berubah. Rincian: [docs/app/app-v0.2-progress.md](docs/app/app-v0.2-progress.md).
+
 ## [app-design-v1.3] — 2026-12-12 · Desain App — Perbaikan parser chip sumber + Tulis ulang vs draf (`tag: app-design-v1.3`)
 
 - Aturan parser D7 tidak pernah merusak teks: tautan `[…](…)`, URL (skema huruf besar/kecil), dan kode dilindungi; kurung bersarang dan tanda baca bertumpuk → teks asli; spasi dirapikan hanya di batas pencabutan; sitasi berderet dicabut sebagai satu kelompok; label "Sumber:" yatim dibiarkan; catatan `partial` tampil walau tanpa chip (T1–T9, `HYERA-COLLAB-005`). Tabel contoh 51 kasus sintetis, cocok 51/51 dengan prototipe.

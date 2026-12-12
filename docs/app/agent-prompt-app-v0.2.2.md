@@ -1,6 +1,6 @@
 # Prompt Eksekusi — HYERA App `app-v0.2.2` Chip Sumber D7 + Tulis Ulang vs Draf (untuk agen Claude Code App)
 
-> Status brief: SIAP DIJALANKAN (ditulis supervisor 12 Desember 2026)
+> Status brief: DIJALANKAN 12–13 Desember 2026, hasil: tag `app-v0.2.2` (`7bf4d85`)
 
 > Dokumen ini adalah **brief** yang dibaca agen App. Owner membuka sesi Claude Code baru di folder project `D:\Project\Hyera`; worktree dibuat otomatis di `.claude/worktrees/`.
 > Brief ini sudah memuat persetujuan owner untuk semua langkah di bagian **Wewenang**. Hal di luar itu tetap harus ditanyakan.

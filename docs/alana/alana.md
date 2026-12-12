@@ -6,7 +6,7 @@
 
 | Atribut | Keterangan |
 | :--- | :--- |
-| Status keluarga | **IN PROGRESS** — `v0.3.0`–`v0.3.9` RELEASED. Status, tag, dan tanggal per versi: [status.md](../status.md); ringkasan per sub-versi: [§6](#6-peta-progresi-sub-versi-alana-v030--v038--backlog). Laporan: [v0.3.0-preflight-spike.md](v0.3.0-preflight-spike.md), [v0.3.0-implementation-fase2-6.md](v0.3.0-implementation-fase2-6.md), [v0.3.1-design.md](v0.3.1-design.md) |
+| Status keluarga | **IN PROGRESS** — `v0.3.0`–`v0.3.10` RELEASED. Status, tag, dan tanggal per versi: [status.md](../status.md); ringkasan per sub-versi: [§6](#6-peta-progresi-sub-versi-alana-v030--v038--backlog). Laporan: [v0.3.0-preflight-spike.md](v0.3.0-preflight-spike.md), [v0.3.0-implementation-fase2-6.md](v0.3.0-implementation-fase2-6.md), [v0.3.1-design.md](v0.3.1-design.md) |
 | Acuan resmi | Arah produk, scope & action policy: [versioning.md §6.3](../roadmap/era-0.md#63--v03-alana--knowledge--document-intelligence) & [§11](../roadmap/keamanan.md#11-security-privacy-dan-action-policy); SOP kerja: [aturan-pengembangan.md](../aturan-pengembangan.md) |
 | Tanggal penyusunan | 1 Desember 2026 (Revisi 2 — menutup celah write tools `Quick Brain Dump` & `Create Email Draft`, isolasi teks dari `systemMessage`, jadwal cleanup pasti + backup lifecycle, dan sequencing `v0.3.0` sebelum implementasi App) |
 | Pemilik keputusan | Pemilik proyek (owner) |
@@ -204,6 +204,7 @@ Keempat poin di bawah **tidak boleh diasumsikan** dan wajib dibuktikan terlebih 
 | `v0.3.7` | Konfirmasi deterministik + Document Generation & Export | **RELEASED** ([status](../status.md)) — [rancangan & bukti](v0.3.7-design.md) | Isi: rute langsung ya/batal (`F-ALANA-46`/`48`), pratinjau konfirmasi dari sistem (`F-ALANA-49`), tool `Export Document` (XLSX/PDF/MD ke Drive `Hyera/Ekspor`, `F-ALANA-47`). PDF lewat Google Docs (tanpa renderer baru); angka laporan dihitung kode dan divalidasi ulang. |
 | `v0.3.8` | Personal Knowledge Retrieval (RAG) | **RELEASED** ([status](../status.md)) — [rancangan](v0.3.8-design.md) | Evaluasi PGVector di Supabase vs lexical/hybrid retrieval sebelum menambah ekstensi; provenance, reindex, dan penghapusan wajib. |
 | `v0.3.9` | Konteks pesan yang dibalas (pasangan `app-v0.2.1`) | **RELEASED** ([status](../status.md)) — [rancangan & bukti](v0.3.9-design.md) | Isi: "ya" ke pesan non-pratinjau tidak mengikat konfirmasi (`F-ALANA-55`), blok pesan yang dibalas, `F-ALANA-57`; ikut dirilis pesan proaktif disusun kode (`F-ALANA-60`). Known issue `F-ALANA-58`. |
+| `v0.3.10` | Rujukan "ini/itu" pada balasan (`F-ALANA-58`) | **RELEASED** ([status](../status.md)) — [rancangan & bukti](v0.3.10-design.md) | Isi: kutipan netral pesan yang dibalas di input Agent (D1). `F-ALANA-58` perlu verifikasi dari App. |
 
 ### Backlog Pasca-`v0.3.0` / Pasca-`v0.2.5`
 * **Batch `action_type` untuk multi-aksi dari dokumen (baru, pasca-`v0.3.0`):** mendukung `log_cashflow_batch` / `multi_action_batch` (mengikuti pola `update_task_batch`) agar permintaan seperti *"catat 3 tagihan dari PDF ini"* dapat dikonfirmasi dalam 1 putaran, menggantikan batas 1 konfirmasi per `source_ref` di `v0.3.0`.

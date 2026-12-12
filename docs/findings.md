@@ -107,9 +107,13 @@ Sumber utama: [alya/v0.2.5-baseline-inventory.md §9](alya/v0.2.5-baseline-inven
 | F-ALANA-55 | Fallback `recent` mengikat konfirmasi aktif walau user me-reply pesan lain ("ya" ke pesan biasa bisa mengeksekusi konfirmasi) | P1 | resolved (PA `2bea2212`) | v0.3.9 | v0.3.9 | [v0.3.9-design §1.2, §6.1](alana/v0.3.9-design.md) (eks `2722`, `2723`, live `2769`/`2771`) |
 | F-ALANA-56 | Tool tulis menerima `confirmation_id` dari model bila tidak ada ikatan giliran ini (pertahanan berlapis butuh 7 workflow tool) | — (sedang, backlog) | open | v0.3.9 | — | [v0.3.9-design §6.3](alana/v0.3.9-design.md) |
 | F-ALANA-57 | Reply dari App ikut mengikat check-in `recent`, menambah konteks yang bersaing | — | resolved (PA `e21a68be`) | v0.3.9 | v0.3.9 | [v0.3.9-design §7.2–7.3](alana/v0.3.9-design.md) |
-| F-ALANA-58 | Rujukan "ini/itu" pada reply dijawab dengan topik terakhir di memori, bukan pesan yang dibalas (known issue) | — (sedang) | open (dirilis apa adanya, keputusan owner 9 Des 2026; kandidat D1/D2) | v0.3.9 | — | [v0.3.9-design §8.1](alana/v0.3.9-design.md) (eks `2812`, `2813`, `2776`) |
+| F-ALANA-58 | Rujukan "ini/itu" pada reply dijawab dengan topik terakhir di memori, bukan pesan yang dibalas (known issue) | — (sedang) | perlu verifikasi (D1 live di `v0.3.10`, PA `bb419083`; L1–L4 Telegram lulus; kegagalan lama tidak tereproduksi, pintu App belum diuji) | v0.3.9 | — | [v0.3.9-design §8.1](alana/v0.3.9-design.md) (eks `2812`, `2813`, `2776`), [v0.3.10-design §10](alana/v0.3.10-design.md) |
 | F-ALANA-59 | Eksekusi sukses `Hyera App Intake` menyimpan header permintaan (token gateway, HMAC) di riwayat eksekusi n8n | — (keamanan) | open (dimitigasi 12 Des 2026: `saveDataSuccessExecution: none`; menunggu rotasi token gateway oleh owner) | v0.3.9 | — | [v0.3.9-design §8.3](alana/v0.3.9-design.md) |
 | F-ALANA-60 | Pesan proaktif (Check-in, Morning Briefing, Weekly Review) berantakan dan saling bertentangan; pengingat cashflow terasa menginterogasi | — (sedang, UX) | resolved (isi disusun kode, model hanya sapaan) | v0.3.9 uji owner | v0.3.9 | [v0.3.9-design §8.4](alana/v0.3.9-design.md) |
+| F-ALANA-61 | Input Agent PA dan memori berawalan `=` literal (`text: "=={{ … }}"`) | — (rendah) | open | v0.3.10 | — | [v0.3.10-design](alana/v0.3.10-design.md) |
+| F-ALANA-62 | "ya" sebagai balasan ke tawaran biasa, saat konfirmasi lain aktif, tidak menindaklanjuti tawaran itu (aman, user harus meminta ulang) | — (rendah) | open | v0.3.10 | — | [v0.3.10-design](alana/v0.3.10-design.md) (R5, 3/3) |
+| F-ALANA-63 | Balasan menyebut pemberitahuan berhasil yang dibalas sebagai "pesan konfirmasi" (tanpa aksi) | — (rendah) | open | v0.3.10 uji owner | — | [v0.3.10-design §10](alana/v0.3.10-design.md) (eks `2906`) |
+| F-ALANA-64 | Sitasi dokumen memakai jenis berkas sebagai nama (`[PDF, hal. 1]`), sehingga chip sumber App tidak menyebut judul dokumen (kandidat agen App `F-APP-28`) | — (rendah) | open | app-v0.2.2 uji owner | — | [app-v0.2-progress](app/app-v0.2-progress.md) (eks `2923`) |
 
 ## 3. Gateway (`gateway-v0.x`)
 
@@ -158,17 +162,18 @@ Sumber utama: [app/app-v0.1-progress.md](app/app-v0.1-progress.md) (bagian Temua
 | F-APP-23 | "Kirim tanpa kutipan" untuk `404` balasan milik alur Balas (D6) | P3 | resolved | app-v0.2.0 | app-v0.2.1 | [app-v0.2-progress](app/app-v0.2-progress.md) |
 | F-APP-24 | Back Android dari Chat menutup App (predictive back Android 16) | P2 | resolved | app-v0.2.0 | app-v0.2.0 | [app-v0.2-progress](app/app-v0.2-progress.md) |
 | F-APP-25 | Proses: agen App melewati titik STOP Fase 0 (rencana tidak ditinjau sebelum kode diubah) | P3 | resolved (hasil ditinjau supervisor sebelum merge; brief berikutnya menegaskan STOP Fase 0) | app-v0.2.0 | app-v0.2.0 | laporan supervisor 9 Des 2026 |
-| F-APP-26 | `AnimatedSize` kartu status Beranda melempar assertion saat reduced motion (durasi 0; mode debug/test) | P3 | open | app-v0.2.1 | — | [app-v0.2-progress](app/app-v0.2-progress.md) |
+| F-APP-26 | `AnimatedSize` kartu status Beranda melempar assertion saat reduced motion (durasi 0; mode debug/test) | P3 | resolved | app-v0.2.1 | app-v0.2.2 | [app-v0.2-progress](app/app-v0.2-progress.md) |
+| F-APP-27 | Item riwayat tidak membawa `source_status`: setelah App dibuka ulang, catatan `partial` hilang dan jawaban `error`/`empty_source` ikut diurai | P3 | open (butuh perubahan kontrak) | app-v0.2.2 | — | [app-v0.2-progress](app/app-v0.2-progress.md) |
 
 ---
 
-## Ringkasan per 12 Desember 2026
+## Ringkasan per 13 Desember 2026
 
 | Komponen | open | resolved | resolved (menunggu tag) | deferred | perlu verifikasi |
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | Alya | 1 | 14 | 0 | 1 | 2 |
-| Alana | 25 | 33 | 3 | 0 | 1 |
+| Alana | 28 | 33 | 3 | 0 | 2 |
 | Gateway | 0 | 7 | 0 | 0 | 1 |
-| App | 6 | 19 | 0 | 1 | 0 |
+| App | 6 | 20 | 0 | 1 | 0 |
 
-Catatan penomoran: lanjutkan dari `F-ALANA-61`, `F-GW-10`, `F-APP-27`. Bila sebuah temuan lintas komponen, pakai ID komponen yang memperbaikinya dan sebut ID terkait.
+Catatan penomoran: lanjutkan dari `F-ALANA-65`, `F-GW-10`, `F-APP-29` (`F-APP-28` hanya kandidat, didaftarkan sebagai `F-ALANA-64`). Bila sebuah temuan lintas komponen, pakai ID komponen yang memperbaikinya dan sebut ID terkait.

@@ -319,7 +319,7 @@ Data nyata yang berubah karena uji: satu transaksi uji terhapus (H13) dan satu t
 | Brief | [agent-prompt-app-v0.2.2.md](agent-prompt-app-v0.2.2.md) |
 | Desain | `app-design-v1.2` + `v1.3`: §D7, §D2-B |
 | Branch | `feat/app-v0.2.2` dari `main` @ `5da4581` (memuat tag `app-v0.2.1`, `app-design-v1.3`), worktree `.claude/worktrees/agent-prompt-app-fase-0-276fb2` |
-| Status | Fase 0–5 selesai (13 Des 2026, lokal). Menunggu OK push, merge, dan tag. |
+| Status | **Dirilis 13 Desember 2026 (tag `app-v0.2.2`).** Fase 0–5 selesai; uji HP owner H17–H22 lulus; supervisor: 602/602 test diulang sebelum merge. |
 | Kontrak | Tidak berubah. Fixture `test/fixtures/v1_*.json` tidak disentuh. |
 
 ## Fase 0 — Preflight (12 Des 2026)
@@ -406,4 +406,4 @@ Golden: **semua 22 berkas diperbarui** karena ikon dan menu berubah; `settings_l
 
 | ID | Prioritas | Temuan | Usulan |
 | :--- | :--- | :--- | :--- |
-| F-APP-28 (kandidat, Core) | P3 | Sitasi memakai jenis berkas sebagai nama (`[PDF, hal. 1]`), sehingga chip tidak menyebut judul dokumen. | Core menulis nama berkas di sitasi. |
+| F-APP-28 (kandidat, Core; didaftarkan sebagai `F-ALANA-64`) | P3 | Sitasi memakai jenis berkas sebagai nama (`[PDF, hal. 1]`), sehingga chip tidak menyebut judul dokumen. | Core menulis nama berkas di sitasi. |

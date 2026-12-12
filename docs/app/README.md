@@ -6,7 +6,7 @@
 
 | Atribut | Keterangan |
 | :--- | :--- |
-| Status | **RELEASED** sampai `app-v0.2.1`; App v0.2 **IN PROGRESS** (prasyarat gate `APP-G01`–`G08` PASS dan `ADR-APP-001`–`005` `Accepted` terpenuhi). Status, tag, dan matrix kompatibilitas: [status.md](../status.md); isi rilis: [CHANGELOG.md](../../CHANGELOG.md). Checklist gate: [app-v0.1.5-gate-checklist.md](app-v0.1.5-gate-checklist.md). Progres: [app-v0.1-progress.md](app-v0.1-progress.md). Brief: [agent-prompt-app-v0.1.5.md](agent-prompt-app-v0.1.5.md). Desain: [app-design-v1.0-progress.md](app-design-v1.0-progress.md), [app-design-v1.1-progress.md](app-design-v1.1-progress.md), [app-design-v1.2-progress.md](app-design-v1.2-progress.md), [app-design-v1.3-progress.md](app-design-v1.3-progress.md), [paket desain](design/README.md). Ruang lingkup App v0.2: [app-v0.2-scope.md](app-v0.2-scope.md). Proyek Flutter ada di [`apps/hyera_app/`](../../apps/hyera_app/). |
+| Status | **RELEASED** sampai `app-v0.2.2`; App v0.2 **IN PROGRESS** (prasyarat gate `APP-G01`–`G08` PASS dan `ADR-APP-001`–`005` `Accepted` terpenuhi). Status, tag, dan matrix kompatibilitas: [status.md](../status.md); isi rilis: [CHANGELOG.md](../../CHANGELOG.md). Checklist gate: [app-v0.1.5-gate-checklist.md](app-v0.1.5-gate-checklist.md). Progres: [app-v0.1-progress.md](app-v0.1-progress.md). Brief: [agent-prompt-app-v0.1.5.md](agent-prompt-app-v0.1.5.md). Desain: [app-design-v1.0-progress.md](app-design-v1.0-progress.md), [app-design-v1.1-progress.md](app-design-v1.1-progress.md), [app-design-v1.2-progress.md](app-design-v1.2-progress.md), [app-design-v1.3-progress.md](app-design-v1.3-progress.md), [paket desain](design/README.md). Ruang lingkup App v0.2: [app-v0.2-scope.md](app-v0.2-scope.md). Proyek Flutter ada di [`apps/hyera_app/`](../../apps/hyera_app/). |
 | Urutan eksekusi (*single developer*) | Penyusunan dokumen awal dicicil paralel saat ini. **Implementasi teknis (`app-v0.1.0` dst.) baru dimulai setelah Core `v0.3.0 Alana` di-tag**, agar lapisan policy, konfirmasi R1, dan bentuk intake dokumen stabil sebelum kontrak API dikunci. |
 | Tag independen | `app-v0.1.0` s.d. `app-v0.1.5` (tanpa codename; build number Android monotonik terpisah) |
 | Prasyarat sebelum `App v0.2` (chat real) | Seluruh gate **`APP-G01`–`APP-G08`** PASS dan `ADR-APP-001`–`005` berstatus `Accepted`. |
@@ -185,12 +185,12 @@ signing: "APK rilis ditandatangani keystore owner, SHA-256 sertifikat fbcf02fa�
 test_evidence: "docs/app/app-v0.2-progress.md (flutter test 514 mock, uji HP owner H10-H16 9-12 Des 2026)"
 ```
 
-`app-v0.2.2` (13 Desember 2026, tag belum dibuat):
+`app-v0.2.2` (13 Desember 2026, tag `app-v0.2.2`):
 
 ```yaml
 app_version: "app-v0.2.2"
 android_build_number: 9
-core_version: "v0.3.9"
+core_version: "v0.3.10" # PA bb419083 live saat uji H17-H22
 gateway_version: "gateway-v0.2.0"
 api_contract_version: "/api/v1" # tidak berubah
 capabilities:
