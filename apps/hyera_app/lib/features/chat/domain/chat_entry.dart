@@ -1,3 +1,4 @@
+import '../../../core/api/api_failure.dart';
 import '../../../core/backend/models.dart';
 
 /// Status tampilan satu giliran di layar Chat. Hanya mencerminkan status
@@ -170,6 +171,26 @@ class ChatEntry {
       status == ChatEntryStatus.sending ||
       status == ChatEntryStatus.queued ||
       status == ChatEntryStatus.running;
+
+  /// D6: jawaban HYERA ini bisa dibalas. Hanya jawaban yang punya
+  /// `assistant_message_id` server; pratinjau konfirmasi tidak (dijawab lewat
+  /// tombol Ya/Batal, keputusan Fase 0 usul 2).
+  bool get canReply =>
+      status == ChatEntryStatus.done &&
+      replyText != null &&
+      assistantMessageId != null &&
+      confirmation == null;
+
+  /// D2 baris `404` (F-APP-23): server menolak sebelum `202` karena pesan
+  /// yang dibalas tidak ditemukan. Jawaban Ya/Batal dikecualikan (usul 1):
+  /// "ya" tanpa kutipan tidak boleh dikirim.
+  bool get isReplyTargetMissing =>
+      status == ChatEntryStatus.error &&
+      jobId == null &&
+      messageId == null &&
+      replyToMessageId != null &&
+      answerOf == null &&
+      errorCode == ApiErrorCode.notFound;
 
   /// Hanya job yang sudah diterima server (ada [jobId]) yang bisa dihentikan.
   bool get canCancel => isActive && jobId != null && !cancelRequested;

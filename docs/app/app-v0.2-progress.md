@@ -216,3 +216,96 @@ Test baru (2, di `test/app_v020_theme_chat_nav_test.dart`): masuk Chat lewat kap
 - 9 Des 2026 — Koreksi: APK rilis pertama dibangun tanpa `--dart-define-from-file=.env.device` sehingga berjalan mode mock (pairing asli ditolak "kode tidak valid" di HP owner). Dibangun ulang dengan `.env.device` milik owner (isi tidak dibaca agen); sertifikat sama (SHA-256 `fbcf02fa…22ea`), bisa dipasang sebagai pembaruan.
 - 9 Des 2026 — Uji HP: H1–H9 lulus kecuali H7 lewat kapsul navigasi (F-APP-24). Diperbaiki, 483 test lulus, APK rilis dibangun ulang. Menunggu uji ulang H7.
 - 9 Des 2026 — Uji ulang H7 lulus. Fase 6: versi `0.2.0+7`, matrix README. 483 test lulus. Menunggu OK push/merge/tag.
+
+---
+
+# Progres — HYERA App `app-v0.2.1` (Balas pesan tertentu)
+
+| Atribut | Keterangan |
+| :--- | :--- |
+| Brief | [agent-prompt-app-v0.2.1.md](agent-prompt-app-v0.2.1.md) |
+| Desain | `app-design-v1.1` D6 + D2 baris `404` (`F-APP-23`) |
+| Branch | `feat/app-v0.2.1` dari `main` @ `aeeb7d6` (memuat tag `app-v0.2.0`), worktree `.claude/worktrees/agent-prompt-app-fase-0-921708` |
+| Pasangan | Core `v0.3.9` ([agent-prompt-v0.3.9.md](../alana/agent-prompt-v0.3.9.md)): isi pesan yang dibalas diteruskan ke model |
+| Status | **Dirilis 12 Desember 2026 (tag `app-v0.2.1`).** Fase 0–3 selesai; uji HP owner H10–H16 lulus (H12 dan H16 diterima owner tanpa bukti server terpisah); supervisor mengulang `flutter test` sebelum merge. |
+| Kontrak | Tidak berubah: `reply_to_message_id` (gateway-v0.2-design §4.1/§4.4/§4.7). Fixture `test/fixtures/v1_*.json` tidak disentuh. |
+
+## Fase 0 — Preflight (9 Des 2026)
+
+Baseline `main` @ `cf058e2`: `flutter analyze` bersih, `flutter test` **483 lulus**. Rencana disetujui supervisor/owner, termasuk:
+
+| Usul | Keputusan |
+| :--- | :--- |
+| 1 | **Tanpa** "Kirim tanpa kutipan" untuk jawaban Ya/Batal: "ya" tanpa kutipan tidak boleh dikirim. `404` pada jawaban kartu tetap seperti `app-v0.2.0` (Gagal terkirim + `safe_message`, kartu bisa dijawab lagi). |
+| 2 | **Tanpa** Balas pada pesan HYERA yang membawa pratinjau konfirmasi (dijawab lewat tombol). Sejalan dengan Core `v0.3.9` Bagian A. |
+| 3 | Cuplikan memakai regex sitasi D7-B hanya untuk membuang sitasi (parser chip D7 tetap di `app-v0.2.2`). |
+| 4 | Lompat ke pesan asli di daftar malas: perkiraan offset dari indeks, lalu `ensureVisible`. |
+| 5 | "Kirim tanpa kutipan": entri gagal dihapus, pesan baru ditambahkan di akhir (seperti prototipe). |
+
+## Fase 1–2 — Balas: menu, geser, bar, kirim, kutipan, lompat, `F-APP-23`
+
+### Yang dikerjakan
+
+| Item | Perubahan | Berkas |
+| :--- | :--- | :--- |
+| Aturan Balas | `ChatEntry.canReply`: jawaban `done` dengan `assistant_message_id` server, tanpa `confirmation`. Pesan user, kartu, pratinjau konfirmasi, dan entri tanpa id: tanpa Balas (baris menu tidak tampil, geser tidak aktif, tanpa aksi TalkBack). | `domain/chat_entry.dart` |
+| Target balasan | `chatReplyTargetProvider` (in-memory, `{assistantMessageId, excerpt}`): bertahan saat ke Beranda dan kembali (R8), dikosongkan saat sesi berakhir. Tidak disimpan di perangkat. | `presentation/chat_controller.dart` |
+| Menu (R3) | Baris "Balas" di `MessageActionSheet` + aksi kustom TalkBack "Balas" di node jawaban HYERA. | `presentation/message_actions.dart`, `chat_screen.dart` |
+| Geser (R4) | `SwipeToReply`: recognizer drag yang hanya menang bila arah ke kanan dan sudut < 30°, sehingga gulir vertikal dan tahan 500 ms tidak terganggu. Pesan mengikuti jari (maks 72 dp), ikon balas memudar masuk, getar ringan sekali di 64 dp, kembali 180 ms (reduced motion langsung). | `presentation/reply_widgets.dart` (baru) |
+| `ReplyPreviewBar` | Di atas kotak tulis: "Membalas HYERA" + cuplikan (1 baris; 2 bila lebar ≥ 412 atau teks diperbesar), ✕ 48 dp "Batalkan balasan" (draf tetap), fokus ke kotak tulis setelah Balas. Semantics "Membalas: <cuplikan>". Muncul/hilang 180 ms (reduced motion langsung). Saat ada pesan aktif bar tetap bisa disiapkan, Kirim nonaktif. | `reply_widgets.dart`, `chat_screen.dart` |
+| Cuplikan | `replyExcerpt`: sitasi `[…, hlm. N]`/`[…, bagian N]` dan spasi berlebih dibuang, maks 200 karakter; bila sisanya tanpa huruf/angka → teks asli. | `reply_widgets.dart` |
+| Kirim | `send(text, replyToMessageId:)`: `text` tetap teks pengguna saja. Kirim ulang (D2) memakai key dan `reply_to_message_id` yang sama (jalur `_submit` yang ada). | `chat_controller.dart` |
+| `QuotedReply` | Di bubble user (terkirim, gagal, riwayat) bila `reply_to_message_id` ada: cuplikan pesan asisten dari daftar yang dimuat, atau "Membalas pesan HYERA sebelumnya" (K-2, tidak bisa diketuk). Ya/Batal memakai mekanisme yang sama (perilaku tombol tidak berubah). | `chat_widgets.dart`, `reply_widgets.dart` |
+| Lompat + sorot | Ketuk kutipan → gulir ke jawaban asli (perkiraan offset untuk daftar malas, lalu `ensureVisible` 280 ms), sorot `surfaceElevated` memudar 1 dtk (reduced motion: tanpa sorot), fokus pembaca layar pindah ke pesan itu. Selama lompat, riwayat lama tidak dimuat (ditemukan lewat test: pemuatan di tengah gulir menggagalkan lompat ke pesan teratas). | `chat_screen.dart` |
+| `F-APP-23` | `404 not_found` sebelum `202` untuk pesan yang membalas (bukan jawaban kartu) → "Gagal terkirim" + "Pesan yang dibalas tidak ditemukan." + tombol 48 dp **Kirim tanpa kutipan**: entri gagal dihapus, pesan **baru** dengan key baru tanpa `reply_to_message_id`. Nonaktif + alasan saat ada pesan aktif. | `chat_controller.dart` (`sendWithoutQuote`), `chat_widgets.dart` |
+
+### Test
+
+| Perintah | Hasil |
+| :--- | :--- |
+| `dart format lib test` | bersih |
+| `flutter analyze` | No issues found |
+| `flutter test` | **514 lulus** (483 + 29 di `test/chat_v021_reply_test.dart` + 2 golden di `test/golden_chat_v021_test.dart`) |
+
+Test baru: cuplikan (sitasi/spasi dibuang, hanya sitasi → teks asli, dipotong); `canReply`/`isReplyTargetMissing`; menu → bar + fokus → kirim membawa `assistant_message_id`; tanpa Balas untuk pesan user dan pratinjau konfirmasi (menu & geser); aksi TalkBack "Balas" hanya di jawaban yang bisa dibalas dan menjalankan Balas; geser ≥ 64 dp membalas, 40 dp/kiri/miring tidak; gulir vertikal tetap jalan; ✕ (≥ 48 dp) membatalkan, draf tetap, ganti target; bertahan ke Beranda dan kembali; hilang saat logout; pesan aktif → bar ada, Kirim nonaktif. **Kontrak HTTP (adapter palsu):** `reply_to_message_id` dan `text` di body; kirim ulang = dua `POST` dengan `Idempotency-Key`, `client_message_id`, dan `reply_to_message_id` sama; `404` → Kirim tanpa kutipan = `POST` kedua dengan key baru (`msg-demo-002`) tanpa `reply_to_message_id`, entri gagal diganti; `404` jawaban Ya → tidak ada Kirim tanpa kutipan, tidak ada `POST` ketiga, kartu bisa dijawab lagi. Widget: kutipan di riwayat setelah Chat dibuka ulang; generik bila pesan asli di luar halaman; ketuk → pesan teratas terlihat + sorot; reduced motion tanpa sorot; Ya/Batal berkutipan; `404` → penjelas + tombol → satu pesan baru tanpa kutipan; tanpa teks internal/uuid; lebar 320/412 + skala teks 2,0 tanpa overflow.
+
+Test lama yang berubah: **tidak ada**.
+
+### Golden
+
+| Berkas | Alasan |
+| :--- | :--- |
+| `chat_reply_light/dark.png` (**baru**) | D6: bubble berkutipan, bubble gagal `404` dengan kutipan generik + "Kirim tanpa kutipan", `ReplyPreviewBar` di atas kotak tulis |
+
+Golden lama tidak berubah. Diperiksa visual: `chat_reply_light`, `chat_reply_dark`.
+
+### Temuan
+
+| ID | Prioritas | Temuan | Usulan |
+| :--- | :--- | :--- | :--- |
+| F-APP-26 | P3 | `AnimatedSize` di kartu status Beranda (`features/home/presentation/home_screen.dart`) memakai `SanctuaryMotion.resolve` → durasi 0 saat reduced motion, yang melempar assertion "RenderAnimatedSize was mutated in its own performLayout" (mode debug/test). Ditemukan saat menulis test reduced motion; di `app-v0.2.1` bar kutipan sengaja tidak memakai `AnimatedSize` berdurasi 0. Di build rilis assertion mati, jadi dampak di HP kemungkinan tidak terlihat. Berkas di luar wewenang brief. | Perbaiki di rilis berikut (lewati `AnimatedSize` saat durasi 0). |
+| — | Catatan | Geser kanan yang dimulai dari tepi kiri layar dipakai gesture back sistem Android (→ Beranda, R8), bukan Balas. Tidak bisa dicegah App. | Amati di H10. |
+
+## Fase 3 — Uji HP owner (STOP)
+
+APK rilis: `flutter build apk --release --dart-define-from-file=.env.device` (konfigurasi server dari `.env.device` owner, isi tidak dibaca agen; `key.properties` disalin dari checkout utama tanpa dibuka). Berhasil, `build/app/outputs/flutter-apk/app-release.apk` (66,6 MB). Gradle sempat mencatat kegagalan cache inkremental daemon Kotlin untuk plugin `url_launcher_android`/`mobile_scanner` (worktree baru); build tetap lulus.
+
+`apksigner verify --print-certs`: lulus (exit 0), sertifikat V2 SHA-256 `fbcf02fa…22ea`, sama dengan `app-v0.2.0`, jadi bisa dipasang sebagai pembaruan tanpa pairing ulang. Versi App belum dinaikkan (fase penutupan).
+
+| # | Hasil |
+| :--- | :--- |
+| H10 | Lulus. Balasan dari App tiba di server dengan `reply_to_message_id` jawaban HYERA yang dipilih (eks App Intake 2728–2777, 9 Des 2026). |
+| H11 | Lulus. Kutipan tampil di riwayat, ketuk membawa ke pesan asli (uji owner). |
+| H12 | Diterima owner (12 Des 2026) tanpa bukti server terpisah. |
+| H13 | Lulus. Pratinjau konfirmasi → tombol Ya → aksi uji dijalankan sekali (hapus transaksi uji). |
+| H14 | Lulus. Task yang dibalas dipindah ke tanggal yang diminta (eks 2732). Kualitas rujukan "ini/itu" di luar penilaian (Core `F-ALANA-58`). |
+| H15 | Lulus. Jawaban jujur tanpa aksi (eks 2737). |
+| H16 | Diterima owner (12 Des 2026). |
+
+Data nyata yang berubah karena uji: satu transaksi uji terhapus (H13) dan satu task dipindah tanggal (H14), keduanya disetujui owner saat uji.
+
+## Fase 4 — Penutupan (supervisor, 12 Des 2026)
+
+- Versi `0.2.1+8`, `AppConfig.appVersion` = `app-v0.2.1`. APK yang diuji owner dibangun sebelum kenaikan versi (label di Settings masih `app-v0.2.0`); kode fitur identik. Build ulang APK rilis cukup bila owner ingin label versi yang benar.
+- Diulang supervisor sebelum merge: `flutter analyze` No issues found; `flutter test` **514 lulus**. Golden `settings_light/dark.png` diperbarui karena label versi di Pengaturan berubah menjadi `app-v0.2.1` (selisih 0,50%, hanya baris versi; diperiksa visual).
+- Temuan terbuka: `F-APP-26` (P3, `AnimatedSize` saat reduced motion). `F-APP-23` resolved.

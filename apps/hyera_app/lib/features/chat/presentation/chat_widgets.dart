@@ -10,6 +10,7 @@ import '../../../core/theme/sanctuary_theme.dart';
 import '../../../core/widgets/hyera_persona.dart';
 import '../domain/chat_entry.dart';
 import 'chat_links.dart';
+import 'reply_widgets.dart';
 
 /// Lebar maksimum gelembung user terhadap lebar kolom chat (spesifikasi
 /// `ChatMessage`: "user tinted bubble max ~85%").
@@ -34,10 +35,14 @@ class UserBubble extends StatelessWidget {
     required this.text,
     this.failed = false,
     this.semanticsActions,
+    this.quote,
   });
 
   final String text;
   final bool failed;
+
+  /// D6: `QuotedReply` di atas teks (pesan ini membalas pesan HYERA).
+  final Widget? quote;
 
   /// Aksi kustom pembaca layar (D3 "Salin teks").
   final Map<CustomSemanticsAction, VoidCallback>? semanticsActions;
@@ -80,10 +85,27 @@ class UserBubble extends StatelessWidget {
                   horizontal: AppSpacing.md,
                   vertical: AppSpacing.sm,
                 ),
-                child: Text(
-                  text,
-                  style: TextStyle(color: scheme.onPrimaryContainer),
-                ),
+                child: quote == null
+                    ? Text(
+                        text,
+                        style: TextStyle(color: scheme.onPrimaryContainer),
+                      )
+                    : IntrinsicWidth(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            quote!,
+                            const SizedBox(height: AppSpacing.sm),
+                            Text(
+                              text,
+                              style: TextStyle(
+                                color: scheme.onPrimaryContainer,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
               ),
             ),
           ),
@@ -263,6 +285,7 @@ const cancelHonestyText =
 
 /// Kalimat penjelas "Gagal terkirim" (D2).
 String sendFailedExplanation(ChatEntry entry) {
+  if (entry.isReplyTargetMissing) return ReplyCopy.replyTargetMissing;
   if (!entry.canResend) {
     return entry.errorMessage ?? ChatCopy.statusSendFailed;
   }
@@ -286,9 +309,13 @@ class FailedMessageActions extends StatefulWidget {
     required this.busy,
     required this.now,
     required this.onResend,
+    this.onSendWithoutQuote,
   });
 
   final ChatEntry entry;
+
+  /// D2 baris `404` (D6): kirim sebagai pesan **baru** tanpa kutipan.
+  final VoidCallback? onSendWithoutQuote;
 
   /// Ada pesan lain yang masih aktif (satu pesan aktif, §4.7).
   final bool busy;
@@ -354,6 +381,31 @@ class _FailedMessageActionsState extends State<FailedMessageActions> {
           textAlign: TextAlign.end,
           style: body,
         ),
+        if (entry.isReplyTargetMissing &&
+            widget.onSendWithoutQuote != null) ...[
+          const SizedBox(height: AppSpacing.xs),
+          OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size(
+                AppSizes.minTouchTarget,
+                AppSizes.minTouchTarget,
+              ),
+              shape: const StadiumBorder(),
+            ),
+            onPressed: widget.busy ? null : widget.onSendWithoutQuote,
+            icon: const Icon(Icons.refresh),
+            label: const Text(ReplyCopy.sendWithoutQuote),
+          ),
+          if (widget.busy)
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.xs),
+              child: Text(
+                ChatCopy.resendWaitActive,
+                textAlign: TextAlign.end,
+                style: body,
+              ),
+            ),
+        ],
         if (entry.canResend) ...[
           const SizedBox(height: AppSpacing.xs),
           OutlinedButton.icon(
