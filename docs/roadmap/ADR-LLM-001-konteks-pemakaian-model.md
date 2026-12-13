@@ -52,8 +52,8 @@ Tiga konteks, masing-masing dengan aturan sendiri:
 ## Konsekuensi
 
 - **Owner:** tiga API key terpisah (produksi, uji agen, PoC Athena) **sudah disiapkan 13 Des 2026**. Pemasangan:
-  - key **produksi** menggantikan nilai kredensial n8n `OpenAI account` (dipakai 11 workflow) dan `OPENAI_API_KEY` di `.env` server (berlaku setelah restart n8n terjadwal); key lama dicabut di provider setelah keduanya terbukti jalan;
-  - key **uji agen** dipasang sebagai kredensial n8n terpisah bernama `OpenAI - uji agen`; setiap workflow `TEMP` yang memanggil model **wajib** memakai kredensial ini, bukan `OpenAI account`;
+  - key **produksi** = key yang sudah ada di kredensial n8n `OpenAI account` (dipakai 11 workflow) dan `OPENAI_API_KEY` di `.env` server; tidak diganti (keputusan owner 13 Des 2026), cukup dipastikan berada di proyek produksi dengan batas biaya bulanan;
+  - key **uji agen** terpasang 13 Des 2026 sebagai kredensial n8n terpisah `OpenAI - uji agen` (`BWHvFrYRnpuY3ctu`); setiap workflow `TEMP` yang memanggil model **wajib** memakai kredensial ini, bukan `OpenAI account`;
   - key **PoC Athena** tidak dipasang di n8n; dipakai di lingkungan PoC Hermes saat Track A dimulai.
   Nilai key tidak pernah ditulis di repo, dokumen, atau chat.
 - **Supervisor:** menyalin aturan G.1 ke setiap brief harness; memeriksa pemakaian API setelah putaran uji besar.
