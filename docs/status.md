@@ -20,7 +20,7 @@ Kolom **commit** adalah commit yang ditunjuk tag (`git rev-list -n1 <tag>`). **T
 | :--- | :--- | :--- | :--- |
 | Core | `v0.3.11` | Brief siap: pengaman konfirmasi tool tulis (`F-ALANA-11`, `F-ALANA-06b`); menunggu sesi agen workflow. Pantau juga `F-ALANA-58` lewat App | [agent-prompt-v0.3.11](alana/agent-prompt-v0.3.11.md) |
 | App | — | Tidak ada pekerjaan App terbuka | — |
-| Desain App | — | Tidak ada pekerjaan desain terbuka | — |
+| Desain App | `app-design-v1.4` | Brief siap: lampiran, voice note, berbagi dari aplikasi lain (permintaan owner 13 Des 2026; Executive Morning bergeser ke `v1.5`); menunggu sesi agen desain | [agent-prompt-app-design-v1.4](app/agent-prompt-app-design-v1.4.md) |
 | Gateway | — | Tidak ada pekerjaan gateway terbuka; `gateway-v0.2.0` berjalan di server | — |
 
 Berikutnya ([ADR-ROADMAP-001](roadmap/ADR-ROADMAP-001-percepatan-dan-capability-mapping.md)): Core `v0.3.11` (`F-ALANA-11`, `F-ALANA-06b`), lalu Astrid MVP "Executive Morning"; uji `F-ALANA-58` dari App saat dipakai sehari-hari.
