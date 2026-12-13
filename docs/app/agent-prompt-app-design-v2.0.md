@@ -53,7 +53,7 @@ Satu versi desain `app-design-v2.0`, dikerjakan per slice dengan STOP review di 
 | **C — More + kluster** | More, Finance, Knowledge, Goals & Projects, Action History, Settings, Voice (TTS opsional) | Sama: hanya yang live di produksi |
 | **D — QA** | VQA baru, aksesibilitas (TalkBack, teks 200%, 320/360/412 dp, layar lebar mengikuti rail yang ada), reduced motion | Jalan bersama setiap slice |
 
-**D8–D10 (multimodal)** wajib mengikuti aturan v1.4 yang digantikan: tidak pernah kirim otomatis; jujur soal jenis yang didukung (PDF, foto ≤ 5 per kirim, JPEG/PNG/WebP/HEIC, XLSX/XLS/CSV, voice note; lainnya hanya "simpan ke Drive"); maks 20 MB; izin mikrofon/kamera/berkas diminta saat dibutuhkan; menu *Bagikan* Android menyiapkan lampiran/teks di kotak tulis lalu owner menekan Kirim.
+**D8–D10 (multimodal)** wajib mengikuti aturan v1.4 yang digantikan: tidak pernah kirim otomatis; jujur soal jenis yang didukung (PDF, foto ≤ 5 per kirim, JPEG/PNG/WebP/HEIC, XLSX/XLS/CSV, voice note; jenis lain **ditolak** dengan pesan jujur, GW24 disetujui owner 13 Des 2026); maks 20 MB; izin mikrofon/kamera/berkas diminta saat dibutuhkan; menu *Bagikan* Android menyiapkan lampiran/teks di kotak tulis lalu owner menekan Kirim.
 
 ## 3. Pekerjaan per slice
 

@@ -76,6 +76,17 @@ flowchart LR
 
 `capabilities.attachments` menjadi `true` bila fitur aktif (kill switch `GATEWAY_UPLOADS_ENABLED`, bawaan `0`); tambah `capabilities.voice_notes` dan `limits: { max_upload_bytes, max_images_per_message }` supaya App tidak menebak angka.
 
+### 4.4a Revisi 1 (13 Desember 2026, dari Slice A desain `app-design-v2.0`)
+
+Empat celah yang ditemukan agen desain, ditutup supervisor (tambahan, tidak memecah kontrak):
+
+| # | Celah | Kontrak |
+| :--- | :--- | :--- |
+| R1 | Durasi voice note di riwayat | `POST /uploads` untuk `kind=audio` menerima header opsional `X-Audio-Duration-Ms` (bilangan bulat 1–120000; di luar rentang → `422`). Gateway menyimpannya apa adanya (tidak mengurai berkas) dan mengembalikannya sebagai `duration_ms` di metadata lampiran (`GET /jobs`, riwayat). Batas 2 menit adalah batas sisi App; gateway hanya menolak > 120000 |
+| R2 | Balas bersama lampiran | `reply_to_message_id` **boleh** dipakai bersama `attachments` (aturan balas sama dengan pesan teks) |
+| R3 | Membuang titipan yang batal dikirim | `DELETE /api/v1/uploads/{upload_id}` (Bearer perangkat) → `204`; hanya untuk titipan milik perangkat itu yang **belum** terikat ke pesan; idempoten; byte dihapus segera dan kuota langsung kembali. Titipan yang sudah terikat → `409` |
+| R4 | Kode titipan kedaluwarsa | `POST /messages` dengan `upload_id` yang kedaluwarsa/sudah disapu → `410 upload_expired` (`retryable: false`; App meminta owner memilih ulang berkas). `upload_id` tidak dikenal atau milik perangkat lain tetap `404 not_found` |
+
 ### 4.5 Endpoint internal (hanya `hyera-net`, port terpisah)
 
 | Endpoint | Kegunaan |
