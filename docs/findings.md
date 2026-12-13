@@ -108,7 +108,7 @@ Sumber utama: [alya/v0.2.5-baseline-inventory.md §9](alya/v0.2.5-baseline-inven
 | F-ALANA-56 | Tool tulis menerima `confirmation_id` dari model bila tidak ada ikatan giliran ini (pertahanan berlapis butuh 7 workflow tool) | — (sedang, backlog) | open | v0.3.9 | — | [v0.3.9-design §6.3](alana/v0.3.9-design.md) |
 | F-ALANA-57 | Reply dari App ikut mengikat check-in `recent`, menambah konteks yang bersaing | — | resolved (PA `e21a68be`) | v0.3.9 | v0.3.9 | [v0.3.9-design §7.2–7.3](alana/v0.3.9-design.md) |
 | F-ALANA-58 | Rujukan "ini/itu" pada reply dijawab dengan topik terakhir di memori, bukan pesan yang dibalas (known issue) | — (sedang) | perlu verifikasi (D1 live di `v0.3.10`, PA `bb419083`; L1–L4 Telegram lulus; kegagalan lama tidak tereproduksi, pintu App belum diuji) | v0.3.9 | — | [v0.3.9-design §8.1](alana/v0.3.9-design.md) (eks `2812`, `2813`, `2776`), [v0.3.10-design §10](alana/v0.3.10-design.md) |
-| F-ALANA-59 | Eksekusi sukses `Hyera App Intake` menyimpan header permintaan (token gateway, HMAC) di riwayat eksekusi n8n | — (keamanan) | open (dimitigasi 12 Des 2026: `saveDataSuccessExecution: none`; menunggu rotasi token gateway oleh owner) | v0.3.9 | — | [v0.3.9-design §8.3](alana/v0.3.9-design.md) |
+| F-ALANA-59 | Eksekusi sukses `Hyera App Intake` menyimpan header permintaan (token gateway, HMAC) di riwayat eksekusi n8n | — (keamanan) | resolved (12 Des 2026 `saveDataSuccessExecution: none`; 13 Des 2026 token gateway dirotasi owner, [langkah](app/gateway-token-rotation.md); PA eks `2941` dari App sukses, 0 eksekusi App Intake gagal) | v0.3.9 | v0.3.9 | [v0.3.9-design §8.3](alana/v0.3.9-design.md) |
 | F-ALANA-60 | Pesan proaktif (Check-in, Morning Briefing, Weekly Review) berantakan dan saling bertentangan; pengingat cashflow terasa menginterogasi | — (sedang, UX) | resolved (isi disusun kode, model hanya sapaan) | v0.3.9 uji owner | v0.3.9 | [v0.3.9-design §8.4](alana/v0.3.9-design.md) |
 | F-ALANA-61 | Input Agent PA dan memori berawalan `=` literal (`text: "=={{ … }}"`) | — (rendah) | open | v0.3.10 | — | [v0.3.10-design](alana/v0.3.10-design.md) |
 | F-ALANA-62 | "ya" sebagai balasan ke tawaran biasa, saat konfirmasi lain aktif, tidak menindaklanjuti tawaran itu (aman, user harus meminta ulang) | — (rendah) | open | v0.3.10 | — | [v0.3.10-design](alana/v0.3.10-design.md) (R5, 3/3) |
@@ -172,7 +172,7 @@ Sumber utama: [app/app-v0.1-progress.md](app/app-v0.1-progress.md) (bagian Temua
 | Komponen | open | resolved | resolved (menunggu tag) | deferred | perlu verifikasi |
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | Alya | 1 | 14 | 0 | 1 | 2 |
-| Alana | 28 | 33 | 3 | 0 | 2 |
+| Alana | 27 | 34 | 3 | 0 | 2 |
 | Gateway | 0 | 7 | 0 | 0 | 1 |
 | App | 6 | 20 | 0 | 1 | 0 |
 
