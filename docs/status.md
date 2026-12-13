@@ -18,10 +18,10 @@ Kolom **commit** adalah commit yang ditunjuk tag (`git rev-list -n1 <tag>`). **T
 
 | Komponen | Versi | Status | Dokumen |
 | :--- | :--- | :--- | :--- |
-| Core | — | Berikutnya: Astrid MVP (ADR-ROADMAP-001) dan pintu berkas App Intake untuk `gateway-v0.3`. Pantau `F-ALANA-58` lewat App | [ADR-ROADMAP-001](roadmap/ADR-ROADMAP-001-percepatan-dan-capability-mapping.md) |
+| Core | `v0.3.12` | Brief siap: pintu berkas dan voice note dari App (pasangan `gateway-v0.3.0`); menunggu sesi agen workflow. Pantau `F-ALANA-58` lewat App | [agent-prompt-v0.3.12](alana/agent-prompt-v0.3.12.md) |
 | App | — | Kajian kelayakan Aurora (read-only) siap dijalankan; implementasi menunggu hasil kajian + slice desain A | [agent-prompt-app-aurora-feasibility](app/agent-prompt-app-aurora-feasibility.md) |
 | Desain App | `app-design-v2.0` | Brief siap: **Aurora Hybrid** (arah disetujui owner 13 Des 2026, spesifikasi ChatGPT `HYERA-COLLAB-014`), per slice A–D; Slice A memuat lampiran, voice note, dan berbagi dari aplikasi lain | [agent-prompt-app-design-v2.0](app/agent-prompt-app-design-v2.0.md) |
-| Gateway | `gateway-v0.3.0` | Rancangan: unggah berkas dan voice note dari App mengikuti alur Telegram (bersama Core `v0.3.12`); keputusan GW21–GW28 disetujui owner 13 Des 2026; berikutnya spike Fase 1 | [gateway-v0.3-design](app/gateway-v0.3-design.md) |
+| Gateway | `gateway-v0.3.0` | Brief siap: unggah berkas dan voice note dari App mengikuti alur Telegram (GW21–GW28 disetujui 13 Des 2026; spike selesai, uji unggah Tailscale saat deploy); menunggu sesi agen gateway | [agent-prompt-gateway-v0.3.0](app/agent-prompt-gateway-v0.3.0.md), [rancangan](app/gateway-v0.3-design.md) |
 
 Berikutnya ([ADR-ROADMAP-001](roadmap/ADR-ROADMAP-001-percepatan-dan-capability-mapping.md)): rancangan `gateway-v0.3` (unggah berkas App), desain Aurora `app-design-v2.0` + kajian kelayakan App, lalu Astrid MVP "Executive Morning"; uji `F-ALANA-58` dari App saat dipakai sehari-hari.
 
