@@ -70,7 +70,7 @@ Aturan: latar mesh **statis**; frosted hanya lewat **satu grup backdrop bersama*
 
 - Branch `feat/app-v0.3.0`; versi `0.3.0+10` di Fase penutupan.
 - Mengubah `apps/hyera_app/lib/**`, `apps/hyera_app/test/**`, aset ikon baru `HyeraIcon`.
-- Dependensi: **`flutter_localizations` (SDK Flutter) dan `intl`** untuk delegasi `id` — **berlaku setelah owner menyetujuinya** (status dicatat supervisor di sini). Tidak ada dependensi lain.
+- Dependensi: **`flutter_localizations` (SDK Flutter) dan `intl`** untuk delegasi `id` — **disetujui owner 13 Desember 2026**. Tidak ada dependensi lain.
 - Menulis progres `docs/app/app-v0.3-progress.md`; commit lokal.
 - **Tidak termasuk (wajib tanya):** dependensi lain (rekam, pilih berkas, share), perubahan kontrak gateway, push/merge/tag.
 

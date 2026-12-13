@@ -37,7 +37,8 @@ Berkas dan voice note dari App diproses **persis seperti di Telegram**, dengan m
 3. **Sub-workflow ekstraksi:** langkah unduh bercabang. `file_id` berawalan `app:` → HTTP Request GET endpoint internal gateway (kredensial Header Auth `Hyera Gateway Internal`, `responseFormat: file`); selain itu → node Telegram seperti sekarang. Node sesudahnya tidak berubah (spike: bentuk biner sama). Setelah selesai (berhasil atau gagal pasti) → DELETE internal. Arsip Drive berkas App ke `Hyera/app` (GW25), Telegram tetap `Hyera/telegram`.
 4. **`Drive Save File`:** daftar folder yang boleh dirapikan "simpan file …" ditambah `Hyera/app`.
 5. **Guard dokumen 10 menit** dan `has_untrusted_doc` berlaku sama untuk berkas App.
-6. **Riwayat eksekusi:** workflow yang memanggil endpoint internal tidak menyimpan header token (kredensial n8n, bukan header manual) dan mengikuti mitigasi `F-ALANA-59` bila perlu.
+6. **Batas waktu (Revisi 2 R6 gateway):** job berlampiran dibatasi gateway 420 detik. Unduh **semua** lampiran di awal (sebelum OCR/ekstraksi yang lama), lalu proses; ukur durasi terlama (5 foto, PDF scan) di uji dan laporkan. Transkrip voice note ditulis ke `hyera_message_attachments.transcript` dalam penulisan hasil yang sama dengan jawaban (akun Postgres n8n yang ada).
+7. **Riwayat eksekusi:** workflow yang memanggil endpoint internal tidak menyimpan header token (kredensial n8n, bukan header manual) dan mengikuti mitigasi `F-ALANA-59` bila perlu.
 
 ## 3. Sumber kebenaran
 

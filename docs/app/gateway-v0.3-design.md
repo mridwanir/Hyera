@@ -87,6 +87,17 @@ Empat celah yang ditemukan agen desain, ditutup supervisor (tambahan, tidak meme
 | R3 | Membuang titipan yang batal dikirim | `DELETE /api/v1/uploads/{upload_id}` (Bearer perangkat) → `204`; hanya untuk titipan milik perangkat itu yang **belum** terikat ke pesan; idempoten; byte dihapus segera dan kuota langsung kembali. Titipan yang sudah terikat → `409` |
 | R4 | Kode titipan kedaluwarsa | `POST /messages` dengan `upload_id` yang kedaluwarsa/sudah disapu → `410 upload_expired` (`retryable: false`; App meminta owner memilih ulang berkas). `upload_id` tidak dikenal atau milik perangkat lain tetap `404 not_found` |
 
+### 4.4b Revisi 2 (13 Desember 2026, dari Fase 0 agen gateway)
+
+| # | Hal | Kontrak |
+| :--- | :--- | :--- |
+| R5 | Pesan lampiran tanpa teks di riwayat | Database dan dispatch menyimpan `text: ""`, tetapi riwayat dan `GET /jobs` mengirim **label pengganti** di `text` agar `app-v0.2.2` (yang menolak `text` kosong) tidak rusak: `Lampiran (N gambar)`, `Lampiran: <jenis>` untuk dokumen, `Pesan suara`. App baru menampilkan lampiran dari `attachments`; label hanya cadangan |
+| R6 | Batas waktu job berlampiran | Job **dengan lampiran** memakai batas 420 detik (env `GATEWAY_ATTACHMENT_JOB_TIMEOUT_S`); job teks tetap 180 detik. Core mengunduh **semua** lampiran di awal pemrosesan, sebelum ekstraksi yang lama |
+| R7 | Kode error unggah | Jenis palsu/tidak didukung → `415 unsupported_media_type`; > 20 MB → `413 payload_too_large`; kuota 10 titipan per perangkat atau laju unggah (20/menit, 200/hari) → `429 rate_limited` (`Retry-After`); fitur mati **atau** total titipan penuh → `503 uploads_unavailable` (`retryable: true`, `safe_message` berbeda) |
+| R8 | Arti `type` | `voice` = tepat 1 audio rekaman App; `attachment` = 1 dokumen **atau** 1–5 gambar **atau** 1 berkas audio |
+| R9 | Kompatibilitas | Hash idempotency dan badan dispatch pesan teks **tidak berubah** (`attachments` hanya ada bila ada lampiran). Dua test lama yang membandingkan `capabilities` persis diperbarui dengan field baru, tanpa melemahkan assertion lain |
+| R10 | Keterbatasan diterima | Video MP4 yang diklaim `audio/mp4` lolos pengendus (tetap ≤ 20 MB dan hanya ditranskripsi) |
+
 ### 4.5 Endpoint internal (hanya `hyera-net`, port terpisah)
 
 | Endpoint | Kegunaan |
