@@ -18,7 +18,7 @@ Kolom **commit** adalah commit yang ditunjuk tag (`git rev-list -n1 <tag>`). **T
 
 | Komponen | Versi | Status | Dokumen |
 | :--- | :--- | :--- | :--- |
-| Core | — | Tidak ada pekerjaan Core terbuka. Pantau `F-ALANA-58` lewat App (D1 live di `v0.3.10`, belum diuji dari App) | [v0.3.10-design §10](alana/v0.3.10-design.md) |
+| Core | `v0.3.11` | Brief siap: pengaman konfirmasi tool tulis (`F-ALANA-11`, `F-ALANA-06b`); menunggu sesi agen workflow. Pantau juga `F-ALANA-58` lewat App | [agent-prompt-v0.3.11](alana/agent-prompt-v0.3.11.md) |
 | App | — | Tidak ada pekerjaan App terbuka | — |
 | Desain App | — | Tidak ada pekerjaan desain terbuka | — |
 | Gateway | — | Tidak ada pekerjaan gateway terbuka; `gateway-v0.2.0` berjalan di server | — |
