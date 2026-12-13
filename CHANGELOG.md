@@ -31,6 +31,13 @@ Seluruh perubahan tercatat mengikuti **HYERA Custom Versioning & Namespace Conve
 
 ---
 
+## [v0.3.11] — 2026-12-13 · Alana — Pengaman konfirmasi tool tulis (`tag: v0.3.11`)
+
+- **Konfirmasi tidak hangus (`F-ALANA-06b`, `F-ALANA-65`):** di Create Task, Create Calendar Event, Update Task Status, Create Email Draft, Quick Brain Dump, Log Cashflow, dan Update Cashflow, penulisan yang **pasti gagal** sesudah "ya" membuka lagi konfirmasi (maks 3 percobaan, lalu `failed`); hasil **tidak pasti** (timeout, 5xx) tidak dibuka ulang. "ya" kedua memakai kunci dari `confirmation_id`, sehingga penulisan yang sudah berhasil tidak terulang.
+- **`F-ALANA-11`:** Update Task Status menolak konfirmasi milik tool lain, `Batch Gate` gagal tertutup, dan kasus konfirmasi lain yang menunggu disebut eksplisit. Batch sebagian gagal hanya mengulang item yang gagal. Calendar tidak menulis bila cek anti-dobel gagal.
+- **Bukti:** uji klon `TEMP` per tool 0 panggilan model (eks `2951`–`3031`, data uji dibersihkan); unit test `confirm_reopen_core` 12/12; uji owner L1–L5 (eks `3050`–`3081`) dan jalur "ya" Update Cashflow di produksi (eks `3091`). Tanpa migrasi; rollback per tool di [docs/alana/v0.3.11-design.md](docs/alana/v0.3.11-design.md) §10.
+- **Temuan baru:** `F-ALANA-66`, `F-ALANA-67` (rendah).
+
 ## [v0.3.10] — 2026-12-13 · Alana — Rujukan "ini/itu" pada balasan (`tag: v0.3.10`)
 
 - **Perbaikan `F-ALANA-58` (D1):** saat user membalas pesan HYERA, kutipan netral pesan itu (maks. 300 karakter) masuk ke input Agent lewat field `agent_input`, sehingga "ini/itu" merujuk ke pesan yang dibalas, bukan topik terakhir di memori. Jalur konfirmasi tetap memakai teks asli.

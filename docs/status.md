@@ -5,7 +5,7 @@
 
 | Atribut | Keterangan |
 | :--- | :--- |
-| Diperbarui | 13 Desember 2026 (tag terakhir: `v0.3.10` dan `app-v0.2.2` pada 13 Desember 2026) |
+| Diperbarui | 13 Desember 2026 (tag terakhir: `v0.3.11` pada 13 Desember 2026) |
 | Cara memperbarui | Pada commit yang sama dengan pembuatan tag: ubah baris versi itu menjadi `RELEASED` (tag, commit, tanggal), lalu perbarui bagian *Sedang berjalan* dan *Matrix kompatibilitas*. Lihat checklist "Sinkron dokumen" di [aturan-pengembangan.md](aturan-pengembangan.md). |
 | Cek otomatis | `sh scripts/check_docs_status.sh` mendaftar dokumen yang masih menyebut versi ber-tag sebagai belum rilis. |
 | Rincian rilis | [CHANGELOG.md](../CHANGELOG.md) · Temuan: [findings.md](findings.md) · Roadmap: [versioning.md](versioning.md) |
@@ -18,12 +18,12 @@ Kolom **commit** adalah commit yang ditunjuk tag (`git rev-list -n1 <tag>`). **T
 
 | Komponen | Versi | Status | Dokumen |
 | :--- | :--- | :--- | :--- |
-| Core | `v0.3.11` | Brief siap: pengaman konfirmasi tool tulis (`F-ALANA-11`, `F-ALANA-06b`); menunggu sesi agen workflow. Pantau juga `F-ALANA-58` lewat App | [agent-prompt-v0.3.11](alana/agent-prompt-v0.3.11.md) |
+| Core | — | Berikutnya: Astrid MVP (ADR-ROADMAP-001) dan pintu berkas App Intake untuk `gateway-v0.3`. Pantau `F-ALANA-58` lewat App | [ADR-ROADMAP-001](roadmap/ADR-ROADMAP-001-percepatan-dan-capability-mapping.md) |
 | App | — | Kajian kelayakan Aurora (read-only) siap dijalankan; implementasi menunggu hasil kajian + slice desain A | [agent-prompt-app-aurora-feasibility](app/agent-prompt-app-aurora-feasibility.md) |
 | Desain App | `app-design-v2.0` | Brief siap: **Aurora Hybrid** (arah disetujui owner 13 Des 2026, spesifikasi ChatGPT `HYERA-COLLAB-014`), per slice A–D; Slice A memuat lampiran, voice note, dan berbagi dari aplikasi lain | [agent-prompt-app-design-v2.0](app/agent-prompt-app-design-v2.0.md) |
 | Gateway | — | Tidak ada pekerjaan gateway terbuka; `gateway-v0.2.0` berjalan di server | — |
 
-Berikutnya ([ADR-ROADMAP-001](roadmap/ADR-ROADMAP-001-percepatan-dan-capability-mapping.md)): Core `v0.3.11` (`F-ALANA-11`, `F-ALANA-06b`), lalu Astrid MVP "Executive Morning"; uji `F-ALANA-58` dari App saat dipakai sehari-hari.
+Berikutnya ([ADR-ROADMAP-001](roadmap/ADR-ROADMAP-001-percepatan-dan-capability-mapping.md)): rancangan `gateway-v0.3` (unggah berkas App), desain Aurora `app-design-v2.0` + kajian kelayakan App, lalu Astrid MVP "Executive Morning"; uji `F-ALANA-58` dari App saat dipakai sehari-hari.
 
 ---
 
@@ -31,6 +31,7 @@ Berikutnya ([ADR-ROADMAP-001](roadmap/ADR-ROADMAP-001-percepatan-dan-capability-
 
 | Versi | Codename / isi | Status | Tag → commit | Tanggal | Dokumen bukti |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| `v0.3.11` | Alana — pengaman konfirmasi 7 tool tulis: konfirmasi tidak hangus saat penulisan pasti gagal (maks 3 percobaan), hasil tidak pasti tidak dibuka ulang, "ya" kedua tidak menulis dobel (`F-ALANA-06b`, `F-ALANA-65`); Update Task Status memvalidasi jenis konfirmasi dan gate gagal tertutup (`F-ALANA-11`) | RELEASED | `v0.3.11` → `243f612` | 2026-12-13 | [alana/v0.3.11-design.md](alana/v0.3.11-design.md) |
 | `v0.3.10` | Alana — rujukan "ini/itu" pada balasan: kutipan netral pesan yang dibalas masuk ke input Agent (D1, `F-ALANA-58`); jalur konfirmasi tidak berubah. Efek perbaikan belum terbukti (kegagalan lama tidak tereproduksi), App belum diuji | RELEASED | `v0.3.10` → `61a714a` | 2026-12-13 | [alana/v0.3.10-design.md](alana/v0.3.10-design.md) |
 | `v0.3.9` | Alana — konteks pesan yang dibalas (App dan Telegram), "ya" ke pesan non-pratinjau tidak mengikat konfirmasi (`F-ALANA-55`); ikut dirilis: pesan proaktif disusun kode (`F-ALANA-60`). Known issue rujukan "ini/itu" (`F-ALANA-58`) | RELEASED | `v0.3.9` → `77f569f` | 2026-12-12 | [alana/v0.3.9-design.md](alana/v0.3.9-design.md) |
 | `v0.3.8` | Alana — Personal Knowledge Retrieval (RAG): pencarian dokumen Drive `Hyera` + Brain Dump bersitasi | RELEASED | `v0.3.8` → `461292b` | 2026-12-08 | [alana/v0.3.8-design.md](alana/v0.3.8-design.md) |
