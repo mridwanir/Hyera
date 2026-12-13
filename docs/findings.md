@@ -54,12 +54,12 @@ Sumber utama: [alya/v0.2.5-baseline-inventory.md §9](alya/v0.2.5-baseline-inven
 | F-ALANA-04 | Sesi agen terpotong karena base64 fixture di konteks (proses) | P3 | resolved (diverifikasi 8 Des 2026: tidak terulang di v0.3.1–v0.3.7; pelajaran jadi aturan [aturan-pengembangan §8.1](aturan-pengembangan.md) butir 5) | v0.3.0 | v0.3.0 | [preflight-spike](alana/v0.3.0-preflight-spike.md), [agent-prompt-v0.3.0](alana/agent-prompt-v0.3.0.md) |
 | F-ALANA-05 | `Check Doc Guard` membuang `encoded`; tulis gagal | P0 | resolved | v0.3.0 | v0.3.0 | [fase2-6](alana/v0.3.0-implementation-fase2-6.md) |
 | F-ALANA-06 | Konfirmasi hangus bila tulis gagal sesudah "ya" | P2 | resolved (tool Finance) | v0.3.0 | v0.3.1 | [v0.3.1-design](alana/v0.3.1-design.md) |
-| F-ALANA-06b | Pola `F-ALANA-06` untuk 4 write tool non-Finance | P2 | open | v0.3.1 | — | [CHANGELOG v0.3.1](../CHANGELOG.md) |
+| F-ALANA-06b | Pola `F-ALANA-06` untuk 4 write tool non-Finance | P2 | resolved (menunggu tag `v0.3.11`; uji owner diterima 13 Des 2026) | v0.3.1 | v0.3.11 | [v0.3.11-design](alana/v0.3.11-design.md) |
 | F-ALANA-07 | Uji pra-publish tidak mencakup semua jalur tulis | P2 | resolved | v0.3.0 | v0.3.0 | [fase2-6](alana/v0.3.0-implementation-fase2-6.md) (exec `1051`) |
 | F-ALANA-08 | Guard dokumen hanya cek pesan saat ini | P1 | resolved | v0.3.0 | v0.3.0 | [fase2-6](alana/v0.3.0-implementation-fase2-6.md) |
 | F-ALANA-09 | Model memanggil Brain Dump / konfirmasi sendiri saat konteks dokumen | P3 | resolved | v0.3.0 | v0.3.0 | [fase2-6](alana/v0.3.0-implementation-fase2-6.md) |
 | F-ALANA-10 | Quick Brain Dump gagal `$2` (`queryReplacement`) | P1 | resolved | v0.3.0 | v0.3.0 | [fase2-6](alana/v0.3.0-implementation-fase2-6.md) |
-| F-ALANA-11 | Update Task Status belum memvalidasi `action_type` konfirmasi | P2 | open (backlog; terakhir disebut di CHANGELOG v0.3.1) | v0.3.0 | — | [fase2-6](alana/v0.3.0-implementation-fase2-6.md) |
+| F-ALANA-11 | Update Task Status belum memvalidasi `action_type` konfirmasi | P2 | resolved (menunggu tag `v0.3.11`; uji owner diterima 13 Des 2026) | v0.3.0 | v0.3.11 | [v0.3.11-design](alana/v0.3.11-design.md) |
 | F-ALANA-12 | Pola `queryReplacement` `,=` di 18 node Postgres | P3 | open (backlog) | v0.3.0 | — | [fase2-6](alana/v0.3.0-implementation-fase2-6.md) |
 | F-ALANA-13 | Pesan `empty_or_scanned` menyebut OCR `v0.3.2` | P3 | resolved | v0.3.0 | v0.3.3 | [v0.3.3-design §12](alana/v0.3.3-design.md) |
 | F-ALANA-14 | `effective_session_key` tanpa `session:personal:` | P3 | resolved | v0.3.0 | v0.3.4 | [v0.3.4-design §13](alana/v0.3.4-design.md) |
@@ -114,6 +114,8 @@ Sumber utama: [alya/v0.2.5-baseline-inventory.md §9](alya/v0.2.5-baseline-inven
 | F-ALANA-62 | "ya" sebagai balasan ke tawaran biasa, saat konfirmasi lain aktif, tidak menindaklanjuti tawaran itu (aman, user harus meminta ulang) | — (rendah) | open | v0.3.10 | — | [v0.3.10-design](alana/v0.3.10-design.md) (R5, 3/3) |
 | F-ALANA-63 | Balasan menyebut pemberitahuan berhasil yang dibalas sebagai "pesan konfirmasi" (tanpa aksi) | — (rendah) | open | v0.3.10 uji owner | — | [v0.3.10-design §10](alana/v0.3.10-design.md) (eks `2906`) |
 | F-ALANA-64 | Sitasi dokumen memakai jenis berkas sebagai nama (`[PDF, hal. 1]`), sehingga chip sumber App tidak menyebut judul dokumen (kandidat agen App `F-APP-28`) | — (rendah) | open | app-v0.2.2 uji owner | — | [app-v0.2-progress](app/app-v0.2-progress.md) (eks `2923`) |
+| F-ALANA-65 | Log/Update Cashflow membuka ulang konfirmasi untuk error apa pun (termasuk hasil tidak pasti) dan "ya" kedua memakai kunci baru, sehingga bisa dobel | P2 | resolved (menunggu tag `v0.3.11`; jalur berhasil lewat "ya" tidak teruji, diterima owner 13 Des 2026) | v0.3.11 | v0.3.11 | [v0.3.11-design](alana/v0.3.11-design.md) |
+| F-ALANA-66 | Konfirmasi kategori baru cashflow yang dibuka ulang tidak bisa dijawab "ya" karena kategori sudah terbuat (gagal tertutup) | — (rendah) | open | v0.3.11 | — | [v0.3.11-design §13](alana/v0.3.11-design.md) |
 
 ## 3. Gateway (`gateway-v0.x`)
 
@@ -172,8 +174,8 @@ Sumber utama: [app/app-v0.1-progress.md](app/app-v0.1-progress.md) (bagian Temua
 | Komponen | open | resolved | resolved (menunggu tag) | deferred | perlu verifikasi |
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | Alya | 1 | 14 | 0 | 1 | 2 |
-| Alana | 27 | 34 | 3 | 0 | 2 |
+| Alana | 26 | 34 | 6 | 0 | 2 |
 | Gateway | 0 | 7 | 0 | 0 | 1 |
 | App | 6 | 20 | 0 | 1 | 0 |
 
-Catatan penomoran: lanjutkan dari `F-ALANA-65`, `F-GW-10`, `F-APP-29` (`F-APP-28` hanya kandidat, didaftarkan sebagai `F-ALANA-64`). Bila sebuah temuan lintas komponen, pakai ID komponen yang memperbaikinya dan sebut ID terkait.
+Catatan penomoran: lanjutkan dari `F-ALANA-67`, `F-GW-10`, `F-APP-29` (`F-APP-28` hanya kandidat, didaftarkan sebagai `F-ALANA-64`). Bila sebuah temuan lintas komponen, pakai ID komponen yang memperbaikinya dan sebut ID terkait.
