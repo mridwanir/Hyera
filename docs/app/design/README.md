@@ -1,6 +1,6 @@
 # HYERA App Design — Pure Sanctuary v1.0
 
-**Baseline:** diterima owner 5 Desember 2026 setelah mencoba prototype HTML. **Status:** arah desain disetujui dan sudah diimplementasikan di App (sampai `app-v0.2.1`); status rilis desain ada di [docs/status.md](../../status.md). Versi desain independen dari Core, Gateway dan App.
+**Baseline:** *Pure Sanctuary*, diterima owner 5 Desember 2026; diimplementasikan di App sampai `app-v0.2.2`. **Sedang dirancang:** `app-design-v2.0` *Aurora Hybrid* (Slice A menunggu review, belum diimplementasikan). Status rilis desain ada di [docs/status.md](../../status.md). Versi desain independen dari Core, Gateway dan App.
 
 ## Mulai di sini
 1. [Blueprint](visual-design-blueprint.md) — keputusan dan batasan master.
@@ -8,6 +8,8 @@
 3. [Components](component-specifications.md), [Screens](screen-specifications.md), [Navigation](navigation-specifications.md), [Motion](motion-guidelines.md).
 4. [QA](visual-qa-checklist.md), [Backlog](design-backlog.md). Brief agen ada di `docs/app/agent-prompt-app-design-*.md` dan `agent-prompt-app-v*.md`.
 5. [Prototype](references/prototype.html), [Prototype App v0.2](references/prototype-v0.2.html) (desain 1.1, disetujui owner 8 Des 2026), [reference index](references/README.md), [changelog](CHANGELOG.md).
+6. Aurora: [spesifikasi masukan](aurora-design-spec.md), [Prototipe v2.0](references/prototype-v2.0.html), [progres](../app-design-v2.0-progress.md).
+6. Aurora: [spesifikasi masukan](aurora-design-spec.md), [Prototipe v2.0](references/prototype-v2.0.html), [progres](../app-design-v2.0-progress.md).
 
 ## Install ke repository
 Ekstrak ZIP dari root repo sehingga `docs/app/design/` terbentuk. Jangan overwrite file yang sudah ada tanpa review diff. Folder references adalah referensi desain, bukan runtime assets; ikuti manifest untuk copy aset ke `apps/hyera_app/assets/`. Jangan mengubah tag rilis atau menambahkan dependency tanpa approval. Jalankan preflight brief sebelum membuat perubahan. Paket ini tidak mengandung secret, APK, source backend, atau font binaries.

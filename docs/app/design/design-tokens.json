@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "designVersion": "1.0",
+  "designVersion": "2.0",
   "status": "approved-direction; implementation defaults subject to QA",
   "units": {
     "layout": "dp",
@@ -51,7 +51,9 @@
       "errorContainer": "#FBE3E6",
       "onErrorContainer": "#5A4065",
       "warningContainer": "#FBEBD3",
-      "onWarningContainer": "#5A4065"
+      "onWarningContainer": "#5A4065",
+      "auroraMist": "#D6E9FF",
+      "auroraBloom": "#FFD6E8"
     },
     "dark": {
       "background": "#1C1726",
@@ -79,7 +81,9 @@
       "errorContainer": "#4A2A38",
       "onErrorContainer": "#FFB1BC",
       "warningContainer": "#43361F",
-      "onWarningContainer": "#FFD18B"
+      "onWarningContainer": "#FFD18B",
+      "auroraMist": "#353052",
+      "auroraBloom": "#58344F"
     }
   },
   "spacing": {
@@ -115,7 +119,10 @@
     "navItemMinHeight": 56,
     "navInset": 20,
     "wideBreakpoint": 840,
-    "maxContentWidth": 720
+    "maxContentWidth": 720,
+    "navCentral": 64,
+    "attachmentThumb": 64,
+    "drawerMaxWidth": 320
   },
   "typography": {
     "headingFamily": "Nunito",
@@ -559,6 +566,492 @@
       "minimum": 4.5,
       "pass": true,
       "added": "1.1"
+    },
+    {
+      "theme": "light",
+      "foreground": "text",
+      "background": "auroraMist",
+      "ratio": 7.2,
+      "minimum": 4.5,
+      "pass": true,
+      "added": "2.0"
+    },
+    {
+      "theme": "light",
+      "foreground": "text",
+      "background": "auroraBloom",
+      "ratio": 6.81,
+      "minimum": 4.5,
+      "pass": true,
+      "added": "2.0"
+    },
+    {
+      "theme": "light",
+      "foreground": "text",
+      "background": "accent",
+      "ratio": 4.85,
+      "minimum": 4.5,
+      "pass": true,
+      "added": "2.0"
+    },
+    {
+      "theme": "light",
+      "foreground": "text",
+      "background": "surface 92% di atas surfaceElevated",
+      "ratio": 8.72,
+      "minimum": 4.5,
+      "pass": true,
+      "added": "2.0"
+    },
+    {
+      "theme": "light",
+      "foreground": "textMuted",
+      "background": "surface 92% di atas surfaceElevated",
+      "ratio": 5.29,
+      "minimum": 4.5,
+      "pass": true,
+      "added": "2.0"
+    },
+    {
+      "theme": "light",
+      "foreground": "primary",
+      "background": "surface 92% di atas surfaceElevated",
+      "ratio": 5.53,
+      "minimum": 4.5,
+      "pass": true,
+      "added": "2.0"
+    },
+    {
+      "theme": "light",
+      "foreground": "error",
+      "background": "surface 92% di atas surfaceElevated",
+      "ratio": 5.41,
+      "minimum": 4.5,
+      "pass": true,
+      "added": "2.0"
+    },
+    {
+      "theme": "light",
+      "foreground": "warning",
+      "background": "surface 92% di atas surfaceElevated",
+      "ratio": 5.98,
+      "minimum": 4.5,
+      "pass": true,
+      "added": "2.0"
+    },
+    {
+      "theme": "light",
+      "foreground": "success",
+      "background": "surface 92% di atas surfaceElevated",
+      "ratio": 5.04,
+      "minimum": 4.5,
+      "pass": true,
+      "added": "2.0"
+    },
+    {
+      "theme": "light",
+      "foreground": "info",
+      "background": "surface 92% di atas surfaceElevated",
+      "ratio": 6.43,
+      "minimum": 4.5,
+      "pass": true,
+      "added": "2.0"
+    },
+    {
+      "theme": "light",
+      "foreground": "text",
+      "background": "surface 92% di atas auroraMist",
+      "ratio": 8.77,
+      "minimum": 4.5,
+      "pass": true,
+      "added": "2.0"
+    },
+    {
+      "theme": "light",
+      "foreground": "textMuted",
+      "background": "surface 92% di atas auroraMist",
+      "ratio": 5.32,
+      "minimum": 4.5,
+      "pass": true,
+      "added": "2.0"
+    },
+    {
+      "theme": "light",
+      "foreground": "primary",
+      "background": "surface 92% di atas auroraMist",
+      "ratio": 5.56,
+      "minimum": 4.5,
+      "pass": true,
+      "added": "2.0"
+    },
+    {
+      "theme": "light",
+      "foreground": "error",
+      "background": "surface 92% di atas auroraMist",
+      "ratio": 5.44,
+      "minimum": 4.5,
+      "pass": true,
+      "added": "2.0"
+    },
+    {
+      "theme": "light",
+      "foreground": "warning",
+      "background": "surface 92% di atas auroraMist",
+      "ratio": 6.01,
+      "minimum": 4.5,
+      "pass": true,
+      "added": "2.0"
+    },
+    {
+      "theme": "light",
+      "foreground": "success",
+      "background": "surface 92% di atas auroraMist",
+      "ratio": 5.07,
+      "minimum": 4.5,
+      "pass": true,
+      "added": "2.0"
+    },
+    {
+      "theme": "light",
+      "foreground": "info",
+      "background": "surface 92% di atas auroraMist",
+      "ratio": 6.46,
+      "minimum": 4.5,
+      "pass": true,
+      "added": "2.0"
+    },
+    {
+      "theme": "light",
+      "foreground": "text",
+      "background": "surface 92% di atas auroraBloom",
+      "ratio": 8.73,
+      "minimum": 4.5,
+      "pass": true,
+      "added": "2.0"
+    },
+    {
+      "theme": "light",
+      "foreground": "textMuted",
+      "background": "surface 92% di atas auroraBloom",
+      "ratio": 5.3,
+      "minimum": 4.5,
+      "pass": true,
+      "added": "2.0"
+    },
+    {
+      "theme": "light",
+      "foreground": "primary",
+      "background": "surface 92% di atas auroraBloom",
+      "ratio": 5.54,
+      "minimum": 4.5,
+      "pass": true,
+      "added": "2.0"
+    },
+    {
+      "theme": "light",
+      "foreground": "error",
+      "background": "surface 92% di atas auroraBloom",
+      "ratio": 5.42,
+      "minimum": 4.5,
+      "pass": true,
+      "added": "2.0"
+    },
+    {
+      "theme": "light",
+      "foreground": "warning",
+      "background": "surface 92% di atas auroraBloom",
+      "ratio": 5.98,
+      "minimum": 4.5,
+      "pass": true,
+      "added": "2.0"
+    },
+    {
+      "theme": "light",
+      "foreground": "success",
+      "background": "surface 92% di atas auroraBloom",
+      "ratio": 5.04,
+      "minimum": 4.5,
+      "pass": true,
+      "added": "2.0"
+    },
+    {
+      "theme": "light",
+      "foreground": "info",
+      "background": "surface 92% di atas auroraBloom",
+      "ratio": 6.43,
+      "minimum": 4.5,
+      "pass": true,
+      "added": "2.0"
+    },
+    {
+      "theme": "light",
+      "foreground": "text",
+      "background": "surface 92% di atas accent",
+      "ratio": 8.52,
+      "minimum": 4.5,
+      "pass": true,
+      "added": "2.0"
+    },
+    {
+      "theme": "light",
+      "foreground": "textMuted",
+      "background": "surface 92% di atas accent",
+      "ratio": 5.18,
+      "minimum": 4.5,
+      "pass": true,
+      "added": "2.0"
+    },
+    {
+      "theme": "light",
+      "foreground": "primary",
+      "background": "surface 92% di atas accent",
+      "ratio": 5.41,
+      "minimum": 4.5,
+      "pass": true,
+      "added": "2.0"
+    },
+    {
+      "theme": "light",
+      "foreground": "error",
+      "background": "surface 92% di atas accent",
+      "ratio": 5.29,
+      "minimum": 4.5,
+      "pass": true,
+      "added": "2.0"
+    },
+    {
+      "theme": "light",
+      "foreground": "warning",
+      "background": "surface 92% di atas accent",
+      "ratio": 5.84,
+      "minimum": 4.5,
+      "pass": true,
+      "added": "2.0"
+    },
+    {
+      "theme": "light",
+      "foreground": "success",
+      "background": "surface 92% di atas accent",
+      "ratio": 4.93,
+      "minimum": 4.5,
+      "pass": true,
+      "added": "2.0"
+    },
+    {
+      "theme": "light",
+      "foreground": "info",
+      "background": "surface 92% di atas accent",
+      "ratio": 6.28,
+      "minimum": 4.5,
+      "pass": true,
+      "added": "2.0"
+    },
+    {
+      "theme": "dark",
+      "foreground": "text",
+      "background": "auroraMist",
+      "ratio": 11.24,
+      "minimum": 4.5,
+      "pass": true,
+      "added": "2.0"
+    },
+    {
+      "theme": "dark",
+      "foreground": "text",
+      "background": "auroraBloom",
+      "ratio": 9.44,
+      "minimum": 4.5,
+      "pass": true,
+      "added": "2.0"
+    },
+    {
+      "theme": "dark",
+      "foreground": "text",
+      "background": "surface 91% di atas surfaceElevated",
+      "ratio": 13.48,
+      "minimum": 4.5,
+      "pass": true,
+      "added": "2.0"
+    },
+    {
+      "theme": "dark",
+      "foreground": "textMuted",
+      "background": "surface 91% di atas surfaceElevated",
+      "ratio": 7.65,
+      "minimum": 4.5,
+      "pass": true,
+      "added": "2.0"
+    },
+    {
+      "theme": "dark",
+      "foreground": "primary",
+      "background": "surface 91% di atas surfaceElevated",
+      "ratio": 6.89,
+      "minimum": 4.5,
+      "pass": true,
+      "added": "2.0"
+    },
+    {
+      "theme": "dark",
+      "foreground": "error",
+      "background": "surface 91% di atas surfaceElevated",
+      "ratio": 8.67,
+      "minimum": 4.5,
+      "pass": true,
+      "added": "2.0"
+    },
+    {
+      "theme": "dark",
+      "foreground": "warning",
+      "background": "surface 91% di atas surfaceElevated",
+      "ratio": 10.42,
+      "minimum": 4.5,
+      "pass": true,
+      "added": "2.0"
+    },
+    {
+      "theme": "dark",
+      "foreground": "success",
+      "background": "surface 91% di atas surfaceElevated",
+      "ratio": 8.53,
+      "minimum": 4.5,
+      "pass": true,
+      "added": "2.0"
+    },
+    {
+      "theme": "dark",
+      "foreground": "info",
+      "background": "surface 91% di atas surfaceElevated",
+      "ratio": 8.66,
+      "minimum": 4.5,
+      "pass": true,
+      "added": "2.0"
+    },
+    {
+      "theme": "dark",
+      "foreground": "text",
+      "background": "surface 91% di atas auroraMist",
+      "ratio": 13.5,
+      "minimum": 4.5,
+      "pass": true,
+      "added": "2.0"
+    },
+    {
+      "theme": "dark",
+      "foreground": "textMuted",
+      "background": "surface 91% di atas auroraMist",
+      "ratio": 7.66,
+      "minimum": 4.5,
+      "pass": true,
+      "added": "2.0"
+    },
+    {
+      "theme": "dark",
+      "foreground": "primary",
+      "background": "surface 91% di atas auroraMist",
+      "ratio": 6.9,
+      "minimum": 4.5,
+      "pass": true,
+      "added": "2.0"
+    },
+    {
+      "theme": "dark",
+      "foreground": "error",
+      "background": "surface 91% di atas auroraMist",
+      "ratio": 8.69,
+      "minimum": 4.5,
+      "pass": true,
+      "added": "2.0"
+    },
+    {
+      "theme": "dark",
+      "foreground": "warning",
+      "background": "surface 91% di atas auroraMist",
+      "ratio": 10.44,
+      "minimum": 4.5,
+      "pass": true,
+      "added": "2.0"
+    },
+    {
+      "theme": "dark",
+      "foreground": "success",
+      "background": "surface 91% di atas auroraMist",
+      "ratio": 8.54,
+      "minimum": 4.5,
+      "pass": true,
+      "added": "2.0"
+    },
+    {
+      "theme": "dark",
+      "foreground": "info",
+      "background": "surface 91% di atas auroraMist",
+      "ratio": 8.68,
+      "minimum": 4.5,
+      "pass": true,
+      "added": "2.0"
+    },
+    {
+      "theme": "dark",
+      "foreground": "text",
+      "background": "surface 91% di atas auroraBloom",
+      "ratio": 13.33,
+      "minimum": 4.5,
+      "pass": true,
+      "added": "2.0"
+    },
+    {
+      "theme": "dark",
+      "foreground": "textMuted",
+      "background": "surface 91% di atas auroraBloom",
+      "ratio": 7.56,
+      "minimum": 4.5,
+      "pass": true,
+      "added": "2.0"
+    },
+    {
+      "theme": "dark",
+      "foreground": "primary",
+      "background": "surface 91% di atas auroraBloom",
+      "ratio": 6.81,
+      "minimum": 4.5,
+      "pass": true,
+      "added": "2.0"
+    },
+    {
+      "theme": "dark",
+      "foreground": "error",
+      "background": "surface 91% di atas auroraBloom",
+      "ratio": 8.58,
+      "minimum": 4.5,
+      "pass": true,
+      "added": "2.0"
+    },
+    {
+      "theme": "dark",
+      "foreground": "warning",
+      "background": "surface 91% di atas auroraBloom",
+      "ratio": 10.31,
+      "minimum": 4.5,
+      "pass": true,
+      "added": "2.0"
+    },
+    {
+      "theme": "dark",
+      "foreground": "success",
+      "background": "surface 91% di atas auroraBloom",
+      "ratio": 8.44,
+      "minimum": 4.5,
+      "pass": true,
+      "added": "2.0"
+    },
+    {
+      "theme": "dark",
+      "foreground": "info",
+      "background": "surface 91% di atas auroraBloom",
+      "ratio": 8.57,
+      "minimum": 4.5,
+      "pass": true,
+      "added": "2.0"
     }
   ],
   "tokenAdditions": {
@@ -571,6 +1064,20 @@
         "onWarningContainer"
       ],
       "reason": "App v0.2: kartu masalah pesan (gagal vs hasil belum pasti) dan catatan tema; menetapkan nilai VD-B13 yang dipakai App sejak VD-01.",
+      "existingTokensChanged": false
+    },
+    "2.0": {
+      "date": "2026-12-13",
+      "tokens": [
+        "auroraMist",
+        "auroraBloom"
+      ],
+      "sizes": [
+        "navCentral",
+        "attachmentThumb",
+        "drawerMaxWidth"
+      ],
+      "reason": "app-design-v2.0 Aurora Hybrid: dua warna atmosfer dekoratif. Kandidat Aurora lain sama dengan token yang sudah ada.",
       "existingTokensChanged": false
     }
   }

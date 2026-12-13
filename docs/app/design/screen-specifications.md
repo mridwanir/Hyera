@@ -292,3 +292,160 @@ Format final Core sudah diketahui (K-3 selesai di sisi desain, `app-design-v1.2`
 ### S05 Settings — D5 tema tersimpan (`app-v0.2.0`)
 
 `ThemeSelector` tetap (Sistem/Terang/Gelap). Memilih → tema berganti seketika → disimpan di perangkat. Tidak ada pesan saat berhasil. Gagal menyimpan → `ThemePersistenceNote` di bawah selector. Saat App dibuka: nilai tersimpan dibaca sebelum frame pertama; gagal/kosong → Sistem tanpa pesan. Nilai tetap setelah Keluar (R6; bukan data pribadi, bukan riwayat chat — ADR-APP-005 tetap: tanpa database lokal, hanya satu preferensi). Teks bantuan di bawah judul grup Tampilan: "Pilihan tema disimpan di HP ini."
+
+---
+
+## Aurora Hybrid — `app-design-v2.0` Slice A (13 Des 2026)
+
+Menggantikan susunan visual S03 dan menambah S04. D1–D7, R5, D6 konfirmasi, dan VD-B22 **tetap berlaku**. Navigasi: `navigation-specifications.md` §Aurora. Material: `color-typography.md` §Aurora. Komponen: `component-specifications.md` §Aurora. Copy: `localization-copy.json` blok `aurora`. Prototipe: [references/prototype-v2.0.html](references/prototype-v2.0.html). Belum diimplementasikan.
+
+### S03 Beranda
+
+Dua varian. Produksi hanya memakai **varian A** sampai API konteks ada.
+
+| Urutan | A — hari ini (produksi) | B — setelah API konteks (prototipe "Demo") |
+|---|---|---|
+| 1 | Header: ✦ "HYERA" | sama + pintasan Aktivitas (badge hanya bila ada yang belum dibaca) |
+| 2 | Sapaan menurut jam (+ nama dari `me`) | sama |
+| 3 | Satu kalimat tetap "Satu hal dalam satu waktu." | satu kalimat sesuai state |
+| 4 | Persona hero + cahaya atmosfer | sama |
+| 5 | — | Kartu utama (Today's Flow / Current Focus / Refleksi / Besok) |
+| 6 | — | Maks dua kartu ringkas |
+| 7 | Kotak tulis Beranda | sama |
+| 8 | Status koneksi ringkas | sama |
+| — | Mode demo: kartu "Mode demo" (tetap) | — |
+
+Padding layar 20; konten bergulir; kapsul nav tidak menutupi konten; lebar ≥ 840 rail + konten maks 720. Tinggi persona boleh turun ke `heroMin` di layar pendek; teks tidak dikecilkan.
+
+**Kotak tulis Beranda.** Menulis di draf yang **sama** dengan Chat (satu draf di memori), sehingga tidak ada draf yang tertimpa. Tombol → "Lanjutkan di Chat" hanya membuka Chat; **tidak mengirim**. Mic hanya bila `voice_notes`: ketuk → buka Chat dan mulai merekam (D9). Tidak ada tombol lampiran di Beranda. Bila di Chat ada lampiran atau kutipan balasan yang menunggu, di atas kotak tulis Beranda tampil satu baris "Ada lampiran/balasan yang belum dikirim di Chat". `text_chat: false` → kartu "Chat belum tersedia" seperti sekarang (tanpa kotak tulis).
+
+#### Logika state Beranda
+
+Prioritas: **mode yang dipilih owner > aktivitas nyata (blok fokus aktif dari server) > ritme waktu lokal**. Tidak pernah menebak mood, lelah, atau energi. Tema tidak ikut state.
+
+| State | Ritme cadangan | Kartu utama | Kartu ringkas (maks 2) | Persona |
+|---|---|---|---|---|
+| Morning | 05–11 | Today's Flow / briefing | prioritas, acara berikutnya | `neutral` |
+| Working | 11–17 | Fokus sekarang + waktu **hanya bila ada**; tanpa fokus aktif: "Prioritas hari ini" tanpa timer | progres tugas, jeda/acara berikutnya | `neutral` |
+| Evening | 17–22 | Refleksi harian | selesai, besok | `neutral` |
+| Resting | 22–05 | Gambaran besok | belum selesai, agenda pertama | `neutral` |
+
+- Varian A hari ini: tidak ada sumber mode maupun fokus, jadi state hanya memengaruhi sapaan. Sapaan tetap memakai jam App (04/11/15/18), bukan jam ritme di atas.
+- Pemilihan kartu ringkas: agenda mendesak, prioritas, konfirmasi tertunda, insight yang tersedia. Konfirmasi tertunda hanya **membuka kartu asli di Chat**; tidak ada Ya/Batal di Beranda.
+- State tidak berganti saat owner sedang mengetik; diperiksa ulang saat Beranda dibuka lagi.
+- Kartu keuangan hanya bila datanya ada; angka tertutup ("Rp ••••") sampai diketuk; tidak pernah di notifikasi.
+- Kosong: "Apa yang ingin kamu fokuskan hari ini?" + pintasan Chat.
+
+### S04 Chat — Aurora
+
+Atas → bawah: header (← · persona + "HYERA" · menu) → banner riwayat gagal → daftar pesan → [NewMessagesPill] → [ReplyPreviewBar] → [AttachmentTray] → baris kotak tulis. Latar atmosfer tipis hanya di bagian atas. Bubble owner tetap `surfaceElevated`; jawaban HYERA di `background` solid; kartu konfirmasi, kartu masalah, chip sumber, status per pesan **tidak berubah**. Pemisah tanggal hanya bila riwayat membawa waktu.
+
+**Baris kotak tulis:** [+ lampiran] · kolom teks (1–4 baris, maks 4000) · [mic **atau** Kirim].
+
+| Keadaan | Tombol kanan | Tombol + |
+|---|---|---|
+| Kosong, `voice_notes: true` | mic | tampil bila `attachments: true` |
+| Ada teks atau lampiran | Kirim | sama |
+| Ada pesan aktif | Kirim nonaktif, "Menunggu balasan…" (teks dan lampiran tetap bisa disiapkan); mic nonaktif | aktif |
+| `voice_notes: false` | Kirim (nonaktif bila kosong) | sama |
+| `attachments: false` (**produksi sekarang**) | Kirim | **tidak ada** |
+
+Kapabilitas dibaca dari `GET /api/v1/me`; App tidak menebak. Capability tidak ada = tidak ditampilkan (bukan nonaktif).
+
+### D8 — Lampiran
+
+> **Batas di bawah berstatus usulan sampai GW22 disetujui owner** ([gateway-v0.3-design.md §4 dan §11](../gateway-v0.3-design.md)). Angka diambil dari `me.limits` bila ada.
+
+**Satu pesan = 1 dokumen, ATAU 1–5 foto, ATAU 1 audio.** Maks 20 MB per berkas. Dokumen = PDF, XLSX, XLS, CSV. Foto = JPEG, PNG, WebP, HEIC. Audio (dipilih lewat Berkas) = m4a, ogg, mp3, webm. Jenis lain **ditolak dengan jujur** (usulan GW24; brief v2.0 §2 masih menyebut "simpan ke Drive", itu hanya berlaku bila GW24 diputuskan sebaliknya).
+
+Alur: + → sheet **Kamera · Galeri · Berkas** (izin diminta saat itu) → baki lampiran di atas kotak tulis → owner boleh menambah teks → **Kirim** → unggah → `POST /messages`. **Tidak ada byte yang keluar dari HP sebelum Kirim.**
+
+| State | Tampilan | Aksi |
+|---|---|---|
+| Memilih | picker sistem | batal = tidak ada perubahan |
+| Izin ditolak | SnackBar penjelasan; ditolak permanen → sheet dengan "Buka Pengaturan HP" | teks tetap |
+| Siap kirim | chip/thumbnail: ikon jenis atau gambar, nama (potong tengah), ukuran, ✕ | hapus per item; ketuk foto → pratinjau |
+| HEIC tanpa pratinjau | ikon gambar + nama | tetap bisa dikirim |
+| Terlalu besar | tidak masuk baki; pesan "… lebih dari 20 MB" | — |
+| Jenis tidak didukung | tidak masuk baki; "HYERA App belum bisa mengirim jenis ini" | — |
+| Lebih dari 5 foto | tidak ada yang dibuang diam-diam: sheet "Ambil 5 pertama" / "Batal" | — |
+| Campuran jenis | yang sudah ada dipertahankan; sheet "Satu pesan hanya satu jenis": **Pertahankan** / **Ganti lampiran** | — |
+| Baki penuh (1 dokumen, 1 audio, atau 5 foto) | tombol + membuka alasan "Sudah penuh" | — |
+| Mengunggah | bubble owner dengan lampiran + progres **byte nyata** (bilah + "2 dari 3"), tombol Batal | Batal → tidak terkirim, lampiran dan teks kembali ke kotak tulis |
+| Gagal unggah (jaringan) | "Gagal terkirim" + "Kirim ulang" (D2, key unggah dan pesan sama) | salinan lokal masih ada selama App hidup |
+| Ditolak server (besar, jenis palsu, campuran, kuota) | "Gagal terkirim" + `safe_message`, tanpa Kirim ulang | "Kembalikan ke kotak tulis" |
+| Titipan kedaluwarsa (24 jam) / salinan lokal hilang | "Lampiran sudah tidak ada. Pilih lagi." | pilih ulang (pesan baru) |
+| Terkirim / Diproses | status D1; progres unggah hilang; **tanpa** persentase pemrosesan | Hentikan seperti D1 |
+| Core gagal membaca | jawaban HYERA biasa yang menjelaskan (bukan kartu merah) | — |
+| Riwayat (App dibuka ulang) | bubble berisi nama, jenis, ukuran; **tanpa** thumbnail dan tanpa buka/unduh | — |
+
+Interaksi: **D6** balas + lampiran diperbolehkan (perlu dikonfirmasi kontrak, P7). **D2** kirim ulang hanya sebelum `202`; sesudah `202` berlaku aturan hasil belum pasti (tanpa kirim ulang). **D2-B** "Tulis ulang" untuk pesan berlampiran hanya mengisi teks; lampiran harus dipilih lagi (ditulis di bawah tombol). **D3** Salin menyalin teks saja. **Konfirmasi:** lampiran tidak pernah dihitung sebagai "ya". Berkas tidak disimpan permanen di HP; salinan sementara dihapus setelah `202`, saat dihapus owner, atau saat Keluar.
+
+Privasi: di baki tampil "Berkas dikirim ke server HYERA-mu setelah kamu menekan Kirim." Bila GW25 disetujui tambahkan "Salinannya disimpan di Drive Hyera."
+
+### D9 — Voice note
+
+Pola: **ketuk mulai, ketuk berhenti** (tidak perlu menahan; bisa dipakai dengan TalkBack dan satu jari). Maks **2 menit** (batas sisi App, usulan).
+
+| State | Tampilan | Aksi |
+|---|---|---|
+| Izin pertama | penjelasan singkat → dialog sistem | tolak → kembali ke kotak tulis |
+| Ditolak | SnackBar "Izin mikrofon diperlukan untuk merekam" | coba lagi lewat mic |
+| Ditolak permanen | sheet "Buka Pengaturan HP" | — |
+| Merekam | `VoiceRecorderBar` menggantikan baris kotak tulis: titik merah + "Merekam" + waktu `m:ss / 2:00`; ✕ Batal; ■ Selesai | gelombang hanya bila amplitudo nyata |
+| 1:50 | pengumuman "10 detik lagi" | — |
+| 2:00 | berhenti otomatis → Dengar ulang. **Tidak terkirim** | — |
+| Terputus (telepon, App ke belakang, mic direbut) | berhenti, bagian yang terekam disimpan → Dengar ulang + "Rekaman terhenti" | — |
+| Dengar ulang | `VoiceReviewBar`: putar/jeda, durasi, Hapus, **Kirim** | Back tidak membuang |
+| < 1 detik | dibuang, "Rekaman terlalu singkat" | — |
+| Mengunggah / gagal | seperti D8 | — |
+| Terkirim | `VoiceNoteBubble`: ikon mic + durasi; putar hanya selama salinan lokal ada | — |
+| Transkrip | "Transkrip: …" di bawah bubble **bila server mengembalikannya** | bisa Salin |
+| Gagal transkripsi | jawaban HYERA yang menjelaskan | rekam lagi |
+| Riwayat | "Voice note · m:ss" bila durasi ada, tanpa putar | — |
+
+Voice note dikirim sendiri: tanpa teks dan tanpa lampiran lain. Draf teks tidak disentuh dan kembali setelah rekaman dikirim atau dihapus. Kalau baki lampiran terisi, mic tidak tampil. Tidak ada mic yang selalu menyala; suara tidak bisa menjawab konfirmasi tanpa kartu asli (teks transkrip "ya" tidak mengikat kartu tanpa balasan ke kartu itu).
+
+### D10 — Berbagi dari aplikasi lain
+
+HYERA muncul di menu Bagikan Android untuk berkas/gambar yang didukung, teks, dan tautan (`SEND`, `SEND_MULTIPLE`). Hanya aktif untuk berkas bila `attachments: true`.
+
+```mermaid
+flowchart TD
+  A[Bagikan ke HYERA] --> B{Sudah pairing dan sesi aktif?}
+  B -- tidak --> C["Layar Pairing + 'Hubungkan HP dulu, lalu bagikan lagi.' Isi tidak disimpan"]
+  B -- ya --> D{Jenis, jumlah, ukuran sesuai D8?}
+  D -- tidak --> E["Chat + penjelasan; tidak ada yang ditambahkan"]
+  D -- ya --> F{Kotak tulis / baki sudah berisi?}
+  F -- tidak --> G["Chat: teks/lampiran disiapkan, fokus kotak tulis"]
+  F -- ya --> H["Sheet: Pertahankan / Tambahkan atau Ganti"]
+  G --> I["Owner menekan Kirim"]
+  H --> I
+```
+
+| Kasus | Perilaku |
+|---|---|
+| Belum pairing / sesi habis | Ditolak jelas; **tidak** disimpan sementara (menghindari berkas pribadi tertinggal dan terkirim dari sesi lain) |
+| App sedang menunggu balasan | Disiapkan; Kirim nonaktif sampai selesai |
+| Draf teks ada, yang dibagikan teks/tautan | Sheet: **Pertahankan draf** (bawaan) / **Tambahkan di bawah draf**. Menutup = pertahankan |
+| Baki berisi, yang dibagikan sejenis (foto, total ≤ 5) | Ditambahkan |
+| Baki berisi, jenis lain atau penuh | Sheet: **Pertahankan** (bawaan) / **Ganti lampiran** |
+| Berkas + teks sekaligus | teks mengikuti aturan draf, berkas mengikuti aturan baki |
+| `attachments: false` | Teks/tautan tetap disiapkan; berkas: "Server belum menerima berkas. Gunakan Telegram." |
+| Offline | Tetap disiapkan; Kirim gagal → D2 |
+| Sedang merekam | Rekaman dihentikan ke Dengar ulang; isi yang dibagikan disiapkan sesudahnya |
+
+**Tidak pernah kirim otomatis.** Isi berkas atau tautan adalah data, bukan perintah.
+
+### State matrix Slice A
+
+| Keadaan | Beranda | Chat | Drawer | Lampiran / voice |
+|---|---|---|---|---|
+| Loading | persona + sapaan; kotak tulis menunggu `me`; kartu B skeleton | LoadingView riwayat; kotak tulis boleh diisi | tampil penuh (statis) | tombol +/mic belum tampil sampai kapabilitas diketahui |
+| Kosong | B: "Apa yang ingin kamu fokuskan hari ini?" | EmptyView persona | — | baki tidak tampil |
+| Sebagian / basi | B: kartu gagal sendiri-sendiri; "Diperbarui HH.mm" | chip `partial` (D7) | — | — |
+| Offline | status koneksi + Coba lagi; draf tetap | banner riwayat; D2 saat kirim | tetap bisa dibuka | pilih/rekam bisa; kirim gagal → Kirim ulang |
+| Sesi habis | Pairing | Pairing; draf, baki, rekaman dibersihkan | tertutup | salinan sementara dihapus |
+| Konfirmasi tertunda | B: kartu yang membuka Chat | `ConfirmationCard` solid (tetap) | — | lampiran bukan jawaban |
+| Hasil tidak pasti | — | kartu kuning (D2), tanpa kirim ulang | — | tidak ada unggah ulang otomatis |
+| Kemampuan tidak tersedia | tanpa mic; kartu B tidak ada | tanpa +/mic; `text_chat:false` → "Chat belum tersedia" | entri disembunyikan | disembunyikan |

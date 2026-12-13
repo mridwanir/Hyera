@@ -23,3 +23,6 @@ Sticker board memberi referensi tujuh ekspresi, bukan file individual siap runti
 
 ## Technical spec
 Hero 160–220 dp (prefer 205), chat avatar 32 dp, header 40 dp dalam target sentuh 48 dp bila actionable. Dekorasi excluded from semantics; persona yang menyampaikan state diberi semantic label terlokalisasi tanpa pengumuman berulang. Animasi stop saat background/offscreen/reduced motion. Static fallback untuk setiap asset gagal load. Lottie loop hanya selama state aktif, tidak menggantikan status teks. Gunakan image cache yang wajar, decode sesuai DPR dan profil memori. Runtime path usulan `assets/persona/png/neutral.png`, `assets/persona/svg/`, `assets/persona/lottie/`; native launcher tetap `android/app/src/main/res/`.
+
+## Aurora (`app-design-v2.0`)
+Persona tetap master `neutral.png` di semua state Beranda (Morning, Working, Evening, Resting) dan di header Chat; tidak digambar ulang dari mockup, tidak dipotong, tidak diwarnai ulang. Cahaya dan cincin atmosfer adalah layer di luar gambar. Ekspresi greeting/calm/resting menunggu aset (VD-B09).
