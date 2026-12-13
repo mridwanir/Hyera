@@ -51,6 +51,10 @@ Tiga konteks, masing-masing dengan aturan sendiri:
 
 ## Konsekuensi
 
-- **Owner:** membuat proyek/API key terpisah (produksi, uji agen, PoC Athena) dengan batas biaya bulanan sebelum Athena Track A dimulai; memindahkan harness uji ke key uji agen saat brief harness berikutnya ditulis.
+- **Owner:** tiga API key terpisah (produksi, uji agen, PoC Athena) **sudah disiapkan 13 Des 2026**. Pemasangan:
+  - key **produksi** menggantikan nilai kredensial n8n `OpenAI account` (dipakai 11 workflow) dan `OPENAI_API_KEY` di `.env` server (berlaku setelah restart n8n terjadwal); key lama dicabut di provider setelah keduanya terbukti jalan;
+  - key **uji agen** dipasang sebagai kredensial n8n terpisah bernama `OpenAI - uji agen`; setiap workflow `TEMP` yang memanggil model **wajib** memakai kredensial ini, bukan `OpenAI account`;
+  - key **PoC Athena** tidak dipasang di n8n; dipakai di lingkungan PoC Hermes saat Track A dimulai.
+  Nilai key tidak pernah ditulis di repo, dokumen, atau chat.
 - **Supervisor:** menyalin aturan G.1 ke setiap brief harness; memeriksa pemakaian API setelah putaran uji besar.
 - **Revisi:** ADR ini diperbarui setelah pilot Brianna `v1.3.1` (status konteks 3) dan setelah Athena go/no-go (bila Hermes membutuhkan aturan sendiri).
