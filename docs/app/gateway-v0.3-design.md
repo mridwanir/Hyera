@@ -2,7 +2,7 @@
 
 | Atribut | Keterangan |
 | :--- | :--- |
-| Status | **Rancangan, menunggu persetujuan owner atas §11 (GW21–GW28).** Ditulis supervisor 13 Desember 2026 |
+| Status | **Rancangan disetujui owner 13 Desember 2026 (GW21–GW28 sesuai usulan, §11).** Berikutnya: Fase 1 spike |
 | Keputusan owner yang sudah ada | 13 Des 2026: **ikuti alur Telegram**; gateway menitipkan berkas sementara, n8n mengambilnya seperti mengunduh dari Telegram; maks **20 MB** per berkas; dihapus segera setelah diproses, paling lama **24 jam** bila gagal |
 | Pasangan | App: `app-v0.3.x` (lampiran, berbagi dari aplikasi lain, voice note) mengikuti desain Aurora `app-design-v2.0` Slice A (D8–D10). Core: rilis kecil `v0.3.12` "pintu berkas App" |
 | Acuan | [gateway-v0.2-design.md](gateway-v0.2-design.md) (transport, job, idempotency), [ADR-APP-002](ADR-APP-002-api-gateway-security.md), [ADR-APP-005](ADR-APP-005-retention-cache-rollback.md), Core [v0.3.0](../alana/v0.3.0-implementation-fase2-6.md)/[v0.3.2](../alana/v0.3.2-design.md)/[v0.3.3](../alana/v0.3.3-design.md)/[v0.3.4](../alana/v0.3.4-design.md), [keamanan.md §11](../roadmap/keamanan.md) |
@@ -107,6 +107,7 @@ Berkas disimpan di volume `hyera-gateway-uploads` (bukan di repo, bukan di DB). 
 | Sub-workflow Extract PDF / Image / Spreadsheet + jalur voice PA | Langkah unduh bercabang: `app:` → HTTP GET internal gateway; selain itu → node Telegram seperti sekarang. Sesudah selesai (berhasil atau gagal pasti) → DELETE internal |
 | Guard dan arsip | `has_untrusted_doc` dan guard 10 menit berlaku sama; arsip Drive mengikuti GW25 |
 | Kredensial n8n baru | Header Auth `Hyera Gateway Internal` berisi `GATEWAY_INTERNAL_TOKEN` |
+| `Drive Save File` (GW25) | Daftar folder yang boleh dirapikan "simpan file …" diperluas dari `Hyera/telegram` + `Hyera/Arsip` menjadi juga `Hyera/app` |
 
 Jalur Telegram **tidak boleh berubah perilakunya** (uji regresi wajib).
 
@@ -161,7 +162,7 @@ Jalur Telegram **tidak boleh berubah perilakunya** (uji regresi wajib).
 
 ## 11. Keputusan owner (usulan default)
 
-Lanjutan dari GW1–GW20 ([gateway-v0.2-design.md §16](gateway-v0.2-design.md)).
+Lanjutan dari GW1–GW20 ([gateway-v0.2-design.md §16](gateway-v0.2-design.md)). **Disetujui owner 13 Desember 2026 sesuai usulan.**
 
 | ID | Pertanyaan | Usulan supervisor |
 | :--- | :--- | :--- |
@@ -169,7 +170,7 @@ Lanjutan dari GW1–GW20 ([gateway-v0.2-design.md §16](gateway-v0.2-design.md))
 | GW22 | Batas | 20 MB/berkas, 1 dokumen **atau** ≤ 5 foto **atau** 1 audio per pesan, ≤ 10 titipan belum terpakai per perangkat, total ≤ 500 MB |
 | GW23 | Jenis yang diterima | PDF, JPEG/PNG/WebP/HEIC, XLSX/XLS/CSV, audio m4a/ogg/mp3/webm |
 | GW24 | Berkas jenis lain (mis. .docx, .zip) | **Tahap pertama: ditolak dengan pesan jujur** di App. Telegram menerimanya untuk arsip Drive, tetapi menerima jenis apa pun memperbesar risiko; bisa dibuka di rilis berikut bila owner butuh |
-| GW25 | Arsip Drive untuk berkas App | **Ikuti Telegram:** diarsipkan otomatis ke Drive `Hyera/app` (Telegram ke `Hyera/telegram`), sehingga berkas tetap bisa dicari setelah titipan gateway dihapus |
+| GW25 | Arsip Drive untuk berkas App | **Ikuti Telegram:** diarsipkan otomatis ke Drive `Hyera/app` (Telegram ke `Hyera/telegram`), sehingga berkas tetap bisa dicari setelah titipan gateway dihapus. *Catatan owner 13 Des:* pencarian Drive (`Drive Search`, seluruh `Hyera` + subfolder) dan indeks pengetahuan (seluruh `Hyera` kecuali `Ekspor`/`_privat`/`_uji`) mencakup **kedua** folder, jadi berkas lama di `Hyera/telegram` tetap ditemukan |
 | GW26 | Endpoint internal | Port terpisah hanya di `hyera-net` + token internal baru `GATEWAY_INTERNAL_TOKEN` |
 | GW27 | Kill switch | `GATEWAY_UPLOADS_ENABLED` bawaan `0`; chat teks tidak terpengaruh |
 | GW28 | Pelaksana gateway | Agen gateway terpisah dengan brief (seperti `gateway-v0.2.0`); Core oleh agen workflow; tanpa mengganggu pekerjaan Aurora |
