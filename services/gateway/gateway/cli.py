@@ -5,6 +5,9 @@
     docker exec -it hyera-gateway python -m gateway pair
     docker exec -it hyera-gateway python -m gateway devices
     docker exec -it hyera-gateway python -m gateway revoke <device_id>
+    docker exec -it hyera-gateway python -m gateway sweep-uploads
+
+`python -m gateway serve` adalah perintah container (listener publik + internal).
 
 Output CLI hanya ke terminal owner; tidak ada token yang pernah dicetak.
 Kode pairing dicetak sekali (QR + teks) karena memang itu tujuannya.
@@ -21,6 +24,8 @@ from typing import Callable, TextIO
 
 from . import auth
 from .db import LEGACY_BINDING, PERSONAL_CONVERSATION, PostgresStore, Store, StoreUnavailable
+from .uploads import UploadArea
+from .workers import sweep_uploads
 
 Clock = Callable[[], datetime]
 
@@ -144,6 +149,12 @@ def cmd_revoke(store: Store, args, out: TextIO, clock: Clock) -> int:
     return 1
 
 
+def cmd_sweep_uploads(store: Store, args, out: TextIO, clock: Clock, upload_dir: str) -> int:
+    n = sweep_uploads(store, UploadArea(upload_dir), clock(), lambda **_: None)
+    out.write(f"Titipan kedaluwarsa yang dihapus: {n}.\n")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="python -m gateway", description="HYERA Gateway CLI")
     sub = p.add_subparsers(dest="command", required=True)
@@ -161,6 +172,9 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("revoke", help="cabut perangkat")
     s.add_argument("device_id")
     s.add_argument("--reason", default="revoked_by_owner", help="alasan singkat")
+
+    sub.add_parser("sweep-uploads", help="hapus titipan berkas kedaluwarsa sekarang")
+    sub.add_parser("serve", help="jalankan server (perintah container)")
     return p
 
 
@@ -177,6 +191,11 @@ def main(
     except auth.ConfigError as exc:
         out.write(f"Konfigurasi: {exc}\n")
         return 2
+    if args.command == "serve":
+        from .server import run
+
+        run(settings)
+        return 0
     owns = store is None
     try:
         if store is None:
@@ -191,6 +210,8 @@ def main(
             return cmd_devices(store, args, out, clock)
         if args.command == "revoke":
             return cmd_revoke(store, args, out, clock)
+        if args.command == "sweep-uploads":
+            return cmd_sweep_uploads(store, args, out, clock, settings.upload_dir)
         return 2
     except StoreUnavailable:
         out.write("Database tidak terjangkau. Periksa GATEWAY_DB_URL dan jaringan.\n")

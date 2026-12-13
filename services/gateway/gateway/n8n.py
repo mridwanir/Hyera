@@ -31,18 +31,23 @@ class DispatchRequest:
     text: str
     reply_to_ref: str | None
     correlation_id: str
+    # gateway-v0.3: metadata lampiran (tanpa URL atau token); kosong = pesan teks.
+    attachments: tuple[dict, ...] = ()
 
     def body(self) -> bytes:
-        # Tepat enam field (brief §3.1): tanpa chat ID, user ID, atau token perangkat.
+        # Enam field (brief v0.2 §3.1): tanpa chat ID, user ID, atau token perangkat.
+        payload = {
+            "job_id": self.job_id,
+            "message_id": self.message_id,
+            "conversation_id": self.conversation_id,
+            "text": self.text,
+            "reply_to_ref": self.reply_to_ref,
+            "correlation_id": self.correlation_id,
+        }
+        if self.attachments:  # hanya bila ada: badan pesan teks tidak berubah
+            payload["attachments"] = list(self.attachments)
         return json.dumps(
-            {
-                "job_id": self.job_id,
-                "message_id": self.message_id,
-                "conversation_id": self.conversation_id,
-                "text": self.text,
-                "reply_to_ref": self.reply_to_ref,
-                "correlation_id": self.correlation_id,
-            },
+            payload,
             separators=(",", ":"),
             ensure_ascii=False,
         ).encode("utf-8")

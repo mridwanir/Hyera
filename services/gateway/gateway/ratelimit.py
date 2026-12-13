@@ -19,6 +19,9 @@ DEFAULT_PER_KEY = (120, 60)
 # POST /messages per perangkat (design §11, GW15).
 MESSAGES_PER_MINUTE = (10, 60)
 MESSAGES_PER_DAY = (300, 24 * 60 * 60)
+# POST /uploads per perangkat (design v0.3 §4.4b, R7).
+UPLOADS_PER_MINUTE = (20, 60)
+UPLOADS_PER_DAY = (200, 24 * 60 * 60)
 
 # Batas jumlah kunci yang dilacak agar memori tetap kecil.
 _MAX_KEYS = 4096
@@ -80,6 +83,10 @@ class RateLimiter:
         default_factory=lambda: SlidingWindow(*MESSAGES_PER_MINUTE)
     )
     messages_day: SlidingWindow = field(default_factory=lambda: SlidingWindow(*MESSAGES_PER_DAY))
+    uploads_minute: SlidingWindow = field(
+        default_factory=lambda: SlidingWindow(*UPLOADS_PER_MINUTE)
+    )
+    uploads_day: SlidingWindow = field(default_factory=lambda: SlidingWindow(*UPLOADS_PER_DAY))
     _lock_until: float = 0.0
 
     def check_enroll(self, client_ip: str, now: float) -> int:
@@ -103,6 +110,13 @@ class RateLimiter:
             # Hit menit yang sudah tercatat tidak dikembalikan: sisi aman.
             return math.ceil(day)
         return 0
+
+    def check_upload(self, key: str, now: float) -> int:
+        minute = self.uploads_minute.hit(key, now)
+        if minute:
+            return math.ceil(minute)
+        day = self.uploads_day.hit(key, now)
+        return math.ceil(day) if day else 0
 
     def check_default(self, key: str, now: float) -> int:
         return math.ceil(self.default.hit(key, now))

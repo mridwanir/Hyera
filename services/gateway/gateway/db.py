@@ -25,6 +25,14 @@ MESSAGE_RETENTION = timedelta(days=90)
 # Batas waktu job (brief §3.3, design §7, GW14).
 QUEUED_TIMEOUT = timedelta(seconds=60)
 RUNNING_TIMEOUT = timedelta(seconds=180)
+# Job berlampiran (v0.3, R6): OCR/ekstraksi lebih lama dari giliran teks.
+ATTACHMENT_RUNNING_TIMEOUT = timedelta(seconds=420)
+# Titipan berkas (v0.3, design §4.1 dan §8, GW22).
+UPLOAD_TTL = timedelta(hours=24)
+MAX_UPLOAD_BYTES = 20 * 1024 * 1024
+MAX_PENDING_UPLOADS = 10
+MAX_TOTAL_UPLOAD_BYTES = 500 * 1024 * 1024
+MAX_IMAGES_PER_MESSAGE = 5
 CANCEL_UNCLAIMED_GRACE = timedelta(seconds=10)
 PERSONAL_CONVERSATION = "personal-default"
 LEGACY_BINDING = "telegram-owner"
@@ -114,11 +122,95 @@ class Job:
 
 
 @dataclass(frozen=True)
+class Upload:
+    upload_id: uuid.UUID
+    user_id: uuid.UUID
+    device_id: uuid.UUID
+    idempotency_key: str
+    sha256: bytes
+    size: int
+    mime: str
+    kind: str
+    name: str
+    duration_ms: int | None
+    status: str  # stored | attached | fetched | deleted | expired
+    message_id: uuid.UUID | None
+    created_at: datetime
+    expires_at: datetime
+    deleted_at: datetime | None
+
+
+@dataclass(frozen=True)
+class NewUpload:
+    upload_id: uuid.UUID
+    user_id: uuid.UUID
+    device_id: uuid.UUID
+    idempotency_key: str
+    sha256: bytes
+    size: int
+    mime: str
+    kind: str
+    name: str
+    duration_ms: int | None
+
+
+class UploadOutcome(Enum):
+    CREATED = "created"
+    REPLAY = "replay"
+    CONFLICT = "conflict"
+    DEVICE_QUOTA = "device_quota"
+    TOTAL_FULL = "total_full"
+
+
+@dataclass(frozen=True)
+class UploadResult:
+    outcome: UploadOutcome
+    upload: Upload | None = None
+
+
+@dataclass(frozen=True)
+class UploadUsage:
+    pending: int  # titipan perangkat ini yang belum terpakai
+    total_bytes: int  # byte semua titipan yang masih ada di disk
+
+
+class DiscardOutcome(Enum):
+    DISCARDED = "discarded"  # termasuk yang sudah terbuang sebelumnya (idempoten)
+    NOT_FOUND = "not_found"
+    ATTACHED = "attached"
+
+
+@dataclass(frozen=True)
+class Attachment:
+    position: int
+    upload_id: uuid.UUID
+    kind: str
+    mime: str
+    name: str
+    size: int
+    duration_ms: int | None
+    transcript: str | None = None
+    sha256: bytes | None = None  # dipakai dispatch
+
+
+def attachment_mix_ok(msg_type: str, kinds: list[str]) -> bool:
+    """Aturan per pesan meniru Telegram (design §4.2, R8)."""
+    if msg_type == "voice":
+        return kinds == ["audio"]
+    if msg_type != "attachment" or not kinds:
+        return False
+    if len(kinds) == 1:
+        return True
+    return len(kinds) <= MAX_IMAGES_PER_MESSAGE and all(k == "image" for k in kinds)
+
+
+@dataclass(frozen=True)
 class JobDetail:
     """Job + teks jawaban asisten (bila n8n sudah menulisnya)."""
 
     job: Job
     assistant_text: str | None
+    attachments: tuple[Attachment, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -132,6 +224,8 @@ class NewMessage:
     reply_to_message_id: uuid.UUID | None
     request_id: str
     correlation_id: str | None
+    msg_type: str = "text"
+    upload_ids: tuple[uuid.UUID, ...] = ()
 
 
 class SubmitOutcome(Enum):
@@ -141,6 +235,10 @@ class SubmitOutcome(Enum):
     CONVERSATION_NOT_FOUND = "conversation_not_found"
     REPLY_NOT_FOUND = "reply_not_found"
     TOO_MANY_ACTIVE = "too_many_active"
+    UPLOAD_NOT_FOUND = "upload_not_found"
+    UPLOAD_ATTACHED = "upload_attached"
+    UPLOAD_EXPIRED = "upload_expired"
+    UPLOAD_MIX = "upload_mix"
 
 
 @dataclass(frozen=True)
@@ -160,6 +258,7 @@ class HistoryItem:
     reply_to_message_id: uuid.UUID | None
     # Hanya summary, expires_at, action_type (tanpa confirmation_id, §4.7).
     confirmation: dict | None
+    attachments: tuple[Attachment, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -169,6 +268,7 @@ class DispatchJob:
     job: Job
     text: str
     reply_to_assistant_message_id: uuid.UUID | None
+    attachments: tuple[Attachment, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -269,7 +369,41 @@ class Store(Protocol):
         """running tanpa n8n_execution_id -> failed core_unavailable."""
         ...
 
-    def sweep(self, now: datetime) -> list[SweptJob]: ...
+    def sweep(
+        self, now: datetime, attachment_timeout: timedelta = ATTACHMENT_RUNNING_TIMEOUT
+    ) -> list[SweptJob]: ...
+
+    # --- titipan berkas (gateway-v0.3) ---
+
+    def find_upload(self, device_id: uuid.UUID, idempotency_key: str) -> Upload | None: ...
+
+    def upload_usage(self, device_id: uuid.UUID) -> UploadUsage: ...
+
+    def create_upload(
+        self, new: NewUpload, now: datetime, max_pending: int, max_total: int
+    ) -> UploadResult: ...
+
+    def discard_upload(
+        self, device_id: uuid.UUID, upload_id: uuid.UUID, now: datetime
+    ) -> DiscardOutcome: ...
+
+    def fetch_upload(self, upload_id: uuid.UUID, now: datetime) -> Upload | None:
+        """Untuk n8n: hanya titipan yang terikat ke job `running` dan belum
+        kedaluwarsa/terhapus. Menandai `fetched`."""
+        ...
+
+    def release_upload(self, upload_id: uuid.UUID, now: datetime) -> bool:
+        """n8n selesai: titipan yang terikat ke pesan -> `deleted`. False bila
+        tidak ada yang berubah (idempoten)."""
+        ...
+
+    def expire_uploads(self, now: datetime) -> list[uuid.UUID]:
+        """Titipan lewat `expires_at` -> `expired`. Kembalikan ID-nya."""
+        ...
+
+    def live_upload_ids(self) -> set[uuid.UUID]:
+        """ID yang byte-nya masih boleh ada di disk."""
+        ...
 
     def close(self) -> None: ...
 
@@ -304,6 +438,52 @@ def _job_from_row(row) -> Job:
     values = list(row)
     values[6] = bytes(values[6])
     return Job(*values)
+
+
+_UPLOAD_FIELDS = (
+    "upload_id, user_id, device_id, idempotency_key, sha256, size, mime, kind, name, "
+    "duration_ms, status, message_id, created_at, expires_at, deleted_at"
+)
+
+
+def _upload_from_row(row) -> Upload:
+    values = list(row)
+    values[4] = bytes(values[4])
+    return Upload(*values)
+
+
+def check_attachable(msg: NewMessage, found: dict, now: datetime) -> SubmitOutcome | None:
+    """None bila semua `upload_ids` boleh diikat ke pesan ini. `found` hanya
+    berisi titipan milik perangkat pengirim (milik lain = tidak ada)."""
+    if any(i not in found for i in msg.upload_ids):
+        return SubmitOutcome.UPLOAD_NOT_FOUND
+    uploads = [found[i] for i in msg.upload_ids]
+    if any(u.message_id is not None for u in uploads):
+        return SubmitOutcome.UPLOAD_ATTACHED
+    if any(u.status != "stored" or u.expires_at <= now for u in uploads):
+        return SubmitOutcome.UPLOAD_EXPIRED
+    if not attachment_mix_ok(msg.msg_type, [u.kind for u in uploads]):
+        return SubmitOutcome.UPLOAD_MIX
+    return None
+
+
+def _attachments_for(conn, message_ids: list) -> dict:
+    """message_id -> tuple Attachment berurutan."""
+    if not message_ids:
+        return {}
+    rows = conn.execute(
+        "SELECT a.message_id, a.position, a.upload_id, a.kind, a.mime, a.name, a.size, "
+        "a.duration_ms, a.transcript, u.sha256 "
+        "FROM public.hyera_message_attachments a "
+        "LEFT JOIN public.hyera_uploads u ON u.upload_id = a.upload_id "
+        "WHERE a.message_id = ANY(%s) ORDER BY a.message_id, a.position",
+        (list(message_ids),),
+    ).fetchall()
+    out: dict = {}
+    for r in rows:
+        sha = bytes(r[9]) if r[9] is not None else None
+        out[r[0]] = out.get(r[0], ()) + (Attachment(*r[1:9], sha),)
+    return out
 
 
 class PostgresStore:
@@ -537,6 +717,15 @@ class PostgresStore:
                 )
 
         self._run(q)
+        # Terpisah: kegagalan tabel titipan tidak membatalkan retensi chat.
+        # Metadata lampiran ikut terhapus bersama pesannya (ON DELETE CASCADE).
+        self._run(
+            lambda c: c.execute(
+                "DELETE FROM public.hyera_uploads "
+                "WHERE status IN ('deleted', 'expired') AND created_at < %s",
+                (now - MESSAGE_RETENTION,),
+            )
+        )
 
     # --- chat (gateway-v0.2) ---
 
@@ -605,6 +794,20 @@ class PostgresStore:
                 if active >= max_active:
                     return SubmitResult(SubmitOutcome.TOO_MANY_ACTIVE)
 
+                uploads: list[Upload] = []
+                if msg.upload_ids:
+                    # Kunci baris titipan: tidak bisa dibuang/disapu saat diikat.
+                    rows = conn.execute(
+                        f"SELECT {_UPLOAD_FIELDS} FROM public.hyera_uploads "
+                        "WHERE upload_id = ANY(%s) AND device_id = %s FOR UPDATE",
+                        (list(msg.upload_ids), msg.device_id),
+                    ).fetchall()
+                    found_uploads = {u.upload_id: u for u in map(_upload_from_row, rows)}
+                    rejected = check_attachable(msg, found_uploads, now)
+                    if rejected is not None:
+                        return SubmitResult(rejected)
+                    uploads = [found_uploads[i] for i in msg.upload_ids]
+
                 job_id = uuid.uuid4()
                 message_id = uuid.uuid4()
                 row = conn.execute(
@@ -645,6 +848,19 @@ class PostgresStore:
                         now,
                     ),
                 )
+                for position, u in enumerate(uploads):
+                    conn.execute(
+                        "INSERT INTO public.hyera_message_attachments (message_id, position, "
+                        "upload_id, kind, mime, name, size, duration_ms) "
+                        "VALUES (%s, %s, %s, %s, %s, %s, %s, %s)",
+                        (message_id, position, u.upload_id, u.kind, u.mime, u.name, u.size,
+                         u.duration_ms),
+                    )
+                    conn.execute(
+                        "UPDATE public.hyera_uploads SET status = 'attached', message_id = %s "
+                        "WHERE upload_id = %s",
+                        (message_id, u.upload_id),
+                    )
                 return SubmitResult(SubmitOutcome.CREATED, _job_from_row(row))
 
         return self._run(q)
@@ -659,7 +875,9 @@ class PostgresStore:
             ).fetchone()
             if row is None:
                 return None
-            return JobDetail(_job_from_row(row[:-1]), row[-1])
+            job = _job_from_row(row[:-1])
+            attachments = _attachments_for(conn, [job.message_id]).get(job.message_id, ())
+            return JobDetail(job, row[-1], attachments)
 
         return self._run(q)
 
@@ -709,8 +927,12 @@ class PostgresStore:
                 "ORDER BY m.seq DESC LIMIT %s",
                 (user_id, conversation_id, before_seq, before_seq, limit + 1),
             ).fetchall()
+            attachments = _attachments_for(conn, [r[1] for r in rows[:limit] if r[2] == "user"])
             items = [
-                HistoryItem(r[0], r[1], r[2], r[3], r[4], r[5], r[6], confirmation_projection(r[7]))
+                HistoryItem(
+                    r[0], r[1], r[2], r[3], r[4], r[5], r[6],
+                    confirmation_projection(r[7]), attachments.get(r[1], ()),
+                )
                 for r in rows[:limit]
             ]
             return items, len(rows) > limit
@@ -754,7 +976,8 @@ class PostgresStore:
                     "WHERE message_id = %s",
                     (job.message_id,),
                 ).fetchone()
-                return DispatchJob(job, text, reply_to)
+                attachments = _attachments_for(conn, [job.message_id]).get(job.message_id, ())
+                return DispatchJob(job, text, reply_to, attachments)
 
         return self._run(q)
 
@@ -770,7 +993,15 @@ class PostgresStore:
 
         return self._run(q)
 
-    def sweep(self, now) -> list[SweptJob]:
+    def sweep(self, now, attachment_timeout=ATTACHMENT_RUNNING_TIMEOUT) -> list[SweptJob]:
+        # Batas `dispatched_at` berbeda untuk job berlampiran (R6).
+        deadline = (
+            "CASE WHEN EXISTS (SELECT 1 FROM public.hyera_message_attachments a "
+            "WHERE a.message_id = j.message_id) "
+            "THEN %s::timestamptz ELSE %s::timestamptz END"
+        )
+        limits = (now - attachment_timeout, now - RUNNING_TIMEOUT)
+
         def q(conn):
             swept: list[SweptJob] = []
             with conn.transaction():
@@ -795,12 +1026,13 @@ class PostgresStore:
                     ),
                     (
                         "job_timeout",
-                        "UPDATE public.hyera_jobs SET status = 'failed', "
+                        "UPDATE public.hyera_jobs j SET status = 'failed', "
                         "error_code = 'job_timeout', "
-                        "outcome_unknown = (n8n_execution_id IS NOT NULL), "
-                        "finished_at = %s WHERE status = 'running' AND dispatched_at < %s "
-                        "RETURNING job_id, device_id",
-                        (now, now - RUNNING_TIMEOUT),
+                        "outcome_unknown = (j.n8n_execution_id IS NOT NULL), "
+                        "finished_at = %s WHERE j.status = 'running' "
+                        f"AND j.dispatched_at < {deadline} "
+                        "RETURNING j.job_id, j.device_id",
+                        (now, *limits),
                     ),
                     (
                         "cancel_unclaimed",
@@ -815,14 +1047,150 @@ class PostgresStore:
                         "UPDATE public.hyera_jobs j SET status = 'cancelled', "
                         "error_code = 'cancelled', outcome_unknown = true, finished_at = %s "
                         "WHERE j.status = 'cancel_requested' AND j.n8n_execution_id IS NOT NULL "
-                        "AND (j.dispatched_at < %s OR EXISTS (SELECT 1 FROM public.hyera_messages m "
+                        f"AND (j.dispatched_at < {deadline} "
+                        "OR EXISTS (SELECT 1 FROM public.hyera_messages m "
                         "WHERE m.job_id = j.job_id AND m.role = 'assistant')) "
                         "RETURNING j.job_id, j.device_id",
-                        (now, now - RUNNING_TIMEOUT),
+                        (now, *limits),
                     ),
                 ):
                     for r in conn.execute(sql, params).fetchall():
                         swept.append(SweptJob(r[0], r[1], kind))
             return swept
+
+        return self._run(q)
+
+    # --- titipan berkas (gateway-v0.3) ---
+
+    def find_upload(self, device_id, idempotency_key) -> Upload | None:
+        def q(conn):
+            row = conn.execute(
+                f"SELECT {_UPLOAD_FIELDS} FROM public.hyera_uploads "
+                "WHERE device_id = %s AND idempotency_key = %s",
+                (device_id, idempotency_key),
+            ).fetchone()
+            return _upload_from_row(row) if row else None
+
+        return self._run(q)
+
+    def upload_usage(self, device_id) -> UploadUsage:
+        return self._run(lambda c: self._usage(c, device_id))
+
+    @staticmethod
+    def _usage(conn, device_id) -> UploadUsage:
+        row = conn.execute(
+            "SELECT count(*) FILTER (WHERE device_id = %s AND status = 'stored'), "
+            "COALESCE(sum(size), 0) FROM public.hyera_uploads "
+            "WHERE status IN ('stored', 'attached', 'fetched')",
+            (device_id,),
+        ).fetchone()
+        return UploadUsage(row[0], int(row[1]))
+
+    def create_upload(self, new: NewUpload, now, max_pending, max_total) -> UploadResult:
+        def q(conn):
+            with conn.transaction():
+                # Serialkan per user (satu owner): kuota dan idempotency tidak berlomba.
+                conn.execute(
+                    "SELECT 1 FROM public.hyera_users WHERE user_id = %s FOR UPDATE",
+                    (new.user_id,),
+                )
+                row = conn.execute(
+                    f"SELECT {_UPLOAD_FIELDS} FROM public.hyera_uploads "
+                    "WHERE device_id = %s AND idempotency_key = %s",
+                    (new.device_id, new.idempotency_key),
+                ).fetchone()
+                if row is not None:
+                    old = _upload_from_row(row)
+                    same = old.sha256 == new.sha256
+                    return UploadResult(
+                        UploadOutcome.REPLAY if same else UploadOutcome.CONFLICT, old
+                    )
+                usage = self._usage(conn, new.device_id)
+                if usage.pending >= max_pending:
+                    return UploadResult(UploadOutcome.DEVICE_QUOTA)
+                if usage.total_bytes + new.size > max_total:
+                    return UploadResult(UploadOutcome.TOTAL_FULL)
+                row = conn.execute(
+                    "INSERT INTO public.hyera_uploads (upload_id, user_id, device_id, "
+                    "idempotency_key, sha256, size, mime, kind, name, duration_ms, status, "
+                    "created_at, expires_at) "
+                    "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, 'stored', %s, %s) "
+                    f"RETURNING {_UPLOAD_FIELDS}",
+                    (
+                        new.upload_id, new.user_id, new.device_id, new.idempotency_key,
+                        new.sha256, new.size, new.mime, new.kind, new.name, new.duration_ms,
+                        now, now + UPLOAD_TTL,
+                    ),
+                ).fetchone()
+                return UploadResult(UploadOutcome.CREATED, _upload_from_row(row))
+
+        return self._run(q)
+
+    def discard_upload(self, device_id, upload_id, now) -> DiscardOutcome:
+        def q(conn):
+            with conn.transaction():
+                row = conn.execute(
+                    "SELECT status, message_id FROM public.hyera_uploads "
+                    "WHERE upload_id = %s AND device_id = %s FOR UPDATE",
+                    (upload_id, device_id),
+                ).fetchone()
+                if row is None:
+                    return DiscardOutcome.NOT_FOUND
+                if row[1] is not None:
+                    return DiscardOutcome.ATTACHED
+                if row[0] == "stored":
+                    conn.execute(
+                        "UPDATE public.hyera_uploads SET status = 'deleted', deleted_at = %s "
+                        "WHERE upload_id = %s",
+                        (now, upload_id),
+                    )
+                return DiscardOutcome.DISCARDED
+
+        return self._run(q)
+
+    def fetch_upload(self, upload_id, now) -> Upload | None:
+        def q(conn):
+            row = conn.execute(
+                "UPDATE public.hyera_uploads SET status = 'fetched' "
+                "WHERE upload_id = %s AND status IN ('attached', 'fetched') AND expires_at > %s "
+                "AND EXISTS (SELECT 1 FROM public.hyera_jobs j "
+                "WHERE j.message_id = hyera_uploads.message_id AND j.status = 'running') "
+                f"RETURNING {_UPLOAD_FIELDS}",
+                (upload_id, now),
+            ).fetchone()
+            return _upload_from_row(row) if row else None
+
+        return self._run(q)
+
+    def release_upload(self, upload_id, now) -> bool:
+        def q(conn):
+            cur = conn.execute(
+                "UPDATE public.hyera_uploads SET status = 'deleted', deleted_at = %s "
+                "WHERE upload_id = %s AND status IN ('attached', 'fetched')",
+                (now, upload_id),
+            )
+            return cur.rowcount == 1
+
+        return self._run(q)
+
+    def expire_uploads(self, now) -> list[uuid.UUID]:
+        def q(conn):
+            rows = conn.execute(
+                "UPDATE public.hyera_uploads SET status = 'expired', deleted_at = %s "
+                "WHERE status IN ('stored', 'attached', 'fetched') AND expires_at <= %s "
+                "RETURNING upload_id",
+                (now, now),
+            ).fetchall()
+            return [r[0] for r in rows]
+
+        return self._run(q)
+
+    def live_upload_ids(self) -> set[uuid.UUID]:
+        def q(conn):
+            rows = conn.execute(
+                "SELECT upload_id FROM public.hyera_uploads "
+                "WHERE status IN ('stored', 'attached', 'fetched')"
+            ).fetchall()
+            return {r[0] for r in rows}
 
         return self._run(q)

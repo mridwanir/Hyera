@@ -145,7 +145,12 @@ def test_text_chat_requires_flag_and_complete_n8n_config(overrides):
 
 def test_text_chat_true_when_enabled_and_configured(chat: Chat):
     me = chat.c.get("/api/v1/me", headers=chat.h).json()
-    assert me["capabilities"] == {"text_chat": True, "attachments": False, "push_notifications": False}
+    assert me["capabilities"] == {
+        "text_chat": True,
+        "attachments": False,
+        "voice_notes": False,
+        "push_notifications": False,
+    }
 
 
 def test_kill_switch_still_serves_jobs_cancel_and_history(chat: Chat):

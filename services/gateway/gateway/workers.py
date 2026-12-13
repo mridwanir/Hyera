@@ -14,8 +14,9 @@ from typing import Any, Awaitable, Callable
 
 from starlette.concurrency import run_in_threadpool
 
-from .db import Store
+from .db import ATTACHMENT_RUNNING_TIMEOUT, Store
 from .n8n import DispatchRequest, N8nClient
+from .uploads import UploadArea
 
 Clock = Callable[[], datetime]
 Sleep = Callable[[float], Awaitable[None]]
@@ -72,6 +73,17 @@ class Dispatcher:
             text=claimed.text,
             reply_to_ref=reply_ref,
             correlation_id=job.correlation_id or "corr-" + secrets.token_hex(8),
+            attachments=tuple(
+                {
+                    "upload_id": str(a.upload_id),
+                    "kind": a.kind,
+                    "mime": a.mime,
+                    "name": a.name,
+                    "size": a.size,
+                    "sha256": a.sha256.hex() if a.sha256 else None,
+                }
+                for a in claimed.attachments
+            ),
         )
         if await self._client.send(req):
             self._log_event("dispatch_ack", job, attempt=1)
@@ -122,6 +134,21 @@ class Dispatcher:
                 await self._sleep(self._poll)
 
 
+def sweep_uploads(
+    store: Store, area: UploadArea, now: datetime, log: LogFn, orphans: bool = True
+) -> int:
+    """Hapus byte titipan > 24 jam dan tandai `expired`; metadata tetap."""
+    expired = store.expire_uploads(now)
+    for upload_id in expired:
+        area.remove(upload_id)  # gagal hapus -> disapu sebagai yatim
+        log(at=now.isoformat(), level="info", event="upload_expired", upload_id=str(upload_id))
+    if orphans:
+        removed = area.sweep_orphans(store.live_upload_ids())
+        if removed:
+            log(at=now.isoformat(), level="info", event="upload_orphans_removed", count=removed)
+    return len(expired)
+
+
 class Sweeper:
     """Menutup job yang melewati batas waktu dan membersihkan retensi (brief §3.3)."""
 
@@ -132,23 +159,39 @@ class Sweeper:
         log: LogFn,
         sleep: Sleep = asyncio.sleep,
         interval: float = SWEEP_INTERVAL_S,
+        area: UploadArea | None = None,
+        attachment_timeout: timedelta = ATTACHMENT_RUNNING_TIMEOUT,
     ):
         self._store = store
         self._clock = clock
         self._log = log
         self._sleep = sleep
         self._interval = interval
+        self._area = area
+        self._attachment_timeout = attachment_timeout
         # Lifespan sudah purge sekali saat start; purge berikutnya sejam kemudian.
         self._last_purge = clock()
 
     async def tick(self) -> int:
         now = self._clock()
-        swept = await run_in_threadpool(self._store.sweep, now)
+        swept = await run_in_threadpool(self._store.sweep, now, self._attachment_timeout)
         for s in swept:
             self._log(at=now.isoformat(), level="info", event="job_swept", job_id=str(s.job_id), kind=s.kind)
             if s.kind == "job_timeout":
                 await self._audit("job_timeout", now, s.device_id)
-        if now - self._last_purge >= PURGE_INTERVAL:
+        purge_due = now - self._last_purge >= PURGE_INTERVAL
+        if self._area is not None:
+            # Terpisah: gangguan pada titipan tidak menghentikan timeout chat.
+            try:
+                await run_in_threadpool(
+                    sweep_uploads, self._store, self._area, now, self._log, purge_due
+                )
+            except Exception as exc:  # noqa: BLE001
+                self._log(
+                    at=now.isoformat(), level="warn", event="upload_sweep_error",
+                    error=type(exc).__name__,
+                )
+        if purge_due:
             self._last_purge = now
             await run_in_threadpool(self._store.purge, now)
         return len(swept)
