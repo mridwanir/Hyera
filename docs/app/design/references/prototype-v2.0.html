@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>HYERA — Prototipe Aurora Hybrid (app-design-v2.0 Slice A)</title>
+<title>HYERA — Prototipe Aurora Hybrid (app-design-v2.0 Slice A, revisi)</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:#eee9f3;color:#3b2c45}
@@ -30,6 +30,7 @@ button:disabled{cursor:not-allowed}
  linear-gradient(160deg,var(--surfaceElevated) 0%,var(--auroraBloom) 34%,var(--auroraMist) 66%,var(--background) 100%)}
 .phone.dark .aurora{background:radial-gradient(60% 24% at 50% 30%,color-mix(in srgb,var(--accent) 55%,transparent),transparent 70%),linear-gradient(160deg,var(--background) 0%,var(--auroraMist) 40%,var(--auroraBloom) 75%,var(--background) 100%)}
 .aurora.chat{background:linear-gradient(180deg,var(--auroraMist) 0,var(--background) 140px)!important}
+.phone.solid .aurora{background:var(--background)!important}
 .view{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
 .scroll{flex:1;min-height:0;overflow-y:auto;padding:12px 20px 16px}
 .row{display:flex;align-items:center;gap:8px}
@@ -39,7 +40,7 @@ svg.i{width:22px;height:22px;flex:none}
 .ib.fill{background:var(--primary);color:var(--onPrimary)}
 .ib.fill:disabled{background:var(--surfaceElevated);color:var(--textMuted)}
 .frost{background:color-mix(in srgb,var(--surface) var(--frost),transparent);border:1px solid color-mix(in srgb,var(--border) 50%,transparent);box-shadow:0 6px 18px var(--shadow)}
-.phone.blur .frost{backdrop-filter:blur(12px)}
+.frost{backdrop-filter:blur(12px)}
 .phone.solid .frost{background:var(--surface);backdrop-filter:none}
 .card{border-radius:24px;padding:14px 16px;margin-top:12px}
 h2.greet{font-size:calc(28px*var(--ts));margin:12px 0 4px;line-height:1.2}
@@ -58,7 +59,9 @@ button.card{display:block;width:100%;text-align:left}
 .homec textarea{border:0;background:none;padding:12px 0}
 textarea{flex:1;min-width:0;resize:none;border-radius:30px;border:1px solid var(--outlineStrong);background:var(--surface);padding:12px 16px;line-height:1.4;max-height:120px}
 .nav{position:relative;display:flex;align-items:flex-end;margin:22px 20px 12px;padding:4px;border-radius:32px}
-.nav button{flex:1;min-width:0;min-height:56px;border:0;background:none;border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--textMuted);font-size:calc(12px*min(var(--ts),1.3));overflow-wrap:anywhere}
+.nav button{flex:1;min-width:0;padding:0;min-height:56px;border:0;background:none;border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--textMuted);font-size:calc(12px*min(var(--ts),1.3))}
+.nav button span:not(.orb){white-space:nowrap;max-width:100%}
+.phone.narrow .nav{margin-left:12px;margin-right:12px}
 .nav button.on{background:var(--surfaceElevated);color:var(--text);font-weight:700}
 .nav button.center{color:var(--text);font-weight:700}
 .nav .orb{width:64px;height:64px;margin-top:-22px;border-radius:50%;background:var(--primary);color:var(--onPrimary);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px var(--shadow)}
@@ -106,6 +109,17 @@ textarea{flex:1;min-width:0;resize:none;border-radius:30px;border:1px solid var(
 .sheet .opt{display:flex;gap:12px;align-items:center;width:100%;min-height:56px;border:0;background:none;text-align:left}
 .sheet .btns{justify-content:flex-end;margin-top:12px}
 .snack{position:absolute;left:12px;right:12px;bottom:96px;background:var(--text);color:var(--background);border-radius:12px;padding:10px 14px;z-index:30;font-size:calc(13px*var(--ts))}
+.banner{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:6px 12px;background:var(--warningContainer);color:var(--onWarningContainer);font-size:calc(13px*var(--ts))}
+.banner span{flex:1 1 180px}
+.soon{display:inline-block;font-size:calc(11px*var(--ts));font-weight:700;border:1px solid var(--outlineStrong);border-radius:999px;padding:0 8px;background:var(--surface)}
+.card h3{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.linkb{border:0;background:none;color:var(--text);text-decoration:underline;min-height:48px;padding:0;text-align:left}
+.mrow,.tg{display:flex;gap:12px;align-items:center;width:100%;min-height:64px;text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:8px 14px;margin-top:8px}
+.sw{width:44px;height:26px;border-radius:999px;border:2px solid var(--outlineStrong);position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--outlineStrong)}
+[aria-checked=true] .sw{background:var(--primary);border-color:var(--primary)}
+[aria-checked=true] .sw::after{left:21px;background:var(--onPrimary)}
+.seg{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
 .phone.reduce *{animation:none!important;transition:none!important}
 @media (max-width:760px){
  .layout{padding:0;display:block}
@@ -120,25 +134,27 @@ textarea{flex:1;min-width:0;resize:none;border-radius:30px;border:1px solid var(
 <button class="toggle" id="toggle">DEMO ▾</button>
 <div class="layout">
 <aside class="panel" id="panel" aria-label="Kontrol demo">
- <h1>Aurora Hybrid · Slice A</h1>
+ <h1>Aurora Hybrid · Slice A (revisi)</h1>
  <div class="group"><b>DEMO — data sintetis.</b> Tidak terhubung ke HYERA. Berkas dan mikrofon disimulasikan. Bukan kontrak API.</div>
  <div class="group"><h2>Tampilan</h2>
   <label>Tema <select data-opt="theme"><option value="light">Terang</option><option value="dark">Gelap</option></select></label>
-  <label>Lebar <select data-opt="width"><option value="360">360 dp</option><option value="412" selected>412 dp</option></select></label>
+  <label>Lebar <select data-opt="width"><option value="320">320 dp</option><option value="360">360 dp</option><option value="412" selected>412 dp</option></select></label>
   <label>Skala teks <select data-opt="ts"><option value="1">1,0</option><option value="1.3">1,3</option><option value="2">2,0</option></select></label>
-  <label><input type="checkbox" data-opt="blur"> Blur (opsional)</label>
-  <label><input type="checkbox" data-opt="solid"> Fallback solid</label>
   <label><input type="checkbox" data-opt="reduce"> Kurangi animasi</label>
  </div>
- <div class="group"><h2>Kemampuan</h2>
-  <label>Varian <select data-opt="variant"><option value="prod">Produksi hari ini</option><option value="demo">Demo (semua modul)</option></select></label>
-  <label>State Beranda <select data-opt="hstate"><option value="morning">Morning</option><option value="working">Working</option><option value="evening">Evening</option><option value="resting">Resting</option></select></label>
+ <div class="group"><h2>Pengaturan App (juga ada di dalam App)</h2>
+  <label><input type="checkbox" data-opt="sample"> Tampilkan data contoh</label>
+  <label><input type="checkbox" data-opt="solid"> Kurangi efek</label>
+  <p>Blur di sini hanya simulasi tampilan; di App wajib satu grup backdrop per layar.</p>
+ </div>
+ <div class="group"><h2>Kemampuan server</h2>
+  <label>State Home <select data-opt="hstate"><option value="morning">Morning</option><option value="working">Working</option><option value="evening">Evening</option><option value="resting">Resting</option></select></label>
   <label><input type="checkbox" data-opt="att"> attachments</label>
   <label><input type="checkbox" data-opt="voice"> voice_notes</label>
-  <p>Produksi hari ini: keduanya mati. Varian Demo menyalakan kartu dan modul.</p>
+  <p>Server hari ini: keduanya mati.</p>
  </div>
  <div class="group"><h2>Skenario Kirim berikutnya</h2>
-  <label><select data-opt="next"><option value="ok">Sukses</option><option value="upfail">Unggah gagal (jaringan)</option><option value="reject">Ditolak server</option><option value="unknown">Hasil belum pasti</option></select></label>
+  <label><select data-opt="next"><option value="ok">Sukses</option><option value="upfail">Unggah gagal (jaringan)</option><option value="reject">Ditolak server</option><option value="unknown">Hasil belum pasti</option><option value="expired">Titipan kedaluwarsa (410)</option></select></label>
  </div>
  <div class="group"><h2>Picu</h2><div class="btns">
   <button data-demo="back">◀ Back Android</button>
@@ -175,28 +191,35 @@ const F={
  big:{name:'Arsip Besar Contoh.pdf',kind:'doc',size:25*MB},
  docx:{name:'Surat Contoh.docx',kind:'other',size:40*1024}
 };
-const o={theme:'light',width:'412',ts:'1',blur:false,solid:false,reduce:false,variant:'prod',hstate:'morning',att:false,voice:false,next:'ok'};
+const o={theme:'light',width:'412',ts:'1',solid:false,reduce:false,sample:false,hstate:'morning',att:false,voice:false,next:'ok'};
 let s,timers=[];
-function init(){timers.forEach(clearInterval);timers=[];s={tab:'home',chat:false,drawer:false,sheet:null,draft:'',tray:[],msgs:[{who:'h',text:'Halo! Ada yang bisa dibantu?'}],rec:null,snack:'',busy:false,paired:true,quote:null};}
+function init(){timers.forEach(clearInterval);timers=[];s={tab:'home',detail:null,chat:false,drawer:false,sheet:null,draft:'',tray:[],msgs:[{who:'h',text:'Halo! Ada yang bisa dibantu?'}],rec:null,snack:'',busy:false,paired:true,quote:null};}
 const later=(ms,fn)=>{const t=setTimeout(()=>{fn()},ms);timers.push(t);return t};
 function snack(t){s.snack=t;render();later(2600,()=>{if(s.snack===t){s.snack='';render()}})}
 
-/* ---------- Beranda ---------- */
+/* ---------- Home, Planner, Activity, More ---------- */
+const TAG='<span class="tag">Contoh</span>';
+const SOON='<span class="soon">Segera hadir</span>';
+const soon=(t,b,chat)=>`<div class="card frost"><h3>${t} ${SOON}</h3><p>${b}</p>${chat?'<button class="sbtn" data-act="openChat" style="margin-top:8px">Buka Chat</button>':''}</div>`;
+const sample=(t,b,cls='frost')=>`<button class="card ${cls}" data-act="sample">${TAG}<h3>${t}</h3>${b}</button>`;
+const srow=(t,sub)=>`<button class="mrow" data-act="sample"><span class="grow">${TAG} <b>${t}</b><br><span class="muted">${sub}</span></span></button>`;
+const hint=()=>o.sample?'':'<p style="margin-top:12px">Ingin melihat susunannya? <button class="linkb" data-act="settings">Nyalakan data contoh di Pengaturan</button></p>';
+const banner=()=>o.sample?'<div class="banner" role="status"><span><b>Mode contoh</b> — kartu di layar ini karangan.</span><button class="sbtn" data-act="sampleOff">Matikan</button></div>':'';
 function cards(){
- if(o.variant!=='demo')return'';
- const demo='<span class="tag">Demo</span>';
+ if(!o.sample)return soon('Alur hari ini','Ringkasan prioritas dan agenda hari ini akan muncul di sini.',true)
+  +`<div class="duo">${soon('Planner','Tugas dan agenda.')}${soon('Keuangan','Ringkasan bulan ini.')}</div>`+hint();
  const st={
-  morning:['Alur hari ini','Ini gambaran pagimu.','2 prioritas · rapat contoh 10.00',['Prioritas','Susun laporan contoh'],['Berikutnya','10.00 Rapat contoh']],
-  working:['Prioritas hari ini','Kerjakan satu hal dulu.','Belum ada blok fokus aktif, jadi tanpa timer.',['Progres tugas','1 dari 3 selesai'],['Berikutnya','14.00 Jeda']],
-  evening:['Refleksi hari ini','Waktunya menutup hari.','Apa yang berjalan baik hari ini?',['Selesai','2 tugas'],['Besok','Rapat contoh 09.00']],
-  resting:['Gambaran besok','Besok sudah terlihat.','Agenda pertama 09.00.',['Belum selesai','1 tugas'],['Agenda pertama','09.00 Rapat contoh']]
+  morning:['Alur hari ini','2 prioritas · Rapat Contoh 10.00',['Prioritas','Susun Laporan Contoh'],['Berikutnya','10.00 Rapat Contoh']],
+  working:['Prioritas hari ini','Belum ada blok fokus aktif, jadi tanpa timer.',['Progres tugas','1 dari 3 selesai'],['Berikutnya','14.00 Jeda']],
+  evening:['Refleksi hari ini','Apa yang berjalan baik hari ini?',['Selesai','2 tugas contoh'],['Besok','09.00 Rapat Contoh']],
+  resting:['Gambaran besok','Agenda pertama 09.00.',['Belum selesai','1 tugas contoh'],['Agenda pertama','09.00 Rapat Contoh']]
  }[o.hstate];
- return `<button class="card frost" data-act="soon"><h3>${st[0]}${demo}</h3><p>${st[2]}</p></button><div class="duo">${[st[3],st[4]].map(c=>`<button class="card frost" data-act="soon"><b>${c[0]}</b><p class="muted">${c[1]}</p></button>`).join('')}</div>`;
+ return sample(st[0],`<p>${st[1]}</p>`)+`<div class="duo">${[st[2],st[3]].map(c=>sample(c[0],`<p>${c[1]}</p>`)).join('')}</div>`;
 }
 function home(){
- const sub=o.variant==='demo'?{morning:'Ini gambaran pagimu.',working:'Kerjakan satu hal dulu.',evening:'Waktunya menutup hari.',resting:'Besok sudah terlihat.'}[o.hstate]:'Satu hal dalam satu waktu.';
+ const sub=o.sample?{morning:'Ini gambaran pagimu.',working:'Kerjakan satu hal dulu.',evening:'Waktunya menutup hari.',resting:'Besok sudah terlihat.'}[o.hstate]:'Satu hal dalam satu waktu.';
  const greet={morning:'Selamat pagi',working:'Selamat siang',evening:'Selamat sore',resting:'Selamat malam'}[o.hstate];
- return `<div class="scroll"><div class="row">${ic('spark')}<b class="grow" style="font-size:calc(20px*var(--ts))">HYERA</b>${o.variant==='demo'?`<button class="ib" data-tab="activity" aria-label="Aktivitas">${ic('activity')}</button>`:''}</div>
+ return `${banner()}<div class="scroll"><div class="row">${ic('spark')}<b class="grow" style="font-size:calc(20px*var(--ts))">HYERA</b></div>
  <h2 class="greet">${greet}, Owner</h2><p>${sub}</p>
  <div class="hero"><img src="${PERSONA}" alt="Persona HYERA"></div>${cards()}
  ${s.tray.length||s.quote?'<p><b>Ada lampiran/balasan yang belum dikirim di Chat</b></p>':''}
@@ -204,15 +227,53 @@ function home(){
  ${o.voice?`<button class="ib" data-act="homeMic" aria-label="Rekam voice note">${ic('mic')}</button>`:''}<button class="ib fill" data-act="toChat" aria-label="Lanjutkan di Chat">${ic('send')}</button></div>
  <p style="margin-top:10px">● Terhubung ke HYERA</p></div>`;
 }
+function planner(){
+ if(!o.sample)return soon('Agenda &amp; time block','Jadwal, blok fokus, dan saran waktu.',true)+soon('Tugas','Daftar tugas dan statusnya.',true)+soon('Proyek','Langkah berikutnya tiap proyek.')+hint();
+ return `<div class="seg"><button class="sbtn pri" data-act="sample">Hari ini</button><button class="sbtn" data-act="sample">Mendatang</button></div>`
+  +sample('Prioritas','<p>1. Susun Laporan Contoh<br>2. Tinjau Proyek Contoh A</p>')
+  +srow('09.00–10.00 Rapat Contoh','Kalender')+srow('10.30–11.30 Susun Laporan Contoh','Tugas')+srow('13.00 Fokus Proyek Contoh A','Saran (belum terjadwal)')
+  +sample('Tugas','<p>Kirim Berkas Contoh · Belum<br>Rapikan Catatan Contoh · Selesai</p>','box solid');
+}
+function activity(){
+ if(!o.sample)return soon('Aktivitas','Briefing, check-in, dan persetujuan akan muncul di sini. Untuk sekarang pesan itu datang lewat Telegram.')+hint();
+ return `<h3 style="margin-top:12px">Hari ini</h3>${srow('Briefing pagi','07.00 · 2 prioritas contoh')}${srow('Persetujuan: hapus Tugas Contoh','08.15 · Menunggu')}<h3 style="margin-top:12px">Sebelumnya</h3>${srow('Check-in malam','Kemarin 20.00 · 2 tugas contoh selesai')}`;
+}
+const MODS={finance:['doc','Finance','Keuangan','Pemasukan, pengeluaran, dan transaksi.',true,'Selisih contoh Rp 3.333.000'],
+ knowledge:['doc','Knowledge','Pengetahuan','Cari dan lihat dokumenmu.',true,'3 dokumen contoh'],
+ goals:['spark','Goals &amp; Projects','Tujuan &amp; proyek','Target, milestone, dan hambatan.',false,'Proyek Contoh A'],
+ history:['activity','Action History','Riwayat tindakan','Apa yang sudah HYERA lakukan, beserta statusnya.',false,'2 tindakan contoh']};
+function more(){
+ const row=(k,i,t,sub,tag)=>`<button class="mrow" data-detail="${k}">${ic(i)}<span class="grow"><b>${t}</b><br><span class="muted">${tag}${sub}</span></span><span aria-hidden="true">›</span></button>`;
+ return Object.entries(MODS).map(([k,m])=>row(k,m[0],m[1],o.sample?m[5]:'Segera hadir',o.sample?TAG+' ':'')).join('')+row('settings','settings','Pengaturan','Tampilan dan perangkat','');
+}
+function moduleBody(k){
+ const m=MODS[k];
+ if(!o.sample)return soon(m[2],m[3],m[4])+hint();
+ if(k==='finance')return sample('Bulan ini','<p>Pemasukan Rp 5.555.000<br>Pengeluaran Rp 2.222.000<br>Selisih Rp 3.333.000</p>')+srow('Belanja Contoh','Rp 111.000 · pengeluaran')+srow('Gaji Contoh','Rp 5.555.000 · pemasukan');
+ if(k==='knowledge')return srow('Panduan Contoh.pdf','Dokumen')+srow('Anggaran Contoh.xlsx','Spreadsheet')+srow('Catatan Contoh.pdf','Dokumen');
+ if(k==='goals')return sample('Proyek Contoh A','<p>Berikutnya: tinjau rancangan contoh<br>Hambatan: menunggu jawaban Vendor Contoh</p>')+sample('Target Contoh','<p>2 dari 4 milestone</p>');
+ return srow('Membuat pengingat contoh','Selesai')+srow('Menghapus Tugas Contoh','Dibatalkan');
+}
+function settings(){
+ const tg=(k,on,t,h)=>`<button class="tg" id="tg-${k}" role="switch" aria-checked="${on}" data-act="toggle" data-k="${k}"><span class="grow"><b>${t}</b><br><span class="muted">${h}</span></span><span class="sw" aria-hidden="true"></span></button>`;
+ return `<div class="box solid"><b>Tema</b><p>${o.theme==='dark'?'Gelap':'Terang'}</p></div>${tg('solid',o.solid,'Kurangi efek','Permukaan solid tanpa blur dan tanpa latar Aurora.')}${tg('sample',o.sample,'Tampilkan data contoh','Data karangan untuk melihat susunan layar. Chat tidak terpengaruh.')}<div class="box solid"><b>Perangkat</b><p>HP Demo</p></div>`;
+}
+function detail(){
+ const k=s.detail,set=k==='settings';
+ return `<header class="hdr"><button class="ib" data-act="closeDetail" aria-label="Kembali" id="detailBack">${ic('back')}</button><div class="title">${set?'Pengaturan':MODS[k][1]}</div><span style="width:48px"></span></header>${set?'':banner()}<div class="scroll">${set?settings():moduleBody(k)}</div>`;
+}
 function other(){
- if(s.tab==='settings')return `<div class="scroll"><h2 class="greet">Pengaturan</h2><div class="box solid"><b>Tampilan</b><p>Tema: ${o.theme==='dark'?'Gelap':'Terang'}</p></div><div class="box solid"><b>Perangkat</b><p>HP Demo</p></div><p>Isi Pengaturan tidak diubah di Slice A.</p></div>`;
- const n={planner:'Rencana',activity:'Aktivitas',more:'Lainnya'}[s.tab];
- return `<div class="scroll"><h2 class="greet">${n}<span class="tag">Demo</span></h2><div class="box solid"><p>Dirancang di Slice ${s.tab==='more'?'C':'B'}. Di produksi slot ini tidak ada.</p>${s.tab==='more'?'<button class="sbtn" data-tab="settings">Pengaturan</button>':''}</div></div>`;
+ const v={planner:['Planner',planner],activity:['Activity',activity],more:['More',more]}[s.tab];
+ return `${banner()}<div class="scroll"><h2 class="greet">${v[0]}</h2>${v[1]()}</div>`;
 }
 function nav(){
- const b=(t,i,l)=>`<button class="${s.tab===t||(t==='more'&&s.tab==='settings')?'on':''}" data-tab="${t}">${ic(i)}<span>${l}</span></button>`;
+ const b=(t,i,l)=>`<button class="${s.tab===t?'on':''}" data-tab="${t}" ${s.tab===t?'aria-current="page"':''}>${ic(i)}<span>${l}</span></button>`;
  const c=`<button class="center" data-act="openChat" aria-label="HYERA, buka Chat"><span class="orb">${ic('spark')}</span><span>HYERA</span></button>`;
- return `<nav class="nav frost" aria-label="Navigasi">${o.variant==='demo'?b('home','home','Beranda')+b('planner','planner','Rencana')+c+b('activity','activity','Aktivitas')+b('more','more','Lainnya'):b('home','home','Beranda')+c+b('settings','settings','Pengaturan')}</nav>`;
+ return `<nav class="nav frost" aria-label="Navigasi">${b('home','home','Home')+b('planner','planner','Planner')+c+b('activity','activity','Activity')+b('more','more','More')}</nav>`;
+}
+/* label nav satu baris: perkecil bila tidak muat */
+function fitNav(){
+ document.querySelectorAll('.nav button span:not(.orb)').forEach(e=>{const w=e.parentElement.clientWidth;let f=parseFloat(getComputedStyle(e).fontSize);while(e.scrollWidth>w&&f>8){f-=.5;e.style.fontSize=f+'px'}});
 }
 
 /* ---------- Chat ---------- */
@@ -236,14 +297,15 @@ function bubble(m,i){
  if(m.st==='up')under=`<div style="align-self:stretch"><div class="bar"><i id="upBar" style="width:${m.pct}%"></i></div><div class="row"><span class="grow" id="upText">Mengunggah ${m.done} dari ${m.n}</span><button class="sbtn" data-act="cancelUp">Batal</button></div></div>`;
  else if(m.st==='fail')under=`<div class="status">⚠ Gagal terkirim</div><div class="status">Belum sampai ke HYERA. Kirim ulang aman.</div><button class="sbtn status" data-act="retry" data-i="${i}">Kirim ulang</button>`;
  else if(m.st==='reject')under=`<div class="status">⚠ Gagal terkirim</div><div class="status">Jenis isi berkas tidak cocok (contoh safe_message).</div><button class="sbtn status" data-act="return" data-i="${i}">Kembalikan ke kotak tulis</button>`;
+ else if(m.st==='expired')under='<div class="status">⚠ Gagal terkirim</div><div class="status">Lampiran sudah tidak ada. Pilih lagi.</div>';
  else if(m.st==='unknown')under=`<div class="status">? Hasil belum pasti</div><div class="box warn"><b>Hasil belum pasti</b><p>Permintaan ini mungkin sudah dijalankan. Cek dulu sebelum mengirim lagi.</p><button class="sbtn" data-act="reload">Muat ulang riwayat</button></div>`;
  else if(m.st==='sent')under='<div class="status">✓ Terkirim</div>';
  else if(m.st==='run')under='<div class="status">↻ Diproses…</div>';
- return `<div class="msg"><div class="user ${m.st==='fail'||m.st==='reject'?'failed':''}">${x}</div>${under}</div>`;
+ return `<div class="msg"><div class="user ${['fail','reject','expired'].includes(m.st)?'failed':''}">${x}</div>${under}</div>`;
 }
 function tray(){
  if(!s.tray.length)return'';
- return `<div class="tray"><div class="items">${s.tray.map((f,i)=>f.kind==='img'?`<div class="thumb" aria-label="Lampiran: ${esc(f.name)}, foto, ${fmtSize(f.size)}">${ic('image')}<button class="ib" data-act="rm" data-i="${i}" aria-label="Hapus ${esc(f.name)}">${ic('close')}</button></div>`:fileRow(f,`<button class="ib" data-act="rm" data-i="${i}" aria-label="Hapus ${esc(f.name)}">${ic('close')}</button>`)).join('')}</div><p class="muted">Berkas dikirim ke server HYERA-mu setelah kamu menekan Kirim.</p></div>`;
+ return `<div class="tray"><div class="items">${s.tray.map((f,i)=>f.kind==='img'?`<div class="thumb" aria-label="Lampiran: ${esc(f.name)}, foto, ${fmtSize(f.size)}">${ic('image')}<button class="ib" data-act="rm" data-i="${i}" aria-label="Hapus ${esc(f.name)}">${ic('close')}</button></div>`:fileRow(f,`<button class="ib" data-act="rm" data-i="${i}" aria-label="Hapus ${esc(f.name)}">${ic('close')}</button>`)).join('')}</div><p class="muted">Berkas dikirim ke server HYERA-mu setelah kamu menekan Kirim. Salinannya disimpan di Drive Hyera.</p></div>`;
 }
 function composer(){
  const r=s.rec;
@@ -259,33 +321,35 @@ function chat(){
 }
 function drawer(){
  if(!s.drawer)return'';
- const d=o.variant==='demo';
- const it=(k,i,l,on)=>`<button class="it ${on?'on':''}" data-drawer="${k}" ${on?'aria-current="page"':''}>${ic(i)}<span>${l}${d&&!['home','chat','settings'].includes(k)?'<span class="tag">Demo</span>':''}</span></button>`;
+ const it=(k,i,l,on)=>`<button class="it ${on?'on':''}" data-drawer="${k}" ${on?'aria-current="page"':''}>${ic(i)}<span>${l}</span></button>`;
  return `<div class="scrim" data-act="closeDrawer"></div><div class="drawer" role="dialog" aria-modal="true" aria-label="Menu"><button class="ib" data-act="closeDrawer" aria-label="Tutup menu" id="drawerClose">${ic('close')}</button>
- <h4>Sanctuary</h4>${it('home','home','Beranda')}${it('chat','chat','Chat',true)}${d?it('activity','activity','Aktivitas'):''}
- ${d?`<h4>Workspace</h4>${it('planner','planner','Rencana')}${it('x','doc','Keuangan')}${it('x','doc','Pengetahuan')}${it('x','spark','Tujuan &amp; Proyek')}`:''}
- <h4>System</h4>${d?it('x','doc','Riwayat Tindakan'):''}${it('settings','settings','Pengaturan')}</div>`;
+ <h4>Sanctuary</h4>${it('home','home','Home')}${it('chat','chat','Chat',true)}${it('activity','activity','Activity')}
+ <h4>Workspace</h4>${it('planner','planner','Planner')}${it('finance','doc','Finance')}${it('knowledge','doc','Knowledge')}${it('goals','spark','Goals &amp; Projects')}
+ <h4>System</h4>${it('history','activity','Action History')}${it('settings','settings','Pengaturan')}</div>`;
 }
 function sheet(){
  const h=s.sheet;if(!h)return'';
  let b='';
- if(h.type==='attach')b=`<h3>Tambah lampiran</h3>${[['camera','camera','Kamera'],['gallery','image','Galeri'],['files','doc','Berkas']].map(x=>`<button class="opt" data-act="pick" data-k="${x[0]}">${ic(x[1])}${x[2]}</button>`).join('')}<p class="muted">Satu pesan: 1 dokumen, atau sampai 5 foto, atau 1 audio. Maks 20 MB per berkas. (Usulan sampai GW22.)</p>`;
+ if(h.type==='attach')b=`<h3>Tambah lampiran</h3>${[['camera','camera','Kamera'],['gallery','image','Galeri'],['files','doc','Berkas']].map(x=>`<button class="opt" data-act="pick" data-k="${x[0]}">${ic(x[1])}${x[2]}</button>`).join('')}<p class="muted">Satu pesan: 1 dokumen, atau sampai 5 foto, atau 1 audio. Maks 20 MB per berkas.</p>`;
  else if(h.type==='files')b=`<h3>${h.title} <span class="tag">simulasi</span></h3>${h.list.map((f,i)=>`<button class="opt" data-act="choose" data-i="${i}">${esc(f.label)}</button>`).join('')}`;
  else b=`<h3>${h.title}</h3><p>${h.body}</p><div class="btns">${h.actions.map((a,i)=>`<button class="sbtn ${i?'':'pri'}" data-act="answer" data-i="${i}" ${i?'':'id="sheetFirst"'}>${a[0]}</button>`).join('')}</div>`;
  return `<div class="scrim" data-act="closeSheet"></div><div class="sheet" role="dialog" aria-modal="true">${b}</div>`;
 }
 function render(){
  const ph=$('#phone'),a=document.activeElement,fid=a&&ph.contains(a)?a.id:'';
- const top=ph.querySelector('.scroll')?.scrollTop;
- ph.className=`phone ${o.theme} ${o.blur?'blur':''} ${o.solid?'solid':''} ${o.reduce?'reduce':''} ${+o.ts>1.3?'onecol':''}`;
+ const prev=ph.dataset.screen,top=ph.querySelector('.scroll')?.scrollTop;
+ const screen=s.detail||(s.chat?'chat':s.tab);ph.dataset.screen=screen;
+ ph.className=`phone ${o.theme} ${o.solid?'solid':''} ${+o.width<360?'narrow':''} ${o.reduce?'reduce':''} ${+o.ts>1.3?'onecol':''}`;
  ph.style.width=o.width+'px';ph.style.setProperty('--ts',o.ts);
  let body;
  if(!s.paired)body=`<div class="scroll"><h2 class="greet">Hubungkan HP</h2><div class="box solid"><p><b>Hubungkan HP dulu, lalu bagikan lagi.</b></p><p>Isi yang dibagikan tidak disimpan.</p><button class="sbtn" data-demo="reset">Demo: sudah terhubung</button></div></div>`;
+ else if(s.detail)body=detail();
  else if(s.chat)body=chat();
  else body=(s.tab==='home'?home():other())+nav();
- ph.innerHTML=`<div class="aurora ${s.chat?'chat':''}" aria-hidden="true"></div><div class="view">${body}</div>${drawer()}${sheet()}${s.snack?`<div class="snack" role="status">${esc(s.snack)}</div>`:''}`;
+ ph.innerHTML=`<div class="aurora ${s.chat&&!s.detail?'chat':''}" aria-hidden="true"></div><div class="view">${body}</div>${drawer()}${sheet()}${s.snack?`<div class="snack" role="status">${esc(s.snack)}</div>`:''}`;
  const l=$('#list');if(l)l.scrollTop=l.scrollHeight;
- const sc=ph.querySelector('.scroll');if(sc&&top)sc.scrollTop=top;
+ const sc=ph.querySelector('.scroll');if(sc&&top&&prev===screen)sc.scrollTop=top;
+ fitNav();
  if(fid){const e=document.getElementById(fid);if(e){e.focus();if(e.setSelectionRange&&e.value!=null)e.setSelectionRange(e.value.length,e.value.length)}}
 }
 
@@ -309,6 +373,7 @@ function pick(k){
 function deliver(m){
  const mode=o.next;o.next='ok';$('[data-opt=next]').value='ok';s.busy=true;
  const after=()=>{
+  if(mode==='expired'){m.st='expired';s.busy=false;if(!s.draft.trim())s.draft=m.text||'';return render()}
   if(mode==='reject'){m.st='reject';s.busy=false;return render()}
   m.st='sent';render();
   later(600,()=>{if(mode==='unknown'){m.st='unknown';s.busy=false;return render()}m.st='run';render();
@@ -349,9 +414,9 @@ function stopRec(note){
 
 /* ---------- D10 ---------- */
 function share(k){
- if(k==='nopair'){s.paired=false;s.chat=false;s.drawer=false;s.sheet=null;s.draft='';s.tray=[];s.rec=null;return render()}
+ if(k==='nopair'){s.paired=false;s.detail=null;s.chat=false;s.drawer=false;s.sheet=null;s.draft='';s.tray=[];s.rec=null;return render()}
  if(s.rec&&s.rec.mode==='rec'){stopRec();if(!s.rec)s.rec=null}
- s.paired=true;s.chat=true;s.drawer=false;s.sheet=null;
+ s.paired=true;s.detail=null;s.chat=true;s.drawer=false;s.sheet=null;
  if(k==='text'){
   const t='Tautan contoh: https://contoh.test/artikel';
   if(s.draft.trim()){s.sheet={type:'ask',title:'Kotak tulis sudah berisi',body:'Draf tidak diganti diam-diam.',actions:[['Pertahankan draf',()=>{}],['Tambahkan di bawah draf',()=>{s.draft+='\n'+t}]]}}else s.draft=t;
@@ -367,34 +432,40 @@ function back(){
  else if(s.drawer)s.drawer=false;
  else if(document.activeElement&&document.activeElement.tagName==='TEXTAREA')document.activeElement.blur();
  else if(s.rec&&s.rec.mode==='rec')return stopRec();
+ else if(s.detail)s.detail=null;
  else if(s.chat)s.chat=false;
- else if(s.tab!=='home')return snack('Perilaku Back di Pengaturan tidak diubah desain ini.');
+ else if(s.tab!=='home')s.tab='home';
  else return snack('Di App: keluar.');
  render();
 }
 
 document.addEventListener('pointerdown',e=>{if(e.target.closest('[data-demo=back]'))e.preventDefault()});
 document.addEventListener('click',e=>{
- const t=e.target.closest('[data-act],[data-tab],[data-drawer],[data-demo],[data-share]');
+ const t=e.target.closest('[data-act],[data-tab],[data-detail],[data-drawer],[data-demo],[data-share]');
  if(e.target.id==='toggle'){$('#panel').classList.toggle('open');return}
  if(!t||t.disabled)return;
  const d=t.dataset,i=+d.i;
  if(d.share)return share(d.share);
  if(d.tab){s.tab=d.tab;return render()}
- if(d.drawer){const k=d.drawer;if(k==='x')return snack('Demo: modul dirancang di Slice B/C.');s.drawer=false;if(k!=='chat'){s.chat=false;s.tab=k}return render()}
+ if(d.detail){s.detail=d.detail;render();$('#detailBack').focus();return}
+ if(d.drawer){const k=d.drawer;s.drawer=false;if(MODS[k]||k==='settings')s.detail=k;else if(k!=='chat'){s.chat=false;s.tab=k}return render()}
  if(d.demo){
   if(d.demo==='back')return back();
   if(d.demo==='reset'){init();return render()}
-  if(d.demo==='confirm'){s.chat=true;s.msgs.push({who:'h',text:'Ini yang akan dihapus.',confirm:true});return render()}
-  if(d.demo==='source'){s.chat=true;s.msgs.push({who:'h',text:'Masa garansi produk 24 bulan.',sources:true});return render()}
-  if(d.demo==='deny'){s.chat=true;s.sheet={type:'ask',title:'Izin ditolak',body:'Izin mikrofon diperlukan untuk merekam. Buka Pengaturan HP untuk mengizinkannya.',actions:[['Tutup',()=>{}],['Buka Pengaturan HP',()=>snack('Demo: membuka Pengaturan HP.')]]};return render()}
+  if(d.demo==='confirm'){s.detail=null;s.chat=true;s.msgs.push({who:'h',text:'Ini yang akan dihapus.',confirm:true});return render()}
+  if(d.demo==='source'){s.detail=null;s.chat=true;s.msgs.push({who:'h',text:'Masa garansi produk 24 bulan.',sources:true});return render()}
+  if(d.demo==='deny'){s.detail=null;s.chat=true;s.sheet={type:'ask',title:'Izin ditolak',body:'Izin mikrofon diperlukan untuk merekam. Buka Pengaturan HP untuk mengizinkannya.',actions:[['Tutup',()=>{}],['Buka Pengaturan HP',()=>snack('Demo: membuka Pengaturan HP.')]]};return render()}
   if(d.demo==='near'){if(!s.rec||s.rec.mode!=='rec')return snack('Mulai merekam dulu.');s.rec.sec=108;return}
   if(d.demo==='interrupt'){if(!s.rec||s.rec.mode!=='rec')return snack('Mulai merekam dulu.');return stopRec('Rekaman terhenti. Cek dulu sebelum mengirim.')}
  }
  switch(d.act){
-  case'openChat':case'toChat':s.chat=true;render();break;
+  case'openChat':case'toChat':s.detail=null;s.chat=true;render();break;
+  case'settings':s.detail='settings';render();break;
+  case'closeDetail':s.detail=null;render();break;
+  case'sample':snack('Ini contoh. Tidak ada yang berubah.');break;
+  case'sampleOff':setOpt('sample',false);break;
+  case'toggle':setOpt(d.k,!o[d.k]);break;
   case'homeMic':s.chat=true;render();startRec();break;
-  case'soon':snack('Demo: detail dirancang di Slice B/C.');break;
   case'leave':s.chat=false;render();break;
   case'drawer':s.drawer=true;render();$('#drawerClose').focus();break;
   case'closeDrawer':s.drawer=false;render();$('#menuBtn')?.focus();break;
@@ -424,10 +495,10 @@ document.addEventListener('input',e=>{
  if(e.target.id==='homeInput')s.draft=e.target.value;
  if(e.target.id==='chatInput'){const was=s.draft.trim();s.draft=e.target.value;if(o.voice&&!s.tray.length&&!!was!==!!s.draft.trim())return render();const b=$('#sendBtn');if(b)b.disabled=!canSend()}
 });
+function setOpt(k,v){o[k]=v;const c=$(`[data-opt=${k}]`);if(c)c.checked=v;render()}
 document.addEventListener('change',e=>{
  const k=e.target.dataset.opt;if(!k)return;
  o[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;
- if(k==='variant'){o.att=o.voice=o.variant==='demo';$('[data-opt=att]').checked=$('[data-opt=voice]').checked=o.att;s.tab='home'}
  render();
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape')back()});

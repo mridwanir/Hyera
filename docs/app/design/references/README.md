@@ -1,5 +1,5 @@
 # Reference index
-- `prototype-v2.0.html` (`app-design-v2.0` Slice A): Aurora Hybrid: Beranda (4 state, varian produksi dan "Demo"), Chat + drawer, D8 lampiran, D9 voice note, D10 berbagi; terang/gelap. Mandiri tanpa CDN, data sintetis, mikrofon/berkas disimulasikan. Panel "DEMO" memicu skenario. Bukan kontrak API.
+- `prototype-v2.0.html` (`app-design-v2.0` Slice A): Aurora Hybrid: lima tujuan, placeholder "Segera hadir", Mode contoh, Home 4 state, "Kurangi efek", Chat + drawer, D8 lampiran, D9 voice note, D10 berbagi; terang/gelap. Mandiri tanpa CDN, data sintetis, mikrofon/berkas disimulasikan. Panel "DEMO" memicu skenario. Bukan kontrak API.
 - `aurora/`: referensi komposisi H4 dan inspirasi visual; bukan aset atau kontrak data.
 - `prototype-v2.0.html` (`app-design-v2.0` Slice A): Aurora Hybrid: Beranda (4 state, varian produksi dan "Demo"), Chat + drawer, D8 lampiran, D9 voice note, D10 berbagi; terang/gelap. Mandiri tanpa CDN, data sintetis, mikrofon/berkas disimulasikan. Panel "DEMO" memicu skenario. Bukan kontrak API.
 - `aurora/`: referensi komposisi H4 dan inspirasi visual; bukan aset atau kontrak data.

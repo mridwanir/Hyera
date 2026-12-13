@@ -103,16 +103,23 @@ Statis, tanpa animasi. Terang: `background` → `surfaceElevated` → `auroraBlo
 - Sapaan, kalimat Beranda, pemisah tanggal Chat di atas gradient: `text`.
 - Ikon semantik di atas gradient diberi permukaan solid di belakangnya.
 
-### Solid vs frosted
+### Material — aturan dari pengukuran HP owner (13 Des 2026)
 
-| Material | Isi | Dipakai untuk | Dilarang untuk |
-|---|---|---|---|
-| **Solid** (`surface`, `surfaceSubtle`, container) | tanpa alpha | jawaban panjang, angka keuangan, error, izin, konfirmasi, kartu masalah, kotak tulis, baki lampiran, perekam, drawer, sheet | — |
-| **Frosted** | `surface` opacity `surfaceOpacityLight` 0,92 / `surfaceOpacityDark` 0,91, tepi `border` 0,5 | kartu Beranda, kapsul nav, header | daftar pesan, apa pun yang di bawahnya ada teks bergulir |
-| Blur | `BackdropFilter` sigma ≤ `blurSigmaMax` 12, **opsional** | kapsul nav dan satu kartu utama | tiap baris daftar, layar penuh |
+Anggaran 8,3 ms per frame (120 Hz). Angka lengkap: brief `app-v0.3.0` §2.
 
-**Fallback:** Frosted = Solid `surface`. Kontras frosted dihitung tanpa blur (komposit warna) dan semua pasangan teks ≥ 4,5:1 (baris `added: "2.0"` di `design-tokens.json`; minimum terang 4,93, gelap 6,81). Blur hanya hiasan, jadi mematikannya tidak mengubah kontras.
+| Boleh | Dilarang |
+|---|---|
+| Latar mesh **statis** | Mesh beranimasi |
+| Frosted (blur) lewat **satu grup backdrop bersama per layar**: kapsul nav + paling banyak 4 kartu | Blur terpisah per kartu |
+| Permukaan solid; tembus pandang tanpa blur | Blur per baris daftar |
 
-Kapan fallback solid aktif: (1) `MediaQuery.highContrast` bila dilaporkan platform; (2) keputusan performa dari kajian kelayakan (`app-aurora-feasibility` Q3). Android, sepengetahuan penulis dan **belum diverifikasi**, tidak mengirim sinyal "kurangi transparansi" ke Flutter; opsi di Pengaturan adalah keputusan baru (VD-B24). Sampai Q3 dijawab, **bawaan implementasi: tanpa blur**.
+| Material | Isi | Dipakai untuk |
+|---|---|---|
+| **Solid** (`surface`, `surfaceSubtle`, container) | tanpa alpha | jawaban panjang, angka keuangan, error, izin, konfirmasi, kartu masalah, baris daftar, kotak tulis, baki lampiran, perekam, drawer, sheet, spanduk Mode contoh |
+| **Frosted** | `surface` opacity `surfaceOpacityLight` 0,92 / `surfaceOpacityDark` 0,91, tepi `border` 0,5, blur ≤ `blurSigmaMax` 12 dari grup bersama | kapsul nav dan kartu ringkasan (Home, kepala Planner/Finance) |
 
-Kontras warna solid bukan bukti untuk rendering nyata: diuji lagi di perangkat (VQA-61).
+### Sakelar "Kurangi efek"
+
+Di Pengaturan, **mati** secara bawaan, disimpan seperti tema. Saat aktif: semua permukaan solid, tanpa blur, latar `background` polos (tanpa mesh dan cahaya). Aktif juga bila platform melaporkan `highContrast`. Bila pengukuran di HP owner melewati anggaran walau aturan di atas dipatuhi, bawaan implementasi turun ke solid.
+
+Kontras frosted dihitung tanpa blur (komposit warna) dan semua pasangan teks ≥ 4,5:1 (baris `added: "2.0"` di `design-tokens.json`; minimum terang 4,93, gelap 6,81), jadi mematikan efek tidak menurunkan kontras. Kontras pada rendering nyata diuji di perangkat (VQA-61).

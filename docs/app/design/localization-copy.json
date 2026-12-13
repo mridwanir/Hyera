@@ -380,9 +380,9 @@
     }
   },
   "aurora": {
-    "_note": "app-design-v2.0 Slice A. EN draf; lokalisasi ID/EN belum disetujui untuk implementasi (VD-B03). Angka batas berstatus usulan sampai GW22; ambil dari me.limits bila ada. navHome dkk. menggantikan home/settings untuk label nav; \"back\" menggantikan appV02.backToHome.",
+    "_note": "app-design-v2.0 Slice A (revisi 13 Des 2026). EN draf; lokalisasi ID/EN belum disetujui untuk implementasi (VD-B03). Label nav dan nama modul sama di kedua bahasa. Batas dari gateway-v0.3 §4/§4.4a; ambil dari me.limits bila ada. \"back\" menggantikan appV02.backToHome.",
     "navHome": {
-      "id": "Beranda",
+      "id": "Home",
       "en": "Home"
     },
     "navHyera": {
@@ -394,15 +394,15 @@
       "en": "Settings"
     },
     "navPlanner": {
-      "id": "Rencana",
+      "id": "Planner",
       "en": "Planner"
     },
     "navActivity": {
-      "id": "Aktivitas",
+      "id": "Activity",
       "en": "Activity"
     },
     "navMore": {
-      "id": "Lainnya",
+      "id": "More",
       "en": "More"
     },
     "navHyeraSemantics": {
@@ -438,19 +438,19 @@
       "en": "Chat"
     },
     "drawerFinance": {
-      "id": "Keuangan",
+      "id": "Finance",
       "en": "Finance"
     },
     "drawerKnowledge": {
-      "id": "Pengetahuan",
+      "id": "Knowledge",
       "en": "Knowledge"
     },
     "drawerGoals": {
-      "id": "Tujuan & Proyek",
+      "id": "Goals & Projects",
       "en": "Goals & Projects"
     },
     "drawerHistory": {
-      "id": "Riwayat Tindakan",
+      "id": "Action History",
       "en": "Action History"
     },
     "homeOneThing": {
@@ -508,10 +508,6 @@
     "homeSubtitleResting": {
       "id": "Besok sudah terlihat.",
       "en": "Tomorrow is in view."
-    },
-    "demoLabel": {
-      "id": "Demo",
-      "en": "Demo"
     },
     "attach": {
       "id": "Tambah lampiran",
@@ -609,10 +605,6 @@
       "id": "Tidak jadi dikirim.",
       "en": "Not sent."
     },
-    "uploadGone": {
-      "id": "Lampiran sudah tidak ada. Pilih lagi.",
-      "en": "The attachment is gone. Pick it again."
-    },
     "uploadReturn": {
       "id": "Kembalikan ke kotak tulis",
       "en": "Back to composer"
@@ -704,6 +696,98 @@
     "shareAppend": {
       "id": "Tambahkan di bawah draf",
       "en": "Add below the draft"
+    },
+    "uploadExpired": {
+      "id": "Lampiran sudah tidak ada. Pilih lagi.",
+      "en": "The attachment is gone. Pick it again."
+    },
+    "soon": {
+      "id": "Segera hadir",
+      "en": "Coming soon"
+    },
+    "soonOpenChat": {
+      "id": "Buka Chat",
+      "en": "Open Chat"
+    },
+    "soonSampleHint": {
+      "id": "Ingin melihat susunannya? Nyalakan data contoh di Pengaturan.",
+      "en": "Want to see the layout? Turn on sample data in Settings."
+    },
+    "soonFlow": {
+      "id": "Ringkasan prioritas dan agenda hari ini akan muncul di sini.",
+      "en": "Today's priorities and schedule will appear here."
+    },
+    "soonPlannerShort": {
+      "id": "Tugas dan agenda.",
+      "en": "Tasks and schedule."
+    },
+    "soonFinanceShort": {
+      "id": "Ringkasan bulan ini.",
+      "en": "This month's summary."
+    },
+    "soonSchedule": {
+      "id": "Jadwal, blok fokus, dan saran waktu.",
+      "en": "Schedule, focus blocks and time suggestions."
+    },
+    "soonTasks": {
+      "id": "Daftar tugas dan statusnya.",
+      "en": "Your tasks and their status."
+    },
+    "soonProjects": {
+      "id": "Langkah berikutnya tiap proyek.",
+      "en": "The next step of each project."
+    },
+    "soonActivity": {
+      "id": "Briefing, check-in, dan persetujuan akan muncul di sini. Untuk sekarang pesan itu datang lewat Telegram.",
+      "en": "Briefings, check-ins and approvals will appear here. For now they arrive on Telegram."
+    },
+    "soonFinance": {
+      "id": "Pemasukan, pengeluaran, dan transaksi.",
+      "en": "Income, expenses and transactions."
+    },
+    "soonKnowledge": {
+      "id": "Cari dan lihat dokumenmu.",
+      "en": "Search and view your documents."
+    },
+    "soonGoals": {
+      "id": "Target, milestone, dan hambatan.",
+      "en": "Goals, milestones and blockers."
+    },
+    "soonHistory": {
+      "id": "Apa yang sudah HYERA lakukan, beserta statusnya.",
+      "en": "What HYERA has done, with its status."
+    },
+    "sampleToggle": {
+      "id": "Tampilkan data contoh",
+      "en": "Show sample data"
+    },
+    "sampleToggleHelp": {
+      "id": "Data karangan untuk melihat susunan layar. Chat tidak terpengaruh.",
+      "en": "Made-up data to preview the layout. Chat is not affected."
+    },
+    "sampleBanner": {
+      "id": "Mode contoh — kartu di layar ini karangan.",
+      "en": "Sample mode — cards on this screen are made up."
+    },
+    "sampleOff": {
+      "id": "Matikan",
+      "en": "Turn off"
+    },
+    "sampleTag": {
+      "id": "Contoh",
+      "en": "Sample"
+    },
+    "sampleNoAction": {
+      "id": "Ini contoh. Tidak ada yang berubah.",
+      "en": "This is a sample. Nothing changes."
+    },
+    "reduceEffects": {
+      "id": "Kurangi efek",
+      "en": "Reduce effects"
+    },
+    "reduceEffectsHelp": {
+      "id": "Permukaan solid tanpa blur dan tanpa latar Aurora.",
+      "en": "Solid surfaces, no blur, no Aurora background."
     }
   }
 }

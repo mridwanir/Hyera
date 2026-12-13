@@ -59,6 +59,3 @@ Owner acceptance atas prototype tercatat. Implementasi lulus bila QA checklist d
 
 ## 11. Aurora Hybrid (`app-design-v2.0`, 13 Desember 2026)
 Owner menyetujui arah Aurora Hybrid (evolusi Pure Sanctuary, bukan brand baru). Yang diganti: "Navigasi: bottom navigation" tiga tujuan (§2) menjadi Intelligence First dengan HYERA di tengah; "Hierarki Home" (§5) menjadi H4 Adaptive Sanctuary; visual menambah atmosfer mesh dan permukaan frosted selektif. Yang tetap: persona, tipografi, token semantik, Trust UX (§7), prinsip kualitas (§9). Sumber: [aurora-design-spec.md](aurora-design-spec.md) (masukan) dan bagian "Aurora" di navigation/screen/component/color. Mockup H4 hanya referensi komposisi.
-
-## 11. Aurora Hybrid (`app-design-v2.0`, 13 Desember 2026)
-Owner menyetujui arah Aurora Hybrid (evolusi Pure Sanctuary, bukan brand baru). Yang diganti: "Navigasi: bottom navigation" tiga tujuan (§2) menjadi Intelligence First dengan HYERA di tengah; "Hierarki Home" (§5) menjadi H4 Adaptive Sanctuary; visual menambah atmosfer mesh dan permukaan frosted selektif. Yang tetap: persona, tipografi, token semantik, Trust UX (§7), prinsip kualitas (§9). Sumber: [aurora-design-spec.md](aurora-design-spec.md) (masukan) dan bagian "Aurora" di navigation/screen/component/color. Mockup H4 hanya referensi komposisi.

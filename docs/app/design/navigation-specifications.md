@@ -27,68 +27,76 @@ Owner meminta layar Chat seperti WhatsApp/Telegram: **tanpa nav bawah** saat jen
 
 Struktur rute, `goBranch`, dan `sessionRedirect` tidak berubah; ini hanya perubahan tampilan shell. Mengubah baris "Mobile: floating capsule with three labeled destinations" di atas: kapsul tampil di Beranda dan Pengaturan saja.
 
-## Aurora — Intelligence First (`app-design-v2.0` Slice A, 13 Des 2026)
+## Aurora — Intelligence First (`app-design-v2.0` Slice A, revisi owner 13 Des 2026)
 
-Bagian ini **menggantikan** tiga tujuan kapsul di "Current shell" dan sebagian R8. Keputusan owner/supervisor 13 Des 2026: Back dari Chat ke layar asal; nav produksi Beranda · HYERA · Pengaturan; Planner dan Activity disembunyikan; "Lainnya" menunggu isi. Belum diimplementasikan.
+Bagian ini **menggantikan** tiga tujuan kapsul di "Current shell" dan sebagian R8. Ini spesifikasi **perilaku**; cara implementasinya ditentukan brief App (lihat kajian kelayakan `app-aurora-feasibility.md`, branch `claude/aurora-feasibility-study-c62740`). Belum diimplementasikan.
 
 ### Peta layar
 
 ```mermaid
 flowchart TD
-    start["/start"] --> pairing["/pairing, /pairing/scan"]
-    start --> shell
-    subgraph shell["Root shell (dengan nav)"]
-      home["Beranda /"]
-      settings["Pengaturan /settings"]
-      later["Rencana · Aktivitas · Lainnya (belum ada di produksi)"]
+    start["/start"] --> pairing["Pairing"]
+    start --> roots
+    subgraph roots["Tujuan akar (dengan nav)"]
+      home["Home"]
+      planner["Planner"]
+      activity["Activity"]
+      more["More"]
     end
-    home -- "tombol HYERA, kotak tulis, mic" --> chat["Chat /chat (di atas shell, tanpa nav)"]
-    settings -- "tombol HYERA" --> chat
+    more --> fin["Finance"]
+    more --> know["Knowledge"]
+    more --> goals["Goals & Projects"]
+    more --> hist["Action History"]
+    more --> settings["Pengaturan"]
+    roots -- "tombol HYERA" --> chat["Chat layar penuh (tanpa nav)"]
+    home -- "kotak tulis, mic" --> chat
     chat -- "tombol menu" --> drawer["Drawer kiri"]
-    drawer --> home
-    drawer --> settings
     share["Menu Bagikan Android"] --> chat
 ```
 
 ### Nav bawah
 
-| Varian | Slot (kiri → kanan) |
-|---|---|
-| **Produksi sekarang** | Beranda · **HYERA** · Pengaturan |
-| Setelah semua modul live (hanya prototipe "Demo") | Beranda · Rencana · **HYERA** · Aktivitas · Lainnya |
+**Home · Planner · HYERA · Activity · More** (label mengikuti spesifikasi Aurora, tidak diterjemahkan).
 
-- HYERA = tombol tengah menonjol (`navCentral` 64 dp), label "HYERA", bukan tab: tidak pernah berstatus "terpilih". Ketuk → Chat. Tahan lama tidak punya fungsi.
-- Slot yang belum live **tidak dibuat** (bukan nonaktif). Modul masuk slot hanya bila kontraknya live; "Lainnya" menggantikan slot Pengaturan saat ada isi kedua.
-- Tujuan akar mempertahankan state (`StatefulShellRoute.indexedStack`), semantik `goBranch` tetap. Badge hanya dari data belum-dibaca nyata (sekarang: tidak ada).
-- Kapsul tersembunyi saat keyboard terbuka (tetap).
+- Lima slot selalu ada. Tujuan yang datanya belum ada menampilkan placeholder "Segera hadir" (bukan slot nonaktif).
+- HYERA = tombol tengah menonjol (`navCentral` 64 dp), label "HYERA". Ia membuka Chat; tidak pernah berstatus "terpilih". Tahan lama tidak punya fungsi.
+- Pengaturan ada di dalam More.
+- Label satu baris, tidak dipatah: bila tidak muat (320 dp, teks besar) label diperkecil agar muat; TalkBack membaca nama penuh. Di bawah 360 dp inset kapsul boleh 12 dp.
+- Tiap tujuan akar mempertahankan posisi gulirnya. Tidak ada badge tanpa data belum-dibaca nyata (sekarang: tidak ada, termasuk di mode contoh).
+- Kapsul tersembunyi saat keyboard terbuka.
 
-### Rute Chat
+### Chat
 
-- Chat adalah rute di atas shell (bukan cabang). State Chat (draf, lampiran, kutipan, posisi baca, job) hidup di luar layar sehingga bertahan saat Chat ditutup dan dibuka lagi.
-- **Layar asal** = tujuan akar yang terlihat saat Chat dibuka. Tanpa asal (deep link, App dibuka dari menu Bagikan saat mati) = Beranda.
-- `sessionRedirect` tetap berlaku: tanpa sesi, `/chat` → Pairing. Tidak ada teks pribadi di path/query.
+- Layar penuh **tanpa nav**.
+- Back atau ← kembali ke **layar asal** (layar yang terlihat saat Chat dibuka). Tanpa asal (deep link, App dibuka dari menu Bagikan saat mati) → Home.
+- Keluar-masuk Chat **tidak mengubah** draf, lampiran yang disiapkan, rekaman yang belum dikirim, kutipan balasan, posisi baca, pill "Pesan baru", job yang berjalan, atau sesi. Tidak ada percakapan baru.
+- Tanpa sesi → Pairing. Tidak ada teks pribadi di path/query.
 
 ### Header Chat
 
-← (48 dp, label **"Kembali"**) · persona `chatAvatar` + "HYERA" di tengah · tombol menu (48 dp, label "Buka menu") di kanan.
+← (48 dp, label **"Kembali"**) · persona `chatAvatar` + "HYERA" di tengah · tombol menu (48 dp, "Buka menu") di kanan.
 
 ### Drawer
 
-- Dari **kiri**, lebar ≤ `drawerMaxWidth` 320 dp dan selalu menyisakan ≥ 56 dp scrim. Solid `surface`. Bisa digulir.
-- Dibuka **hanya** lewat tombol menu: tidak ada geser dari tepi (bentrok dengan back gesture Android dan geser-untuk-balas).
-- Fokus tertahan di drawer; tombol tutup di atas; saat ditutup fokus kembali ke tombol menu. Draf, kutipan, lampiran, posisi baca tidak berubah.
+- Dari **kiri**, lebar ≤ `drawerMaxWidth` 320 dp, selalu menyisakan ≥ 56 dp scrim. Solid. Bisa digulir.
+- Dibuka **hanya** lewat tombol menu (tanpa geser dari tepi: bentrok dengan back gesture dan geser-untuk-balas). Membukanya menutup keyboard; menutupnya tidak memunculkan keyboard lagi.
+- Fokus tertahan; saat ditutup fokus kembali ke tombol menu.
 
-| Grup | Semua entri (prototipe) | Produksi sekarang |
-|---|---|---|
-| Sanctuary | Beranda, Chat, Aktivitas | Beranda, Chat |
-| Workspace | Rencana, Keuangan, Pengetahuan, Tujuan & Proyek | grup disembunyikan |
-| System | Riwayat Tindakan, Pengaturan | Pengaturan |
-
-| Pilihan di drawer | Hasil |
+| Grup | Entri |
 |---|---|
-| Chat (sedang terpilih) | Drawer tertutup; tidak ada percakapan baru |
-| Beranda, Pengaturan (tujuan akar) | Drawer tertutup, Chat ditutup, tujuan itu tampil |
-| Modul detail (nanti) | Dibuka di atas Chat; Back kembali ke Chat. Shell tidak diduplikasi |
+| Sanctuary | Home, Chat, Activity |
+| Workspace | Planner, Finance, Knowledge, Goals & Projects |
+| System | Action History, Pengaturan |
+
+| Pilihan | Hasil |
+|---|---|
+| Chat (terpilih) | Drawer tertutup |
+| Home, Planner, Activity (tujuan akar) | Drawer tertutup, Chat ditutup, tujuan tampil |
+| Finance, Knowledge, Goals & Projects, Action History, Pengaturan (layar detail) | Layar detail tampil; Back kembali ke Chat |
+
+### Layar detail
+
+Finance, Knowledge, Goals & Projects, Action History, Pengaturan: header ← + judul, **tanpa nav**. Back kembali ke layar pembukanya (More, atau Chat lewat drawer).
 
 ### Tombol Back Android / predictive back
 
@@ -100,19 +108,20 @@ Berurutan; satu tekan satu langkah.
 | 2 | Drawer terbuka | Menutup drawer |
 | 3 | Keyboard terbuka | Menutup keyboard |
 | 4 | Sedang merekam | **Menghentikan** rekaman ke keadaan dengar ulang (tidak dibuang, tidak dikirim) |
-| 5 | Chat | Ke layar asal; tanpa asal → Beranda. Tidak menutup App |
-| 6 | Pengaturan (akar) | Seperti App sekarang (tidak diubah desain ini) |
-| 7 | Beranda | Keluar App |
+| 5 | Chat | Ke layar asal; tanpa asal → Home |
+| 6 | Layar detail | Ke layar pembukanya |
+| 7 | Planner, Activity, More | Ke Home (baru; sebelumnya Back di Pengaturan menutup App) |
+| 8 | Home | Keluar App |
 
-Back tidak membuang draf, kutipan, lampiran, atau rekaman selesai; hanya ✕/"Hapus" yang membuang. Predictive back harus diuji di Android 16 untuk baris 1–5 (pelajaran `F-APP-24`).
+Back tidak membuang draf, kutipan, lampiran, atau rekaman selesai. Predictive back diuji di Android 16 untuk baris 1–7 (pelajaran `F-APP-24`).
 
 ### Layar lebar (≥ 840 dp)
 
-`NavigationRail` yang ada tetap (Beranda, Chat, Pengaturan; label tidak berubah). Chat tampil **di dalam shell** dengan rail, tanpa tombol ← dan tanpa drawer. Back di Chat lebar → tujuan sebelumnya.
+`NavigationRail`: Home, Planner, HYERA, Activity, More. Di Chat rail tetap tampil (HYERA tersorot), tanpa tombol ← dan tanpa drawer. Layar detail tampil di samping rail.
 
 ### Menu Bagikan (D10)
 
-Masuk ke Chat dengan teks/lampiran disiapkan; tidak pernah mengirim. Asal = layar yang sedang terlihat bila App sudah hidup, selain itu Beranda. Rincian: `screen-specifications.md` §D10.
+Masuk ke Chat dengan teks/lampiran disiapkan; tidak pernah mengirim. Asal = layar yang terlihat bila App sudah hidup, selain itu Home. Rincian: `screen-specifications.md` §D10.
 
 ### Hubungan dengan keputusan lama
 
@@ -121,5 +130,5 @@ Masuk ke Chat dengan teks/lampiran disiapkan; tidak pernah mengirim. Asal = laya
 | R8: tanpa nav di Chat HP; rail di lebar | **Tetap** |
 | R8: ← dan back → Beranda; label "Kembali ke Beranda" | **Diubah:** ke layar asal; label "Kembali" (VQA-41) |
 | R8: tidak ada menu baru di header | **Diubah:** tombol menu (drawer). VD-B20 selesai di desain |
-| Kapsul: Beranda, Chat, Pengaturan | Beranda, HYERA, Pengaturan |
+| Kapsul: Beranda, Chat, Pengaturan | Home, Planner, HYERA, Activity, More; Pengaturan di More |
 | "Quick menu v0.2" di spec Aurora §5 | Tidak ada di paket desain maupun header Chat App; tidak ada yang dipertahankan |

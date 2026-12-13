@@ -53,7 +53,7 @@ Status: NOT RUN (desain + prototipe HTML saja). Format bukti sama dengan di atas
 | VQA-38 | P1 | D7 | Jawaban dengan 0/1/4 sitasi, format tak dikenal, nama panjang, nama mirip id (diperluas `app-design-v1.2`: lihat VQA-42–49) | Chip benar; +N lainnya; fallback teks apa adanya; "Dokumen" untuk nama mirip id; chip tidak bisa diketuk; tautan Drive tetap seperti v0.1.5 |
 | VQA-39 | P1 | D1–D7 | Lebar 320/360/390/412, skala teks 1,3/2,0, keyboard terbuka | Tanpa overflow; aksi wrap; kotak tulis + kutipan terlihat; target ≥ 48 dp (✕, Kirim ulang, pill, +N) |
 | VQA-40 | P2 | D1–D7 | Reduced motion | Tanpa putar/sorot/geser animasi; status tetap terbaca; tidak ada pengumuman berulang per poll |
-| VQA-41 | P1 | R8 | Buka Chat di HP (360/412) dan tablet ≥ 840; tekan ← dan back Android; keluar-masuk saat job berjalan | HP: tanpa nav kapsul di Chat; ← dan back → **layar asal**, tanpa asal → Beranda (bukan keluar App); label tombol "Kembali" (diubah `app-design-v2.0`; App `app-v0.2.x` masih "ke Beranda"); sheet/keyboard ditutup dulu; draf, kutipan, posisi gulir, job tetap. ≥ 840: rail tetap |
+| VQA-41 | P1 | R8 | Buka Chat di HP (360/412) dan tablet ≥ 840; tekan ← dan back Android; keluar-masuk saat job berjalan | HP: tanpa nav kapsul di Chat; ← dan back → **layar asal**, tanpa asal → Home (bukan keluar App); label tombol "Kembali" (diubah `app-design-v2.0`; App `app-v0.2.x` masih "ke Beranda"); sheet/keyboard ditutup dulu; draf, kutipan, posisi gulir, job tetap. ≥ 840: rail tetap |
 
 ## D7 locator bertipe (`app-design-v1.2`, 9 Des 2026)
 
@@ -90,16 +90,16 @@ Status: NOT RUN di HP. Sudah diverifikasi di desain: 51 input tabel D7-E dijalan
 
 ## Aurora Hybrid Slice A (`app-design-v2.0`, 13 Des 2026)
 
-Status: NOT RUN di App (desain + prototipe HTML). Setiap baris diuji **terang dan gelap**. Spesifikasi: bagian "Aurora" di `navigation-specifications.md`, `screen-specifications.md`, `color-typography.md`. Angka D8/D9 = usulan sampai GW22.
+Status: NOT RUN di App (desain + prototipe HTML). Setiap baris diuji **terang dan gelap**. Spesifikasi: bagian "Aurora" di `navigation-specifications.md`, `screen-specifications.md`, `color-typography.md`. Batas D8/D9 mengikuti gateway-v0.3 §4/§4.4a (disetujui).
 
 | ID | Priority | Item | Test | Expected |
 |---|---|---|---|---|
-| VQA-60 | P1 | Nav | Kapsul produksi di 320/360/412, skala 1,3/2,0, TalkBack | Beranda · HYERA · Pengaturan; tanpa slot nonaktif; tombol tengah ≥ 64 dp, dibaca "HYERA, buka Chat"; tidak menutup konten |
-| VQA-61 | P1 | Material | Frosted, blur, dan fallback solid di atas atmosfer pada HP owner | Teks ≥ AA pada rendering nyata; di atas gradient hanya `text`; tanpa blur tetap terbaca |
-| VQA-62 | P1 | Beranda A | Varian produksi, `text_chat` true/false, offline | Hanya persona, sapaan, kalimat tetap, kotak tulis, status; tanpa lonceng, kartu, atau mic tanpa kapabilitas |
+| VQA-60 | P1 | Nav | Lima slot di 320/360/412, skala 1,3/2,0, TalkBack | Home · Planner · HYERA · Activity · More; label tidak dipatah/terpotong; tombol tengah ≥ 64 dp, "HYERA, buka Chat"; tidak menutup konten |
+| VQA-61 | P0 | Material | Profil di HP owner 120 Hz: gulir Home/Planner; "Kurangi efek" hidup/mati | Raster sesuai anggaran; satu grup backdrop per layar; tanpa blur per kartu/baris; tanpa mesh beranimasi; "Kurangi efek" = solid penuh dan tersimpan; teks ≥ AA |
+| VQA-62 | P1 | Placeholder | Home, Planner, Activity, More dan 4 layar detail tanpa mode contoh | Hanya kartu "Segera hadir"; tanpa angka/skeleton/badge; 0 panggilan jaringan baru; "Buka Chat" tidak mengisi atau mengirim |
 | VQA-63 | P0 | Draf bersama | Ketik di Beranda → →; ketik di Chat → kembali | Satu draf, tidak tertimpa, **tidak pernah terkirim otomatis** |
-| VQA-64 | P0 | Back | Tabel Back 1–5 dengan gestur predictive back Android 16; dari Beranda, Pengaturan, deep link | Satu langkah per tekan; ke layar asal atau Beranda; App tidak tertutup dari Chat |
-| VQA-65 | P1 | Drawer | Buka/tutup, TalkBack, job berjalan, draf + kutipan | Fokus tertahan lalu kembali ke tombol menu; hanya entri live; tanpa sesi/percakapan baru; draf, posisi, job tetap |
+| VQA-64 | P0 | Back | Tabel Back 1–8 dengan gestur predictive back Android 16; dari tiap tujuan akar, detail, drawer, deep link | Satu langkah per tekan; App hanya keluar dari Home |
+| VQA-65 | P1 | Drawer | Buka/tutup, TalkBack, job berjalan, draf + kutipan, buka detail lalu Back | Fokus kembali ke tombol menu; tanpa percakapan baru; detail → Back ke Chat; draf, posisi, job tetap |
 | VQA-66 | P0 | D8 batas | 1 dokumen, 5 foto, 7 foto, campuran, 25 MB, .docx, jenis palsu | Sesuai D8; tidak ada berkas dibuang diam-diam; penolakan jujur |
 | VQA-67 | P0 | D8 kirim | Pantau jaringan sebelum Kirim; batal saat unggah; putus jaringan → Kirim ulang | 0 byte sebelum Kirim; batal = tidak terkirim; kirim ulang = satu berkas, satu pesan, satu eksekusi |
 | VQA-68 | P1 | D8 riwayat/privasi | Tutup lalu buka App; Keluar | Riwayat metadata saja; salinan sementara terhapus sesudah `202`/Keluar |
@@ -108,4 +108,7 @@ Status: NOT RUN di App (desain + prototipe HTML). Setiap baris diuji **terang da
 | VQA-71 | P0 | D10 | Bagikan teks, tautan, 1 berkas, banyak, saat ada draf/baki, belum pairing, `attachments:false`, offline | Sesuai tabel D10; tidak pernah kirim otomatis; belum pairing = isi tidak disimpan |
 | VQA-72 | P0 | Konfirmasi | Lampiran / voice note berisi "ya" saat kartu tertunda | Tidak mengikat konfirmasi; hanya Ya/Batal pada kartu |
 | VQA-73 | P1 | Regresi D1–D7 | Fixture D7 dan alur D1–D6, VD-B22 di Chat Aurora | Perilaku tidak berubah |
-| VQA-74 | P2 | Lebar ≥ 840 / reduced motion | Tablet/landscape; animasi dimatikan | Rail tetap, tanpa ← dan drawer; tanpa animasi nonesensial |
+| VQA-74 | P2 | Lebar ≥ 840 / reduced motion | Tablet/landscape; animasi dimatikan | Rail lima tujuan; Chat tanpa ← dan drawer; tanpa animasi nonesensial |
+| VQA-75 | P0 | Mode contoh | Nyalakan; kunjungi semua layar terdampak; ketuk semua kartu/tombol; pantau jaringan dan Chat | Spanduk di tiap layar terdampak, label "Contoh" tiap kartu; 0 aksi, 0 panggilan, draf dan riwayat Chat tidak berubah |
+| VQA-76 | P0 | Mode contoh | Instalasi baru; matikan lewat spanduk; tutup-buka App; `text_chat` nyata | Mati bawaan; mati = semua contoh hilang; pilihan tersimpan; Chat tidak pernah terpengaruh |
+| VQA-77 | P1 | Mode contoh a11y | TalkBack, skala 2,0 di 320 dp, terang/gelap | "Contoh" dibaca sebelum isi; spanduk wrap tanpa menutupi konten |
