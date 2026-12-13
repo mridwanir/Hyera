@@ -19,7 +19,7 @@ Kolom **commit** adalah commit yang ditunjuk tag (`git rev-list -n1 <tag>`). **T
 | Komponen | Versi | Status | Dokumen |
 | :--- | :--- | :--- | :--- |
 | Core | `v0.3.12` | Brief siap: pintu berkas dan voice note dari App (pasangan `gateway-v0.3.0`); menunggu sesi agen workflow. Pantau `F-ALANA-58` lewat App | [agent-prompt-v0.3.12](alana/agent-prompt-v0.3.12.md) |
-| App | — | Kajian kelayakan Aurora (read-only) siap dijalankan; implementasi menunggu hasil kajian + slice desain A | [agent-prompt-app-aurora-feasibility](app/agent-prompt-app-aurora-feasibility.md) |
+| App | `app-v0.3.0` | Kajian kelayakan Aurora selesai (branch agen, pengukuran HP owner 13 Des 2026). Brief "Aurora Shell" siap: 5 tujuan, placeholder + mode contoh (keputusan owner 13 Des 2026); mulai setelah revisi desain Slice A di-merge | [agent-prompt-app-v0.3.0](app/agent-prompt-app-v0.3.0.md) |
 | Desain App | `app-design-v2.0` | Brief siap: **Aurora Hybrid** (arah disetujui owner 13 Des 2026, spesifikasi ChatGPT `HYERA-COLLAB-014`), per slice A–D; Slice A memuat lampiran, voice note, dan berbagi dari aplikasi lain | [agent-prompt-app-design-v2.0](app/agent-prompt-app-design-v2.0.md) |
 | Gateway | `gateway-v0.3.0` | Brief siap: unggah berkas dan voice note dari App mengikuti alur Telegram (GW21–GW28 disetujui 13 Des 2026; spike selesai, uji unggah Tailscale saat deploy); menunggu sesi agen gateway | [agent-prompt-gateway-v0.3.0](app/agent-prompt-gateway-v0.3.0.md), [rancangan](app/gateway-v0.3-design.md) |
 
