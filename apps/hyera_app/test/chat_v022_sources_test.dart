@@ -99,8 +99,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(_chip('Memo Contoh.txt · bagian 1'), findsOneWidget);
     expect(find.text(SourceCopy.more(2)), findsOneWidget);
-    await goToTab(tester, 'Beranda');
-    await goToTab(tester, 'Chat');
+    await goTo(tester, NavTarget.home);
+    await goTo(tester, NavTarget.chat);
     expect(_chip('Memo Contoh.txt · bagian 1'), findsOneWidget);
     expect(find.text(SourceCopy.more(2)), findsOneWidget);
   });

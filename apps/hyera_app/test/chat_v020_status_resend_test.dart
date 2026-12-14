@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hyera_app/core/widgets/nav_keys.dart';
 import 'package:hyera_app/app/app.dart';
 import 'package:hyera_app/core/api/api_failure.dart';
 import 'package:hyera_app/core/api/dio_client.dart';
@@ -444,7 +445,7 @@ void main() {
         ProviderScope(overrides: backend.overrides, child: const HyeraApp()),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Chat').last);
+      await tester.tap(find.byKey(NavKeys.chat));
       await tester.pumpAndSettle();
       // Skenario berlaku untuk kirim pesan (setelah pairing & riwayat).
       backend.scenario = scenario;

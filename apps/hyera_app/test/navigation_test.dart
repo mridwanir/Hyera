@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hyera_app/core/widgets/nav_keys.dart';
 import 'package:hyera_app/app/app.dart';
 import 'package:hyera_app/app/router.dart';
 import 'package:hyera_app/core/widgets/app_shell.dart';
@@ -26,13 +27,13 @@ void main() {
     expect(find.byType(SanctuaryNavBar), findsOneWidget);
     expect(find.textContaining('Selamat '), findsOneWidget);
 
-    await tester.tap(find.text('Chat').last);
+    await tester.tap(find.byKey(NavKeys.chat));
     await tester.pumpAndSettle();
     expect(find.text('Belum ada pesan'), findsOneWidget);
     // R8: Chat layar penuh di HP, keluar lewat ←.
     expect(find.byType(SanctuaryNavBar), findsNothing);
 
-    await goToTab(tester, 'Pengaturan');
+    await goTo(tester, NavTarget.settings);
     expect(find.text('Tema'), findsOneWidget);
 
     await tester.tap(find.text('Beranda').last);
@@ -71,7 +72,7 @@ void main() {
 
   testWidgets('pilihan tema Gelap mengubah themeMode', (tester) async {
     await _pumpApp(tester);
-    await tester.tap(find.text('Pengaturan').last);
+    await goTo(tester, NavTarget.settings);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Gelap'));
     await tester.pumpAndSettle();

@@ -1,15 +1,29 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hyera_app/core/widgets/app_shell.dart';
+import 'package:hyera_app/core/widgets/nav_keys.dart';
 
-/// Pindah tab seperti pengguna. Sejak app-v0.2.0 (R8) Chat di HP tidak
-/// punya kapsul navigasi: keluar dari Chat lewat ← "Kembali ke Beranda".
-Future<void> goToTab(WidgetTester tester, String label) async {
-  final back = find.byTooltip(chatBackToHomeLabel);
-  if (label != 'Chat' && back.evaluate().isNotEmpty) {
-    await tester.tap(back);
+enum NavTarget { home, chat, settings }
+
+/// Pindah tujuan seperti pengguna. Chat (R8) dan layar detail tidak punya
+/// kapsul navigasi: keluar lewat ← lebih dulu.
+Future<void> goTo(WidgetTester tester, NavTarget target) async {
+  Future<void> tap(Finder finder) async {
+    await tester.tap(finder);
     await tester.pumpAndSettle();
-    if (label == 'Beranda') return;
   }
-  await tester.tap(find.text(label).last);
-  await tester.pumpAndSettle();
+
+  if (target == NavTarget.chat) {
+    final chat = find.byKey(NavKeys.chat);
+    if (chat.evaluate().isNotEmpty) await tap(chat);
+    return;
+  }
+  final back = find.byKey(NavKeys.back);
+  if (back.evaluate().isNotEmpty) await tap(back);
+  if (target == NavTarget.home) {
+    await tap(find.byKey(NavKeys.home));
+    return;
+  }
+  if (find.byKey(NavKeys.settings).evaluate().isEmpty) {
+    await tap(find.byKey(NavKeys.more));
+  }
+  await tap(find.byKey(NavKeys.settings));
 }

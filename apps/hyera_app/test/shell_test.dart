@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hyera_app/core/widgets/nav_keys.dart';
 import 'package:hyera_app/app/app.dart';
 import 'package:hyera_app/app/router.dart';
 import 'package:hyera_app/core/theme/app_theme.dart';
@@ -83,8 +84,8 @@ void main() {
       await _pumpApp(tester);
       // Settings memuat tombol mock berlabel panjang yang meluap di lebar
       // sempit; diperbaiki dan diuji di VD-04 (restyle Settings).
-      for (final label in ['Chat', 'Beranda']) {
-        await goToTab(tester, label);
+      for (final label in [NavTarget.chat, NavTarget.home]) {
+        await goTo(tester, label);
       }
       expect(tester.takeException(), isNull);
     });
@@ -115,12 +116,12 @@ void main() {
     tester,
   ) async {
     await _pumpApp(tester);
-    await tester.tap(find.text('Chat').last);
+    await tester.tap(find.byKey(NavKeys.chat));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'draf uji');
     // R8: keluar dari Chat lewat ← (kapsul tersembunyi di Chat).
-    await goToTab(tester, 'Beranda');
-    await tester.tap(find.text('Chat').last);
+    await goTo(tester, NavTarget.home);
+    await tester.tap(find.byKey(NavKeys.chat));
     await tester.pumpAndSettle();
     expect(find.text('draf uji'), findsOneWidget);
   });

@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hyera_app/core/widgets/nav_keys.dart';
 import 'package:hyera_app/app/app.dart';
 import 'package:hyera_app/core/api/api_failure.dart';
 import 'package:hyera_app/core/api/dio_client.dart';
@@ -60,7 +61,7 @@ Future<TestBackend> _open(
     ProviderScope(overrides: backend.overrides, child: const HyeraApp()),
   );
   await tester.pumpAndSettle();
-  await tester.tap(find.text('Chat').last);
+  await tester.tap(find.byKey(NavKeys.chat));
   await tester.pumpAndSettle();
   addTearDown(() async {
     await tester.pumpWidget(const SizedBox());
@@ -384,8 +385,8 @@ void main() {
       await _send(tester, 'Halo');
       await _replyViaMenu(tester, find.byType(AssistantMessage));
       await _type(tester, 'draf');
-      await goToTab(tester, 'Beranda');
-      await goToTab(tester, 'Chat');
+      await goTo(tester, NavTarget.home);
+      await goTo(tester, NavTarget.chat);
       expect(find.byType(ReplyPreviewBar), findsOneWidget);
       expect(find.text('draf'), findsOneWidget);
     });

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hyera_app/core/widgets/nav_keys.dart';
 import 'package:hyera_app/app/app.dart';
 import 'package:hyera_app/core/theme/app_theme.dart';
 import 'package:hyera_app/features/home/presentation/home_screen.dart';
@@ -126,7 +127,7 @@ void main() {
     ) async {
       _size(tester, 400, 1400);
       await _pump(tester);
-      await tester.tap(find.text('Pengaturan').last);
+      await goTo(tester, NavTarget.settings);
       await tester.pumpAndSettle();
       for (final t in ['Tampilan', 'Perangkat', 'Tentang dan sistem', 'Tema']) {
         expect(find.text(t), findsOneWidget, reason: t);
@@ -144,7 +145,7 @@ void main() {
           tester.platformDispatcher.textScaleFactorTestValue = 2;
           addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
           await _pump(tester);
-          await tester.tap(find.text('Pengaturan').last);
+          await goTo(tester, NavTarget.settings);
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
           await tester.scrollUntilVisible(
@@ -163,7 +164,7 @@ void main() {
       (tester) async {
         _size(tester, 400, 900);
         await _pump(tester);
-        await tester.tap(find.text('Chat').last);
+        await tester.tap(find.byKey(NavKeys.chat));
         await tester.pumpAndSettle();
         await tester.enterText(find.byType(TextField), 'Halo');
         await tester.pump();
@@ -199,7 +200,7 @@ void main() {
     testWidgets('judul menandai mode demo hanya di mock', (tester) async {
       _size(tester, 400, 900);
       await _pump(tester);
-      await tester.tap(find.text('Chat').last);
+      await tester.tap(find.byKey(NavKeys.chat));
       await tester.pumpAndSettle();
       expect(find.text('Chat (demo)'), findsOneWidget);
     });
@@ -211,7 +212,7 @@ void main() {
       tester.platformDispatcher.textScaleFactorTestValue = 2;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       await _pump(tester);
-      await tester.tap(find.text('Chat').last);
+      await tester.tap(find.byKey(NavKeys.chat));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'kata ' * 60);
       await tester.pump();
@@ -263,8 +264,12 @@ void main() {
       tester.platformDispatcher.platformBrightnessTestValue = brightness;
       addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
       await _pump(tester);
-      for (final label in ['Chat', 'Pengaturan', 'Beranda']) {
-        await goToTab(tester, label);
+      for (final label in [
+        NavTarget.chat,
+        NavTarget.settings,
+        NavTarget.home,
+      ]) {
+        await goTo(tester, label);
         await expectLater(tester, meetsGuideline(textContrastGuideline));
         await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       }
