@@ -13,4 +13,12 @@ abstract final class AuroraCopy {
   static const goals = 'Goals & Projects';
   static const history = 'Action History';
   static const back = 'Kembali';
+
+  // Drawer.
+  static const openMenu = 'Buka menu';
+  static const closeMenu = 'Tutup menu';
+  static const chat = 'Chat';
+  static const drawerSanctuary = 'Sanctuary';
+  static const drawerWorkspace = 'Workspace';
+  static const drawerSystem = 'System';
 }

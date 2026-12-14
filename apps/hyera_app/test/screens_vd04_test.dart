@@ -202,7 +202,7 @@ void main() {
       await _pump(tester);
       await tester.tap(find.byKey(NavKeys.chat));
       await tester.pumpAndSettle();
-      expect(find.text('Chat (demo)'), findsOneWidget);
+      expect(find.text('HYERA (demo)'), findsOneWidget);
     });
 
     testWidgets('lebar 320 dp, teks 2,0, kirim pesan panjang tanpa overflow', (

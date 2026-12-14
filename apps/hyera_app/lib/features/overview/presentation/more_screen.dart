@@ -37,7 +37,7 @@ class MoreScreen extends StatelessWidget {
               row(HyeraIcons.doc, AuroraCopy.finance, AppRoutes.finance),
               row(HyeraIcons.doc, AuroraCopy.knowledge, AppRoutes.knowledge),
               row(HyeraIcons.spark, AuroraCopy.goals, AppRoutes.goals),
-              row(HyeraIcons.activity, AuroraCopy.history, AppRoutes.history),
+              row(HyeraIcons.history, AuroraCopy.history, AppRoutes.history),
               row(
                 HyeraIcons.settings,
                 AuroraCopy.settings,
