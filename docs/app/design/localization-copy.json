@@ -378,5 +378,416 @@
       "id": "Kembali ke Beranda",
       "en": "Back to Home"
     }
+  },
+  "aurora": {
+    "_note": "app-design-v2.0 Slice A (revisi 13 Des 2026). EN draf; lokalisasi ID/EN belum disetujui untuk implementasi (VD-B03). Label nav dan nama modul sama di kedua bahasa. Batas dari gateway-v0.3 §4/§4.4a; ambil dari me.limits bila ada. \"back\" menggantikan appV02.backToHome.",
+    "navHome": {
+      "id": "Home",
+      "en": "Home"
+    },
+    "navHyera": {
+      "id": "HYERA",
+      "en": "HYERA"
+    },
+    "navSettings": {
+      "id": "Pengaturan",
+      "en": "Settings"
+    },
+    "navPlanner": {
+      "id": "Planner",
+      "en": "Planner"
+    },
+    "navActivity": {
+      "id": "Activity",
+      "en": "Activity"
+    },
+    "navMore": {
+      "id": "More",
+      "en": "More"
+    },
+    "navHyeraSemantics": {
+      "id": "HYERA, buka Chat",
+      "en": "HYERA, open Chat"
+    },
+    "back": {
+      "id": "Kembali",
+      "en": "Back"
+    },
+    "openMenu": {
+      "id": "Buka menu",
+      "en": "Open menu"
+    },
+    "closeMenu": {
+      "id": "Tutup menu",
+      "en": "Close menu"
+    },
+    "drawerSanctuary": {
+      "id": "Sanctuary",
+      "en": "Sanctuary"
+    },
+    "drawerWorkspace": {
+      "id": "Workspace",
+      "en": "Workspace"
+    },
+    "drawerSystem": {
+      "id": "System",
+      "en": "System"
+    },
+    "drawerChat": {
+      "id": "Chat",
+      "en": "Chat"
+    },
+    "drawerFinance": {
+      "id": "Finance",
+      "en": "Finance"
+    },
+    "drawerKnowledge": {
+      "id": "Knowledge",
+      "en": "Knowledge"
+    },
+    "drawerGoals": {
+      "id": "Goals & Projects",
+      "en": "Goals & Projects"
+    },
+    "drawerHistory": {
+      "id": "Action History",
+      "en": "Action History"
+    },
+    "homeOneThing": {
+      "id": "Satu hal dalam satu waktu.",
+      "en": "One thing at a time."
+    },
+    "homeContinue": {
+      "id": "Lanjutkan di Chat",
+      "en": "Continue in Chat"
+    },
+    "homePending": {
+      "id": "Ada lampiran/balasan yang belum dikirim di Chat",
+      "en": "An unsent attachment/reply is waiting in Chat"
+    },
+    "homeConnected": {
+      "id": "Terhubung ke HYERA",
+      "en": "Connected to HYERA"
+    },
+    "homeEmptyFocus": {
+      "id": "Apa yang ingin kamu fokuskan hari ini?",
+      "en": "What would you like to focus on today?"
+    },
+    "homeFlowTitle": {
+      "id": "Alur hari ini",
+      "en": "Today's Flow"
+    },
+    "homeFocusTitle": {
+      "id": "Fokus sekarang",
+      "en": "Current Focus"
+    },
+    "homePrioritiesTitle": {
+      "id": "Prioritas hari ini",
+      "en": "Today's priorities"
+    },
+    "homeReflectionTitle": {
+      "id": "Refleksi hari ini",
+      "en": "Daily Reflection"
+    },
+    "homeTomorrowTitle": {
+      "id": "Gambaran besok",
+      "en": "Tomorrow's Outlook"
+    },
+    "homeSubtitleMorning": {
+      "id": "Ini gambaran pagimu.",
+      "en": "Here is your morning."
+    },
+    "homeSubtitleWorking": {
+      "id": "Kerjakan satu hal dulu.",
+      "en": "One thing first."
+    },
+    "homeSubtitleEvening": {
+      "id": "Waktunya menutup hari.",
+      "en": "Time to wrap up the day."
+    },
+    "homeSubtitleResting": {
+      "id": "Besok sudah terlihat.",
+      "en": "Tomorrow is in view."
+    },
+    "attach": {
+      "id": "Tambah lampiran",
+      "en": "Add attachment"
+    },
+    "attachCamera": {
+      "id": "Kamera",
+      "en": "Camera"
+    },
+    "attachGallery": {
+      "id": "Galeri",
+      "en": "Gallery"
+    },
+    "attachFiles": {
+      "id": "Berkas",
+      "en": "Files"
+    },
+    "attachLimits": {
+      "id": "Satu pesan: 1 dokumen, atau sampai {max} foto, atau 1 audio. Maks {mb} MB per berkas.",
+      "en": "One message: 1 document, or up to {max} photos, or 1 audio. Max {mb} MB per file."
+    },
+    "attachPrivacy": {
+      "id": "Berkas dikirim ke server HYERA-mu setelah kamu menekan Kirim.",
+      "en": "Files are sent to your HYERA server only after you press Send."
+    },
+    "attachDriveCopy": {
+      "id": "Salinannya disimpan di Drive Hyera.",
+      "en": "A copy is kept in your Hyera Drive."
+    },
+    "attachRemove": {
+      "id": "Hapus {file}",
+      "en": "Remove {file}"
+    },
+    "attachSemantics": {
+      "id": "Lampiran: {file}, {type}, {size}",
+      "en": "Attachment: {file}, {type}, {size}"
+    },
+    "attachTooLarge": {
+      "id": "{file} lebih dari {mb} MB.",
+      "en": "{file} is larger than {mb} MB."
+    },
+    "attachUnsupported": {
+      "id": "HYERA App belum bisa mengirim jenis berkas ini.",
+      "en": "HYERA App can't send this file type yet."
+    },
+    "attachTooManyTitle": {
+      "id": "Terlalu banyak foto",
+      "en": "Too many photos"
+    },
+    "attachTooManyBody": {
+      "id": "Satu pesan paling banyak {max} foto. Kamu memilih {count}.",
+      "en": "One message holds up to {max} photos. You picked {count}."
+    },
+    "attachTakeFirst": {
+      "id": "Ambil {max} pertama",
+      "en": "Take the first {max}"
+    },
+    "attachMixedTitle": {
+      "id": "Satu pesan hanya satu jenis",
+      "en": "One message, one kind"
+    },
+    "attachMixedBody": {
+      "id": "Dokumen, foto, dan audio dikirim di pesan terpisah.",
+      "en": "Documents, photos and audio go in separate messages."
+    },
+    "attachKeep": {
+      "id": "Pertahankan",
+      "en": "Keep current"
+    },
+    "attachReplace": {
+      "id": "Ganti lampiran",
+      "en": "Replace attachment"
+    },
+    "attachFull": {
+      "id": "Sudah penuh. Hapus satu dulu.",
+      "en": "Full. Remove one first."
+    },
+    "attachPermissionBlocked": {
+      "id": "Izin ditolak. Buka Pengaturan HP untuk mengizinkannya.",
+      "en": "Permission denied. Open phone Settings to allow it."
+    },
+    "openPhoneSettings": {
+      "id": "Buka Pengaturan HP",
+      "en": "Open phone Settings"
+    },
+    "uploading": {
+      "id": "Mengunggah {done} dari {count}",
+      "en": "Uploading {done} of {count}"
+    },
+    "uploadCancel": {
+      "id": "Batal",
+      "en": "Cancel"
+    },
+    "uploadCancelled": {
+      "id": "Tidak jadi dikirim.",
+      "en": "Not sent."
+    },
+    "uploadReturn": {
+      "id": "Kembalikan ke kotak tulis",
+      "en": "Back to composer"
+    },
+    "rewriteNoAttachment": {
+      "id": "Hanya teks yang disalin. Pilih lampiran lagi.",
+      "en": "Only the text is copied. Pick the attachment again."
+    },
+    "micStart": {
+      "id": "Rekam voice note",
+      "en": "Record voice note"
+    },
+    "micIntro": {
+      "id": "HYERA hanya merekam saat kamu menekan tombol mic.",
+      "en": "HYERA records only when you tap the mic button."
+    },
+    "micDenied": {
+      "id": "Izin mikrofon diperlukan untuk merekam.",
+      "en": "Microphone permission is needed to record."
+    },
+    "recording": {
+      "id": "Merekam",
+      "en": "Recording"
+    },
+    "recordCancel": {
+      "id": "Batal",
+      "en": "Cancel"
+    },
+    "recordDone": {
+      "id": "Selesai",
+      "en": "Done"
+    },
+    "recordTenLeft": {
+      "id": "10 detik lagi",
+      "en": "10 seconds left"
+    },
+    "recordInterrupted": {
+      "id": "Rekaman terhenti. Cek dulu sebelum mengirim.",
+      "en": "Recording stopped. Check it before sending."
+    },
+    "recordTooShort": {
+      "id": "Rekaman terlalu singkat.",
+      "en": "Recording too short."
+    },
+    "voicePlay": {
+      "id": "Putar",
+      "en": "Play"
+    },
+    "voicePause": {
+      "id": "Jeda",
+      "en": "Pause"
+    },
+    "voiceDelete": {
+      "id": "Hapus rekaman",
+      "en": "Delete recording"
+    },
+    "voiceSend": {
+      "id": "Kirim voice note",
+      "en": "Send voice note"
+    },
+    "voiceNote": {
+      "id": "Voice note",
+      "en": "Voice note"
+    },
+    "voiceSemantics": {
+      "id": "Voice note, durasi {time}",
+      "en": "Voice note, {time} long"
+    },
+    "transcript": {
+      "id": "Transkrip",
+      "en": "Transcript"
+    },
+    "sharePairFirst": {
+      "id": "Hubungkan HP dulu, lalu bagikan lagi.",
+      "en": "Connect this phone first, then share again."
+    },
+    "shareNoFiles": {
+      "id": "Server belum menerima berkas. Gunakan Telegram.",
+      "en": "The server doesn't accept files yet. Use Telegram."
+    },
+    "shareDraftTitle": {
+      "id": "Kotak tulis sudah berisi",
+      "en": "You already have a draft"
+    },
+    "shareKeepDraft": {
+      "id": "Pertahankan draf",
+      "en": "Keep draft"
+    },
+    "shareAppend": {
+      "id": "Tambahkan di bawah draf",
+      "en": "Add below the draft"
+    },
+    "uploadExpired": {
+      "id": "Lampiran sudah tidak ada. Pilih lagi.",
+      "en": "The attachment is gone. Pick it again."
+    },
+    "soon": {
+      "id": "Segera hadir",
+      "en": "Coming soon"
+    },
+    "soonOpenChat": {
+      "id": "Buka Chat",
+      "en": "Open Chat"
+    },
+    "soonSampleHint": {
+      "id": "Ingin melihat susunannya? Nyalakan data contoh di Pengaturan.",
+      "en": "Want to see the layout? Turn on sample data in Settings."
+    },
+    "soonFlow": {
+      "id": "Ringkasan prioritas dan agenda hari ini akan muncul di sini.",
+      "en": "Today's priorities and schedule will appear here."
+    },
+    "soonPlannerShort": {
+      "id": "Tugas dan agenda.",
+      "en": "Tasks and schedule."
+    },
+    "soonFinanceShort": {
+      "id": "Ringkasan bulan ini.",
+      "en": "This month's summary."
+    },
+    "soonSchedule": {
+      "id": "Jadwal, blok fokus, dan saran waktu.",
+      "en": "Schedule, focus blocks and time suggestions."
+    },
+    "soonTasks": {
+      "id": "Daftar tugas dan statusnya.",
+      "en": "Your tasks and their status."
+    },
+    "soonProjects": {
+      "id": "Langkah berikutnya tiap proyek.",
+      "en": "The next step of each project."
+    },
+    "soonActivity": {
+      "id": "Briefing, check-in, dan persetujuan akan muncul di sini. Untuk sekarang pesan itu datang lewat Telegram.",
+      "en": "Briefings, check-ins and approvals will appear here. For now they arrive on Telegram."
+    },
+    "soonFinance": {
+      "id": "Pemasukan, pengeluaran, dan transaksi.",
+      "en": "Income, expenses and transactions."
+    },
+    "soonKnowledge": {
+      "id": "Cari dan lihat dokumenmu.",
+      "en": "Search and view your documents."
+    },
+    "soonGoals": {
+      "id": "Target, milestone, dan hambatan.",
+      "en": "Goals, milestones and blockers."
+    },
+    "soonHistory": {
+      "id": "Apa yang sudah HYERA lakukan, beserta statusnya.",
+      "en": "What HYERA has done, with its status."
+    },
+    "sampleToggle": {
+      "id": "Tampilkan data contoh",
+      "en": "Show sample data"
+    },
+    "sampleToggleHelp": {
+      "id": "Data karangan untuk melihat susunan layar. Chat tidak terpengaruh.",
+      "en": "Made-up data to preview the layout. Chat is not affected."
+    },
+    "sampleBanner": {
+      "id": "Mode contoh — kartu di layar ini karangan.",
+      "en": "Sample mode — cards on this screen are made up."
+    },
+    "sampleOff": {
+      "id": "Matikan",
+      "en": "Turn off"
+    },
+    "sampleTag": {
+      "id": "Contoh",
+      "en": "Sample"
+    },
+    "sampleNoAction": {
+      "id": "Ini contoh. Tidak ada yang berubah.",
+      "en": "This is a sample. Nothing changes."
+    },
+    "reduceEffects": {
+      "id": "Kurangi efek",
+      "en": "Reduce effects"
+    },
+    "reduceEffectsHelp": {
+      "id": "Permukaan solid tanpa blur dan tanpa latar Aurora.",
+      "en": "Solid surfaces, no blur, no Aurora background."
+    }
   }
 }

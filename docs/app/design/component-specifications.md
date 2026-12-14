@@ -57,4 +57,59 @@ Aturan umum v0.2:
 | SwipeToReply | D6 | Geser horizontal ke kanan pada jawaban HYERA; ikon balas 24 dp `primary` muncul di kiri mengikuti geser. | Ambang 64 dp → haptic + "Balas" (sama dengan menu). Lepas sebelum ambang → kembali (180 ms). Geser vertikal tidak terganggu (sudut < 30°). Tidak berlaku untuk pesan user, kartu, atau pesan tanpa `assistant_message_id`. | Opsional untuk aksesibilitas: selalu ada jalur menu + aksi kustom TalkBack. |
 | SourceChipRow | D7 (diperbarui `app-design-v1.3`) | Di bawah teks jawaban HYERA, jarak 8 dp. Label "Sumber" `label` `textMuted` + `Wrap` chip (jarak 8 horizontal dan vertikal, `crossAxisAlignment` tengah sehingga chip tidak ikut setinggi tombol "+N"). Chip: tinggi **minimum** 32 dan boleh tumbuh saat teks diperbesar (bukan target sentuh karena tidak bisa diketuk), radius pill, `surfaceSubtle`, tepi `border`, ikon dokumen 16 `textMuted`, teks `label` `text`. Isi chip: nama (dipotong tengah sampai 28 karakter, ekstensi tetap) + locator bertipe: `page` → "<nama> · hlm. N" (`sourceChipPage`), `section` → "<nama> · bagian N" (`sourceChipSection`); rentang "N–M". Maks 3 chip + chip "+N lainnya" (bisa diketuk, target 48 dp, tepi putus-putus `outlineStrong`) yang membuka semua; status "diperluas" tersimpan **per pesan** selama App berjalan (hilang saat App ditutup). Data per chip: `{name, kind: page\|section, from, to}`. Tidak ada token baru. | Parser dan contoh: screen spec D7-B/D7-E (aturan 1, 4, 7, 8, 9 diperbarui `app-design-v1.3`). Tidak ada sitasi valid → tidak ada baris chip, teks apa adanya. `source_status` `error`/`empty_source` → tanpa chip. Dedup: nama asli + jenis + nilai; halaman ≠ bagian; urutan kemunculan pertama. Chip **tidak bisa diketuk** sampai K-4 (tidak ada ripple/kursor); tautan di badan teks tetap (perilaku `app-v0.1.5`). Nama mirip id (tanpa spasi/titik, ≥ 20 karakter `[A-Za-z0-9_-]`) → "Dokumen". `partial` → catatan "Sebagian sumber tidak terbaca." di bawah chip; tanpa chip (fallback), catatan tetap tampil tepat di bawah jawaban **tanpa** label "Sumber" (T8). | Tidak ada id Drive mentah. Semantics chip: "Sumber: <nama utuh>, halaman N" / "Sumber: <nama utuh>, bagian N" (rentang: "halaman N sampai M"), **satu node pembaca layar per chip** (`Semantics` bergabung; ikon dokumen dan potongan teks nama/locator dikecualikan dari semantics sehingga tidak dibaca terpisah). Urutan baca: teks jawaban → "Sumber" → tiap chip → catatan `partial` (catatan dibaca **setelah** chip terakhir; tanpa chip, tepat setelah teks jawaban). "+N lainnya" berlabel "Tampilkan N sumber lainnya". **Fokus setelah "+N":** tombol hilang dari pohon semantics, fokus TalkBack dipindah ke **chip pertama yang baru muncul** (chip ke-4), bukan ke awal daftar dan tidak hilang. **Skala teks 2,0 di 320 dan 360 dp:** nama 28 karakter + locator panjang (mis. `hlm. 1234–1240`) wrap di dalam chip, chip tidak melebihi lebar kolom jawaban, tanpa overflow horizontal; "+N" tetap ≥ 48 × 48 dp. Salin menyalin teks asli lengkap (tidak dirakit dari chip). |
 | ThemePersistenceNote | D5 | Di bawah `ThemeSelector` di Settings: ikon info 16 + teks `body` `text` di `warningContainer` radius 12, padding 12. | Tidak tampil saat penyimpanan berhasil (tanpa "Tersimpan" berulang). Tampil bila menulis gagal: "Tema dipakai sekarang, tapi belum bisa disimpan. Saat aplikasi dibuka lagi, tema kembali ke Sistem." Hilang setelah penyimpanan berikutnya berhasil. Gagal membaca saat buka App → pakai Sistem tanpa pesan. | Tema berganti seketika tanpa restart (VQA-07); tidak ada kilatan tema salah saat buka bila nilai tersimpan terbaca. |
-| ChatBackButton | R8 | `IconButton` ← 48×48 di kiri header Chat, warna `text`, tooltip/label "Kembali ke Beranda". | Hanya di HP (< 840 dp), saat nav kapsul disembunyikan. Ketuk → Beranda. | Fokus TalkBack pertama di header; tidak muncul di layar lebar (rail sudah ada). |
+| ChatBackButton | R8 | `IconButton` ← 48×48 di kiri header Chat, warna `text`, tooltip/label "Kembali ke Beranda". | Hanya di HP (< 840 dp), saat nav kapsul disembunyikan. Ketuk → Beranda. (Aurora, belum diimplementasikan: label "Kembali", kembali ke layar asal.) | Fokus TalkBack pertama di header; tidak muncul di layar lebar (rail sudah ada). |
+
+---
+
+## Aurora Hybrid (`app-design-v2.0` Slice A)
+
+Widget presentational; data dan callback dari luar. Target ≥ 48 dp. Warna dari token.
+
+| Component | Anatomy & sizing | State / behavior | Acceptance |
+|---|---|---|---|
+| AuroraBackground (varian `SanctuaryBackground`) | gradient statis + cahaya di belakang persona; intensitas `home` / `chat` | tanpa animasi; dikeluarkan dari semantics; tanpa pointer | teks di atasnya hanya `text` |
+| HyeraNavBar | kapsul radius `navigation`, inset `navInset` (12 bila < 360), lima slot: Home, Planner, HYERA, Activity, More; tombol tengah lingkaran `navCentral` 64 `primary`/`onPrimary`, menonjol ≤ 20 dp | terpilih: latar `surfaceElevated` + ikon + label tebal; tengah tidak pernah "terpilih"; label satu baris, diperkecil bila tidak muat | 320 dp skala 2,0 tanpa label terpotong; TalkBack "HYERA, buka Chat, tombol" |
+| HyeraDrawer | solid `surface`, lebar ≤ `drawerMaxWidth`, judul grup `label`, baris 56 dp | entri terpilih `surfaceElevated`; semua entri tampil (modul tanpa data membuka placeholder); fokus tertahan | Back/scrim/tutup; fokus kembali ke pemicu |
+| ChatHeader | ← "Kembali" · `chatAvatar` + "HYERA" · menu "Buka menu" | lebar ≥ 840: tanpa ← dan menu | judul satu baris; 320 dp tanpa overflow |
+| HomeHeader | ikon `spark` + "HYERA" | tanpa lonceng atau badge | — |
+| HomeComposer | tinggi ≥ `composerMinHeight`, radius `composer`, solid; kolom teks + mic opsional + → | → membuka Chat, tidak mengirim; draf bersama Chat | label "Lanjutkan di Chat" |
+| FlowCard | kartu `radius.card`, judul `section`, maks 3 butir | contoh / nanti: loading, kosong, sebagian, basi | di Mode contoh berlabel "Contoh" |
+| ContextCard | setengah lebar; satu kolom bila < 360 dp atau skala teks > 1,3 | angka keuangan nyata tertutup bawaan | tidak terpotong di 200% |
+| ComposerBar | [+] · TextField · [mic/Kirim], solid | tabel keadaan di S04 | sasaran 48 dp; kolom tidak tertutup keyboard |
+| AttachSourceSheet | `SanctuarySheet`: Kamera, Galeri, Berkas (baris 56) + teks batas | — | izin hanya setelah dipilih |
+| AttachmentTray | baris bergulir horizontal di atas kotak tulis, solid `surfaceSubtle`, + teks privasi | tumbuh dengan skala teks | ✕ tiap item 48 dp |
+| AttachmentChip | foto: kotak `attachmentThumb` 64 + ✕; dokumen/audio: ikon + nama (potong tengah, ekstensi tetap) + ukuran | siap / pratinjau tidak ada | TalkBack: "Lampiran: <nama>, <jenis>, <ukuran>" + aksi "Hapus" |
+| AttachmentBubble | di dalam bubble owner di atas teks: kisi foto (maks 3 kolom) atau baris berkas | lokal (thumbnail) / riwayat (metadata saja) | tanpa aksi buka di riwayat |
+| UploadProgress | bilah 4 dp + "Mengunggah 1 dari 3" + "Batal" | progres dari byte terkirim | diumumkan saat mulai, selesai, gagal saja |
+| VoiceRecorderBar | titik `error` + "Merekam" + `m:ss / 2:00` (tidak dipatah) + Batal + Selesai, solid; skala teks besar: tombol pindah ke baris kedua | merekam / terhenti | status berupa teks, bukan warna saja; reduced motion: titik statis |
+| VoiceReviewBar | putar/jeda + bilah posisi + durasi + Hapus + Kirim | siap / memutar | semua 48 dp; tanpa gestur tahan |
+| VoiceNoteBubble | ikon mic + durasi + putar (bila lokal); transkrip `body` di bawah | tanpa transkrip / transkrip | TalkBack: "Voice note, durasi …" |
+| ShareNotice | sheet/kartu satu kalimat + aksi | lihat D10 | tidak pernah berisi aksi "Kirim" |
+
+### Ikon `HyeraIcon` baru (garis, viewBox 24, `currentColor`)
+
+| Nama | Path (stroke 2 kecuali nav 1,8) |
+|---|---|
+| `menu` | `M4 7h16M4 12h16M4 17h16` |
+| `plus` | `M12 5v14M5 12h14` |
+| `mic` | `M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0zM5 11a7 7 0 0 0 14 0M12 18v3` |
+| `camera` | `M4 8h3l2-3h6l2 3h3v11H4zM8.5 13a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0` |
+| `image` | `M4 5h16v14H4zM4 16l5-5 5 5 3-3 3 3M15 9h.01` |
+| `play` | `M8 5l11 7-11 7z` |
+| `pause` | `M8 5v14M16 5v14` |
+| `planner` | `M5 5h14v15H5zM5 10h14M9 3v4M15 3v4M9 15l2 2 4-4` |
+| `activity` | `M5 20v-6M12 20V5M19 20v-10` |
+| `more` | `M5 12h.01M12 12h.01M19 12h.01` |
+
+Ikon yang sudah ada dipakai ulang: `home`, `chat`, `settings`, `spark`, `send`, `back`, `close`, `doc`, `stop`, `retry`.
+
+### Placeholder dan Mode contoh
+
+| Component | Anatomy & sizing | State / behavior | Acceptance |
+|---|---|---|---|
+| SoonCard | kartu radius 24: ikon, judul, label "Segera hadir" (tepi `outlineStrong`), kalimat, opsional "Buka Chat" | kartu sendiri tidak bisa diketuk | tanpa angka/skeleton; label bukan warna saja |
+| SampleBanner | bar solid `warningContainer`/`onWarningContainer` di atas konten: "Mode contoh — kartu di layar ini karangan." + "Matikan" (48 dp) | tidak ikut bergulir; hanya di layar terdampak | diumumkan sekali saat layar dibuka; wrap di 200% |
+| SampleTag | label "Contoh" di kartu/kepala kelompok | — | dibaca sebelum isi kartu |
+| SampleCard / SampleRow | susunan kartu nyata + SampleTag | ketuk → SnackBar "Ini contoh. Tidak ada yang berubah." | tidak bisa memicu aksi, Chat, atau jaringan |
+| MoreList | baris ≥ 56 dp: ikon, judul, subjudul, panah | Pengaturan selalu live | satu node TalkBack per baris |
+| SettingToggleRow | judul + teks bantuan + Switch: "Tampilkan data contoh", "Kurangi efek" | mati bawaan; tersimpan | seluruh baris bisa diketuk |

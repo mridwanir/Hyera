@@ -74,3 +74,52 @@ Token baru (token lama tidak berubah): `errorContainer` (light `#FBE3E6`, dark `
 | dark | textMuted / surfaceSubtle | 7.36:1 | 4.5 | PASS |
 
 Aturan: label status di atas latar gradient memakai `text`; warna semantik untuk ikon/tepi saja. Perhitungan WCAG relative luminance warna solid (sama dengan v1.0); hasil compositing nyata tetap diuji di VQA-06.
+
+## Aurora Hybrid — atmosfer dan material (`app-design-v2.0`, 13 Des 2026)
+
+Aurora memakai token yang sudah ada. Tipografi, spacing, dan radius tidak berubah.
+
+### Pemetaan kandidat Aurora → token resmi
+
+| Kandidat (`aurora-design-spec.md` §2) | Terang / gelap | Token | Catatan |
+|---|---|---|---|
+| warm cream | `#FFF8F6` | `background` | sama |
+| orchid | `#E5D9FF` | `surfaceElevated` / `sky` | sama |
+| periwinkle | `#B8B9FF` | `accent` | sama; hanya cahaya dekoratif |
+| petal | `#FFD6E8` | `pink` = `auroraBloom` (terang) | sama |
+| ice mist | `#D6E9FF` | **baru** `auroraMist` (terang) | dekoratif |
+| plum foreground / primary | `#5A4065` / `#7055BC` | `text` / `primary` | sama |
+| Moonlight base, surface, elevated | `#1C1726`, `#2B2238`, `#3D304E` | `background`, `surface`, `surfaceElevated` | sama |
+| foreground, muted, accent | `#F7F2FC`, `#C4B4D3`, `#B8A5F5` | `text`, `textMuted`, `primary` | sama |
+| atmosphere | `#353052`, `#58344F` | **baru** `auroraMist`, `auroraBloom` (gelap) | dekoratif |
+
+### Gradient atmosfer
+
+Statis, tanpa animasi. Terang: `background` → `surfaceElevated` → `auroraBloom` → `auroraMist`, plus cahaya `accent` di belakang persona (bukan di belakang teks). Gelap: `background` → `auroraMist` → `auroraBloom`. Chat memakai versi yang sangat tipis: hanya dua stop di bagian atas, memudar ke `background` sebelum daftar pesan.
+
+### Aturan teks di atas atmosfer
+
+- Langsung di atas gradient hanya warna **`text`**. `textMuted`, `primary`, dan warna semantik **tidak** boleh untuk teks kecil di sana (`textMuted` di terang: 2,94 di `accent`, 4,05 di `surfaceElevated`, 4,13 di `auroraBloom`, 4,37 di `auroraMist`).
+- Sapaan, kalimat Beranda, pemisah tanggal Chat di atas gradient: `text`.
+- Ikon semantik di atas gradient diberi permukaan solid di belakangnya.
+
+### Material — aturan dari pengukuran HP owner (13 Des 2026)
+
+Anggaran 8,3 ms per frame (120 Hz). Angka lengkap: brief `app-v0.3.0` §2.
+
+| Boleh | Dilarang |
+|---|---|
+| Latar mesh **statis** | Mesh beranimasi |
+| Frosted (blur) lewat **satu grup backdrop bersama per layar**: kapsul nav + paling banyak 4 kartu | Blur terpisah per kartu |
+| Permukaan solid; tembus pandang tanpa blur | Blur per baris daftar |
+
+| Material | Isi | Dipakai untuk |
+|---|---|---|
+| **Solid** (`surface`, `surfaceSubtle`, container) | tanpa alpha | jawaban panjang, angka keuangan, error, izin, konfirmasi, kartu masalah, baris daftar, kotak tulis, baki lampiran, perekam, drawer, sheet, spanduk Mode contoh |
+| **Frosted** | `surface` opacity `surfaceOpacityLight` 0,92 / `surfaceOpacityDark` 0,91, tepi `border` 0,5, blur ≤ `blurSigmaMax` 12 dari grup bersama | kapsul nav dan kartu ringkasan (Home, kepala Planner/Finance) |
+
+### Sakelar "Kurangi efek"
+
+Di Pengaturan, **mati** secara bawaan, disimpan seperti tema. Saat aktif: semua permukaan solid, tanpa blur, latar `background` polos (tanpa mesh dan cahaya). Aktif juga bila platform melaporkan `highContrast`. Bila pengukuran di HP owner melewati anggaran walau aturan di atas dipatuhi, bawaan implementasi turun ke solid.
+
+Kontras frosted dihitung tanpa blur (komposit warna) dan semua pasangan teks ≥ 4,5:1 (baris `added: "2.0"` di `design-tokens.json`; minimum terang 4,93, gelap 6,81), jadi mematikan efek tidak menurunkan kontras. Kontras pada rendering nyata diuji di perangkat (VQA-61).
