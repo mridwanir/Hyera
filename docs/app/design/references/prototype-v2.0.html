@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>HYERA — Prototipe Aurora Hybrid (app-design-v2.0 Slice A, revisi)</title>
+<title>HYERA — Prototipe Aurora Hybrid (app-design-v2.0 Slice B)</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:#eee9f3;color:#3b2c45}
@@ -120,6 +120,23 @@ textarea{flex:1;min-width:0;resize:none;border-radius:30px;border:1px solid var(
 [aria-checked=true] .sw{background:var(--primary);border-color:var(--primary)}
 [aria-checked=true] .sw::after{left:21px;background:var(--onPrimary)}
 .seg{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.seg button{min-height:48px}
+.sec{margin:16px 0 0;font-size:calc(14px*var(--ts));font-weight:700}
+.line{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;width:100%;min-height:56px;text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:8px 14px;margin-top:8px}
+.line.sug{border:1.5px dashed var(--outlineStrong)}
+.line .time{flex:none;min-width:5.5em;font-weight:700;font-size:calc(12px*var(--ts))}
+.line .grow{flex:1 1 150px;overflow-wrap:anywhere}
+.kind{display:flex;gap:4px;align-items:center;font-size:calc(12px*var(--ts));color:var(--textMuted)}
+.kind svg.i{width:16px;height:16px}
+.st{display:inline-block;border:1px solid var(--outlineStrong);border-radius:999px;padding:0 8px;font-size:calc(12px*var(--ts));font-weight:700}
+.st.err{color:var(--error);border-color:var(--error)}
+.st.warn{color:var(--warning);border-color:var(--warning)}
+.new{font-size:calc(12px*var(--ts));font-weight:700;color:var(--primary)}
+.spin{width:32px;height:32px;border-radius:50%;border:3px solid var(--surfaceElevated);border-top-color:var(--primary);animation:sp 1s linear infinite;margin:40px auto 8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.badge{position:absolute;top:6px;right:calc(50% - 16px);width:10px;height:10px;border-radius:50%;background:var(--error)}
+.nav button[data-tab]{position:relative}
+.full{width:100%;margin-top:14px}
 .phone.reduce *{animation:none!important;transition:none!important}
 @media (max-width:760px){
  .layout{padding:0;display:block}
@@ -134,7 +151,7 @@ textarea{flex:1;min-width:0;resize:none;border-radius:30px;border:1px solid var(
 <button class="toggle" id="toggle">DEMO ▾</button>
 <div class="layout">
 <aside class="panel" id="panel" aria-label="Kontrol demo">
- <h1>Aurora Hybrid · Slice A (revisi)</h1>
+ <h1>Aurora Hybrid · Slice B</h1>
  <div class="group"><b>DEMO — data sintetis.</b> Tidak terhubung ke HYERA. Berkas dan mikrofon disimulasikan. Bukan kontrak API.</div>
  <div class="group"><h2>Tampilan</h2>
   <label>Tema <select data-opt="theme"><option value="light">Terang</option><option value="dark">Gelap</option></select></label>
@@ -146,6 +163,10 @@ textarea{flex:1;min-width:0;resize:none;border-radius:30px;border:1px solid var(
   <label><input type="checkbox" data-opt="sample"> Tampilkan data contoh</label>
   <label><input type="checkbox" data-opt="solid"> Kurangi efek</label>
   <p>Blur di sini hanya simulasi tampilan; di App wajib satu grup backdrop per layar.</p>
+ </div>
+ <div class="group"><h2>Planner &amp; Activity: data server (belum ada)</h2>
+  <label><select data-opt="data"><option value="none">Belum ada (produksi)</option><option value="ok">Ada data</option><option value="loading">Memuat</option><option value="empty">Kosong</option><option value="partial">Sebagian gagal</option><option value="stale">Basi</option><option value="offline">Offline</option></select></label>
+  <p>Simulasi masa depan. Bukan kontrak.</p>
  </div>
  <div class="group"><h2>Kemampuan server</h2>
   <label>State Home <select data-opt="hstate"><option value="morning">Morning</option><option value="working">Working</option><option value="evening">Evening</option><option value="resting">Resting</option></select></label>
@@ -191,9 +212,9 @@ const F={
  big:{name:'Arsip Besar Contoh.pdf',kind:'doc',size:25*MB},
  docx:{name:'Surat Contoh.docx',kind:'other',size:40*1024}
 };
-const o={theme:'light',width:'412',ts:'1',solid:false,reduce:false,sample:false,hstate:'morning',att:false,voice:false,next:'ok'};
+const o={data:'none',theme:'light',width:'412',ts:'1',solid:false,reduce:false,sample:false,hstate:'morning',att:false,voice:false,next:'ok'};
 let s,timers=[];
-function init(){timers.forEach(clearInterval);timers=[];s={tab:'home',detail:null,chat:false,drawer:false,sheet:null,draft:'',tray:[],msgs:[{who:'h',text:'Halo! Ada yang bisa dibantu?'}],rec:null,snack:'',busy:false,paired:true,quote:null};}
+function init(){timers.forEach(clearInterval);timers=[];s={seg:'today',filter:'all',read:{},under:null,appr:'pending',tab:'home',detail:null,chat:false,drawer:false,sheet:null,draft:'',tray:[],msgs:[{who:'h',text:'Halo! Ada yang bisa dibantu?'}],rec:null,snack:'',busy:false,paired:true,quote:null};}
 const later=(ms,fn)=>{const t=setTimeout(()=>{fn()},ms);timers.push(t);return t};
 function snack(t){s.snack=t;render();later(2600,()=>{if(s.snack===t){s.snack='';render()}})}
 
@@ -227,16 +248,78 @@ function home(){
  ${o.voice?`<button class="ib" data-act="homeMic" aria-label="Rekam voice note">${ic('mic')}</button>`:''}<button class="ib fill" data-act="toChat" aria-label="Lanjutkan di Chat">${ic('send')}</button></div>
  <p style="margin-top:10px">● Terhubung ke HYERA</p></div>`;
 }
+const TASKS=[
+ {title:'Susun Laporan Contoh',st:'Terlambat',due:'Kemarin 17.00',src:'Dicatat lewat Telegram',proj:'Proyek Contoh A'},
+ {title:'Kirim Berkas Contoh',st:'Belum',due:'Hari ini 16.00',src:'Dicatat lewat App'},
+ {title:'Rapikan Catatan Contoh',st:'Selesai',due:'Hari ini'}
+];
+const KIND={ev:['planner','Kalender'],task:['doc','Tugas'],sug:['spark','Saran · belum terjadwal']};
+const ACTS=[
+ {id:'a1',day:0,type:'Persetujuan',ic:'planner',title:'Hapus Tugas Contoh',time:'08.15',sum:'Menunggu jawabanmu.',from:'app',unread:1},
+ {id:'a2',day:0,type:'Persetujuan',ic:'doc',title:'Catat pengeluaran Contoh',time:'08.02',sum:'Rp •••• · menunggu jawabanmu.',full:'Catat pengeluaran Contoh sebesar Rp 111.000.',from:'telegram',st:'Menunggu',unread:1},
+ {id:'a3',day:0,type:'Proses',ic:'retry',title:'Membaca Berkas Contoh',time:'07.40',sum:'Ringkasan sedang disusun.',st:'Diproses',msg:1},
+ {id:'a4',day:0,type:'Briefing',ic:'spark',title:'Briefing pagi',time:'07.00',sum:'2 prioritas contoh dan 1 rapat contoh.',full:'Selamat pagi. Prioritas contoh: susun laporan dan tinjau proyek. Rapat Contoh pukul 09.00.',msg:1,unread:1},
+ {id:'a5',day:1,type:'Check-in',ic:'chat',title:'Check-in malam',time:'Kemarin 20.00',sum:'2 tugas contoh selesai.',msg:1},
+ {id:'a6',day:1,type:'Proses',ic:'retry',title:'Membuat pengingat contoh',time:'Kemarin 18.10',sum:'Cek dulu sebelum meminta lagi.',st:'Hasil belum pasti'},
+ {id:'a7',day:1,type:'Persetujuan',ic:'planner',title:'Ubah jadwal Contoh',time:'Kemarin 09.00',sum:'Tidak dijawab sampai batas waktu.',st:'Kedaluwarsa'}
+];
+const view=()=>o.data!=='none'?o.data:(o.sample?'sample':'soon');
+const tag=()=>view()==='sample'?TAG+' ':'';
+const act=(a,extra='')=>view()==='sample'?'data-act="sample"':`data-act="${a}" ${extra}`;
+const stl=t=>`<span class="st ${/Gagal|Terlambat|Kedaluwarsa/.test(t)?'err':t==='Hasil belum pasti'?'warn':''}">${t}</span>`;
+const stOf=a=>a.id==='a1'?{pending:'Menunggu',yes:'Disetujui',no:'Dibatalkan'}[s.appr]:a.st;
+const isNew=a=>a.unread&&!s.read[a.id];
+const secErr=()=>`<div class="box solid"><p><b>Tidak bisa dimuat</b></p><button class="sbtn" data-act="retryRead">Coba lagi</button></div>`;
+const stale=()=>view()==='stale'?'<p class="muted" role="status">Tidak bisa memperbarui. Terakhir diperbarui 07.12.</p>':'';
+function blocked(emptyText,cta){
+ const v=view();
+ if(v==='loading')return '<div class="spin" role="progressbar" aria-label="Memuat"></div><p style="text-align:center">Memuat…</p>';
+ if(v==='offline')return '<div class="box solid"><p><b>Koneksi tidak tersedia</b></p><button class="sbtn" data-act="retryRead">Coba lagi</button></div>';
+ if(v==='empty')return `<div class="box solid"><p>${emptyText}</p></div>${cta||''}`;
+ return '';
+}
+const line=(time,title,kind,attrs,cls='')=>`<button class="line ${cls}" ${attrs}>${tag()}<span class="time">${time}</span><span class="grow"><b>${title}</b><span class="kind">${ic(KIND[kind][0])}${KIND[kind][1]}</span></span></button>`;
+const taskRow=(k,i)=>`<button class="line" ${act('task',`data-i="${i}"`)}>${tag()}<span class="grow"><b>${k.title}</b><br><span class="muted">${k.due}</span></span>${stl(k.st)}<span aria-hidden="true">›</span></button>`;
 function planner(){
- if(!o.sample)return soon('Agenda &amp; time block','Jadwal, blok fokus, dan saran waktu.',true)+soon('Tugas','Daftar tugas dan statusnya.',true)+soon('Proyek','Langkah berikutnya tiap proyek.')+hint();
- return `<div class="seg"><button class="sbtn pri" data-act="sample">Hari ini</button><button class="sbtn" data-act="sample">Mendatang</button></div>`
-  +sample('Prioritas','<p>1. Susun Laporan Contoh<br>2. Tinjau Proyek Contoh A</p>')
-  +srow('09.00–10.00 Rapat Contoh','Kalender')+srow('10.30–11.30 Susun Laporan Contoh','Tugas')+srow('13.00 Fokus Proyek Contoh A','Saran (belum terjadwal)')
-  +sample('Tugas','<p>Kirim Berkas Contoh · Belum<br>Rapikan Catatan Contoh · Selesai</p>','box solid');
+ if(view()==='soon')return soon('Agenda &amp; time block','Jadwal, blok fokus, dan saran waktu.',true)+soon('Tugas','Daftar tugas dan statusnya.',true)+soon('Proyek','Langkah berikutnya tiap proyek.')+hint();
+ const cta=`<button class="sbtn pri full" ${act('plannerChat')}>Tambah lewat Chat</button>`;
+ const b=blocked('Belum ada agenda atau tugas hari ini.',cta);if(b)return b;
+ const seg=`<div class="seg">${[['today','Hari ini'],['next','Mendatang']].map(x=>`<button class="sbtn ${s.seg===x[0]?'pri':''}" aria-pressed="${s.seg===x[0]}" data-act="seg" data-k="${x[0]}">${x[1]}</button>`).join('')}</div>`;
+ if(s.seg==='next')return seg+stale()
+  +'<h3 class="sec">Besok · Rab 16 Des</h3>'+line('09.00–10.00','Rapat Contoh','ev',act('sched'))+line('13.00','Fokus Proyek Contoh A','sug',act('plannerChat'),'sug')
+  +'<h3 class="sec">Jum 18 Des</h3>'+line('Sepanjang hari','Tinjau Proyek Contoh A','task',act('task','data-i="0"'))+cta;
+ const sched=view()==='partial'?secErr():
+  line('Sepanjang hari','Libur Contoh','ev',act('sched'))+line('09.00–10.00','Rapat Contoh','ev',act('sched'))+line('10.30–11.30','Susun Laporan Contoh','task',act('task','data-i="0"'))+line('13.00–14.00','Fokus Proyek Contoh A','sug',act('plannerChat'),'sug');
+ return seg+`<p class="muted">Sel 15 Des · WIB${view()==='stale'?'':' · Diperbarui 07.12'}</p>`+stale()
+  +`<${view()==='sample'?'button data-act="sample"':'div'} class="card frost">${tag()}<h3>Prioritas</h3><p>1. Susun Laporan Contoh<br>2. Tinjau Proyek Contoh A</p></${view()==='sample'?'button':'div'}>`
+  +'<h3 class="sec">Jadwal</h3>'+sched+'<p class="muted">Saran belum masuk jadwal. Ketuk untuk membahasnya di Chat.</p>'
+  +'<h3 class="sec">Tugas</h3>'+TASKS.map(taskRow).join('')
+  +`<button class="line" ${act('goals')}>${tag()}<span class="grow"><b>Proyek</b><br><span class="muted">Proyek Contoh A · 2 dari 4 milestone</span></span><span aria-hidden="true">›</span></button>`+cta;
+}
+function actCard(a){
+ const st=stOf(a),n=view()!=='sample'&&isNew(a);
+ return `<button class="line" ${act('actOpen',`data-k="${a.id}"`)}>${tag()}${ic(a.ic)}<span class="grow"><span class="muted">${a.type} · ${a.time}</span>${n?' <span class="new">● Baru</span>':''}<br><b>${a.title}</b><br><span class="muted">${a.sum}</span></span>${st?stl(st):''}</button>`;
 }
 function activity(){
- if(!o.sample)return soon('Aktivitas','Briefing, check-in, dan persetujuan akan muncul di sini. Untuk sekarang pesan itu datang lewat Telegram.')+hint();
- return `<h3 style="margin-top:12px">Hari ini</h3>${srow('Briefing pagi','07.00 · 2 prioritas contoh')}${srow('Persetujuan: hapus Tugas Contoh','08.15 · Menunggu')}<h3 style="margin-top:12px">Sebelumnya</h3>${srow('Check-in malam','Kemarin 20.00 · 2 tugas contoh selesai')}`;
+ if(view()==='soon')return soon('Aktivitas','Briefing, check-in, dan persetujuan akan muncul di sini. Untuk sekarang pesan itu datang lewat Telegram.')+hint();
+ const b=blocked('Belum ada aktivitas.');if(b)return b;
+ const f=view()==='sample'?'':`<div class="seg">${[['all','Semua'],['unread','Belum dibaca']].map(x=>`<button class="sbtn ${s.filter===x[0]?'pri':''}" aria-pressed="${s.filter===x[0]}" data-act="filter" data-k="${x[0]}">${x[1]}</button>`).join('')}</div>`;
+ const list=ACTS.filter(a=>view()==='sample'||s.filter==='all'||isNew(a));
+ const group=(d,h)=>{const g=list.filter(a=>a.day===d);return g.length?`<h3 class="sec">${h}</h3>`+g.map(actCard).join(''):''};
+ const older=view()==='partial'?secErr():(view()==='sample'||s.filter!=='all'?'':'<button class="sbtn full" data-act="older">Muat lebih lama</button>');
+ return f+stale()+(group(0,'Hari ini')+group(1,'Sebelumnya')||'<div class="box solid"><p>Tidak ada yang belum dibaca.</p></div>')+older;
+}
+function taskDetail(i){
+ const k=TASKS[i],row=(l,v)=>v?`<p><span class="muted">${l}</span><br>${v}</p>`:'';
+ return `<div class="box solid"><h3>${k.title}</h3>${row('Status',stl(k.st))}${row('Tenggat',k.due)}${row('Sumber',k.src)}${row('Proyek',k.proj)}</div><button class="sbtn pri full" data-act="plannerChat">Bahas di Chat</button>`;
+}
+function actDetail(id){
+ const a=ACTS.find(x=>x.id===id),st=stOf(a);
+ let cta='';
+ if(a.from==='app'&&st==='Menunggu')cta='<button class="sbtn pri full" data-act="openCard">Buka kartu di Chat</button>';
+ else if(a.from==='telegram'&&st==='Menunggu')cta='<p class="box warn">Jawab di Telegram. Persetujuan ini dibuat di sana.</p>';
+ else if(a.msg)cta='<button class="sbtn pri full" data-act="openMsg">Buka di Chat</button>';
+ return `<div class="box solid"><p class="muted">${a.type} · ${a.time}</p><h3>${a.title}</h3><p>${a.full||a.sum}</p>${st?stl(st):''}</div>${cta}`;
 }
 const MODS={finance:['doc','Finance','Keuangan','Pemasukan, pengeluaran, dan transaksi.',true,'Selisih contoh Rp 3.333.000'],
  knowledge:['doc','Knowledge','Pengetahuan','Cari dan lihat dokumenmu.',true,'3 dokumen contoh'],
@@ -260,14 +343,16 @@ function settings(){
 }
 function detail(){
  const k=s.detail,set=k==='settings';
+ if(k.includes(':')){const [t,v]=k.split(':');return `<header class="hdr"><button class="ib" data-act="closeDetail" aria-label="Kembali" id="detailBack">${ic('back')}</button><div class="title">${t==='task'?'Detail tugas':'Detail aktivitas'}</div><span style="width:48px"></span></header><div class="scroll">${t==='task'?taskDetail(+v):actDetail(v)}</div>`}
  return `<header class="hdr"><button class="ib" data-act="closeDetail" aria-label="Kembali" id="detailBack">${ic('back')}</button><div class="title">${set?'Pengaturan':MODS[k][1]}</div><span style="width:48px"></span></header>${set?'':banner()}<div class="scroll">${set?settings():moduleBody(k)}</div>`;
 }
 function other(){
  const v={planner:['Planner',planner],activity:['Activity',activity],more:['More',more]}[s.tab];
- return `${banner()}<div class="scroll"><h2 class="greet">${v[0]}</h2>${v[1]()}</div>`;
+ return `${s.tab!=='more'&&o.data!=='none'?'':banner()}<div class="scroll"><h2 class="greet">${v[0]}</h2>${v[1]()}</div>`;
 }
 function nav(){
- const b=(t,i,l)=>`<button class="${s.tab===t?'on':''}" data-tab="${t}" ${s.tab===t?'aria-current="page"':''}>${ic(i)}<span>${l}</span></button>`;
+ const n=['ok','stale','partial'].includes(o.data)?ACTS.filter(isNew).length:0;
+ const b=(t,i,l)=>`<button class="${s.tab===t?'on':''}" data-tab="${t}" ${s.tab===t?'aria-current="page"':''} ${t==='activity'&&n?`aria-label="Activity, ${n} belum dibaca"`:''}>${ic(i)}<span>${l}</span>${t==='activity'&&n?'<i class="badge" aria-hidden="true"></i>':''}</button>`;
  const c=`<button class="center" data-act="openChat" aria-label="HYERA, buka Chat"><span class="orb">${ic('spark')}</span><span>HYERA</span></button>`;
  return `<nav class="nav frost" aria-label="Navigasi">${b('home','home','Home')+b('planner','planner','Planner')+c+b('activity','activity','Activity')+b('more','more','More')}</nav>`;
 }
@@ -282,7 +367,7 @@ function bubble(m,i){
  if(m.who==='h'){
   let x=`<div class="who">HYERA</div><div class="hy">${esc(m.text)}</div>`;
   if(m.sources)x+=`<div class="muted" style="margin-top:6px">Sumber</div><span class="chip">${ic('doc')} Panduan Contoh.pdf · hlm. 2</span>`;
-  if(m.confirm)x+=`<div class="box solid"><b>Konfirmasi</b><p>Hapus tugas contoh "Bayar listrik"?</p><p class="muted">Berlaku sampai 17.00</p>${m.answered?`<p><b>${m.answered}</b></p>`:`<div class="row"><button class="sbtn pri" data-act="yes" data-i="${i}">Ya</button><button class="sbtn" data-act="no" data-i="${i}">Batal</button></div>`}</div>`;
+  if(m.confirm)x+=`<div class="box solid" ${m.card?'id="card" tabindex="-1"':''}><b>Konfirmasi</b><p>${m.card?'Hapus Tugas Contoh?':'Hapus tugas contoh "Bayar listrik"?'}</p><p class="muted">Berlaku sampai 17.00</p>${m.answered?`<p><b>${m.answered}</b></p>`:`<div class="row"><button class="sbtn pri" data-act="yes" data-i="${i}">Ya</button><button class="sbtn" data-act="no" data-i="${i}">Batal</button></div>`}</div>`;
   else x+=`<div><button class="sbtn" style="margin-top:6px" data-act="reply" data-i="${i}">Balas</button></div>`;
   return `<div class="msg">${x}</div>`;
  }
@@ -427,13 +512,15 @@ function share(k){
 }
 
 /* ---------- Back ---------- */
+function openChat(){s.under=s.detail||s.under;s.detail=null;s.chat=true}
+function leaveChat(){s.chat=false;s.detail=s.under;s.under=null}
 function back(){
  if(s.sheet)s.sheet=null;
  else if(s.drawer)s.drawer=false;
  else if(document.activeElement&&document.activeElement.tagName==='TEXTAREA')document.activeElement.blur();
  else if(s.rec&&s.rec.mode==='rec')return stopRec();
  else if(s.detail)s.detail=null;
- else if(s.chat)s.chat=false;
+ else if(s.chat)leaveChat();
  else if(s.tab!=='home')s.tab='home';
  else return snack('Di App: keluar.');
  render();
@@ -446,9 +533,9 @@ document.addEventListener('click',e=>{
  if(!t||t.disabled)return;
  const d=t.dataset,i=+d.i;
  if(d.share)return share(d.share);
- if(d.tab){s.tab=d.tab;return render()}
+ if(d.tab){s.tab=d.tab;s.under=null;return render()}
  if(d.detail){s.detail=d.detail;render();$('#detailBack').focus();return}
- if(d.drawer){const k=d.drawer;s.drawer=false;if(MODS[k]||k==='settings')s.detail=k;else if(k!=='chat'){s.chat=false;s.tab=k}return render()}
+ if(d.drawer){const k=d.drawer;s.drawer=false;if(MODS[k]||k==='settings')s.detail=k;else if(k!=='chat'){s.chat=false;s.under=null;s.tab=k}return render()}
  if(d.demo){
   if(d.demo==='back')return back();
   if(d.demo==='reset'){init();return render()}
@@ -459,14 +546,25 @@ document.addEventListener('click',e=>{
   if(d.demo==='interrupt'){if(!s.rec||s.rec.mode!=='rec')return snack('Mulai merekam dulu.');return stopRec('Rekaman terhenti. Cek dulu sebelum mengirim.')}
  }
  switch(d.act){
-  case'openChat':case'toChat':s.detail=null;s.chat=true;render();break;
+  case'openChat':case'toChat':openChat();render();break;
+  case'plannerChat':openChat();render();$('#chatInput')?.focus();break;
+  case'seg':s.seg=d.k;render();break;
+  case'filter':s.filter=d.k;render();break;
+  case'sched':snack('Acara kalender. Ubah lewat Chat.');break;
+  case'task':s.detail='task:'+i;render();$('#detailBack').focus();break;
+  case'goals':s.detail='goals';render();$('#detailBack').focus();break;
+  case'actOpen':s.read[d.k]=1;s.detail='act:'+d.k;render();$('#detailBack').focus();break;
+  case'retryRead':snack('Demo: memuat ulang (hanya membaca).');break;
+  case'older':snack('Demo: tidak ada data yang lebih lama.');break;
+  case'openCard':{if(!s.msgs.some(m=>m.card))s.msgs.push({who:'h',text:'Ini yang akan dihapus.',confirm:true,card:true},{who:'h',text:'Ada lagi yang lain?'});openChat();render();const c=$('#card');c.scrollIntoView({block:'center'});c.focus();break}
+  case'openMsg':openChat();render();snack('Demo: Chat digulir ke pesan itu.');break;
   case'settings':s.detail='settings';render();break;
   case'closeDetail':s.detail=null;render();break;
   case'sample':snack('Ini contoh. Tidak ada yang berubah.');break;
   case'sampleOff':setOpt('sample',false);break;
   case'toggle':setOpt(d.k,!o[d.k]);break;
   case'homeMic':s.chat=true;render();startRec();break;
-  case'leave':s.chat=false;render();break;
+  case'leave':leaveChat();render();break;
   case'drawer':s.drawer=true;render();$('#drawerClose').focus();break;
   case'closeDrawer':s.drawer=false;render();$('#menuBtn')?.focus();break;
   case'attach':if(s.tray.length&&(s.tray[0].kind!=='img'||s.tray.length>=5))return snack('Sudah penuh. Hapus satu dulu.');s.sheet={type:'attach'};render();break;
@@ -488,7 +586,7 @@ document.addEventListener('click',e=>{
   case'reload':s.msgs.filter(m=>m.st==='unknown').forEach(m=>m.st='');s.msgs.push({who:'h',text:'(Dari riwayat) Permintaan tadi sudah tersimpan.'});render();break;
   case'reply':s.quote=s.msgs[i].text.slice(0,80);render();$('#chatInput')?.focus();break;
   case'unquote':s.quote=null;render();break;
-  case'yes':case'no':s.msgs[i].answered=d.act==='yes'?'Ya (contoh)':'Batal';render();break;
+  case'yes':case'no':s.msgs[i].answered=d.act==='yes'?'Ya (contoh)':'Batal';if(s.msgs[i].card)s.appr=d.act;render();break;
  }
 });
 document.addEventListener('input',e=>{

@@ -1,6 +1,6 @@
 # HYERA App Design — Pure Sanctuary v1.0
 
-**Baseline:** *Pure Sanctuary*, diterima owner 5 Desember 2026; diimplementasikan di App sampai `app-v0.2.2`. **Sedang dirancang:** `app-design-v2.0` *Aurora Hybrid* (Slice A menunggu review, belum diimplementasikan). Status rilis desain ada di [docs/status.md](../../status.md). Versi desain independen dari Core, Gateway dan App.
+**Baseline:** *Pure Sanctuary*, diterima owner 5 Desember 2026; diimplementasikan di App sampai `app-v0.2.2`. **Sedang dirancang:** `app-design-v2.0` *Aurora Hybrid* (Slice A diterima 15 Des 2026; Slice B menunggu review; belum diimplementasikan). Status rilis desain ada di [docs/status.md](../../status.md). Versi desain independen dari Core, Gateway dan App.
 
 ## Mulai di sini
 1. [Blueprint](visual-design-blueprint.md) — keputusan dan batasan master.

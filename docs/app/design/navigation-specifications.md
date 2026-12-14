@@ -132,3 +132,15 @@ Masuk ke Chat dengan teks/lampiran disiapkan; tidak pernah mengirim. Asal = laya
 | R8: tidak ada menu baru di header | **Diubah:** tombol menu (drawer). VD-B20 selesai di desain |
 | Kapsul: Beranda, Chat, Pengaturan | Home, Planner, HYERA, Activity, More; Pengaturan di More |
 | "Quick menu v0.2" di spec Aurora §5 | Tidak ada di paket desain maupun header Chat App; tidak ada yang dipertahankan |
+
+### Planner dan Activity (Slice B)
+
+| Dari | Aksi | Tujuan | Back |
+|---|---|---|---|
+| Planner | ketuk tugas | S05a Detail tugas (tanpa nav) | ke Planner, segmen dan posisi gulir tetap |
+| Planner | Proyek | Goals & Projects | ke Planner |
+| Planner, detail tugas | Tambah/Bahas di Chat | Chat, fokus kotak tulis | ke layar asal |
+| Activity | ketuk kartu | S06a Detail aktivitas | ke Activity, filter dan posisi tetap |
+| S06a | Buka (kartu) di Chat | Chat digulir ke pesan atau kartu itu | ke S06a |
+
+Catatan: "posisi baca" Chat tidak diubah oleh navigasi biasa; hanya deep link "Buka di Chat" yang menggulir ke pesan tujuan.

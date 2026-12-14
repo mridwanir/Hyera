@@ -112,3 +112,19 @@ Status: NOT RUN di App (desain + prototipe HTML). Setiap baris diuji **terang da
 | VQA-75 | P0 | Mode contoh | Nyalakan; kunjungi semua layar terdampak; ketuk semua kartu/tombol; pantau jaringan dan Chat | Spanduk di tiap layar terdampak, label "Contoh" tiap kartu; 0 aksi, 0 panggilan, draf dan riwayat Chat tidak berubah |
 | VQA-76 | P0 | Mode contoh | Instalasi baru; matikan lewat spanduk; tutup-buka App; `text_chat` nyata | Mati bawaan; mati = semua contoh hilang; pilihan tersimpan; Chat tidak pernah terpengaruh |
 | VQA-77 | P1 | Mode contoh a11y | TalkBack, skala 2,0 di 320 dp, terang/gelap | "Contoh" dibaca sebelum isi; spanduk wrap tanpa menutupi konten |
+
+## Aurora Hybrid Slice B (Planner + Activity)
+
+Status: NOT RUN di App. Baris 78–80 berlaku sekarang (Mode contoh); 81–86 setelah API ada. Terang dan gelap.
+
+| ID | Priority | Item | Test | Expected |
+|---|---|---|---|---|
+| VQA-78 | P1 | Susunan contoh | Planner Hari ini/Mendatang dan Activity di 320/360/412 dp, skala 1,0/1,3/2,0 | Tanpa overflow; segmen dan waktu wrap; semua kartu berlabel "Contoh"; ketuk → tanpa aksi |
+| VQA-79 | P0 | Saran ≠ jadwal | Terang/gelap, grayscale, TalkBack | Saran dikenali dari teks + tepi; dibaca "belum terjadwal" |
+| VQA-80 | P1 | TalkBack | Baris jadwal, tugas, kartu aktivitas | Satu node per baris; urutan jenis/waktu/judul/status masuk akal |
+| VQA-81 | P0 | Tanpa tulis | Buka semua layar, ketuk semua; pantau jaringan | Hanya `GET`; tidak ada pesan terkirim atau tugas berubah |
+| VQA-82 | P0 | Persetujuan | Kartu App menunggu, kartu Telegram, kedaluwarsa, kartu tidak ketemu | App: ke kartu asli; Telegram: tanpa tombol; tidak ada Ya/Batal di Activity |
+| VQA-83 | P1 | State | Loading, kosong, sebagian gagal, basi, offline, sesi habis | Sesuai matriks; kosong ≠ gagal |
+| VQA-84 | P1 | Back | Detail tugas/aktivitas, deep link ke Chat, lalu Back berulang | Kembali bertahap; segmen, filter, gulir, draf tetap |
+| VQA-85 | P1 | Proses | Job berjalan → selesai → belum pasti | Satu kartu diperbarui; tanpa persentase |
+| VQA-86 | P2 | Privasi | Ringkasan bernominal; TalkBack; Recents | Nominal tertutup di feed |

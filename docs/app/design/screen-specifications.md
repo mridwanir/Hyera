@@ -477,4 +477,77 @@ flowchart TD
 | Hasil tidak pasti | — | — | kartu kuning (D2) | tidak ada unggah ulang otomatis |
 | Kemampuan tidak tersedia | tanpa mic | — | tanpa +/mic; `text_chat:false` → "Chat belum tersedia" | disembunyikan |
 
-State data nyata Planner/Activity/More (loading, kosong, basi, offline) dirancang di Slice B/C dan baru berlaku setelah API ada.
+State data nyata Planner dan Activity ada di bagian Slice B di bawah; More di Slice C.
+
+## Aurora Hybrid Slice B — Planner dan Activity (`app-design-v2.0`)
+
+Belum ada API App untuk agenda, tugas, atau aktivitas. **Produksi hari ini** tetap placeholder "Segera hadir" (+ Mode contoh, lihat Slice A). Bagian ini merancang susunan yang dipakai Mode contoh sekarang dan data nyata nanti. Keduanya satu susunan; bedanya Mode contoh berlabel "Contoh" dan tanpa aksi (tanpa filter belum-dibaca). Begitu API suatu layar ada, layar itu menampilkan data nyata dan Mode contoh tidak berlaku lagi di sana. Kebutuhan data: P7 di [app-design-v2.0-progress.md](../app-design-v2.0-progress.md).
+
+### S05 Planner
+
+Atas → bawah: [spanduk] → judul "Planner" → segmen **Hari ini | Mendatang** → baris tanggal (+ "Diperbarui HH.mm") → Prioritas (maks 3) → Jadwal → Tugas → baris "Proyek" → tombol utama **Tambah lewat Chat**.
+
+| Bagian | Isi dan perilaku |
+|---|---|
+| Segmen | Hari ini (bawaan) / Mendatang = 7 hari sesudah hari ini, dikelompokkan per tanggal; hari tanpa isi tidak ditampilkan. Pilihan bertahan selama App hidup. Tidak ada pemilih tanggal di versi pertama |
+| Prioritas | daftar bernomor, hanya dari server; App tidak mengurutkan atau memilih sendiri |
+| Jadwal | `ScheduleRow` urut waktu; acara sepanjang hari di atas. Tiga jenis, dibedakan **teks + ikon + tepi** (bukan warna saja): **Kalender**, **Tugas**, **Saran · belum terjadwal** (tepi putus-putus) |
+| Saran | tidak ikut dihitung sebagai jadwal; aksi hanya "Bahas di Chat". Tidak ada "Terima" sampai ada kontrak tulis dengan konfirmasi |
+| Tugas | `TaskRow`: judul, status teks (**Belum / Terlambat / Selesai**), tenggat. **Tanpa kotak centang** (belum ada kontrak selesai-tugas); ketuk → detail tugas |
+| Proyek | satu baris → layar Goals & Projects |
+| Tambah lewat Chat | membuka Chat dengan kotak tulis fokus; tanpa teks isian, tanpa kirim, draf tidak disentuh |
+
+Waktu memakai zona dan format HP. Nama zona (mis. "WIB") ditulis di baris tanggal; bila zona data server berbeda, jam tetap zona HP. Tidak ada jam kerja atau istirahat baku, tidak ada timer atau persentase.
+
+#### S05a Detail tugas
+
+Layar detail (← , tanpa nav): judul, status, tenggat, sumber ("Dicatat lewat Telegram/App"; tanpa info: baris tidak tampil), proyek (bila ada). Tombol "Bahas di Chat" (aturan sama dengan Tambah lewat Chat). Tugas yang sudah dihapus: "Tugas ini sudah tidak ada." + Kembali. Menjadwal ulang, mengubah prioritas, atau menyelesaikan tugas dilakukan di Chat dengan konfirmasi yang berlaku.
+
+### S06 Activity
+
+Atas → bawah: [spanduk] → judul "Activity" → [Semua | Belum dibaca] → **Hari ini** → **Sebelumnya** → [Muat lebih lama].
+
+- Filter dan titik belum-dibaca di nav **hanya** bila server memberi status baca. Tanpa itu keduanya tidak ada.
+- Terbaru di atas. Satu peristiwa = satu kartu (dedup `event_id`); pembaruan job mengganti kartu yang sama, tidak menambah.
+- `ActivityCard`: ikon jenis · judul · waktu · ringkasan maks 2 baris · label status. Seluruh kartu = satu tombol → detail.
+- Membuka kartu **tidak pernah** menjalankan, menyetujui, atau mengulang apa pun.
+- Activity bukan log audit; Action History tetap terpisah.
+
+| Jenis | Status yang boleh tampil |
+|---|---|
+| Briefing, Check-in, Pengingat, Tinjauan mingguan | — |
+| Saran | "Saran" (bukan tindakan) |
+| Proses | Menunggu giliran · Diproses · Selesai · Gagal · Hasil belum pasti · Dihentikan. **Tanpa persentase** |
+| Persetujuan | Menunggu · Disetujui · Dibatalkan · Kedaluwarsa |
+
+#### S06a Detail aktivitas
+
+Layar detail: judul, waktu, teks penuh (solid, bisa Salin), status. Tombol "Buka di Chat" hanya bila item menunjuk pesan di riwayat App. Nominal keuangan di ringkasan feed ditutup ("Rp ••••"); angka hanya di detail.
+
+#### Persetujuan (deep link)
+
+Konfirmasi berlaku **per kanal** (GW12, gateway-v0.2). Activity tidak punya tombol Ya/Batal.
+
+| Asal konfirmasi | Di detail aktivitas |
+|---|---|
+| App, menunggu | **Buka kartu di Chat** → Chat digulir ke kartu konfirmasi asli dan fokus ke kartu; Back kembali ke detail aktivitas |
+| App, kartu tidak ada di riwayat yang termuat | Muat riwayat; tetap tidak ketemu → "Kartu konfirmasi tidak ditemukan. Minta lagi lewat Chat." |
+| Telegram, menunggu | "Jawab di Telegram. Persetujuan ini dibuat di sana." Tanpa tombol |
+| Sudah dijawab atau kedaluwarsa | status saja |
+
+### State matrix Slice B (berlaku setelah API ada)
+
+| Keadaan | Planner | Activity |
+|---|---|---|
+| Kemampuan belum ada (**sekarang**) | placeholder | placeholder |
+| Mode contoh | spanduk + susunan berlabel "Contoh", tanpa aksi | sama |
+| Loading pertama | indikator berlabel "Memuat…"; tanpa isi karangan | sama |
+| Kosong | "Belum ada agenda atau tugas hari ini." + Tambah lewat Chat | "Belum ada aktivitas." |
+| Sebagian gagal | bagian yang berhasil tetap tampil; bagian gagal: "Tidak bisa dimuat" + Coba lagi (hanya membaca) | halaman lama gagal: baris "Coba lagi" di bawah |
+| Basi (muat ulang gagal) | data terakhir + "Terakhir diperbarui HH.mm" | sama |
+| Offline tanpa data di memori | "Koneksi tidak tersedia" + Coba lagi | sama |
+| Sesi habis | Pairing; data di memori dibuang | sama |
+| Konfirmasi tertunda | — | kartu Persetujuan "Menunggu" |
+| Hasil tidak pasti | — | "Hasil belum pasti" + penjelasan "Cek dulu sebelum meminta lagi."; tanpa ulang |
+
+Muat ulang: saat layar dibuka dan tarik-untuk-segarkan (tersedia juga sebagai aksi TalkBack). Data hanya di memori (ADR-APP-005: tanpa cache di disk). "Kosong" dan "gagal" tidak pernah disamakan.

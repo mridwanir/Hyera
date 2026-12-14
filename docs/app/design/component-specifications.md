@@ -113,3 +113,17 @@ Ikon yang sudah ada dipakai ulang: `home`, `chat`, `settings`, `spark`, `send`, 
 | SampleCard / SampleRow | susunan kartu nyata + SampleTag | ketuk → SnackBar "Ini contoh. Tidak ada yang berubah." | tidak bisa memicu aksi, Chat, atau jaringan |
 | MoreList | baris ≥ 56 dp: ikon, judul, subjudul, panah | Pengaturan selalu live | satu node TalkBack per baris |
 | SettingToggleRow | judul + teks bantuan + Switch: "Tampilkan data contoh", "Kurangi efek" | mati bawaan; tersimpan | seluruh baris bisa diketuk |
+
+## Aurora Hybrid Slice B (Planner + Activity)
+
+Token lama saja; tidak ada token, warna, atau ikon baru. Baris daftar **solid** (`surface` + tepi `border`), tanpa blur; frosted hanya kapsul nav dan kartu Prioritas (satu grup backdrop).
+
+| Component | Anatomy & sizing | State / behavior | Acceptance |
+|---|---|---|---|
+| SegmentedToggle | dua pilihan pil ≥ 48 dp; terpilih = isi `primary` + teks `onPrimary` | wrap di 200% | TalkBack membaca "terpilih" |
+| ScheduleRow | waktu · judul · jenis (ikon `planner`/`doc`/`spark` + teks); Saran tepi putus-putus `outlineStrong` | ≥ 56 dp; waktu pindah ke atas judul bila sempit | jenis terbaca tanpa warna |
+| TaskRow | judul · status teks · tenggat · panah | ≥ 56 dp; "Terlambat" memakai teks + `error` | tanpa kotak centang |
+| ActivityCard | ikon jenis · judul · waktu · ringkasan 2 baris · StatusLabel; belum dibaca: titik + teks "Baru" | ≥ 72 dp | satu node TalkBack; titik bukan satu-satunya penanda |
+| StatusLabel | teks dalam pil bertepi; Gagal/Kedaluwarsa `error`, Belum pasti `warning` | — | kontras AA; warna bukan satu-satunya penanda |
+| SectionError | "Tidak bisa dimuat" + Coba lagi (48 dp) | hanya untuk operasi baca | tidak menutup bagian lain |
+| UpdatedAt | `muted` "Terakhir diperbarui HH.mm" | hanya bila waktu diketahui | tidak dikarang |

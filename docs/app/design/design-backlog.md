@@ -31,5 +31,8 @@
 | VD-B27 | P3 | Thumbnail/buka lampiran dari riwayat | Butuh kontrak; titipan gateway dihapus, salinan ada di Drive (GW25) |
 | VD-B28 | P2 | API konteks Beranda (kartu varian B, mode pilihan owner) | Kebutuhan di [app-design-v2.0-progress.md](../app-design-v2.0-progress.md) |
 | VD-B29 | P3 | Back di akar Pengaturan menutup App (bukan ke Beranda) | **Selesai di desain:** Back di Planner/Activity/More → Home; Pengaturan jadi layar detail |
+| VD-B30 | P2 | API baca Planner dan feed Activity (Slice B) | Kebutuhan di [app-design-v2.0-progress.md](../app-design-v2.0-progress.md); sampai ada: placeholder + Mode contoh |
+| VD-B31 | P3 | Selesaikan/jadwal ulang tugas dan "Terima saran" langsung dari Planner | Butuh kontrak tulis + konfirmasi; sementara lewat Chat |
+| VD-B32 | P3 | Pemilih tanggal / tampilan bulan di Planner | Tidak di versi pertama |
 
 Design choices made in this package: use prototype #7055BC for light action, separate dark onPrimary pair, propose outline and semantic tokens, preserve three existing tabs, retain responsive rail, add static fallback. These are implementation defaults subject to QA, not separate owner decisions. Current screenshots have generic Material 3 theme; full redesign accepted but security/flow unchanged. Future mockups/asset refinements can be iterative without reopening B1 direction.

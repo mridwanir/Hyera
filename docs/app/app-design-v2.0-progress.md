@@ -5,8 +5,8 @@ Brief: [agent-prompt-app-design-v2.0.md](agent-prompt-app-design-v2.0.md). Branc
 | Tahap | Status |
 | :--- | :--- |
 | 0 — rekonsiliasi baseline | Disetujui 13 Des 2026 |
-| A — Fondasi + Home + Chat | Diterima dengan revisi 13 Des 2026; **revisi selesai dikerjakan, menunggu review (STOP)** |
-| B — Planner + Activity | Belum |
+| A — Fondasi + Home + Chat | **Diterima 15 Des 2026** (revisi `55c26b1`, di-merge ke main `fcc996a`) |
+| B — Planner + Activity | **Selesai dikerjakan 15 Des 2026, menunggu review (STOP)** |
 | C — More + kluster | Belum |
 | Penutupan (CHANGELOG paket) | Belum |
 
@@ -42,14 +42,23 @@ Menggantikan keputusan Tahap 0 nomor 2 dan 3.
 | Token | — | + `auroraMist`, `auroraBloom`, 3 ukuran; token lama tidak berubah |
 | D1–D7, R5, VD-B22, konfirmasi | — | tidak berubah |
 
-## Pilihan desain yang perlu dilihat saat review
+## Pilihan desain Slice A (diterima 15 Des 2026)
 
-- Back di Planner/Activity/More → Home (dulu Back di Pengaturan menutup App).
+- Back di Planner/Activity/More → Home.
 - Layar detail (Finance … Pengaturan) tanpa nav, dengan ←.
-- Label nav dan nama modul berbahasa Inggris (mengikuti spesifikasi), isi berbahasa Indonesia.
-- Frosted menyala secara bawaan (satu grup backdrop); "Kurangi efek" mematikan blur dan latar Aurora.
-- "Buka Chat" di placeholder hanya untuk yang sudah bisa dijawab Core (agenda, tugas, keuangan, dokumen).
-- Tombol menu di kanan header, drawer dari kiri. Kajian kelayakan Q2 menilai ini tidak lazim; belum diubah.
+- Label nav dan nama modul berbahasa Inggris, isi berbahasa Indonesia.
+- Frosted menyala bawaan (satu grup backdrop), dengan "Kurangi efek".
+- "Buka Chat" di placeholder hanya untuk yang sudah bisa dijawab Core.
+- Tombol menu di kanan header, drawer dari kiri (sesuai `aurora-design-spec`); mitigasi kajian Q2 diikuti: tanpa geser dari tepi.
+
+## Pilihan desain Slice B yang perlu dilihat saat review
+
+- Tidak ada pemilih tanggal (spesifikasi Aurora §6 menyebutnya): cukup **Hari ini | Mendatang** (7 hari, dikelompokkan per tanggal). Lihat VD-B32.
+- Planner versi pertama **baca saja**: tanpa kotak centang tugas, tanpa "Terima saran", tanpa ubah jadwal. Semua perubahan lewat Chat (VD-B31).
+- Activity tanpa tombol Ya/Batal. Konfirmasi dari App dibuka ke kartu aslinya; konfirmasi dari Telegram hanya "Jawab di Telegram" (GW12).
+- Filter "Belum dibaca" dan titik di nav hanya bila server memberi status baca.
+- Begitu API suatu layar ada, layar itu menampilkan data nyata dan Mode contoh tidak berlaku lagi di sana.
+- "Tambah lewat Chat" hanya membuka Chat dengan kotak tulis fokus; tanpa teks isian.
 
 ## P7 — Kebutuhan kontrak untuk supervisor
 
@@ -60,9 +69,21 @@ Ditutup oleh gateway-v0.3 §4.4a (Revisi 1): durasi voice note, balas + lampiran
 | P2 | Daftar kode penolakan unggah + `safe_message` (besar, jenis, kuota, campuran) | D8/D9 | §4.1 belum merinci semuanya |
 | P2 | `limits.max_voice_seconds` | batas 2 menit | sekarang konstanta App |
 | P2 | Konteks hari ini (mode/fokus, prioritas, acara berikutnya, konfirmasi tertunda, waktu data) | kartu Home | belum ada rancangan |
-| P2 | Data agenda dan tugas (baca) | Planner | Slice B |
-| P2 | Feed aktivitas + status belum dibaca | Activity | Slice B |
+| P2 | Agenda (baca, per rentang tanggal): `id`, judul, mulai, selesai, sepanjang hari, jenis (acara/tugas/saran), `task_id`; prioritas hari ini; waktu data dan zona | Planner | sumber data agenda dan blok waktu di Core belum dirancang |
+| P2 | Tugas (daftar + detail): `id`, judul, status, tenggat, kanal asal, proyek | Planner, detail tugas | baca saja |
+| P3 | Kontrak tulis (selesai, jadwal ulang, terima saran) dengan konfirmasi | Planner | tidak dirancang sekarang (VD-B31) |
+| P2 | Feed aktivitas berhalaman: `event_id` stabil (dedup), jenis, judul, ringkasan, teks penuh, waktu, status, `message_id` bila ada | Activity | termasuk briefing/check-in yang kini hanya terkirim ke Telegram |
+| P2 | Persetujuan di feed: kanal asal, status, masa berlaku, `message_id` kartu | detail aktivitas | tanpa endpoint jawab baru (GW12) |
+| P3 | Status baca (`unread`, tandai dibaca) | filter dan titik nav | tanpa ini keduanya disembunyikan |
+| P3 | Muat riwayat sampai pesan tertentu (`message_id`) | "Buka di Chat" | untuk pesan yang belum termuat |
 | P3 | Keuangan, pengetahuan, proyek, riwayat tindakan | kluster More | Slice C |
+
+## Verifikasi Slice B
+
+- Prototipe (`prototype-v2.0.html`, kontrol baru "Planner & Activity: data server"): 540 pemeriksaan di pane browser — 320/360/412 dp × terang/gelap × skala 1,0/1,3/2,0 × keadaan (placeholder, contoh, data, memuat, kosong, sebagian gagal, basi, offline), termasuk detail tugas dan aktivitas: tanpa gulir samping, label nav terpotong, atau tombol < 48 dp (animasi dimatikan saat mengukur); tanpa error.
+- Alur lulus: persetujuan → fokus di kartu Chat → Ya → Back ke detail dengan status "Disetujui"; konfirmasi Telegram tanpa tombol; Back mempertahankan segmen Mendatang; Mode contoh tanpa aksi.
+- Tanpa token, warna, atau ikon baru.
+- **Belum:** Flutter/HP (VQA-78–86 NOT RUN), TalkBack, predictive back nyata, layar ≥ 840.
 
 ## Verifikasi Slice A
 
