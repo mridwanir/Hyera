@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hyera_app/core/widgets/nav_keys.dart';
 import 'package:hyera_app/app/app.dart';
 import 'package:hyera_app/app/router.dart';
 import 'package:hyera_app/core/backend/mock_hyera_repository.dart';
 import 'package:hyera_app/core/backend/repository_providers.dart';
 import 'package:hyera_app/core/session/session_controller.dart';
-import 'package:hyera_app/core/widgets/app_shell.dart';
+import 'package:hyera_app/core/widgets/aurora_shell.dart';
+import 'package:hyera_app/core/widgets/nav_keys.dart';
 import 'package:hyera_app/features/pairing/presentation/qr_scan_screen.dart';
 
-import 'helpers/test_overrides.dart';
 import 'helpers/navigation.dart';
+import 'helpers/test_overrides.dart';
 
 Future<void> _pump(WidgetTester tester, TestBackend backend) async {
   await tester.pumpWidget(
@@ -34,7 +34,7 @@ void main() {
     await _pump(tester, TestBackend());
     expect(find.text('Hubungkan HP'), findsOneWidget);
     expect(find.textContaining('Selamat '), findsNothing);
-    expect(find.byType(SanctuaryNavBar), findsNothing);
+    expect(find.byType(HyeraNavBar), findsNothing);
   });
 
   testWidgets('pairing sukses (ketik manual) → Home dengan nama dari me', (
@@ -159,8 +159,7 @@ void main() {
     await goTo(tester, NavTarget.settings);
     await tester.pumpAndSettle();
     // Request ber-auth berikutnya (me) menerima 401.
-    await tester.tap(find.text('Beranda').last);
-    await tester.pumpAndSettle();
+    await goTo(tester, NavTarget.home);
     final container = ProviderScope.containerOf(
       tester.element(find.byType(MaterialApp)),
     );

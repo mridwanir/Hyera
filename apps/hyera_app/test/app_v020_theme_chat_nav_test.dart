@@ -7,13 +7,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hyera_app/core/widgets/nav_keys.dart';
 import 'package:hyera_app/app/app.dart';
 import 'package:hyera_app/core/api/token_store.dart';
 import 'package:hyera_app/core/backend/mock_hyera_repository.dart';
 import 'package:hyera_app/core/session/session_controller.dart';
 import 'package:hyera_app/core/theme/theme_mode_provider.dart';
-import 'package:hyera_app/core/widgets/app_shell.dart';
+import 'package:hyera_app/core/widgets/aurora_shell.dart';
+import 'package:hyera_app/core/widgets/nav_keys.dart';
 import 'package:hyera_app/features/chat/presentation/chat_controller.dart';
 import 'package:hyera_app/features/chat/presentation/message_actions.dart';
 import 'package:hyera_app/features/settings/presentation/settings_screen.dart';
@@ -223,23 +223,23 @@ void main() {
     });
   });
 
-  group('R8: Chat layar penuh di HP', () {
+  group('R8 + Aurora: Chat layar penuh di HP', () {
     testWidgets('HP: tanpa kapsul di Chat, ← kembali ke Beranda', (
       tester,
     ) async {
       await _pumpApp(tester);
-      expect(find.byTooltip(chatBackToHomeLabel), findsNothing);
+      expect(find.byKey(NavKeys.back), findsNothing);
       await tester.tap(find.byKey(NavKeys.chat));
       await tester.pumpAndSettle();
-      expect(find.byType(SanctuaryNavBar), findsNothing);
-      final back = find.byTooltip(chatBackToHomeLabel);
+      expect(find.byType(HyeraNavBar), findsNothing);
+      final back = find.byKey(NavKeys.back);
       expect(back, findsOneWidget);
       expect(tester.getSize(back).height, greaterThanOrEqualTo(48));
 
       await tester.tap(back);
       await tester.pumpAndSettle();
       expect(find.textContaining('Selamat '), findsOneWidget);
-      expect(find.byType(SanctuaryNavBar), findsOneWidget);
+      expect(find.byType(HyeraNavBar), findsOneWidget);
     });
 
     for (final entry in ['kapsul navigasi', 'Tanya HYERA']) {
@@ -262,7 +262,7 @@ void main() {
         expect(handles, isNotEmpty);
         expect(handles.last, isTrue);
 
-        await tester.tap(find.byTooltip(chatBackToHomeLabel));
+        await tester.tap(find.byKey(NavKeys.back));
         await tester.pumpAndSettle();
         expect(handles.last, isFalse);
       });
@@ -279,7 +279,7 @@ void main() {
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(find.textContaining('Selamat '), findsOneWidget);
-      expect(find.byType(SanctuaryNavBar), findsOneWidget);
+      expect(find.byType(HyeraNavBar), findsOneWidget);
       expect(pops, isEmpty);
     });
 
@@ -300,7 +300,7 @@ void main() {
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(find.text(MessageActionCopy.copy), findsNothing);
-      expect(find.byTooltip(chatBackToHomeLabel), findsOneWidget);
+      expect(find.byKey(NavKeys.back), findsOneWidget);
     });
 
     testWidgets('draf dan job berjalan tetap ada setelah keluar-masuk Chat', (
@@ -320,7 +320,7 @@ void main() {
       await tester.enterText(find.byType(TextField), 'draf belum dikirim');
       await tester.pump();
 
-      await tester.tap(find.byTooltip(chatBackToHomeLabel));
+      await tester.tap(find.byKey(NavKeys.back));
       await tester.pump(const Duration(seconds: 1));
       expect(find.textContaining('Selamat '), findsOneWidget);
       await tester.tap(find.byKey(NavKeys.chat));
@@ -341,7 +341,7 @@ void main() {
       await tester.tap(find.byKey(NavKeys.chat));
       await tester.pumpAndSettle();
       expect(find.byType(NavigationRail), findsOneWidget);
-      expect(find.byTooltip(chatBackToHomeLabel), findsNothing);
+      expect(find.byKey(NavKeys.back), findsNothing);
     });
   });
 }

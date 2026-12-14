@@ -198,6 +198,8 @@ abstract final class SanctuarySizes {
   static const double heroRegion = 244;
   static const double composerMinHeight = 56;
   static const double navItemMinHeight = 56;
+  static const double navCentral = 64;
+  static const double drawerMaxWidth = 320;
   static const double navInset = 20;
   static const double wideBreakpoint = 840;
   static const double maxContentWidth = 720;

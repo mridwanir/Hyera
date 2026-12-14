@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hyera_app/core/widgets/nav_keys.dart';
 import 'package:hyera_app/app/app.dart';
 import 'package:hyera_app/app/router.dart';
-import 'package:hyera_app/core/widgets/app_shell.dart';
+import 'package:hyera_app/core/widgets/aurora_shell.dart';
+import 'package:hyera_app/core/widgets/nav_keys.dart';
 
 import 'helpers/navigation.dart';
 import 'helpers/test_overrides.dart';
@@ -24,20 +24,19 @@ Future<ProviderContainer> _pumpApp(WidgetTester tester) async {
 void main() {
   testWidgets('navigasi Home -> Chat -> Settings -> Home', (tester) async {
     await _pumpApp(tester);
-    expect(find.byType(SanctuaryNavBar), findsOneWidget);
+    expect(find.byType(HyeraNavBar), findsOneWidget);
     expect(find.textContaining('Selamat '), findsOneWidget);
 
     await tester.tap(find.byKey(NavKeys.chat));
     await tester.pumpAndSettle();
     expect(find.text('Belum ada pesan'), findsOneWidget);
     // R8: Chat layar penuh di HP, keluar lewat ←.
-    expect(find.byType(SanctuaryNavBar), findsNothing);
+    expect(find.byType(HyeraNavBar), findsNothing);
 
     await goTo(tester, NavTarget.settings);
     expect(find.text('Tema'), findsOneWidget);
 
-    await tester.tap(find.text('Beranda').last);
-    await tester.pumpAndSettle();
+    await goTo(tester, NavTarget.home);
     expect(find.textContaining('Selamat '), findsOneWidget);
   });
 
@@ -67,7 +66,7 @@ void main() {
     addTearDown(tester.view.reset);
     await _pumpApp(tester);
     expect(find.byType(NavigationRail), findsOneWidget);
-    expect(find.byType(SanctuaryNavBar), findsNothing);
+    expect(find.byType(HyeraNavBar), findsNothing);
   });
 
   testWidgets('pilihan tema Gelap mengubah themeMode', (tester) async {

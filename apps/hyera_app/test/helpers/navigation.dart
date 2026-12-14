@@ -1,5 +1,7 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hyera_app/core/widgets/nav_keys.dart';
+import 'package:hyera_app/features/overview/presentation/more_screen.dart';
 
 enum NavTarget { home, chat, settings }
 
@@ -24,6 +26,18 @@ Future<void> goTo(WidgetTester tester, NavTarget target) async {
   }
   if (find.byKey(NavKeys.settings).evaluate().isEmpty) {
     await tap(find.byKey(NavKeys.more));
+    // Layar pendek / teks besar: baris Pengaturan ada di bawah lipatan.
+    await tester.scrollUntilVisible(
+      find.byKey(NavKeys.settings),
+      120,
+      scrollable: find
+          .descendant(
+            of: find.byType(MoreScreen),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.pumpAndSettle();
   }
   await tap(find.byKey(NavKeys.settings));
 }

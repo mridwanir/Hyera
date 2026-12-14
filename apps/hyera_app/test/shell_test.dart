@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hyera_app/core/widgets/nav_keys.dart';
 import 'package:hyera_app/app/app.dart';
 import 'package:hyera_app/app/router.dart';
 import 'package:hyera_app/core/theme/app_theme.dart';
 import 'package:hyera_app/core/theme/theme_mode_provider.dart';
-import 'package:hyera_app/core/widgets/app_shell.dart';
+import 'package:hyera_app/core/widgets/aurora_shell.dart';
+import 'package:hyera_app/core/widgets/nav_keys.dart';
 import 'package:hyera_app/core/widgets/not_found_screen.dart';
 import 'package:hyera_app/core/widgets/state_views.dart';
 
@@ -32,16 +32,23 @@ void _size(WidgetTester tester, double w, double h, {double dpr = 1}) {
 }
 
 void main() {
-  testWidgets('label navigasi berbahasa Indonesia', (tester) async {
+  testWidgets('lima label navigasi sesuai desain', (tester) async {
     await _pumpApp(tester);
-    expect(find.text('Beranda'), findsOneWidget);
-    expect(find.text('Chat'), findsWidgets);
-    expect(find.text('Pengaturan'), findsWidgets);
+    for (final label in ['Home', 'Planner', 'HYERA', 'Activity', 'More']) {
+      expect(
+        find.descendant(
+          of: find.byType(HyeraNavBar),
+          matching: find.text(label),
+        ),
+        findsOneWidget,
+        reason: label,
+      );
+    }
   });
 
   testWidgets('kapsul tidak menutupi konten (VQA-10)', (tester) async {
     await _pumpApp(tester);
-    final nav = tester.getTopLeft(find.byType(SanctuaryNavBar)).dy;
+    final nav = tester.getTopLeft(find.byType(HyeraNavBar)).dy;
     final content = tester.getBottomLeft(find.byType(ListView).first).dy;
     expect(content, lessThanOrEqualTo(nav));
   });
@@ -53,7 +60,7 @@ void main() {
     final rect = tester.getRect(
       find
           .descendant(
-            of: find.byType(SanctuaryNavBar),
+            of: find.byType(HyeraNavBar),
             matching: find.byType(Material),
           )
           .first,
@@ -66,14 +73,14 @@ void main() {
     tester,
   ) async {
     await _pumpApp(tester);
-    expect(find.byType(SanctuaryNavBar), findsOneWidget);
+    expect(find.byType(HyeraNavBar), findsOneWidget);
     tester.view.viewInsets = const FakeViewPadding(bottom: 300);
     addTearDown(tester.view.resetViewInsets);
     await tester.pumpAndSettle();
-    expect(find.byType(SanctuaryNavBar), findsNothing);
+    expect(find.byType(HyeraNavBar), findsNothing);
     tester.view.resetViewInsets();
     await tester.pumpAndSettle();
-    expect(find.byType(SanctuaryNavBar), findsOneWidget);
+    expect(find.byType(HyeraNavBar), findsOneWidget);
   });
 
   for (final w in [320.0, 360.0, 390.0, 430.0]) {
@@ -107,7 +114,7 @@ void main() {
     _size(tester, 1200, 800);
     await _pumpApp(tester);
     expect(find.byType(NavigationRail), findsOneWidget);
-    expect(find.byType(SanctuaryNavBar), findsNothing);
+    expect(find.byType(HyeraNavBar), findsNothing);
     final w = tester.getSize(find.byType(ListView).first).width;
     expect(w, lessThanOrEqualTo(720));
   });

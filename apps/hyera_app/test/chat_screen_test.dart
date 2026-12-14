@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hyera_app/core/widgets/nav_keys.dart';
 import 'package:hyera_app/app/app.dart';
 import 'package:hyera_app/core/backend/mock_hyera_repository.dart';
 import 'package:hyera_app/core/widgets/hyera_icons.dart';
+import 'package:hyera_app/core/widgets/nav_keys.dart';
 import 'package:hyera_app/features/chat/presentation/chat_widgets.dart';
 
 import 'helpers/icons.dart';
-import 'helpers/test_overrides.dart';
 import 'helpers/navigation.dart';
+import 'helpers/test_overrides.dart';
 
 Future<TestBackend> _openChat(WidgetTester tester) async {
   final backend = TestBackend();
