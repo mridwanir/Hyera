@@ -32,6 +32,25 @@ abstract final class AuroraCopy {
   static const soonPlannerShort = 'Tugas dan agenda.';
   static const soonFinanceShort = 'Ringkasan bulan ini.';
 
+  static const scheduleTitle = 'Agenda & time block';
+  static const tasksTitle = 'Tugas';
+  static const projectsTitle = 'Proyek';
+  static const activityTitle = 'Aktivitas';
+  static const knowledgeTitle = 'Pengetahuan';
+  static const goalsTitle = 'Tujuan & proyek';
+  static const historyTitle = 'Riwayat tindakan';
+  static const soonSchedule = 'Jadwal, blok fokus, dan saran waktu.';
+  static const soonTasks = 'Daftar tugas dan statusnya.';
+  static const soonProjects = 'Langkah berikutnya tiap proyek.';
+  static const soonActivity =
+      'Briefing, check-in, dan persetujuan akan muncul di sini. Untuk '
+      'sekarang pesan itu datang lewat Telegram.';
+  static const soonFinance = 'Pemasukan, pengeluaran, dan transaksi.';
+  static const soonKnowledge = 'Cari dan lihat dokumenmu.';
+  static const soonGoals = 'Target, milestone, dan hambatan.';
+  static const soonHistory = 'Apa yang sudah HYERA lakukan, beserta statusnya.';
+  static const settingsSubtitle = 'Tampilan dan perangkat';
+
   // Pengaturan.
   static const reduceEffects = 'Kurangi efek';
   static const reduceEffectsHelp =

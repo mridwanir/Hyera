@@ -59,5 +59,17 @@ void main() {
       await _settle(tester);
       await _expect('drawer_$t');
     });
+
+    testWidgets('golden Planner $t', (tester) async {
+      await _pump(tester, b);
+      await _tap(tester, NavKeys.planner);
+      await _expect('planner_$t');
+    });
+
+    testWidgets('golden More $t', (tester) async {
+      await _pump(tester, b);
+      await _tap(tester, NavKeys.more);
+      await _expect('more_$t');
+    });
   }
 }
