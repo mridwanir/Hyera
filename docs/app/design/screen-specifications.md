@@ -382,6 +382,8 @@ Kapabilitas dibaca dari `GET /api/v1/me`; App tidak menebak. Capability tidak ad
 
 > Kontrak: [gateway-v0.3-design.md §4 dan §4.4a](../gateway-v0.3-design.md); GW21–GW28 **disetujui owner 13 Des 2026**. Angka diambil dari `me.limits` bila ada.
 
+Job berlampiran boleh berjalan sampai **420 detik** (§4.4b R6): App terus memantau selama itu, bukan batas ±200 detik pesan teks.
+
 **Satu pesan = 1 dokumen, ATAU 1–5 foto, ATAU 1 audio.** Maks 20 MB per berkas. Dokumen = PDF, XLSX, XLS, CSV. Foto = JPEG, PNG, WebP, HEIC. Audio (dipilih lewat Berkas) = m4a, ogg, mp3, webm. Jenis lain **ditolak dengan jujur** (GW24).
 
 Alur: + → sheet **Kamera · Galeri · Berkas** (izin diminta saat itu) → baki lampiran di atas kotak tulis → owner boleh menambah teks → **Kirim** → unggah → `POST /messages`. **Tidak ada byte yang keluar dari HP sebelum Kirim.**
@@ -400,7 +402,7 @@ Alur: + → sheet **Kamera · Galeri · Berkas** (izin diminta saat itu) → bak
 | Mengunggah | bubble owner dengan lampiran + progres **byte nyata** (bilah + "2 dari 3"), tombol Batal | Batal → tidak terkirim, lampiran dan teks kembali ke kotak tulis; titipan yang sudah sampai dibuang (`DELETE /uploads/{id}`) |
 | Gagal unggah (jaringan) | "Gagal terkirim" + "Kirim ulang" (D2, key unggah dan pesan sama) | salinan lokal masih ada selama App hidup |
 | Ditolak server (besar, jenis palsu, campuran, kuota) | "Gagal terkirim" + `safe_message`, tanpa Kirim ulang | "Kembalikan ke kotak tulis" |
-| `410 upload_expired` / salinan lokal hilang | "Gagal terkirim" + "Lampiran sudah tidak ada. Pilih lagi.", tanpa Kirim ulang | teks kembali ke kotak tulis; pilih ulang (pesan baru) |
+| `410 upload_expired` / salinan lokal hilang | "Gagal terkirim" + "Lampiran sudah tidak ada. Pilih lagi.", tanpa Kirim ulang | teks kembali ke kotak tulis; pilih ulang (pesan baru, `Idempotency-Key` unggah **baru**, §4.4c R15) |
 | Owner membuang lampiran pesan yang gagal | — | titipan dibuang (`DELETE`); `409` (sudah terpakai) → muat ulang riwayat |
 | Terkirim / Diproses | status D1; progres unggah hilang; **tanpa** persentase pemrosesan | Hentikan seperti D1 |
 | Core gagal membaca | jawaban HYERA biasa yang menjelaskan (bukan kartu merah) | — |
@@ -571,7 +573,7 @@ Judul "More" → daftar `MoreList`: Finance, Knowledge, Goals & Projects, Action
 
 ← "Finance" → [Bulan ini | Bulan lalu] → Ringkasan (pemasukan, pengeluaran, selisih) + **Tampilkan angka** → Per kategori → Portofolio (hanya bila server memberikannya) → Transaksi → **Catat lewat Chat**.
 
-- **Penyamaran:** semua nominal "Rp ••••" secara bawaan, termasuk kategori, portofolio, transaksi, dan detail; batang perbandingan ikut disembunyikan. "Tampilkan angka" / "Sembunyikan angka" berlaku sampai owner keluar dari Finance atau App ke belakang. TalkBack membaca "disembunyikan". Mode contoh menampilkan nominal fiktif tanpa penyamaran (tujuannya melihat susunan).
+- **Penyamaran:** semua nominal "Rp ••••" secara bawaan, termasuk kategori, portofolio, transaksi, dan detail; batang perbandingan ikut disembunyikan. "Tampilkan angka" / "Sembunyikan angka" berlaku sampai owner keluar dari Finance atau App ke belakang. TalkBack membaca "disembunyikan". Pencegahan tangkapan layar (`FLAG_SECURE`): **belum disetujui** (VD-B34). Mode contoh menampilkan nominal fiktif tanpa penyamaran (tujuannya melihat susunan).
 - Total berasal dari server (deterministik); App tidak menjumlah ulang atau memperkirakan. Format IDR `id-ID`.
 - Kategori: nama + nominal sebagai teks; batang hanya hiasan pembanding. Tanpa grafik yang bergantung pada warna.
 - Portofolio: nilai + "harga per <waktu>". Tanpa data: bagian tidak ada (bukan Rp 0).
@@ -621,7 +623,7 @@ Tidak ditampilkan sampai kemampuannya ada: bahasa (VD-B03), notifikasi dan jam t
 
 ### Suara: "Dengarkan" jawaban (opsional, VD-B26)
 
-**Belum disetujui untuk dibangun:** butuh dependensi TTS baru (brief §6). Rancangan bila disetujui:
+**Belum disetujui untuk dibangun** (ditunda 15 Des): butuh dependensi TTS baru (brief §6). Rancangan bila disetujui:
 
 - Aksi **Dengarkan** pada jawaban HYERA (bersama Balas/Salin). Tidak pernah memutar otomatis.
 - Selama memutar: `ListenBar` di atas kotak tulis: "Membacakan jawaban" + Jeda/Lanjut + Hentikan. Hanya satu jawaban sekaligus.

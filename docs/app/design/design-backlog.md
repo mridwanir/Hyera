@@ -27,7 +27,7 @@
 | VD-B23 | P2 | Ikon `HyeraIcon` baru Aurora (menu, plus, mic, camera, image, play, pause, planner, activity, more) | Dirancang (component-specifications.md §Aurora); implementasi App |
 | VD-B24 | P3 | Opsi "Kurangi transparansi" di Pengaturan | **Diputuskan 13 Des 2026:** sakelar "Kurangi efek" (color-typography.md §Aurora); implementasi App |
 | VD-B25 | P3 | Berkas jenis lain (.docx, .zip) "simpan ke Drive" dari App | **Ditolak di tahap pertama (GW24 disetujui);** tinjau bila owner butuh |
-| VD-B26 | P3 | "Dengarkan" jawaban (TTS), tanpa putar otomatis | Dirancang di Slice C (15 Des); butuh persetujuan dependensi TTS; `app-v0.3.1` |
+| VD-B26 | P3 | "Dengarkan" jawaban (TTS), tanpa putar otomatis | **Ditunda, belum disetujui (15 Des).** Dirancang di Slice C; dependensi baru butuh izin owner; belum masuk rilis App mana pun |
 | VD-B27 | P3 | Thumbnail/buka lampiran dari riwayat | Butuh kontrak; titipan gateway dihapus, salinan ada di Drive (GW25) |
 | VD-B28 | P2 | API konteks Beranda (kartu varian B, mode pilihan owner) | Kebutuhan di [app-design-v2.0-progress.md](../app-design-v2.0-progress.md) |
 | VD-B29 | P3 | Back di akar Pengaturan menutup App (bukan ke Beranda) | **Selesai di desain:** Back di Planner/Activity/More → Home; Pengaturan jadi layar detail |
@@ -35,7 +35,7 @@
 | VD-B31 | P3 | Selesaikan/jadwal ulang tugas dan "Terima saran" langsung dari Planner | Butuh kontrak tulis + konfirmasi; sementara lewat Chat |
 | VD-B32 | P3 | Pemilih tanggal / tampilan bulan di Planner | Tidak di versi pertama |
 | VD-B33 | P2 | API baca Finance, Knowledge, Goals & Projects, Action History (Slice C) | Kebutuhan di [app-design-v2.0-progress.md](../app-design-v2.0-progress.md) |
-| VD-B34 | P2 | Lindungi layar keuangan dari tangkapan layar/Recents (`FLAG_SECURE`) | Usulan; keputusan engineering, belum disetujui |
+| VD-B34 | P2 | Lindungi layar keuangan dari tangkapan layar/Recents (`FLAG_SECURE`) | **Ditunda, belum disetujui (15 Des).** Keputusan owner saat layar Finance dibangun |
 | VD-B35 | P3 | Percakapan suara bolak-balik | Tidak dirancang; butuh kontrak |
 
 Design choices made in this package: use prototype #7055BC for light action, separate dark onPrimary pair, propose outline and semantic tokens, preserve three existing tabs, retain responsive rail, add static fallback. These are implementation defaults subject to QA, not separate owner decisions. Current screenshots have generic Material 3 theme; full redesign accepted but security/flow unchanged. Future mockups/asset refinements can be iterative without reopening B1 direction.
