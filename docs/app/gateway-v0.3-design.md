@@ -98,6 +98,21 @@ Empat celah yang ditemukan agen desain, ditutup supervisor (tambahan, tidak meme
 | R9 | Kompatibilitas | Hash idempotency dan badan dispatch pesan teks **tidak berubah** (`attachments` hanya ada bila ada lampiran). Dua test lama yang membandingkan `capabilities` persis diperbarui dengan field baru, tanpa melemahkan assertion lain |
 | R10 | Keterbatasan diterima | Video MP4 yang diklaim `audio/mp4` lolos pengendus (tetap ≤ 20 MB dan hanya ditranskripsi) |
 
+### 4.4c Revisi 3 (15 Desember 2026, dari pilihan implementasi agen gateway K1–K8)
+
+Ditinjau supervisor dari `docs/app/gateway-v0.3-progress.md` (branch `feat/gateway-v0.3.0` @ `cbbcf88`); semua pilihan diterima dan dibakukan:
+
+| # | Hal | Kontrak |
+| :--- | :--- | :--- |
+| R11 | Kode `409` di R3 | Titipan yang sudah terikat ke pesan (lewat `DELETE /uploads/{id}` atau dipakai lagi di pesan lain) → `409 upload_attached` (`retryable: false`) |
+| R12 | `DELETE /uploads/{id}` tak dikenal | `upload_id` tidak dikenal atau milik perangkat lain → `404 not_found`; titipan milik perangkat itu yang sudah terbuang/kedaluwarsa tetap `204` (idempoten) |
+| R13 | Lampiran di `GET /jobs` | Respons job membawa `attachments` (metadata saja). Job tidak memuat `text` pesan owner, jadi label pengganti R5 hanya ada di riwayat |
+| R14 | Label audio | Semua lampiran audio berlabel `Pesan suara`, termasuk berkas audio `type: attachment` (gateway tidak menyimpan jenis pesan). Diterima untuk v0.3.0; pembedaan label masuk backlog bila owner memintanya |
+| R15 | Unggah ulang setelah titipan hilang | `POST /uploads` dengan `Idempotency-Key` + isi yang sama setelah titipan terhapus/kedaluwarsa menjawab `200` dengan `upload_id` lama; `POST /messages` lalu menjawab `410 upload_expired`. **App wajib memakai `Idempotency-Key` baru** saat owner memilih ulang berkas |
+| R16 | Lain-lain | `type: text` dengan `attachments: []` diterima sebagai pesan tanpa lampiran. XLS dikenali dari stream `Workbook`/`Book`; XLSX bermakro dan ZIP > 2000 entri ditolak `415`. `DELETE` internal untuk titipan yang belum terikat → `204` tanpa menghapus |
+
+**Catatan App (`app-v0.3.1`):** polling job berlampiran harus mengikuti batas 420 detik (R6), bukan ±200 detik seperti job teks (desain v0.2 §4.7).
+
 ### 4.5 Endpoint internal (hanya `hyera-net`, port terpisah)
 
 | Endpoint | Kegunaan |
