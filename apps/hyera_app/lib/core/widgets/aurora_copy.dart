@@ -14,6 +14,11 @@ abstract final class AuroraCopy {
   static const history = 'Action History';
   static const back = 'Kembali';
 
+  // Pengaturan.
+  static const reduceEffects = 'Kurangi efek';
+  static const reduceEffectsHelp =
+      'Permukaan solid tanpa blur dan tanpa latar Aurora.';
+
   // Drawer.
   static const openMenu = 'Buka menu';
   static const closeMenu = 'Tutup menu';

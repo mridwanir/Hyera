@@ -68,6 +68,8 @@ class SanctuaryPalette {
     required this.cloud,
     required this.sky,
     required this.shadow,
+    required this.auroraMist,
+    required this.auroraBloom,
   });
 
   final Brightness brightness;
@@ -101,6 +103,10 @@ class SanctuaryPalette {
   final Color sky;
   final Color shadow;
 
+  /// Atmosfer Aurora (dekoratif, `app-design-v2.0`).
+  final Color auroraMist;
+  final Color auroraBloom;
+
   static const SanctuaryPalette light = SanctuaryPalette(
     brightness: Brightness.light,
     background: Color(0xFFFFF8F6),
@@ -129,6 +135,8 @@ class SanctuaryPalette {
     cloud: Color(0xFFFFF9FF),
     sky: Color(0xFFE5D9FF),
     shadow: Color(0xFF77609C),
+    auroraMist: Color(0xFFD6E9FF),
+    auroraBloom: Color(0xFFFFD6E8),
   );
 
   static const SanctuaryPalette dark = SanctuaryPalette(
@@ -159,6 +167,8 @@ class SanctuaryPalette {
     cloud: Color(0xFF67548B),
     sky: Color(0xFF463464),
     shadow: Color(0xFF000000),
+    auroraMist: Color(0xFF353052),
+    auroraBloom: Color(0xFF58344F),
   );
 
   static SanctuaryPalette of(Brightness brightness) =>
@@ -217,6 +227,8 @@ abstract final class SanctuaryMotion {
 }
 
 abstract final class SanctuaryEffects {
+  /// Sigma blur frosted (`blurSigmaMax`).
+  static const double blurSigma = 12;
   static const double surfaceOpacityLight = 0.92;
   static const double surfaceOpacityDark = 0.91;
   static const double shadowBlur = 18;

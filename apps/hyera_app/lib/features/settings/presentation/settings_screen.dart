@@ -8,10 +8,12 @@ import '../../../core/config/app_config.dart';
 import '../../../core/config/aurora_flag.dart';
 import '../../../core/session/session_controller.dart';
 import '../../../core/theme/app_tokens.dart';
+import '../../../core/theme/aurora_effects.dart';
 import '../../../core/theme/sanctuary_theme.dart';
 import '../../../core/theme/theme_mode_provider.dart';
 import '../../../core/util/date_format.dart';
 import '../../../core/widgets/app_shell.dart';
+import '../../../core/widgets/aurora_copy.dart';
 import '../../../core/widgets/aurora_shell.dart';
 import '../../../core/widgets/hyera_icons.dart';
 
@@ -118,6 +120,14 @@ class SettingsScreen extends ConsumerWidget {
                     ],
                   ),
                 ),
+                if (ref.watch(auroraShellProvider))
+                  SwitchListTile(
+                    title: const Text(AuroraCopy.reduceEffects),
+                    subtitle: const Text(AuroraCopy.reduceEffectsHelp),
+                    value: ref.watch(reduceEffectsProvider),
+                    onChanged: (v) =>
+                        ref.read(reduceEffectsProvider.notifier).set(v),
+                  ),
               ],
             ),
             _Group(

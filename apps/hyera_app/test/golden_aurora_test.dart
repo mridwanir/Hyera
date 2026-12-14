@@ -45,10 +45,8 @@ Future<void> _tap(WidgetTester tester, Key key) async {
   await tester.pumpAndSettle();
 }
 
-Future<void> _expect(String name) => expectLater(
-  find.byType(HyeraApp),
-  matchesGoldenFile('goldens/$name.png'),
-);
+Future<void> _expect(String name) =>
+    expectLater(find.byType(HyeraApp), matchesGoldenFile('goldens/$name.png'));
 
 void main() {
   for (final b in Brightness.values) {

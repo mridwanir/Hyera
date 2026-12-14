@@ -5,10 +5,11 @@ import '../../app/router.dart';
 import '../theme/app_tokens.dart';
 import '../theme/sanctuary_theme.dart';
 import 'app_shell.dart';
+import 'aurora_background.dart';
 import 'aurora_copy.dart';
+import 'frosted_surface.dart';
 import 'hyera_icons.dart';
 import 'nav_keys.dart';
-import 'sanctuary_background.dart';
 
 /// Indeks cabang shell Aurora (urutan sama dengan slot nav dan `router.dart`).
 const auroraHomeBranch = 0;
@@ -97,8 +98,16 @@ class _AuroraShellState extends State<AuroraShell> {
         },
         child: AuroraScope(
           exitChat: _exitChat,
-          child: Scaffold(
-            body: SanctuaryBackground(clouds: false, child: body),
+          // Satu grup backdrop per layar: kapsul nav + kartu ringkasan.
+          child: BackdropGroup(
+            child: Scaffold(
+              body: AuroraBackground(
+                intensity: index == auroraChatBranch
+                    ? AuroraIntensity.chat
+                    : AuroraIntensity.home,
+                child: body,
+              ),
+            ),
           ),
         ),
       ),
@@ -123,9 +132,6 @@ class HyeraNavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final sanctuary = SanctuaryTheme.of(context);
-    final scheme = Theme.of(context).colorScheme;
-    final radius = BorderRadius.circular(SanctuaryRadius.navigation);
     final inset = MediaQuery.sizeOf(context).width < 360
         ? SanctuarySpacing.sm
         : SanctuarySizes.navInset;
@@ -155,20 +161,11 @@ class HyeraNavBar extends StatelessWidget {
               maxScaleFactor: 1.3,
               child: Stack(
                 children: [
-                  Positioned.fill(
+                  const Positioned.fill(
                     top: protrusion,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        borderRadius: radius,
-                        boxShadow: sanctuary.cardShadow,
-                      ),
-                      child: Material(
-                        color: scheme.surface,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: radius,
-                          side: BorderSide(color: scheme.outlineVariant),
-                        ),
-                      ),
+                    child: FrostedSurface(
+                      radius: SanctuaryRadius.navigation,
+                      child: SizedBox.expand(),
                     ),
                   ),
                   Padding(
@@ -397,21 +394,22 @@ class DetailFrame extends StatelessWidget {
   Widget build(BuildContext context) {
     final wide =
         MediaQuery.sizeOf(context).width >= AppSizes.wideLayoutBreakpoint;
-    return Scaffold(
-      body: SanctuaryBackground(
-        clouds: false,
-        child: wide
-            ? Row(
-                children: [
-                  AuroraRail(
-                    selectedIndex: _paths.indexOf(AppRoutes.more),
-                    onSelect: (i) => context.go(_paths[i]),
-                  ),
-                  const VerticalDivider(width: 1),
-                  Expanded(child: child),
-                ],
-              )
-            : child,
+    return BackdropGroup(
+      child: Scaffold(
+        body: AuroraBackground(
+          child: wide
+              ? Row(
+                  children: [
+                    AuroraRail(
+                      selectedIndex: _paths.indexOf(AppRoutes.more),
+                      onSelect: (i) => context.go(_paths[i]),
+                    ),
+                    const VerticalDivider(width: 1),
+                    Expanded(child: child),
+                  ],
+                )
+              : child,
+        ),
       ),
     );
   }
