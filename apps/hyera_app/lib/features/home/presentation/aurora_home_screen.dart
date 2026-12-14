@@ -15,6 +15,10 @@ import '../../../core/widgets/hyera_persona.dart';
 import '../../../core/widgets/nav_keys.dart';
 import '../../chat/presentation/chat_controller.dart';
 import '../../chat/presentation/chat_draft.dart';
+import '../../demo/sample_copy.dart';
+import '../../demo/sample_mode.dart';
+import '../../demo/sample_screens.dart';
+import '../../demo/sample_widgets.dart';
 import '../../overview/presentation/soon_card.dart';
 import 'home_screen.dart';
 
@@ -28,7 +32,11 @@ class AuroraHomeScreen extends ConsumerWidget {
     final textTheme = Theme.of(context).textTheme;
     final mode = ref.watch(appConfigProvider).repositoryMode;
     final me = ref.watch(meProvider).value;
-    final greeting = greetingForHour(ref.watch(homeClockProvider)().hour);
+    final hour = ref.watch(homeClockProvider)().hour;
+    final greeting = greetingForHour(hour);
+    final sample = ref.watch(sampleModeProvider)
+        ? SampleHomeState.forHour(hour)
+        : null;
     final name = me?.displayName;
     final hasReply = ref.watch(chatReplyTargetProvider) != null;
     final short = MediaQuery.sizeOf(context).height < 700;
@@ -37,51 +45,69 @@ class AuroraHomeScreen extends ConsumerWidget {
       backgroundColor: Colors.transparent,
       body: SafeArea(
         bottom: false,
-        child: ContentWidth(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(
-              SanctuarySpacing.screen,
-              SanctuarySpacing.md,
-              SanctuarySpacing.screen,
-              SanctuarySpacing.lg,
-            ),
-            children: [
-              const _HomeHeader(),
-              const SizedBox(height: SanctuarySpacing.md),
-              Semantics(
-                header: true,
-                child: Text(
-                  name == null || name.isEmpty ? greeting : '$greeting, $name',
-                  style: textTheme.headlineMedium,
-                ),
-              ),
-              const SizedBox(height: SanctuarySpacing.xxs),
-              Text(AuroraCopy.homeOneThing, style: textTheme.bodyLarge),
-              SizedBox(
-                height: short
-                    ? SanctuarySizes.heroMin
-                    : SanctuarySizes.heroRegion,
-                child: Center(
-                  child: HyeraPersona.hero(
-                    size: short
-                        ? SanctuarySizes.heroMin
-                        : SanctuarySizes.heroPreferred,
+        child: Column(
+          children: [
+            const SampleBanner(),
+            Expanded(
+              child: ContentWidth(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(
+                    SanctuarySpacing.screen,
+                    SanctuarySpacing.md,
+                    SanctuarySpacing.screen,
+                    SanctuarySpacing.lg,
                   ),
+                  children: [
+                    const _HomeHeader(),
+                    const SizedBox(height: SanctuarySpacing.md),
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        name == null || name.isEmpty
+                            ? greeting
+                            : '$greeting, $name',
+                        style: textTheme.headlineMedium,
+                      ),
+                    ),
+                    const SizedBox(height: SanctuarySpacing.xxs),
+                    Text(
+                      sample?.subtitle ?? AuroraCopy.homeOneThing,
+                      style: textTheme.bodyLarge,
+                    ),
+                    SizedBox(
+                      height: short
+                          ? SanctuarySizes.heroMin
+                          : SanctuarySizes.heroRegion,
+                      child: Center(
+                        child: HyeraPersona.hero(
+                          size: short
+                              ? SanctuarySizes.heroMin
+                              : SanctuarySizes.heroPreferred,
+                        ),
+                      ),
+                    ),
+                    gap,
+                    if (sample == null)
+                      const _Cards()
+                    else
+                      SampleHomeCards(state: sample),
+                    gap,
+                    if (hasReply) ...[
+                      Text(AuroraCopy.homePending, style: textTheme.titleSmall),
+                      gap,
+                    ],
+                    _HomeComposer(capabilities: me?.capabilities),
+                    gap,
+                    const ServiceStatusCard(),
+                    if (mode == RepositoryMode.mock) ...[
+                      gap,
+                      const DemoModeCard(),
+                    ],
+                  ],
                 ),
               ),
-              gap,
-              const _Cards(),
-              gap,
-              if (hasReply) ...[
-                Text(AuroraCopy.homePending, style: textTheme.titleSmall),
-                gap,
-              ],
-              _HomeComposer(capabilities: me?.capabilities),
-              gap,
-              const ServiceStatusCard(),
-              if (mode == RepositoryMode.mock) ...[gap, const DemoModeCard()],
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

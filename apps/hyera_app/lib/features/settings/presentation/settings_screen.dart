@@ -16,6 +16,8 @@ import '../../../core/widgets/app_shell.dart';
 import '../../../core/widgets/aurora_copy.dart';
 import '../../../core/widgets/aurora_shell.dart';
 import '../../../core/widgets/hyera_icons.dart';
+import '../../demo/sample_copy.dart';
+import '../../demo/sample_mode.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -120,7 +122,7 @@ class SettingsScreen extends ConsumerWidget {
                     ],
                   ),
                 ),
-                if (ref.watch(auroraShellProvider))
+                if (ref.watch(auroraShellProvider)) ...[
                   SwitchListTile(
                     title: const Text(AuroraCopy.reduceEffects),
                     subtitle: const Text(AuroraCopy.reduceEffectsHelp),
@@ -128,6 +130,14 @@ class SettingsScreen extends ConsumerWidget {
                     onChanged: (v) =>
                         ref.read(reduceEffectsProvider.notifier).set(v),
                   ),
+                  SwitchListTile(
+                    title: const Text(SampleCopy.toggle),
+                    subtitle: const Text(SampleCopy.toggleHelp),
+                    value: ref.watch(sampleModeProvider),
+                    onChanged: (v) =>
+                        ref.read(sampleModeProvider.notifier).set(v),
+                  ),
+                ],
               ],
             ),
             _Group(

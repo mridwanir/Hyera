@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/app_shell.dart';
 import '../../../core/widgets/aurora_shell.dart';
+import '../../demo/sample_widgets.dart';
 
 /// Kerangka layar Planner/Activity/More (tujuan akar) dan layar detail
 /// (header ← + judul, tanpa nav).
@@ -48,7 +49,17 @@ class AuroraPage extends StatelessWidget {
       appBar: detail
           ? AppBar(leading: const DetailBackButton(), title: Text(title))
           : null,
-      body: SafeArea(top: !detail, bottom: detail, child: list),
+      body: SafeArea(
+        top: !detail,
+        bottom: detail,
+        // Spanduk Mode contoh menempel; tidak ikut bergulir.
+        child: Column(
+          children: [
+            const SampleBanner(),
+            Expanded(child: list),
+          ],
+        ),
+      ),
     );
   }
 }
