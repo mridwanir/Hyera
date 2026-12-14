@@ -1019,5 +1019,227 @@
       "id": "Kartu konfirmasi tidak ditemukan. Minta lagi lewat Chat.",
       "en": "Confirmation card not found. Ask again in Chat."
     }
+  },
+  "auroraSliceC": {
+    "moreFinanceSub": {
+      "id": "Pemasukan dan pengeluaran",
+      "en": "Income and spending"
+    },
+    "moreKnowledgeSub": {
+      "id": "Dokumen dan catatan",
+      "en": "Documents and notes"
+    },
+    "moreGoalsSub": {
+      "id": "Proyek dan target",
+      "en": "Projects and goals"
+    },
+    "moreHistorySub": {
+      "id": "Tindakan HYERA",
+      "en": "HYERA actions"
+    },
+    "moreSettingsSub": {
+      "id": "Tampilan, perangkat, dan privasi",
+      "en": "Appearance, device and privacy"
+    },
+    "financeThisMonth": {
+      "id": "Bulan ini",
+      "en": "This month"
+    },
+    "financeLastMonth": {
+      "id": "Bulan lalu",
+      "en": "Last month"
+    },
+    "financeIncome": {
+      "id": "Pemasukan",
+      "en": "Income"
+    },
+    "financeExpense": {
+      "id": "Pengeluaran",
+      "en": "Spending"
+    },
+    "financeNet": {
+      "id": "Selisih",
+      "en": "Net"
+    },
+    "financeReveal": {
+      "id": "Tampilkan angka",
+      "en": "Show amounts"
+    },
+    "financeHide": {
+      "id": "Sembunyikan angka",
+      "en": "Hide amounts"
+    },
+    "financeHidden": {
+      "id": "Nominal disembunyikan",
+      "en": "Amount hidden"
+    },
+    "financeByCategory": {
+      "id": "Per kategori",
+      "en": "By category"
+    },
+    "financePortfolio": {
+      "id": "Portofolio",
+      "en": "Portfolio"
+    },
+    "financePriceAsOf": {
+      "id": "Harga per {time}",
+      "en": "Price as of {time}"
+    },
+    "financeTransactions": {
+      "id": "Transaksi",
+      "en": "Transactions"
+    },
+    "financeRecord": {
+      "id": "Catat lewat Chat",
+      "en": "Record in Chat"
+    },
+    "financePartial": {
+      "id": "Sebagian sumber belum terbaca. Angka mungkin belum lengkap.",
+      "en": "Some sources could not be read. Figures may be incomplete."
+    },
+    "financeEmpty": {
+      "id": "Belum ada transaksi di periode ini.",
+      "en": "No transactions in this period."
+    },
+    "knowledgeSearchHint": {
+      "id": "Cari dokumen atau catatan",
+      "en": "Search documents or notes"
+    },
+    "knowledgeSearch": {
+      "id": "Cari",
+      "en": "Search"
+    },
+    "knowledgeRecent": {
+      "id": "Dokumen terbaru",
+      "en": "Recent documents"
+    },
+    "knowledgeNotes": {
+      "id": "Catatan",
+      "en": "Notes"
+    },
+    "knowledgeNoMatch": {
+      "id": "Tidak ada yang cocok.",
+      "en": "No matches."
+    },
+    "knowledgeEmpty": {
+      "id": "Belum ada dokumen atau catatan.",
+      "en": "No documents or notes yet."
+    },
+    "knowledgeSummary": {
+      "id": "Ringkasan",
+      "en": "Summary"
+    },
+    "knowledgeAdded": {
+      "id": "Tanggal masuk",
+      "en": "Added"
+    },
+    "goalsActive": {
+      "id": "Proyek aktif",
+      "en": "Active projects"
+    },
+    "goalsTargets": {
+      "id": "Target",
+      "en": "Goals"
+    },
+    "goalsMilestones": {
+      "id": "{done} dari {total} milestone",
+      "en": "{done} of {total} milestones"
+    },
+    "goalsNext": {
+      "id": "Langkah berikutnya",
+      "en": "Next step"
+    },
+    "goalsBlocker": {
+      "id": "Hambatan",
+      "en": "Blocker"
+    },
+    "goalsEvidence": {
+      "id": "Bukti kemajuan",
+      "en": "Progress evidence"
+    },
+    "goalsEmpty": {
+      "id": "Belum ada proyek aktif.",
+      "en": "No active projects."
+    },
+    "milestoneTodo": {
+      "id": "Belum",
+      "en": "Not started"
+    },
+    "milestoneDoing": {
+      "id": "Berjalan",
+      "en": "In progress"
+    },
+    "historyEmpty": {
+      "id": "Belum ada tindakan.",
+      "en": "No actions yet."
+    },
+    "historyRequested": {
+      "id": "Diminta",
+      "en": "Requested"
+    },
+    "historyAwaiting": {
+      "id": "Menunggu konfirmasi",
+      "en": "Awaiting confirmation"
+    },
+    "historyConfirmed": {
+      "id": "Dikonfirmasi",
+      "en": "Confirmed"
+    },
+    "historyId": {
+      "id": "ID tindakan",
+      "en": "Action ID"
+    },
+    "historyChannel": {
+      "id": "Kanal asal",
+      "en": "Created in"
+    },
+    "historySeeInChat": {
+      "id": "Lihat di Chat",
+      "en": "View in Chat"
+    },
+    "historyFromTelegram": {
+      "id": "Dibuat di Telegram.",
+      "en": "Created in Telegram."
+    },
+    "itemGone": {
+      "id": "Data ini sudah tidak ada.",
+      "en": "This item no longer exists."
+    },
+    "settingsSampleGroup": {
+      "id": "Data contoh",
+      "en": "Sample data"
+    },
+    "settingsPrivacy": {
+      "id": "Privasi dan data",
+      "en": "Privacy and data"
+    },
+    "settingsPrivacyBody": {
+      "id": "Di HP: sesi dan pilihan tampilan. Riwayat chat App disimpan di server sampai 90 hari.",
+      "en": "On this phone: your session and display choices. App chat history is kept on the server for up to 90 days."
+    },
+    "listen": {
+      "id": "Dengarkan",
+      "en": "Listen"
+    },
+    "listening": {
+      "id": "Membacakan jawaban",
+      "en": "Reading the reply"
+    },
+    "listenPause": {
+      "id": "Jeda",
+      "en": "Pause"
+    },
+    "listenResume": {
+      "id": "Lanjut",
+      "en": "Resume"
+    },
+    "listenStop": {
+      "id": "Hentikan",
+      "en": "Stop"
+    },
+    "listenUnavailable": {
+      "id": "Suara belum tersedia di HP ini.",
+      "en": "Speech is not available on this phone."
+    }
   }
 }

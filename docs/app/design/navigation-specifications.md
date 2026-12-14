@@ -144,3 +144,14 @@ Masuk ke Chat dengan teks/lampiran disiapkan; tidak pernah mengirim. Asal = laya
 | S06a | Buka (kartu) di Chat | Chat digulir ke pesan atau kartu itu | ke S06a |
 
 Catatan: "posisi baca" Chat tidak diubah oleh navigasi biasa; hanya deep link "Buka di Chat" yang menggulir ke pesan tujuan.
+
+### Kluster (Slice C)
+
+| Dari | Aksi | Tujuan | Back |
+|---|---|---|---|
+| More | ketuk modul | S08–S11 atau Pengaturan (tanpa nav) | ke More |
+| S08 / S09 / S10 / S11 | ketuk baris | detail item (S08a–S11a) | ke daftar modul; periode, kueri, dan posisi tetap |
+| detail item | Bahas di Chat / Lihat di Chat | Chat | ke detail item |
+| Planner | Proyek | S10 | ke Planner |
+
+Keluar dari Finance menutup kembali nominal. Detail item dan Chat di atasnya tidak dihitung "keluar".

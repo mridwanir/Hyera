@@ -551,3 +551,92 @@ Konfirmasi berlaku **per kanal** (GW12, gateway-v0.2). Activity tidak punya tomb
 | Hasil tidak pasti | — | "Hasil belum pasti" + penjelasan "Cek dulu sebelum meminta lagi."; tanpa ulang |
 
 Muat ulang: saat layar dibuka dan tarik-untuk-segarkan (tersedia juga sebagai aksi TalkBack). Data hanya di memori (ADR-APP-005: tanpa cache di disk). "Kosong" dan "gagal" tidak pernah disamakan.
+
+## Aurora Hybrid Slice C — More dan kluster (`app-design-v2.0`)
+
+Aturan yang sama dengan Slice B: **produksi hari ini** hanya placeholder "Segera hadir" (+ Mode contoh); susunan di bawah dipakai Mode contoh sekarang dan data nyata per layar begitu API-nya ada. Semua kluster **hanya baca**; perubahan lewat Chat dengan konfirmasi yang berlaku. "Bahas di Chat" / "Catat lewat Chat" membuka Chat dengan kotak tulis fokus, tanpa teks isian dan tanpa kirim. Pengaturan selalu nyata.
+
+### S07 More
+
+Judul "More" → daftar `MoreList`: Finance, Knowledge, Goals & Projects, Action History, Pengaturan. Tanpa pencarian. **More tidak memanggil server** dan tidak menampilkan angka.
+
+| Keadaan baris | Subjudul |
+|---|---|
+| Belum ada API | "Segera hadir" |
+| Mode contoh | label "Contoh" + isi contoh singkat |
+| API ada | keterangan tetap ("Pemasukan dan pengeluaran", "Dokumen dan catatan", "Proyek dan target", "Tindakan HYERA") |
+| Pengaturan | "Tampilan, perangkat, dan privasi" |
+
+### S08 Finance
+
+← "Finance" → [Bulan ini | Bulan lalu] → Ringkasan (pemasukan, pengeluaran, selisih) + **Tampilkan angka** → Per kategori → Portofolio (hanya bila server memberikannya) → Transaksi → **Catat lewat Chat**.
+
+- **Penyamaran:** semua nominal "Rp ••••" secara bawaan, termasuk kategori, portofolio, transaksi, dan detail; batang perbandingan ikut disembunyikan. "Tampilkan angka" / "Sembunyikan angka" berlaku sampai owner keluar dari Finance atau App ke belakang. TalkBack membaca "disembunyikan". Mode contoh menampilkan nominal fiktif tanpa penyamaran (tujuannya melihat susunan).
+- Total berasal dari server (deterministik); App tidak menjumlah ulang atau memperkirakan. Format IDR `id-ID`.
+- Kategori: nama + nominal sebagai teks; batang hanya hiasan pembanding. Tanpa grafik yang bergantung pada warna.
+- Portofolio: nilai + "harga per <waktu>". Tanpa data: bagian tidak ada (bukan Rp 0).
+- **Sumber tidak lengkap** (`partial`): "Sebagian sumber belum terbaca. Angka mungkin belum lengkap." **Sumber gagal**: SectionError, tidak pernah Rp 0. Tanpa transaksi: "Belum ada transaksi di periode ini."
+- **S08a Detail transaksi:** nominal (tersamar mengikuti pilihan), jenis (Pemasukan/Pengeluaran sebagai teks), kategori, tanggal, keterangan, kanal pencatat, diperbarui. Aksi: Bahas di Chat. Tanpa ubah atau hapus.
+
+### S09 Knowledge
+
+← "Knowledge" → kotak cari → Dokumen terbaru → Catatan (Brain Dump).
+
+- Cari mengirim kueri saat owner menekan Cari (bukan tiap ketikan). Kueri tidak disimpan di HP. Kosong: "Tidak ada yang cocok." Hapus kueri → kembali ke daftar.
+- Baris: ikon jenis, nama, jenis, tanggal. Tanpa thumbnail, tanpa tautan, tanpa unduh.
+- **S09a Detail dokumen/catatan:** nama, jenis, tanggal masuk, sumber (Drive Hyera / Brain Dump), ringkasan **hanya bila server menyediakan**; tanpa ringkasan: baris tidak tampil. Aksi: Bahas di Chat. Jawaban bersumber tetap di Chat (D7); App tidak membuat URL.
+- Menambah berkas tetap lewat lampiran Chat (D8), bukan di sini.
+- Mode contoh: kotak cari diganti tombol contoh (tanpa aksi).
+
+### S10 Goals & Projects
+
+← judul → Proyek aktif (nama, "n dari m milestone", langkah berikutnya, hambatan bila ada) → Target.
+
+- **S10a Detail proyek:** tujuan, milestone (tiap baris status teks: Belum / Berjalan / Selesai), langkah berikutnya, hambatan, bukti kemajuan (teks + tanggal), diperbarui. Aksi: Bahas di Chat.
+- Angka milestone hanya dari server; tanpa persentase hitungan App. Saran ubah prioritas tampil berlabel "Saran"; tidak ada perubahan otomatis.
+- Pekerjaan coding tidak dijalankan dari sini (tanpa terminal; persetujuan mengikuti tata kelola).
+
+### S11 Action History
+
+← "Action History" → daftar per tanggal → [Muat lebih lama].
+
+- Baris: nama tindakan, waktu, status: **Diminta · Menunggu konfirmasi · Dikonfirmasi · Selesai · Gagal · Hasil belum pasti · Dibatalkan**.
+- **S11a Detail:** ID tindakan (bisa Salin), jenis, waktu, status, kanal asal, rincian yang sudah disamarkan server.
+- Catatan tidak bisa diubah: **tanpa** ulang, batalkan, hapus, atau Ya/Batal. Tindakan dari App: "Lihat di Chat" (deep link ke kartu/pesan asli). Dari Telegram: "Dibuat di Telegram." (GW12).
+
+### S05 Pengaturan — Aurora
+
+Layar detail (←). Urutan:
+
+| Grup | Isi |
+|---|---|
+| Tampilan | Tema Sistem/Terang/Gelap (D5, teks bantuan tetap); "Kurangi efek" |
+| Data contoh | "Tampilkan data contoh" (hilang bila semua area sudah punya API) |
+| Perangkat | nama, ID singkat, berlaku sampai (tetap) |
+| Privasi dan data | teks, bukan sakelar: "Di HP: sesi dan pilihan tampilan. Riwayat chat App disimpan di server sampai 90 hari." |
+| Tentang dan sistem | versi, sumber data, kontrak API (tetap; tanpa URL server, token, atau id chat) |
+| Logout | tombol + dialog yang sudah ada (tidak diubah) |
+
+Tidak ditampilkan sampai kemampuannya ada: bahasa (VD-B03), notifikasi dan jam tenang. Animasi mengikuti setelan Android; tidak ada sakelar sendiri. "Simulasi mock" tetap hanya di mode demo.
+
+### Suara: "Dengarkan" jawaban (opsional, VD-B26)
+
+**Belum disetujui untuk dibangun:** butuh dependensi TTS baru (brief §6). Rancangan bila disetujui:
+
+- Aksi **Dengarkan** pada jawaban HYERA (bersama Balas/Salin). Tidak pernah memutar otomatis.
+- Selama memutar: `ListenBar` di atas kotak tulis: "Membacakan jawaban" + Jeda/Lanjut + Hentikan. Hanya satu jawaban sekaligus.
+- Berhenti saat: keluar dari Chat, App ke belakang, mulai merekam, telepon masuk, atau pesan itu hilang dari daftar.
+- Teks yang dibacakan = isi jawaban tanpa sitasi dan chip sumber. Kartu konfirmasi bisa dibacakan, tetapi suara tidak menjawab konfirmasi.
+- Suara di perangkat (offline). Tidak ada suara offline Bahasa Indonesia → "Suara belum tersedia di HP ini."; teks tidak dikirim ke layanan lain.
+- Percakapan suara bolak-balik (dengar–berpikir–bicara) tidak dirancang: belum ada kontrak. Mic tetap D9.
+
+### State matrix Slice C (setelah API ada)
+
+Loading, kosong, sebagian gagal, basi, offline, dan sesi habis mengikuti matriks Slice B. Tambahan:
+
+| Keadaan | Perilaku |
+|---|---|
+| Kosong | Finance "Belum ada transaksi di periode ini." · Knowledge "Belum ada dokumen atau catatan." · Goals "Belum ada proyek aktif." · History "Belum ada tindakan." |
+| Item sudah tidak ada | "Data ini sudah tidak ada." + Kembali |
+| Cari gagal | SectionError; kueri tetap di kotak |
+| Hasil tindakan tidak pasti | status "Hasil belum pasti" + "Cek dulu sebelum meminta lagi." |

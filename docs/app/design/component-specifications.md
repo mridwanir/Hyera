@@ -127,3 +127,17 @@ Token lama saja; tidak ada token, warna, atau ikon baru. Baris daftar **solid** 
 | StatusLabel | teks dalam pil bertepi; Gagal/Kedaluwarsa `error`, Belum pasti `warning` | — | kontras AA; warna bukan satu-satunya penanda |
 | SectionError | "Tidak bisa dimuat" + Coba lagi (48 dp) | hanya untuk operasi baca | tidak menutup bagian lain |
 | UpdatedAt | `muted` "Terakhir diperbarui HH.mm" | hanya bila waktu diketahui | tidak dikarang |
+
+## Aurora Hybrid Slice C (More + kluster)
+
+Token dan ikon lama; tidak ada yang baru. Ringkasan teratas boleh frosted (grup backdrop yang sama dengan header); baris solid.
+
+| Component | Anatomy & sizing | State / behavior | Acceptance |
+|---|---|---|---|
+| AmountText | nominal atau "Rp ••••" | tersamar bawaan | TalkBack "nominal disembunyikan"; tidak menggeser tata letak berlebihan |
+| RevealButton | "Tampilkan angka" / "Sembunyikan angka", ≥ 48 dp | per kunjungan Finance | nominal tertutup lagi setelah keluar |
+| CategoryRow | nama · nominal · batang 4 dp | batang tidak tampil saat tersamar | informasi lengkap tanpa batang |
+| SearchField | kolom + tombol Cari (48 dp) | kirim saat Cari | label terbaca TalkBack |
+| ItemRow | ikon · judul · keterangan · panah, ≥ 56 dp | — | satu node TalkBack |
+| DetailFields | pasangan label `muted` + nilai, solid | field tanpa data tidak tampil | ID bisa Salin |
+| ListenBar (opsional) | label + Jeda/Lanjut + Hentikan, solid | hanya bila TTS disetujui | 48 dp; tanpa putar otomatis |

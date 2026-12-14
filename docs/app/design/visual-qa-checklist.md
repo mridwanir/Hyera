@@ -128,3 +128,20 @@ Status: NOT RUN di App. Baris 78–80 berlaku sekarang (Mode contoh); 81–86 se
 | VQA-84 | P1 | Back | Detail tugas/aktivitas, deep link ke Chat, lalu Back berulang | Kembali bertahap; segmen, filter, gulir, draf tetap |
 | VQA-85 | P1 | Proses | Job berjalan → selesai → belum pasti | Satu kartu diperbarui; tanpa persentase |
 | VQA-86 | P2 | Privasi | Ringkasan bernominal; TalkBack; Recents | Nominal tertutup di feed |
+
+## Aurora Hybrid Slice C (More + kluster)
+
+Status: NOT RUN di App. 87–89 berlaku sekarang; 90–96 setelah API atau persetujuan ada.
+
+| ID | Priority | Item | Test | Expected |
+|---|---|---|---|---|
+| VQA-87 | P1 | Susunan contoh | More, S08–S11 di 320/360/412 dp, skala 1,0/1,3/2,0, terang/gelap | Tanpa overflow; berlabel "Contoh"; tanpa aksi |
+| VQA-88 | P0 | Pengaturan | Tema, Kurangi efek, contoh, Logout (batal dan ya) | Semua nyata; tidak ada sakelar tanpa fungsi; Logout tidak berubah |
+| VQA-89 | P1 | More | Buka More; pantau jaringan | Tanpa panggilan server dan tanpa angka |
+| VQA-90 | P0 | Samar | Buka Finance, tampilkan, keluar, kembali; App ke belakang; TalkBack | Tertutup secara bawaan dan setelah keluar |
+| VQA-91 | P0 | Angka jujur | Sumber `partial`, gagal, kosong | Tidak ada error yang tampil sebagai Rp 0; catatan sebagian tampil |
+| VQA-92 | P0 | Tanpa tulis | Ketuk semua di S08–S11; pantau jaringan | Hanya `GET`/cari; tidak ada tindakan diulang atau disetujui |
+| VQA-93 | P1 | Knowledge | Cari, kosong, detail tanpa ringkasan | Tanpa URL karangan; field kosong tidak tampil |
+| VQA-94 | P1 | Back | Detail item → Chat → Back berulang | Bertahap sampai More |
+| VQA-95 | P1 | Riwayat | Semua status; asal App dan Telegram | Deep link hanya untuk App |
+| VQA-96 | P1 | Dengarkan | Bila disetujui: putar, keluar Chat, rekam, tanpa suara offline | Tidak otomatis; berhenti; teks tidak keluar HP |

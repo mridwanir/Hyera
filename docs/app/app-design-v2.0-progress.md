@@ -6,8 +6,8 @@ Brief: [agent-prompt-app-design-v2.0.md](agent-prompt-app-design-v2.0.md). Branc
 | :--- | :--- |
 | 0 — rekonsiliasi baseline | Disetujui 13 Des 2026 |
 | A — Fondasi + Home + Chat | **Diterima 15 Des 2026** (revisi `55c26b1`, di-merge ke main `fcc996a`) |
-| B — Planner + Activity | **Selesai dikerjakan 15 Des 2026, menunggu review (STOP)** |
-| C — More + kluster | Belum |
+| B — Planner + Activity | **Diterima 15 Des 2026** (`6f4169f`) |
+| C — More + kluster | **Selesai dikerjakan 15 Des 2026, menunggu review (STOP)** |
 | Penutupan (CHANGELOG paket) | Belum |
 
 ## Keputusan Tahap 0 (13 Des 2026)
@@ -51,7 +51,7 @@ Menggantikan keputusan Tahap 0 nomor 2 dan 3.
 - "Buka Chat" di placeholder hanya untuk yang sudah bisa dijawab Core.
 - Tombol menu di kanan header, drawer dari kiri (sesuai `aurora-design-spec`); mitigasi kajian Q2 diikuti: tanpa geser dari tepi.
 
-## Pilihan desain Slice B yang perlu dilihat saat review
+## Pilihan desain Slice B (diterima 15 Des 2026)
 
 - Tidak ada pemilih tanggal (spesifikasi Aurora §6 menyebutnya): cukup **Hari ini | Mendatang** (7 hari, dikelompokkan per tanggal). Lihat VD-B32.
 - Planner versi pertama **baca saja**: tanpa kotak centang tugas, tanpa "Terima saran", tanpa ubah jadwal. Semua perubahan lewat Chat (VD-B31).
@@ -59,6 +59,16 @@ Menggantikan keputusan Tahap 0 nomor 2 dan 3.
 - Filter "Belum dibaca" dan titik di nav hanya bila server memberi status baca.
 - Begitu API suatu layar ada, layar itu menampilkan data nyata dan Mode contoh tidak berlaku lagi di sana.
 - "Tambah lewat Chat" hanya membuka Chat dengan kotak tulis fokus; tanpa teks isian.
+
+## Pilihan desain Slice C yang perlu dilihat saat review
+
+- Semua kluster **baca saja**; "Catat/Bahas di Chat" tanpa teks isian.
+- Nominal Finance **tertutup bawaan** dan tertutup lagi setelah keluar; Mode contoh menampilkan angka fiktif.
+- Knowledge tanpa buka/unduh berkas; ringkasan hanya bila server menyediakan.
+- Action History tanpa ulang/batalkan; deep link hanya untuk tindakan dari App (GW12).
+- Pengaturan: tambah grup "Data contoh" dan "Privasi dan data" (teks); tanpa bahasa, notifikasi, atau sakelar animasi.
+- **Perlu keputusan:** "Dengarkan" (TTS) butuh dependensi baru. Dirancang, belum disetujui (VD-B26).
+- **Usulan engineering:** `FLAG_SECURE` di layar keuangan (VD-B34).
 
 ## P7 — Kebutuhan kontrak untuk supervisor
 
@@ -76,7 +86,16 @@ Ditutup oleh gateway-v0.3 §4.4a (Revisi 1): durasi voice note, balas + lampiran
 | P2 | Persetujuan di feed: kanal asal, status, masa berlaku, `message_id` kartu | detail aktivitas | tanpa endpoint jawab baru (GW12) |
 | P3 | Status baca (`unread`, tandai dibaca) | filter dan titik nav | tanpa ini keduanya disembunyikan |
 | P3 | Muat riwayat sampai pesan tertentu (`message_id`) | "Buka di Chat" | untuk pesan yang belum termuat |
-| P3 | Keuangan, pengetahuan, proyek, riwayat tindakan | kluster More | Slice C |
+| P3 | Keuangan (baca): ringkasan per periode, kategori, transaksi (daftar + detail), portofolio dengan waktu harga, status sumber `ok`/`partial`/`empty_source`/`error` | Finance | total dihitung server |
+| P3 | Pengetahuan: daftar dan detail dokumen/catatan, cari, ringkasan opsional; tanpa URL | Knowledge | dari Drive `Hyera` + Brain Dump |
+| P3 | Proyek dan target: milestone, langkah berikutnya, hambatan, bukti, waktu data | Goals & Projects | sumber data belum ada di Core |
+| P3 | Riwayat tindakan berhalaman: ID, jenis, waktu, status, kanal asal, rincian tersamar, `message_id` bila ada | Action History | kandidat sumber `hyera_action_log` |
+
+## Verifikasi Slice C
+
+- Prototipe: 1.080 pemeriksaan di pane browser (3 lebar × 2 tema × 3 skala × 8 keadaan; More, empat modul, 11 detail item, Pengaturan): tanpa gulir samping atau tombol/kolom < 48 dp; tanpa error.
+- Alur lulus: nominal tertutup → tampil → tertutup lagi setelah keluar; Back detail → Chat bertahap; cari cocok/tidak cocok; deep link riwayat hanya untuk App; Logout batal/ya; "Dengarkan" berhenti saat keluar Chat; Mode contoh tanpa aksi.
+- **Belum:** Flutter/HP (VQA-87–96 NOT RUN), TalkBack, predictive back nyata, layar ≥ 840, suara sungguhan (TTS hanya simulasi tampilan).
 
 ## Verifikasi Slice B
 

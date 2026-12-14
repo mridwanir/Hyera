@@ -1,5 +1,5 @@
 # Reference index
-- `prototype-v2.0.html` (`app-design-v2.0` Slice A + B): Aurora Hybrid: Planner dan Activity (contoh dan simulasi data server), lima tujuan, placeholder "Segera hadir", Mode contoh, Home 4 state, "Kurangi efek", Chat + drawer, D8 lampiran, D9 voice note, D10 berbagi; terang/gelap. Mandiri tanpa CDN, data sintetis, mikrofon/berkas disimulasikan. Panel "DEMO" memicu skenario. Bukan kontrak API.
+- `prototype-v2.0.html` (`app-design-v2.0` Slice A–C): Aurora Hybrid: More, Finance, Knowledge, Goals & Projects, Action History, Pengaturan, Planner dan Activity (contoh dan simulasi data server), lima tujuan, placeholder "Segera hadir", Mode contoh, Home 4 state, "Kurangi efek", Chat + drawer, D8 lampiran, D9 voice note, D10 berbagi; terang/gelap. Mandiri tanpa CDN, data sintetis, mikrofon/berkas disimulasikan. Panel "DEMO" memicu skenario. Bukan kontrak API.
 - `aurora/`: referensi komposisi H4 dan inspirasi visual; bukan aset atau kontrak data.
 - `aurora/`: referensi komposisi H4 dan inspirasi visual; bukan aset atau kontrak data.
 - `prototype-v0.2.html` (`app-design-v1.1`, 8 Des 2026): demo chat App v0.2 (D1–D7: status, kirim ulang, salin, posisi baca, tema tersimpan, balas, chip sumber). Mandiri tanpa CDN, data sintetis, persona = byte yang sama dengan `persona/neutral-original.webp`. Panel "DEMO" untuk memicu skenario. Bukan kontrak API.
