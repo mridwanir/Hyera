@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/backend/repository_providers.dart';
+import '../core/diagnostics/frame_stats.dart';
 import '../core/theme/app_theme.dart';
 import '../core/theme/theme_mode_provider.dart';
 import '../core/widgets/state_views.dart';
@@ -50,6 +51,9 @@ class HyeraApp extends ConsumerWidget {
       darkTheme: AppTheme.dark(),
       themeMode: themeMode,
       routerConfig: ref.watch(routerProvider),
+      builder: frameStatsEnabled
+          ? (context, child) => FrameStatsOverlay(child: child!)
+          : null,
     );
   }
 }
