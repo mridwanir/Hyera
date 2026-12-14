@@ -14,6 +14,24 @@ abstract final class AuroraCopy {
   static const history = 'Action History';
   static const back = 'Kembali';
 
+  // Home.
+  static const homeOneThing = 'Satu hal dalam satu waktu.';
+  static const homeContinue = 'Lanjutkan di Chat';
+  static const homeHint = 'Tanya HYERA…';
+  static const homePending = 'Ada lampiran/balasan yang belum dikirim di Chat';
+  static const homeFlowTitle = 'Alur hari ini';
+  static const homeFinance = 'Keuangan';
+
+  // "Segera hadir".
+  static const soon = 'Segera hadir';
+  static const soonOpenChat = 'Buka Chat';
+  static const soonSampleHint =
+      'Ingin melihat susunannya? Nyalakan data contoh di Pengaturan.';
+  static const soonFlow =
+      'Ringkasan prioritas dan agenda hari ini akan muncul di sini.';
+  static const soonPlannerShort = 'Tugas dan agenda.';
+  static const soonFinanceShort = 'Ringkasan bulan ini.';
+
   // Pengaturan.
   static const reduceEffects = 'Kurangi efek';
   static const reduceEffectsHelp =

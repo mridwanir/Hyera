@@ -52,13 +52,13 @@ class FrostedSurface extends ConsumerWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: borderRadius,
-        // `outer`: bayangan tidak menggelapkan permukaan tembus pandang.
+        // `outer` tanpa offset: bayangan tidak menggelapkan permukaan tembus
+        // pandang dan tidak meninggalkan celah di bawahnya.
         boxShadow: [
           for (final s in sanctuary.cardShadow)
             BoxShadow(
               color: s.color,
               blurRadius: s.blurRadius,
-              offset: s.offset,
               blurStyle: BlurStyle.outer,
             ),
         ],

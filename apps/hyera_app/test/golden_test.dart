@@ -100,6 +100,10 @@ void main() {
 
     testWidgets('golden state error $t', (tester) async {
       await _pump(tester, b, scenario: MockScenario.malformedResponse);
+      // Kartu status ada di bawah kartu "Segera hadir" dan kotak tulis.
+      await tester.drag(find.byType(ListView).first, const Offset(0, -2000));
+      await tester.pumpAndSettle();
+      await _settleImages(tester);
       expect(find.text('Status layanan belum bisa dimuat.'), findsOneWidget);
       await expectLater(
         find.byType(HyeraApp),

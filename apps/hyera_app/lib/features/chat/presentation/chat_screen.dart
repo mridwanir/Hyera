@@ -20,6 +20,7 @@ import '../../../core/widgets/nav_keys.dart';
 import '../../../core/widgets/state_views.dart';
 import '../domain/chat_entry.dart';
 import 'chat_controller.dart';
+import 'chat_draft.dart';
 import 'chat_widgets.dart';
 import 'message_actions.dart';
 import 'reply_widgets.dart';
@@ -34,7 +35,8 @@ class ChatScreen extends ConsumerStatefulWidget {
 
 class _ChatScreenState extends ConsumerState<ChatScreen>
     with WidgetsBindingObserver {
-  final _input = TextEditingController();
+  /// Draf bersama dengan kotak tulis Home; dimiliki [chatDraftProvider].
+  late TextEditingController _input;
   final _inputFocus = FocusNode();
   final _scroll = ScrollController();
   final _scaffold = GlobalKey<ScaffoldState>();
@@ -82,7 +84,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _input.addListener(() => setState(() {}));
+    _input = ref.read(chatDraftProvider)..addListener(_onDraftChanged);
     _scroll.addListener(_onScroll);
   }
 
@@ -92,9 +94,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
     _scroll.dispose();
     _inputFocus.dispose();
     _menuFocus.dispose();
-    _input.dispose();
+    _input.removeListener(_onDraftChanged);
     super.dispose();
   }
+
+  void _onDraftChanged() => setState(() {});
 
   /// App kembali ke depan: muat ulang riwayat (job yang berjalan di
   /// latar direkonsiliasi tanpa kirim ulang).
@@ -442,6 +446,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
 
   @override
   Widget build(BuildContext context) {
+    final draft = ref.watch(chatDraftProvider);
+    if (!identical(draft, _input)) {
+      _input.removeListener(_onDraftChanged);
+      _input = draft..addListener(_onDraftChanged);
+    }
     final me = ref.watch(meProvider);
     final meta = ref.watch(chatMetaProvider);
     final textChat = me.value?.capabilities.textChat;

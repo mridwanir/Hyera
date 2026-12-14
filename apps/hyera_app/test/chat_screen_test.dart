@@ -100,6 +100,10 @@ void main() {
   });
 
   testWidgets('Home: respons rusak → error aman + coba lagi', (tester) async {
+    // Kartu status Home ada di bawah kartu dan kotak tulis (susunan v2.0).
+    tester.view.physicalSize = const Size(400, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     final backend = TestBackend();
     await tester.runAsync(backend.signIn);
     backend.scenario = MockScenario.malformedResponse;
@@ -110,9 +114,6 @@ void main() {
     expect(find.text('Status layanan belum bisa dimuat.'), findsOneWidget);
 
     backend.scenario = MockScenario.normal;
-    // Kartu status ada di bawah lipatan pada viewport uji 600 dp.
-    await tester.ensureVisible(find.text('Coba lagi'));
-    await tester.pumpAndSettle();
     await tester.tap(find.text('Coba lagi'));
     await tester.pumpAndSettle();
     expect(find.text('Terhubung ke HYERA'), findsOneWidget);

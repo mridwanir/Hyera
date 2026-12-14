@@ -40,9 +40,11 @@ void main() {
     expect(find.textContaining('Selamat '), findsOneWidget);
   });
 
-  testWidgets('tombol "Tanya HYERA…" di Home pindah ke Chat', (tester) async {
+  testWidgets('"Lanjutkan di Chat" di Home pindah ke Chat', (tester) async {
     await _pumpApp(tester);
-    await tester.tap(find.text('Tanya HYERA…'));
+    await tester.scrollUntilVisible(find.byKey(NavKeys.homeContinue), 200);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(NavKeys.homeContinue));
     await tester.pumpAndSettle();
     expect(find.text('Belum ada pesan'), findsOneWidget);
   });

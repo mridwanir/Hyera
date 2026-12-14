@@ -253,9 +253,16 @@ void main() {
         );
         await _pumpApp(tester);
         handles.clear();
+        if (entry == 'Tanya HYERA') {
+          await tester.scrollUntilVisible(
+            find.byKey(NavKeys.homeContinue),
+            200,
+          );
+          await tester.pumpAndSettle();
+        }
         await tester.tap(
           entry == 'Tanya HYERA'
-              ? find.text('Tanya HYERA…')
+              ? find.byKey(NavKeys.homeContinue)
               : find.byKey(NavKeys.chat),
         );
         await tester.pumpAndSettle();

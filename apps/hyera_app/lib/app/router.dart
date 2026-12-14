@@ -8,6 +8,7 @@ import '../core/widgets/app_shell.dart';
 import '../core/widgets/aurora_shell.dart';
 import '../core/widgets/not_found_screen.dart';
 import '../features/chat/presentation/chat_screen.dart';
+import '../features/home/presentation/aurora_home_screen.dart';
 import '../features/home/presentation/home_screen.dart';
 import '../features/overview/presentation/activity_screen.dart';
 import '../features/overview/presentation/module_screen.dart';
@@ -102,7 +103,7 @@ List<RouteBase> _auroraRoutes() => [
     builder: (_, _, shell) => AuroraShell(navigationShell: shell),
     // Urutan sama dengan slot nav; Chat = `auroraChatBranch`.
     branches: [
-      _branch(AppRoutes.home, const HomeScreen()),
+      _branch(AppRoutes.home, const AuroraHomeScreen()),
       _branch(AppRoutes.planner, const PlannerScreen()),
       _branch(AppRoutes.chat, const ChatScreen()),
       _branch(AppRoutes.activity, const ActivityScreen()),

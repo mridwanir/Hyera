@@ -53,28 +53,29 @@ void main() {
     testWidgets('menampilkan sapaan + nama dari me + status nyata', (
       tester,
     ) async {
-      _size(tester, 400, 900);
+      _size(tester, 400, 1600);
       await _pump(tester, hour: 16);
       expect(find.text('Selamat sore, Owner Demo'), findsOneWidget);
       expect(find.text('Terhubung ke HYERA'), findsOneWidget);
     });
 
-    testWidgets('text_chat true → "Tanya HYERA…" pindah ke Chat tanpa kirim', (
-      tester,
-    ) async {
-      _size(tester, 400, 900);
+    testWidgets('text_chat true → "Lanjutkan di Chat" membawa draf tanpa '
+        'kirim', (tester) async {
+      _size(tester, 400, 1600);
       final backend = await _pump(tester);
       expect(find.text('Chat belum tersedia'), findsNothing);
-      await tester.tap(find.text('Tanya HYERA…'));
+      await tester.enterText(find.byType(TextField), 'draf dari Home');
+      await tester.tap(find.byKey(NavKeys.homeContinue));
       await tester.pumpAndSettle();
       expect(find.text('Belum ada pesan'), findsOneWidget);
+      expect(find.text('draf dari Home'), findsOneWidget);
       expect(backend.repo.storedMessageCount, 0);
     });
 
     testWidgets('text_chat false → status + Telegram, tanpa composer/aksi', (
       tester,
     ) async {
-      _size(tester, 400, 900);
+      _size(tester, 400, 1600);
       await _pump(tester, textChat: false);
       expect(find.text('Chat belum tersedia'), findsOneWidget);
       expect(find.textContaining('Telegram'), findsOneWidget);
@@ -90,11 +91,12 @@ void main() {
       expect(find.byIcon(Icons.notifications_outlined), findsNothing);
       expect(find.byIcon(Icons.mic), findsNothing);
       expect(find.byIcon(Icons.attach_file), findsNothing);
-      expect(find.textContaining('Satu hal'), findsNothing);
+      // v2.0: kalimat tetap, bukan insight karangan.
+      expect(find.textContaining('Satu hal'), findsOneWidget);
     });
 
     testWidgets('data contoh diberi label "Mode demo" di mock', (tester) async {
-      _size(tester, 400, 900);
+      _size(tester, 400, 1600);
       await _pump(tester);
       expect(find.text('Mode demo'), findsOneWidget);
     });
