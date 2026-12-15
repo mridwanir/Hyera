@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,7 +9,10 @@ import '../../../core/api/ids.dart';
 import '../../../core/backend/models.dart';
 import '../../../core/backend/repository_providers.dart';
 import '../../../core/session/session_controller.dart';
+import '../attachments/attachment_models.dart';
+import '../attachments/attachment_tray.dart';
 import '../domain/chat_entry.dart';
+import 'chat_draft.dart';
 
 /// Kebijakan polling job (bisa di-override di test).
 ///
@@ -21,12 +25,17 @@ class PollPolicy {
     this.maxDelay = const Duration(seconds: 5),
     this.maxAttempts = 120,
     this.maxTotalWait = const Duration(seconds: 200),
+    this.maxTotalWaitWithAttachments = const Duration(seconds: 420),
   });
 
   final Duration initialDelay;
   final Duration maxDelay;
   final int maxAttempts;
   final Duration maxTotalWait;
+
+  /// Job berlampiran boleh berjalan sampai 420 dtk di server
+  /// (gateway-v0.3 R6); polling mengikutinya.
+  final Duration maxTotalWaitWithAttachments;
 
   /// Jeda sebelum percobaan ke-[attempt] (mulai 0): hormati
   /// `retry_after_ms` dari server, selain itu backoff eksponensial.
@@ -51,6 +60,10 @@ final chatClockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
 
 /// Hasil percobaan kirim dari UI.
 enum SendResult { sent, empty, tooLong, busy, expired }
+
+/// Pesan untuk lampiran yang tidak bisa dipakai lagi (`410`, salinan lokal
+/// hilang). Teks tidak diterjemahkan dari server agar sama dengan desain D8.
+const attachmentGoneMessage = 'Lampiran sudah tidak ada. Pilih lagi.';
 
 const maxMessageLength = 4000;
 const historyPageSize = 30;
@@ -82,6 +95,9 @@ class ChatController extends Notifier<List<ChatEntry>> {
   List<HistoryMessage> _raw = [];
   String? _cursor;
   final Set<String> _polling = {};
+
+  /// Unggahan yang sedang berjalan, per `clientMessageId` (untuk Batal).
+  final Map<String, UploadCancelToken> _uploads = {};
   bool _historyBusy = false;
 
   @override
@@ -93,6 +109,12 @@ class ChatController extends Notifier<List<ChatEntry>> {
         _raw = [];
         _cursor = null;
         _polling.clear();
+        for (final t in _uploads.values) {
+          t.cancel();
+        }
+        _uploads.clear();
+        // Salinan lokal lampiran tidak boleh tertinggal sesudah Keluar (L6).
+        unawaited(_deleteLocalCopies(state));
         state = const [];
         ref.read(chatMetaProvider.notifier).reset();
       }
@@ -107,8 +129,18 @@ class ChatController extends Notifier<List<ChatEntry>> {
   ///
   /// [replyToMessageId] (D6): `assistant_message_id` pesan HYERA yang
   /// dibalas. `text` tetap teks pengguna saja; arti balasan ditentukan Core.
-  Future<SendResult> send(String text, {String? replyToMessageId}) =>
-      _sendNew(text, replyToMessageId: replyToMessageId);
+  ///
+  /// [attachments] (D8): berkas dari baki. Pesan boleh tanpa teks bila ada
+  /// lampiran. Kepemilikan salinan lokal pindah ke pesan ini.
+  Future<SendResult> send(
+    String text, {
+    String? replyToMessageId,
+    List<PickedAttachment> attachments = const [],
+  }) => _sendNew(
+    text,
+    replyToMessageId: replyToMessageId,
+    attachments: attachments,
+  );
 
   /// "Kirim tanpa kutipan" (D2 baris `404`, F-APP-23): pesan yang ditolak
   /// karena pesan yang dibalas tidak ditemukan diganti **pesan baru** (key
@@ -129,11 +161,25 @@ class ChatController extends Notifier<List<ChatEntry>> {
     String text, {
     String? replyToMessageId,
     String? answerOf,
+    List<PickedAttachment> attachments = const [],
   }) async {
     final trimmed = text.trim();
-    if (trimmed.isEmpty) return SendResult.empty;
-    if (trimmed.length > maxMessageLength) return SendResult.tooLong;
-    if (state.any((e) => e.isActive)) return SendResult.busy;
+    final early = trimmed.isEmpty && attachments.isEmpty
+        ? SendResult.empty
+        : trimmed.length > maxMessageLength
+        ? SendResult.tooLong
+        : state.any((e) => e.isActive)
+        ? SendResult.busy
+        : null;
+    if (early != null) {
+      // Tidak terkirim: salinan lokal yang sudah diserahkan tidak boleh
+      // tertinggal di cache.
+      final store = ref.read(attachmentStoreProvider);
+      for (final a in attachments) {
+        unawaited(store.delete(a.path));
+      }
+      return early;
+    }
     final id = ref.read(clientMessageIdFactoryProvider)();
     state = [
       ...state,
@@ -144,6 +190,12 @@ class ChatController extends Notifier<List<ChatEntry>> {
         replyToMessageId: replyToMessageId,
         answerOf: answerOf,
         createdAt: ref.read(chatClockProvider)(),
+        // Key unggah dibuat sekali per giliran dan dipakai ulang saat Kirim
+        // ulang; memilih ulang berkas selalu menghasilkan key baru (R15).
+        attachments: [
+          for (final a in attachments)
+            ChatAttachment.fromPicked(a, newUploadKey()),
+        ],
       ),
     ];
     await _submit(id);
@@ -169,9 +221,14 @@ class ChatController extends Notifier<List<ChatEntry>> {
   }
 
   Future<void> _submit(String id) async {
-    final entry = _find(id);
+    var entry = _find(id);
     if (entry == null) return;
     final repo = ref.read(hyeraRepositoryProvider);
+    if (entry.hasAttachments) {
+      if (!await _uploadAll(id)) return;
+      entry = _find(id);
+      if (entry == null) return;
+    }
     final JobAccepted accepted;
     try {
       accepted = await repo.submitMessage(
@@ -179,15 +236,20 @@ class ChatController extends Notifier<List<ChatEntry>> {
           clientMessageId: id,
           text: entry.text,
           replyToMessageId: entry.replyToMessageId,
+          attachmentIds: [for (final a in entry.attachments) ?a.uploadId],
         ),
       );
     } on ApiFailure catch (f) {
       if (!ref.mounted) return;
       _noteFailure(f);
       final retryAfter = f.retryAfter;
+      final gone =
+          f.code == ApiErrorCode.uploadExpired ||
+          f.code == ApiErrorCode.uploadAttached;
+      if (gone) unawaited(_deleteLocalCopies([entry]));
       _fail(
         id,
-        f.safeMessage,
+        gone ? attachmentGoneMessage : f.safeMessage,
         f.correlationId,
         canResend: f.retryable,
         errorCode: f.code,
@@ -203,15 +265,220 @@ class ChatController extends Notifier<List<ChatEntry>> {
       return;
     }
     if (!ref.mounted) return;
+    // Sesudah `202` salinan lokal tidak diperlukan lagi (D8, L6).
+    final copies = _find(id);
+    if (copies != null) unawaited(_deleteLocalCopies([copies]));
     _update(
       id,
       (e) => e.copyWith(
         status: _statusOf(accepted.status),
         jobId: accepted.jobId,
         messageId: accepted.messageId,
+        clearUpload: true,
+        attachments: [
+          for (final a in e.attachments) a.copyWith(clearLocalPath: true),
+        ],
       ),
     );
     await _poll(id, accepted.jobId);
+  }
+
+  // ---- Unggah lampiran (D8) ----
+
+  /// Mengunggah lampiran yang belum punya `upload_id`, berurutan, dengan
+  /// progres byte nyata. `true` bila semua titipan siap. Kegagalan jaringan
+  /// bisa dikirim ulang dengan key yang sama; penolakan server tidak.
+  Future<bool> _uploadAll(String id) async {
+    final repo = ref.read(hyeraRepositoryProvider);
+    final cancel = UploadCancelToken();
+    _uploads[id] = cancel;
+    try {
+      final start = _find(id);
+      if (start == null) return false;
+      final count = start.attachments.length;
+      for (var i = 0; i < count; i++) {
+        final current = _find(id);
+        if (current == null) return false;
+        final a = current.attachments[i];
+        if (a.uploadId != null) continue;
+        final path = a.localPath;
+        if (path == null || !File(path).existsSync()) {
+          _fail(
+            id,
+            attachmentGoneMessage,
+            null,
+            errorCode: ApiErrorCode.uploadExpired,
+          );
+          _update(id, (e) => e.copyWith(clearUpload: true));
+          return false;
+        }
+        _update(
+          id,
+          (e) => e.copyWith(
+            upload: UploadProgress(
+              index: i,
+              count: count,
+              sent: 0,
+              total: a.size,
+            ),
+          ),
+        );
+        final UploadedFile uploaded;
+        var lastPercent = -1;
+        try {
+          uploaded = await repo.uploadFile(
+            idempotencyKey: a.uploadKey!,
+            source: UploadSource(
+              name: a.name,
+              mime: a.mime,
+              size: a.size,
+              durationMs: a.durationMs,
+              open: () => File(path).openRead(),
+            ),
+            cancel: cancel,
+            onProgress: (sent, total) {
+              if (!ref.mounted) return;
+              // Satu pembaruan state per persen, bukan per potongan byte.
+              final percent = total <= 0 ? 0 : sent * 100 ~/ total;
+              if (percent == lastPercent && sent < total) return;
+              lastPercent = percent;
+              _update(
+                id,
+                (e) => e.upload == null
+                    ? e
+                    : e.copyWith(
+                        upload: e.upload!.copyWith(sent: sent, total: total),
+                      ),
+              );
+            },
+          );
+        } on ApiFailure catch (f) {
+          if (!ref.mounted) return false;
+          if (cancel.isCancelled) return false; // ditangani cancelUpload
+          _noteFailure(f);
+          final retryAfter = f.retryAfter;
+          _fail(
+            id,
+            f.safeMessage,
+            f.correlationId,
+            canResend: f.retryable,
+            errorCode: f.code,
+            resendAfter: retryAfter == null
+                ? null
+                : ref.read(chatClockProvider)().add(retryAfter),
+          );
+          _update(id, (e) => e.copyWith(clearUpload: true));
+          return false;
+        }
+        if (!ref.mounted) return false;
+        _update(
+          id,
+          (e) => e.copyWith(
+            attachments: [
+              for (var j = 0; j < e.attachments.length; j++)
+                if (j == i)
+                  e.attachments[j].copyWith(uploadId: uploaded.uploadId)
+                else
+                  e.attachments[j],
+            ],
+          ),
+        );
+      }
+      _update(id, (e) => e.copyWith(clearUpload: true));
+      return true;
+    } finally {
+      _uploads.remove(id);
+    }
+  }
+
+  /// Batal saat mengunggah (D8): tidak terkirim, teks dan lampiran kembali ke
+  /// kotak tulis, titipan yang sudah sampai dibuang (`DELETE /uploads/{id}`).
+  Future<void> cancelUpload(String clientMessageId) async {
+    final entry = _find(clientMessageId);
+    if (entry == null || !entry.canCancelUpload) return;
+    _uploads[clientMessageId]?.cancel();
+    await _returnToComposer(entry, keepFiles: true);
+  }
+
+  /// "Kembalikan ke kotak tulis" untuk pesan berlampiran yang ditolak server
+  /// atau gagal: teks kembali; lampiran kembali bila salinannya masih ada
+  /// (kecuali `410`, yang meminta owner memilih lagi). Key unggah baru dibuat
+  /// saat dikirim berikutnya (R15).
+  Future<void> returnToComposer(String clientMessageId) async {
+    final entry = _find(clientMessageId);
+    if (entry == null || entry.isActive || entry.jobId != null) return;
+    await _returnToComposer(
+      entry,
+      keepFiles:
+          entry.errorCode != ApiErrorCode.uploadExpired &&
+          entry.errorCode != ApiErrorCode.uploadAttached,
+    );
+  }
+
+  Future<void> _returnToComposer(
+    ChatEntry entry, {
+    required bool keepFiles,
+  }) async {
+    final repo = ref.read(hyeraRepositoryProvider);
+    final id = entry.clientMessageId;
+    state = [
+      for (final e in state)
+        if (e.clientMessageId != id) e,
+    ];
+    // Teks kembali; draf yang sudah diketik sesudahnya tidak ditimpa.
+    final draft = ref.read(chatDraftProvider);
+    if (entry.text.isNotEmpty) {
+      draft.text = draft.text.trim().isEmpty
+          ? entry.text
+          : '${entry.text}\n${draft.text}';
+    }
+    final store = ref.read(attachmentStoreProvider);
+    final restored = <PickedAttachment>[];
+    for (final a in entry.attachments) {
+      final path = a.localPath;
+      if (keepFiles && path != null && File(path).existsSync()) {
+        restored.add(
+          PickedAttachment(
+            id: '${a.uploadKey ?? a.name}-r',
+            name: a.name,
+            mime: a.mime,
+            size: a.size,
+            kind: a.kind,
+            path: path,
+            durationMs: a.durationMs,
+          ),
+        );
+      } else if (path != null) {
+        await store.delete(path);
+      }
+    }
+    if (restored.isNotEmpty) {
+      await ref.read(attachmentTrayProvider.notifier).restore(restored);
+    }
+    // Titipan yang sudah sampai dibuang; kegagalan hanya berarti penyapu
+    // server (≤ 24 jam) yang membersihkannya.
+    for (final a in entry.attachments) {
+      final uploadId = a.uploadId;
+      if (uploadId == null) continue;
+      try {
+        await repo.deleteUpload(uploadId);
+      } on ApiFailure catch (f) {
+        if (f.code == ApiErrorCode.uploadAttached && ref.mounted) {
+          // Sudah terikat ke pesan: riwayat server yang benar.
+          unawaited(loadHistory());
+        }
+      }
+    }
+  }
+
+  Future<void> _deleteLocalCopies(Iterable<ChatEntry> entries) async {
+    final store = ref.read(attachmentStoreProvider);
+    for (final e in entries) {
+      for (final a in e.attachments) {
+        final path = a.localPath;
+        if (path != null) await store.delete(path);
+      }
+    }
   }
 
   // ---- Polling ----
@@ -223,10 +490,14 @@ class ChatController extends Notifier<List<ChatEntry>> {
       final policy = ref.read(pollPolicyProvider);
       int? retryAfterMs;
       var waited = Duration.zero;
+      // Job berlampiran: batas 420 dtk (R6), bukan ±200 dtk.
+      final maxWait = (_find(id)?.hasAttachments ?? false)
+          ? policy.maxTotalWaitWithAttachments
+          : policy.maxTotalWait;
       for (var attempt = 0; attempt < policy.maxAttempts; attempt++) {
         if (!(immediate && attempt == 0)) {
           final delay = policy.delayFor(attempt, retryAfterMs);
-          if (waited + delay > policy.maxTotalWait) break;
+          if (waited + delay > maxWait) break;
           waited += delay;
           await Future<void>.delayed(delay);
         }
@@ -551,6 +822,7 @@ class ChatController extends Notifier<List<ChatEntry>> {
                 !match.containsKey(h.clientMessageId) &&
                 h.messageId != null &&
                 h.text == l.text &&
+                h.attachments.length == l.attachments.length &&
                 h.createdAt != null &&
                 !h.createdAt!.isBefore(l.createdAt!.subtract(_ackLostBefore)) &&
                 !h.createdAt!.isAfter(l.createdAt!.add(_ackLostAfter)),
@@ -600,10 +872,18 @@ class ChatController extends Notifier<List<ChatEntry>> {
     final entries = <ChatEntry>[];
     for (final m in newestFirst.reversed) {
       if (m.role == MessageRole.user) {
+        // R5: label pengganti hanya cadangan; lampiran tampil dari metadata,
+        // jadi label itu tidak ditampilkan dobel.
+        final hasLabel =
+            m.attachments.isNotEmpty &&
+            m.text == attachmentFallbackLabel(m.attachments);
         entries.add(
           ChatEntry(
             clientMessageId: 'srv-${m.messageId}',
-            text: m.text,
+            text: hasLabel ? '' : m.text,
+            attachments: [
+              for (final a in m.attachments) ChatAttachment.fromServer(a),
+            ],
             // Belum ada jawaban: job dianggap berjalan sampai direkonsiliasi.
             status: m.jobId == null
                 ? ChatEntryStatus.done

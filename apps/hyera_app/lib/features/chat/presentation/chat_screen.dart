@@ -18,6 +18,9 @@ import '../../../core/widgets/hyera_icons.dart';
 import '../../../core/widgets/hyera_persona.dart';
 import '../../../core/widgets/nav_keys.dart';
 import '../../../core/widgets/state_views.dart';
+import '../attachments/attachment_rules.dart';
+import '../attachments/attachment_tray.dart';
+import '../attachments/attachment_widgets.dart';
 import '../domain/chat_entry.dart';
 import 'chat_controller.dart';
 import 'chat_draft.dart';
@@ -264,17 +267,92 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
 
   void _send() {
     final text = _input.text;
-    if (text.trim().isEmpty || ref.read(chatBusyProvider)) return;
+    final tray = ref.read(attachmentTrayProvider);
+    if ((text.trim().isEmpty && tray.isEmpty) || ref.read(chatBusyProvider)) {
+      return;
+    }
     final target = ref.read(chatReplyTargetProvider);
     _markOwnSend();
     _input.clear();
-    // Terkirim → kutipan pindah ke bubble, bar hilang (D6).
+    // Terkirim → kutipan pindah ke bubble, bar hilang (D6). Kepemilikan
+    // salinan lokal lampiran pindah ke pesan.
     ref.read(chatReplyTargetProvider.notifier).clear();
+    final attachments = ref.read(attachmentTrayProvider.notifier).takeForSend();
     unawaited(
       ref
           .read(chatControllerProvider.notifier)
-          .send(text, replyToMessageId: target?.assistantMessageId),
+          .send(
+            text,
+            replyToMessageId: target?.assistantMessageId,
+            attachments: attachments,
+          ),
     );
+  }
+
+  // ---- D8: lampiran ----
+
+  void _snack(String text) => ScaffoldMessenger.maybeOf(context)
+    ?..hideCurrentSnackBar()
+    ..showSnackBar(chatSnackBar(text));
+
+  /// Tombol +: penuh → alasan; selain itu sheet Kamera · Galeri · Berkas.
+  Future<void> _openAttachSheet() async {
+    final tray = ref.read(attachmentTrayProvider.notifier);
+    if (tray.isFull) {
+      _snack(AttachCopy.full);
+      return;
+    }
+    _inputFocus.unfocus();
+    final source = await showAttachSheet(
+      context,
+      limits: ref.read(uploadLimitsProvider),
+    );
+    if (source == null || !mounted) return;
+    final result = switch (source) {
+      AttachSource.camera => await tray.takePhoto(),
+      AttachSource.gallery => await tray.pickPhotos(),
+      AttachSource.files => await tray.pickFile(),
+    };
+    if (!mounted) return;
+    await _handleAdd(result);
+  }
+
+  Future<void> _handleAdd(AddResult result) async {
+    if (result.permissionDenied) {
+      _snack(AttachCopy.permissionBlocked);
+      return;
+    }
+    if (result.messages.isNotEmpty) _snack(result.messages.join(' '));
+    if (result.full) _snack(AttachCopy.full);
+    final pending = result.pending;
+    if (pending == null) return;
+    final tray = ref.read(attachmentTrayProvider.notifier);
+    final plan = pending.plan;
+    final bool change;
+    if (plan is AddTooManyImages) {
+      change = await showAttachDecisionSheet(
+        context,
+        title: AttachCopy.tooManyTitle,
+        body: AttachCopy.tooManyBody(plan.max, plan.chosen),
+        safeLabel: AttachCopy.cancel,
+        changeLabel: AttachCopy.takeFirst(plan.take),
+      );
+    } else {
+      change = await showAttachDecisionSheet(
+        context,
+        title: AttachCopy.mixedTitle,
+        body: AttachCopy.mixedBody,
+        safeLabel: AttachCopy.keep,
+        changeLabel: AttachCopy.replace,
+      );
+    }
+    if (!change) {
+      await tray.discard(pending);
+    } else if (plan is AddTooManyImages) {
+      await tray.takeFirst(pending);
+    } else {
+      await tray.replaceWith(pending);
+    }
   }
 
   /// "Balas" (menu, geser, atau aksi TalkBack): kutipan di atas kotak tulis
@@ -489,6 +567,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
     }
     final entries = ref.watch(chatControllerProvider);
     final busy = ref.watch(chatBusyProvider);
+    final attachEnabled = me.value?.capabilities.attachments ?? false;
+    final tray = ref.watch(attachmentTrayProvider);
     final replyTarget = ref.watch(chatReplyTargetProvider);
     // Jawaban HYERA yang dimuat, untuk kutipan di bubble user (D6).
     final assistantReplies = <String, ChatEntry>{
@@ -562,6 +642,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                                 onRewrite: _rewrite,
                                 onOwnSend: _markOwnSend,
                                 onReply: () => _startReply(entry),
+                                onComposerBusy: () =>
+                                    _input.text.trim().isNotEmpty ||
+                                    ref.read(attachmentTrayProvider).isNotEmpty,
                                 quoteExcerpt: quoted == null
                                     ? null
                                     : replyExcerpt(
@@ -632,9 +715,35 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                               ),
                             ),
                     ),
+                    if (tray.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(
+                          bottom: SanctuarySpacing.xs,
+                        ),
+                        child: AttachmentTrayView(
+                          items: tray,
+                          onRemove: (item) => unawaited(
+                            ref
+                                .read(attachmentTrayProvider.notifier)
+                                .remove(item.id),
+                          ),
+                        ),
+                      ),
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
+                        if (attachEnabled) ...[
+                          IconButton(
+                            tooltip: AttachCopy.add,
+                            constraints: const BoxConstraints(
+                              minWidth: AppSizes.minTouchTarget,
+                              minHeight: AppSizes.minTouchTarget,
+                            ),
+                            onPressed: _openAttachSheet,
+                            icon: const HyeraIcon(HyeraIcons.plus),
+                          ),
+                          const SizedBox(width: SanctuarySpacing.xxs),
+                        ],
                         Expanded(
                           child: TextField(
                             controller: _input,
@@ -694,7 +803,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                         const SizedBox(width: SanctuarySpacing.xs),
                         IconButton.filled(
                           tooltip: 'Kirim',
-                          onPressed: busy || _input.text.trim().isEmpty
+                          onPressed:
+                              busy ||
+                                  (_input.text.trim().isEmpty && tray.isEmpty)
                               ? null
                               : _send,
                           icon: const HyeraIcon(HyeraIcons.send),
@@ -783,6 +894,7 @@ class _EntryTile extends ConsumerWidget {
     required this.onRewrite,
     required this.onOwnSend,
     required this.onReply,
+    required this.onComposerBusy,
     this.quoteExcerpt,
     this.onQuoteTap,
     this.assistantKey,
@@ -807,6 +919,9 @@ class _EntryTile extends ConsumerWidget {
 
   /// Kirim ulang / jawaban Ya-Batal adalah kiriman pengguna (D4).
   final VoidCallback onOwnSend;
+
+  /// Kotak tulis atau baki sudah berisi (menahan "Kembalikan ke kotak tulis").
+  final bool Function() onComposerBusy;
 
   /// "Tulis ulang" (R2): hanya mengisi kotak tulis, tidak mengirim.
   final Future<bool> Function(String text) onRewrite;
@@ -834,20 +949,30 @@ class _EntryTile extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (entry.text.isNotEmpty) ...[
+          if (entry.text.isNotEmpty || entry.hasAttachments) ...[
             Align(
               alignment: Alignment.centerRight,
               // D3: pesan yang masih `sending` tidak membuka menu.
               child: MessageActions(
                 text: entry.text,
-                enabled: entry.status != ChatEntryStatus.sending,
+                enabled:
+                    entry.status != ChatEntryStatus.sending &&
+                    entry.text.isNotEmpty,
                 child: UserBubble(
                   text: entry.text,
                   failed: failedBubble,
+                  attachments: entry.hasAttachments
+                      ? BubbleAttachments(
+                          attachments: entry.attachments,
+                          progress: entry.upload,
+                        )
+                      : null,
                   quote: entry.replyToMessageId == null
                       ? null
                       : QuotedReply(excerpt: quoteExcerpt, onTap: onQuoteTap),
-                  semanticsActions: entry.status == ChatEntryStatus.sending
+                  semanticsActions:
+                      entry.status == ChatEntryStatus.sending ||
+                          entry.text.isEmpty
                       ? null
                       : copySemanticsAction(context, entry.text),
                 ),
@@ -868,6 +993,20 @@ class _EntryTile extends ConsumerWidget {
                       ),
                     ),
             ),
+            if (entry.canCancelUpload)
+              Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.xs),
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton.icon(
+                    onPressed: () => unawaited(
+                      controller.cancelUpload(entry.clientMessageId),
+                    ),
+                    icon: const HyeraIcon(HyeraIcons.stop),
+                    label: const Text(AttachCopy.uploadCancel),
+                  ),
+                ),
+              ),
             if (status == MessageDisplayStatus.sendFailed)
               Padding(
                 padding: const EdgeInsets.only(
@@ -894,6 +1033,38 @@ class _EntryTile extends ConsumerWidget {
                 ),
               ),
           ],
+          if (status == MessageDisplayStatus.sendFailed &&
+              entry.hasAttachments &&
+              !entry.canResend)
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.xs),
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(
+                      AppSizes.minTouchTarget,
+                      AppSizes.minTouchTarget,
+                    ),
+                    shape: const StadiumBorder(),
+                  ),
+                  onPressed: () {
+                    // Satu isi di kotak tulis pada satu waktu.
+                    if (onComposerBusy()) {
+                      ScaffoldMessenger.maybeOf(context)
+                        ?..hideCurrentSnackBar()
+                        ..showSnackBar(chatSnackBar(AttachCopy.returnBlocked));
+                      return;
+                    }
+                    unawaited(
+                      controller.returnToComposer(entry.clientMessageId),
+                    );
+                  },
+                  icon: const HyeraIcon(HyeraIcons.edit),
+                  label: const Text(AttachCopy.uploadReturn),
+                ),
+              ),
+            ),
           if (entry.canCancel || entry.cancelRequested && entry.isActive)
             Padding(
               padding: const EdgeInsets.only(top: AppSpacing.xs),
@@ -999,7 +1170,21 @@ class _EntryTile extends ConsumerWidget {
                   kind: MessageProblemKind.processFailed,
                   message: entry.errorMessage,
                   correlationId: entry.correlationId,
-                  onAction: () => onRewrite(entry.text),
+                  onAction: () async {
+                    // D2-B: lampiran tidak ikut; hanya teks yang disalin.
+                    if (entry.hasAttachments) {
+                      if (entry.text.isNotEmpty) await onRewrite(entry.text);
+                      if (context.mounted) {
+                        ScaffoldMessenger.maybeOf(context)
+                          ?..hideCurrentSnackBar()
+                          ..showSnackBar(
+                            chatSnackBar(AttachCopy.rewriteNoAttachment),
+                          );
+                      }
+                      return false;
+                    }
+                    return onRewrite(entry.text);
+                  },
                 ),
               ),
             ),
