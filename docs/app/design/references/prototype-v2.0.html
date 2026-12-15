@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>HYERA — Prototipe Aurora Hybrid (app-design-v2.0 Slice A, revisi)</title>
+<title>HYERA — Prototipe Aurora Hybrid (app-design-v2.0 Slice C)</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:#eee9f3;color:#3b2c45}
@@ -120,6 +120,29 @@ textarea{flex:1;min-width:0;resize:none;border-radius:30px;border:1px solid var(
 [aria-checked=true] .sw{background:var(--primary);border-color:var(--primary)}
 [aria-checked=true] .sw::after{left:21px;background:var(--onPrimary)}
 .seg{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.seg button{min-height:48px}
+.sec{margin:16px 0 0;font-size:calc(14px*var(--ts));font-weight:700}
+.line{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;width:100%;min-height:56px;text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:8px 14px;margin-top:8px}
+.line.sug{border:1.5px dashed var(--outlineStrong)}
+.line .time{flex:none;min-width:5.5em;font-weight:700;font-size:calc(12px*var(--ts))}
+.line .grow{flex:1 1 150px;overflow-wrap:anywhere}
+.kind{display:flex;gap:4px;align-items:center;font-size:calc(12px*var(--ts));color:var(--textMuted)}
+.kind svg.i{width:16px;height:16px}
+.st{display:inline-block;border:1px solid var(--outlineStrong);border-radius:999px;padding:0 8px;font-size:calc(12px*var(--ts));font-weight:700}
+.st.err{color:var(--error);border-color:var(--error)}
+.st.warn{color:var(--warning);border-color:var(--warning)}
+.new{font-size:calc(12px*var(--ts));font-weight:700;color:var(--primary)}
+.spin{width:32px;height:32px;border-radius:50%;border:3px solid var(--surfaceElevated);border-top-color:var(--primary);animation:sp 1s linear infinite;margin:40px auto 8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.badge{position:absolute;top:6px;right:calc(50% - 16px);width:10px;height:10px;border-radius:50%;background:var(--error)}
+.nav button[data-tab]{position:relative}
+.full{width:100%;margin-top:14px}
+.line .amt{font-weight:700;white-space:nowrap}
+.meter{flex-basis:100%;height:4px;border-radius:4px;background:var(--surfaceElevated)}
+.meter i{display:block;height:100%;border-radius:4px;background:var(--primary)}
+.search{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.search input{flex:1 1 160px;min-width:0;min-height:48px;border-radius:999px;border:1px solid var(--outlineStrong);background:var(--surface);padding:0 16px}
+.kv p{margin:8px 0}
 .phone.reduce *{animation:none!important;transition:none!important}
 @media (max-width:760px){
  .layout{padding:0;display:block}
@@ -134,7 +157,7 @@ textarea{flex:1;min-width:0;resize:none;border-radius:30px;border:1px solid var(
 <button class="toggle" id="toggle">DEMO ▾</button>
 <div class="layout">
 <aside class="panel" id="panel" aria-label="Kontrol demo">
- <h1>Aurora Hybrid · Slice A (revisi)</h1>
+ <h1>Aurora Hybrid · Slice C</h1>
  <div class="group"><b>DEMO — data sintetis.</b> Tidak terhubung ke HYERA. Berkas dan mikrofon disimulasikan. Bukan kontrak API.</div>
  <div class="group"><h2>Tampilan</h2>
   <label>Tema <select data-opt="theme"><option value="light">Terang</option><option value="dark">Gelap</option></select></label>
@@ -147,6 +170,11 @@ textarea{flex:1;min-width:0;resize:none;border-radius:30px;border:1px solid var(
   <label><input type="checkbox" data-opt="solid"> Kurangi efek</label>
   <p>Blur di sini hanya simulasi tampilan; di App wajib satu grup backdrop per layar.</p>
  </div>
+ <div class="group"><h2>Data server semua modul (belum ada)</h2>
+  <label><select data-opt="data"><option value="none">Belum ada (produksi)</option><option value="ok">Ada data</option><option value="loading">Memuat</option><option value="empty">Kosong</option><option value="partial">Sebagian gagal</option><option value="stale">Basi</option><option value="offline">Offline</option></select></label>
+  <p>Simulasi masa depan. Bukan kontrak.</p>
+ </div>
+ <div class="group"><h2>Belum disetujui</h2><label><input type="checkbox" data-opt="tts"> "Dengarkan" (TTS)</label></div>
  <div class="group"><h2>Kemampuan server</h2>
   <label>State Home <select data-opt="hstate"><option value="morning">Morning</option><option value="working">Working</option><option value="evening">Evening</option><option value="resting">Resting</option></select></label>
   <label><input type="checkbox" data-opt="att"> attachments</label>
@@ -191,9 +219,9 @@ const F={
  big:{name:'Arsip Besar Contoh.pdf',kind:'doc',size:25*MB},
  docx:{name:'Surat Contoh.docx',kind:'other',size:40*1024}
 };
-const o={theme:'light',width:'412',ts:'1',solid:false,reduce:false,sample:false,hstate:'morning',att:false,voice:false,next:'ok'};
+const o={tts:false,data:'none',theme:'light',width:'412',ts:'1',solid:false,reduce:false,sample:false,hstate:'morning',att:false,voice:false,next:'ok'};
 let s,timers=[];
-function init(){timers.forEach(clearInterval);timers=[];s={tab:'home',detail:null,chat:false,drawer:false,sheet:null,draft:'',tray:[],msgs:[{who:'h',text:'Halo! Ada yang bisa dibantu?'}],rec:null,snack:'',busy:false,paired:true,quote:null};}
+function init(){timers.forEach(clearInterval);timers=[];s={parent:null,show:false,period:'now',kq:'',kqDraft:'',listen:null,paused:false,loggedOut:false,seg:'today',filter:'all',read:{},under:null,appr:'pending',tab:'home',detail:null,chat:false,drawer:false,sheet:null,draft:'',tray:[],msgs:[{who:'h',text:'Halo! Ada yang bisa dibantu?'}],rec:null,snack:'',busy:false,paired:true,quote:null};}
 const later=(ms,fn)=>{const t=setTimeout(()=>{fn()},ms);timers.push(t);return t};
 function snack(t){s.snack=t;render();later(2600,()=>{if(s.snack===t){s.snack='';render()}})}
 
@@ -227,47 +255,183 @@ function home(){
  ${o.voice?`<button class="ib" data-act="homeMic" aria-label="Rekam voice note">${ic('mic')}</button>`:''}<button class="ib fill" data-act="toChat" aria-label="Lanjutkan di Chat">${ic('send')}</button></div>
  <p style="margin-top:10px">● Terhubung ke HYERA</p></div>`;
 }
+const TASKS=[
+ {title:'Susun Laporan Contoh',st:'Terlambat',due:'Kemarin 17.00',src:'Dicatat lewat Telegram',proj:'Proyek Contoh A'},
+ {title:'Kirim Berkas Contoh',st:'Belum',due:'Hari ini 16.00',src:'Dicatat lewat App'},
+ {title:'Rapikan Catatan Contoh',st:'Selesai',due:'Hari ini'}
+];
+const KIND={ev:['planner','Kalender'],task:['doc','Tugas'],sug:['spark','Saran · belum terjadwal']};
+const ACTS=[
+ {id:'a1',day:0,type:'Persetujuan',ic:'planner',title:'Hapus Tugas Contoh',time:'08.15',sum:'Menunggu jawabanmu.',from:'app',unread:1},
+ {id:'a2',day:0,type:'Persetujuan',ic:'doc',title:'Catat pengeluaran Contoh',time:'08.02',sum:'Rp •••• · menunggu jawabanmu.',full:'Catat pengeluaran Contoh sebesar Rp 111.000.',from:'telegram',st:'Menunggu',unread:1},
+ {id:'a3',day:0,type:'Proses',ic:'retry',title:'Membaca Berkas Contoh',time:'07.40',sum:'Ringkasan sedang disusun.',st:'Diproses',msg:1},
+ {id:'a4',day:0,type:'Briefing',ic:'spark',title:'Briefing pagi',time:'07.00',sum:'2 prioritas contoh dan 1 rapat contoh.',full:'Selamat pagi. Prioritas contoh: susun laporan dan tinjau proyek. Rapat Contoh pukul 09.00.',msg:1,unread:1},
+ {id:'a5',day:1,type:'Check-in',ic:'chat',title:'Check-in malam',time:'Kemarin 20.00',sum:'2 tugas contoh selesai.',msg:1},
+ {id:'a6',day:1,type:'Proses',ic:'retry',title:'Membuat pengingat contoh',time:'Kemarin 18.10',sum:'Cek dulu sebelum meminta lagi.',st:'Hasil belum pasti'},
+ {id:'a7',day:1,type:'Persetujuan',ic:'planner',title:'Ubah jadwal Contoh',time:'Kemarin 09.00',sum:'Tidak dijawab sampai batas waktu.',st:'Kedaluwarsa'}
+];
+const view=()=>o.data!=='none'?o.data:(o.sample?'sample':'soon');
+const tag=()=>view()==='sample'?TAG+' ':'';
+const act=(a,extra='')=>view()==='sample'?'data-act="sample"':`data-act="${a}" ${extra}`;
+const stl=t=>`<span class="st ${/Gagal|Terlambat|Kedaluwarsa/.test(t)?'err':t==='Hasil belum pasti'?'warn':''}">${t}</span>`;
+const stOf=a=>a.id==='a1'?{pending:'Menunggu',yes:'Disetujui',no:'Dibatalkan'}[s.appr]:a.st;
+const isNew=a=>a.unread&&!s.read[a.id];
+const secErr=()=>`<div class="box solid"><p><b>Tidak bisa dimuat</b></p><button class="sbtn" data-act="retryRead">Coba lagi</button></div>`;
+const stale=()=>view()==='stale'?'<p class="muted" role="status">Tidak bisa memperbarui. Terakhir diperbarui 07.12.</p>':'';
+function blocked(emptyText,cta){
+ const v=view();
+ if(v==='loading')return '<div class="spin" role="progressbar" aria-label="Memuat"></div><p style="text-align:center">Memuat…</p>';
+ if(v==='offline')return '<div class="box solid"><p><b>Koneksi tidak tersedia</b></p><button class="sbtn" data-act="retryRead">Coba lagi</button></div>';
+ if(v==='empty')return `<div class="box solid"><p>${emptyText}</p></div>${cta||''}`;
+ return '';
+}
+const line=(time,title,kind,attrs,cls='')=>`<button class="line ${cls}" ${attrs}>${tag()}<span class="time">${time}</span><span class="grow"><b>${title}</b><span class="kind">${ic(KIND[kind][0])}${KIND[kind][1]}</span></span></button>`;
+const taskRow=(k,i)=>`<button class="line" ${act('task',`data-i="${i}"`)}>${tag()}<span class="grow"><b>${k.title}</b><br><span class="muted">${k.due}</span></span>${stl(k.st)}<span aria-hidden="true">›</span></button>`;
 function planner(){
- if(!o.sample)return soon('Agenda &amp; time block','Jadwal, blok fokus, dan saran waktu.',true)+soon('Tugas','Daftar tugas dan statusnya.',true)+soon('Proyek','Langkah berikutnya tiap proyek.')+hint();
- return `<div class="seg"><button class="sbtn pri" data-act="sample">Hari ini</button><button class="sbtn" data-act="sample">Mendatang</button></div>`
-  +sample('Prioritas','<p>1. Susun Laporan Contoh<br>2. Tinjau Proyek Contoh A</p>')
-  +srow('09.00–10.00 Rapat Contoh','Kalender')+srow('10.30–11.30 Susun Laporan Contoh','Tugas')+srow('13.00 Fokus Proyek Contoh A','Saran (belum terjadwal)')
-  +sample('Tugas','<p>Kirim Berkas Contoh · Belum<br>Rapikan Catatan Contoh · Selesai</p>','box solid');
+ if(view()==='soon')return soon('Agenda &amp; time block','Jadwal, blok fokus, dan saran waktu.',true)+soon('Tugas','Daftar tugas dan statusnya.',true)+soon('Proyek','Langkah berikutnya tiap proyek.')+hint();
+ const cta=`<button class="sbtn pri full" ${act('plannerChat')}>Tambah lewat Chat</button>`;
+ const b=blocked('Belum ada agenda atau tugas hari ini.',cta);if(b)return b;
+ const seg=`<div class="seg">${[['today','Hari ini'],['next','Mendatang']].map(x=>`<button class="sbtn ${s.seg===x[0]?'pri':''}" aria-pressed="${s.seg===x[0]}" data-act="seg" data-k="${x[0]}">${x[1]}</button>`).join('')}</div>`;
+ if(s.seg==='next')return seg+stale()
+  +'<h3 class="sec">Besok · Rab 16 Des</h3>'+line('09.00–10.00','Rapat Contoh','ev',act('sched'))+line('13.00','Fokus Proyek Contoh A','sug',act('plannerChat'),'sug')
+  +'<h3 class="sec">Jum 18 Des</h3>'+line('Sepanjang hari','Tinjau Proyek Contoh A','task',act('task','data-i="0"'))+cta;
+ const sched=view()==='partial'?secErr():
+  line('Sepanjang hari','Libur Contoh','ev',act('sched'))+line('09.00–10.00','Rapat Contoh','ev',act('sched'))+line('10.30–11.30','Susun Laporan Contoh','task',act('task','data-i="0"'))+line('13.00–14.00','Fokus Proyek Contoh A','sug',act('plannerChat'),'sug');
+ return seg+`<p class="muted">Sel 15 Des · WIB${view()==='stale'?'':' · Diperbarui 07.12'}</p>`+stale()
+  +`<${view()==='sample'?'button data-act="sample"':'div'} class="card frost">${tag()}<h3>Prioritas</h3><p>1. Susun Laporan Contoh<br>2. Tinjau Proyek Contoh A</p></${view()==='sample'?'button':'div'}>`
+  +'<h3 class="sec">Jadwal</h3>'+sched+'<p class="muted">Saran belum masuk jadwal. Ketuk untuk membahasnya di Chat.</p>'
+  +'<h3 class="sec">Tugas</h3>'+TASKS.map(taskRow).join('')
+  +`<button class="line" ${act('goals')}>${tag()}<span class="grow"><b>Proyek</b><br><span class="muted">Proyek Contoh A · 2 dari 4 milestone</span></span><span aria-hidden="true">›</span></button>`+cta;
+}
+function actCard(a){
+ const st=stOf(a),n=view()!=='sample'&&isNew(a);
+ return `<button class="line" ${act('actOpen',`data-k="${a.id}"`)}>${tag()}${ic(a.ic)}<span class="grow"><span class="muted">${a.type} · ${a.time}</span>${n?' <span class="new">● Baru</span>':''}<br><b>${a.title}</b><br><span class="muted">${a.sum}</span></span>${st?stl(st):''}</button>`;
 }
 function activity(){
- if(!o.sample)return soon('Aktivitas','Briefing, check-in, dan persetujuan akan muncul di sini. Untuk sekarang pesan itu datang lewat Telegram.')+hint();
- return `<h3 style="margin-top:12px">Hari ini</h3>${srow('Briefing pagi','07.00 · 2 prioritas contoh')}${srow('Persetujuan: hapus Tugas Contoh','08.15 · Menunggu')}<h3 style="margin-top:12px">Sebelumnya</h3>${srow('Check-in malam','Kemarin 20.00 · 2 tugas contoh selesai')}`;
+ if(view()==='soon')return soon('Aktivitas','Briefing, check-in, dan persetujuan akan muncul di sini. Untuk sekarang pesan itu datang lewat Telegram.')+hint();
+ const b=blocked('Belum ada aktivitas.');if(b)return b;
+ const f=view()==='sample'?'':`<div class="seg">${[['all','Semua'],['unread','Belum dibaca']].map(x=>`<button class="sbtn ${s.filter===x[0]?'pri':''}" aria-pressed="${s.filter===x[0]}" data-act="filter" data-k="${x[0]}">${x[1]}</button>`).join('')}</div>`;
+ const list=ACTS.filter(a=>view()==='sample'||s.filter==='all'||isNew(a));
+ const group=(d,h)=>{const g=list.filter(a=>a.day===d);return g.length?`<h3 class="sec">${h}</h3>`+g.map(actCard).join(''):''};
+ const older=view()==='partial'?secErr():(view()==='sample'||s.filter!=='all'?'':'<button class="sbtn full" data-act="older">Muat lebih lama</button>');
+ return f+stale()+(group(0,'Hari ini')+group(1,'Sebelumnya')||'<div class="box solid"><p>Tidak ada yang belum dibaca.</p></div>')+older;
 }
-const MODS={finance:['doc','Finance','Keuangan','Pemasukan, pengeluaran, dan transaksi.',true,'Selisih contoh Rp 3.333.000'],
- knowledge:['doc','Knowledge','Pengetahuan','Cari dan lihat dokumenmu.',true,'3 dokumen contoh'],
- goals:['spark','Goals &amp; Projects','Tujuan &amp; proyek','Target, milestone, dan hambatan.',false,'Proyek Contoh A'],
- history:['activity','Action History','Riwayat tindakan','Apa yang sudah HYERA lakukan, beserta statusnya.',false,'2 tindakan contoh']};
+function taskDetail(i){
+ const k=TASKS[i],row=(l,v)=>v?`<p><span class="muted">${l}</span><br>${v}</p>`:'';
+ return `<div class="box solid"><h3>${k.title}</h3>${row('Status',stl(k.st))}${row('Tenggat',k.due)}${row('Sumber',k.src)}${row('Proyek',k.proj)}</div><button class="sbtn pri full" data-act="plannerChat">Bahas di Chat</button>`;
+}
+function actDetail(id){
+ const a=ACTS.find(x=>x.id===id),st=stOf(a);
+ let cta='';
+ if(a.from==='app'&&st==='Menunggu')cta='<button class="sbtn pri full" data-act="openCard">Buka kartu di Chat</button>';
+ else if(a.from==='telegram'&&st==='Menunggu')cta='<p class="box warn">Jawab di Telegram. Persetujuan ini dibuat di sana.</p>';
+ else if(a.msg)cta='<button class="sbtn pri full" data-act="openMsg">Buka di Chat</button>';
+ return `<div class="box solid"><p class="muted">${a.type} · ${a.time}</p><h3>${a.title}</h3><p>${a.full||a.sum}</p>${st?stl(st):''}</div>${cta}`;
+}
+const MODS={finance:['doc','Finance','Keuangan','Pemasukan, pengeluaran, dan transaksi.',true,'Selisih contoh Rp 3.333.000','Pemasukan dan pengeluaran'],
+ knowledge:['doc','Knowledge','Pengetahuan','Cari dan lihat dokumenmu.',true,'3 dokumen contoh','Dokumen dan catatan'],
+ goals:['spark','Goals &amp; Projects','Tujuan &amp; proyek','Target, milestone, dan hambatan.',false,'Proyek Contoh A','Proyek dan target'],
+ history:['activity','Action History','Riwayat tindakan','Apa yang sudah HYERA lakukan, beserta statusnya.',false,'2 tindakan contoh','Tindakan HYERA']};
 function more(){
- const row=(k,i,t,sub,tag)=>`<button class="mrow" data-detail="${k}">${ic(i)}<span class="grow"><b>${t}</b><br><span class="muted">${tag}${sub}</span></span><span aria-hidden="true">›</span></button>`;
- return Object.entries(MODS).map(([k,m])=>row(k,m[0],m[1],o.sample?m[5]:'Segera hadir',o.sample?TAG+' ':'')).join('')+row('settings','settings','Pengaturan','Tampilan dan perangkat','');
+ const row=(k,i,title,sub,tg)=>`<button class="mrow" data-detail="${k}">${ic(i)}<span class="grow"><b>${title}</b><br><span class="muted">${tg}${sub}</span></span><span aria-hidden="true">›</span></button>`;
+ return Object.entries(MODS).map(([k,m])=>row(k,m[0],m[1],o.data!=='none'?m[6]:o.sample?m[5]:'Segera hadir',o.data==='none'&&o.sample?TAG+' ':'')).join('')+row('settings','settings','Pengaturan','Tampilan, perangkat, dan privasi','');
+}
+const TX=[
+ {title:'Belanja Contoh',amt:'Rp 111.000',type:'Pengeluaran',cat:'Kebutuhan Contoh',date:'14 Des',note:'Belanja mingguan contoh',via:'Telegram'},
+ {title:'Gaji Contoh',amt:'Rp 5.555.000',type:'Pemasukan',cat:'Gaji',date:'1 Des',note:'',via:'App'},
+ {title:'Transportasi Contoh',amt:'Rp 222.000',type:'Pengeluaran',cat:'Transportasi',date:'12 Des',note:'',via:'Telegram'}
+];
+const DOCS=[
+ {title:'Panduan Contoh.pdf',kind:'PDF',date:'10 Des',src:'Drive Hyera',sum:'Garansi produk contoh berlaku 24 bulan.',g:'doc'},
+ {title:'Anggaran Contoh.xlsx',kind:'Spreadsheet',date:'8 Des',src:'Drive Hyera',g:'doc'},
+ {title:'Ide Contoh untuk taman',kind:'Catatan',date:'6 Des',src:'Brain Dump',g:'doc',note:1}
+];
+const PROJ=[
+ {title:'Proyek Contoh A',ms:[['Susun kebutuhan','Selesai'],['Rancangan contoh','Selesai'],['Uji contoh','Berjalan'],['Serah terima','Belum']],count:'2 dari 4 milestone',goal:'Selesaikan rancangan contoh bulan ini.',next:'Tinjau rancangan contoh',block:'Menunggu jawaban Vendor Contoh',ev:'Rancangan contoh disetujui · 9 Des'}
+];
+const HIST=[
+ {id:'h1',code:'AKS-CONTOH-0004',name:'Menghapus Tugas Contoh',type:'Tugas',time:'15 Des 08.15',day:'Hari ini',via:'App'},
+ {id:'h2',code:'AKS-CONTOH-0003',name:'Mencatat pengeluaran contoh',type:'Keuangan',time:'15 Des 07.30',day:'Hari ini',via:'Telegram',st:'Selesai'},
+ {id:'h3',code:'AKS-CONTOH-0002',name:'Membuat pengingat contoh',type:'Kalender',time:'14 Des 18.10',day:'Sebelumnya',via:'App',st:'Hasil belum pasti'},
+ {id:'h4',code:'AKS-CONTOH-0001',name:'Membuat draf email contoh',type:'Email',time:'14 Des 09.00',day:'Sebelumnya',via:'Telegram',st:'Gagal'}
+];
+const hst=h=>h.id==='h1'?{pending:'Menunggu konfirmasi',yes:'Selesai',no:'Dibatalkan'}[s.appr]:h.st;
+const amt=v=>view()==='sample'||s.show?v:'<span aria-label="Nominal disembunyikan">Rp ••••</span>';
+const itemRow=(key,title,sub,icon,end='')=>`<button class="line" ${act('item',`data-k="${key}"`)}>${tag()}${ic(icon)}<span class="grow"><b>${title}</b><br><span class="muted">${sub}</span></span>${end}<span aria-hidden="true">›</span></button>`;
+const topCard=(body)=>view()==='sample'?`<button class="card frost" data-act="sample">${TAG}${body}</button>`:`<div class="card frost">${body}</div>`;
+const chatCta=l=>`<button class="sbtn pri full" ${act('plannerChat')}>${l}</button>`;
+function finance(){
+ const cta=chatCta('Catat lewat Chat');
+ const per=`<div class="seg">${[['now','Bulan ini'],['prev','Bulan lalu']].map(x=>`<button class="sbtn ${s.period===x[0]?'pri':''}" aria-pressed="${s.period===x[0]}" ${act('period',`data-k="${x[0]}"`)}>${x[1]}</button>`).join('')}</div>`;
+ const b=blocked('Belum ada transaksi di periode ini.',cta);if(b)return view()==='empty'?per+b:b;
+ const cat=(n,v,w)=>`<div class="line">${tag()}<span class="grow"><b>${n}</b></span><span class="amt">${amt(v)}</span>${view()==='sample'||s.show?`<span class="meter" aria-hidden="true"><i style="width:${w}%"></i></span>`:''}</div>`;
+ return per+stale()+(view()==='partial'?'<p class="box warn" role="status">Sebagian sumber belum terbaca. Angka mungkin belum lengkap.</p>':'')
+  +topCard(`<h3>Ringkasan</h3><p>Pemasukan ${amt('Rp 5.555.000')}<br>Pengeluaran ${amt('Rp 2.222.000')}<br>Selisih ${amt('Rp 3.333.000')}</p>`)
+  +(view()==='sample'?'':`<button class="sbtn full" data-act="reveal" aria-pressed="${s.show}">${s.show?'Sembunyikan angka':'Tampilkan angka'}</button>`)
+  +'<h3 class="sec">Per kategori</h3>'+cat('Kebutuhan Contoh','Rp 1.500.000',100)+cat('Transportasi','Rp 722.000',48)
+  +`<h3 class="sec">Portofolio</h3><div class="line">${tag()}<span class="grow"><b>Portofolio Contoh</b><br><span class="muted">Harga per 14 Des 16.00</span></span><span class="amt">${amt('Rp 9.999.000')}</span></div>`
+  +'<h3 class="sec">Transaksi</h3>'+(view()==='partial'?secErr():TX.map((x,i)=>itemRow('tx:'+i,x.title,x.type+' · '+x.date,'doc',`<span class="amt">${amt(x.amt)}</span>`)).join(''))+cta;
+}
+function knowledge(){
+ const b=blocked('Belum ada dokumen atau catatan.');if(b)return b;
+ const search=view()==='sample'?`<button class="sbtn full" data-act="sample">${TAG} Cari dokumen atau catatan</button>`
+  :`<div class="search"><input id="kq" aria-label="Cari dokumen atau catatan" placeholder="Cari dokumen atau catatan" value="${esc(s.kqDraft)}"><button class="sbtn pri" data-act="search">Cari</button></div>`;
+ const q=view()==='sample'?'':s.kq.toLowerCase(),found=DOCS.map((d,i)=>[d,i]).filter(([d])=>d.title.toLowerCase().includes(q));
+ const rows=n=>found.filter(([d])=>!!d.note===n).map(([d,i])=>itemRow('doc:'+i,d.title,d.kind+' · '+d.date,d.g)).join('');
+ const sect=(h,n)=>rows(n)?`<h3 class="sec">${h}</h3>`+rows(n):'';
+ if(view()==='partial')return search+sect('Dokumen terbaru',false)+'<h3 class="sec">Catatan</h3>'+secErr();
+ return search+stale()+(sect('Dokumen terbaru',false)+sect('Catatan',true)||'<div class="box solid"><p>Tidak ada yang cocok.</p></div>');
+}
+function goals(){
+ const b=blocked('Belum ada proyek aktif.');if(b)return b;
+ return stale()+'<h3 class="sec">Proyek aktif</h3>'+PROJ.map((x,i)=>itemRow('proj:'+i,x.title,`${x.count}<br>Berikutnya: ${x.next}<br>Hambatan: ${x.block}`,'spark')).join('')
+  +'<h3 class="sec">Target</h3>'+(view()==='partial'?secErr():`<div class="line">${tag()}<span class="grow"><b>Target Contoh</b><br><span class="muted">Baca 2 buku contoh · tenggat 31 Des</span></span></div>`);
+}
+function history(){
+ const b=blocked('Belum ada tindakan.');if(b)return b;
+ const row=h=>itemRow('hist:'+h.id,h.name,h.time,'activity',stl(hst(h)));
+ return stale()+['Hari ini','Sebelumnya'].map(d=>`<h3 class="sec">${d}</h3>`+HIST.filter(h=>h.day===d).map(row).join('')).join('')
+  +(view()==='partial'?secErr():view()==='sample'?'':'<button class="sbtn full" data-act="older">Muat lebih lama</button>');
 }
 function moduleBody(k){
  const m=MODS[k];
- if(!o.sample)return soon(m[2],m[3],m[4])+hint();
- if(k==='finance')return sample('Bulan ini','<p>Pemasukan Rp 5.555.000<br>Pengeluaran Rp 2.222.000<br>Selisih Rp 3.333.000</p>')+srow('Belanja Contoh','Rp 111.000 · pengeluaran')+srow('Gaji Contoh','Rp 5.555.000 · pemasukan');
- if(k==='knowledge')return srow('Panduan Contoh.pdf','Dokumen')+srow('Anggaran Contoh.xlsx','Spreadsheet')+srow('Catatan Contoh.pdf','Dokumen');
- if(k==='goals')return sample('Proyek Contoh A','<p>Berikutnya: tinjau rancangan contoh<br>Hambatan: menunggu jawaban Vendor Contoh</p>')+sample('Target Contoh','<p>2 dari 4 milestone</p>');
- return srow('Membuat pengingat contoh','Selesai')+srow('Menghapus Tugas Contoh','Dibatalkan');
+ if(view()==='soon')return soon(m[2],m[3],m[4])+hint();
+ return {finance,knowledge,goals,history}[k]();
+}
+function itemDetail(type,v){
+ const kv=rows=>`<div class="box solid kv">${rows.filter(r=>r[1]).map(r=>`<p><span class="muted">${r[0]}</span><br>${r[1]}</p>`).join('')}</div>`;
+ const ask='<button class="sbtn pri full" data-act="plannerChat">Bahas di Chat</button>';
+ if(type==='tx'){const x=TX[+v];return `<h3 class="sec">${x.title}</h3>`+kv([['Nominal',amt(x.amt)],['Jenis',x.type],['Kategori',x.cat],['Tanggal',x.date],['Keterangan',x.note],['Dicatat lewat',x.via],['Diperbarui','Hari ini 07.12']])+`<button class="sbtn full" data-act="reveal" aria-pressed="${s.show}">${s.show?'Sembunyikan angka':'Tampilkan angka'}</button>`+ask}
+ if(type==='doc'){const d=DOCS[+v];return `<h3 class="sec">${d.title}</h3>`+kv([['Jenis',d.kind],['Tanggal masuk',d.date],['Sumber',d.src],['Ringkasan',d.sum]])+ask}
+ if(type==='proj'){const x=PROJ[+v];return `<h3 class="sec">${x.title}</h3>`+kv([['Tujuan',x.goal],['Milestone',x.ms.map(m=>`${m[0]} — <b>${m[1]}</b>`).join('<br>')],['Langkah berikutnya',x.next],['Hambatan',x.block],['Bukti kemajuan',x.ev],['Diperbarui','Hari ini 07.12']])+ask}
+ const h=HIST.find(x=>x.id===v),st=hst(h);
+ return `<h3 class="sec">${h.name}</h3>`+kv([['Status',stl(st)+(st==='Hasil belum pasti'?'<br>Cek dulu sebelum meminta lagi.':'')],['ID tindakan',`<span style="user-select:all">${h.code}</span>`],['Jenis',h.type],['Waktu',h.time],['Kanal asal',h.via]])
+  +(h.via==='App'?`<button class="sbtn pri full" data-act="${h.id==='h1'?'openCard':'openMsg'}">Lihat di Chat</button>`:'<p class="box warn">Dibuat di Telegram.</p>');
 }
 function settings(){
- const tg=(k,on,t,h)=>`<button class="tg" id="tg-${k}" role="switch" aria-checked="${on}" data-act="toggle" data-k="${k}"><span class="grow"><b>${t}</b><br><span class="muted">${h}</span></span><span class="sw" aria-hidden="true"></span></button>`;
- return `<div class="box solid"><b>Tema</b><p>${o.theme==='dark'?'Gelap':'Terang'}</p></div>${tg('solid',o.solid,'Kurangi efek','Permukaan solid tanpa blur dan tanpa latar Aurora.')}${tg('sample',o.sample,'Tampilkan data contoh','Data karangan untuk melihat susunan layar. Chat tidak terpengaruh.')}<div class="box solid"><b>Perangkat</b><p>HP Demo</p></div>`;
+ const tg=(k,on,title,h)=>`<button class="tg" id="tg-${k}" role="switch" aria-checked="${on}" data-act="toggle" data-k="${k}"><span class="grow"><b>${title}</b><br><span class="muted">${h}</span></span><span class="sw" aria-hidden="true"></span></button>`;
+ const h=x=>`<h3 class="sec">${x}</h3>`;
+ return h('Tampilan')+`<div class="box solid"><b>Tema</b><div class="seg">${[['system','Sistem'],['light','Terang'],['dark','Gelap']].map(x=>`<button class="sbtn ${s.themeSel===x[0]||(!s.themeSel&&o.theme===x[0])?'pri':''}" aria-pressed="${s.themeSel===x[0]||(!s.themeSel&&o.theme===x[0])}" data-act="theme" data-k="${x[0]}">${x[1]}</button>`).join('')}</div><p class="muted">Pilihan tema disimpan di HP ini.</p></div>${tg('solid',o.solid,'Kurangi efek','Permukaan solid tanpa blur dan tanpa latar Aurora.')}`
+  +h('Data contoh')+tg('sample',o.sample,'Tampilkan data contoh','Data karangan untuk melihat susunan layar. Chat tidak terpengaruh.')
+  +h('Perangkat')+'<div class="box solid"><b>HP Demo</b><p class="muted">ID a1b2c3d4 · berlaku sampai 15 Mar 2027</p></div>'
+  +h('Privasi dan data')+'<div class="box solid"><p>Di HP: sesi dan pilihan tampilan. Riwayat chat App disimpan di server sampai 90 hari.</p></div>'
+  +h('Tentang dan sistem')+'<div class="box solid"><p><span class="muted">Versi aplikasi</span><br>contoh</p><p><span class="muted">Sumber data</span><br>Demo sintetis</p><p><span class="muted">Kontrak API</span><br>v1 (contoh)</p></div>'
+  +'<button class="sbtn full" data-act="logout">Logout</button>';
 }
+const ITEM={task:'Detail tugas',act:'Detail aktivitas',tx:'Detail transaksi',doc:'Detail dokumen',proj:'Detail proyek',hist:'Detail tindakan'};
 function detail(){
- const k=s.detail,set=k==='settings';
- return `<header class="hdr"><button class="ib" data-act="closeDetail" aria-label="Kembali" id="detailBack">${ic('back')}</button><div class="title">${set?'Pengaturan':MODS[k][1]}</div><span style="width:48px"></span></header>${set?'':banner()}<div class="scroll">${set?settings():moduleBody(k)}</div>`;
+ const k=s.detail,set=k==='settings',[type,v]=k.split(':');
+ const title=v!=null?(type==='doc'&&DOCS[+v].note?'Detail catatan':ITEM[type]):set?'Pengaturan':MODS[k][1];
+ const body=v!=null?(type==='task'?taskDetail(+v):type==='act'?actDetail(v):itemDetail(type,v)):set?settings():moduleBody(k);
+ return `<header class="hdr"><button class="ib" data-act="closeDetail" aria-label="Kembali" id="detailBack">${ic('back')}</button><div class="title">${title}</div><span style="width:48px"></span></header>${set||v!=null||o.data!=='none'?'':banner()}<div class="scroll">${body}</div>`;
 }
 function other(){
  const v={planner:['Planner',planner],activity:['Activity',activity],more:['More',more]}[s.tab];
- return `${banner()}<div class="scroll"><h2 class="greet">${v[0]}</h2>${v[1]()}</div>`;
+ return `${s.tab!=='more'&&o.data!=='none'?'':banner()}<div class="scroll"><h2 class="greet">${v[0]}</h2>${v[1]()}</div>`;
 }
 function nav(){
- const b=(t,i,l)=>`<button class="${s.tab===t?'on':''}" data-tab="${t}" ${s.tab===t?'aria-current="page"':''}>${ic(i)}<span>${l}</span></button>`;
+ const n=['ok','stale','partial'].includes(o.data)?ACTS.filter(isNew).length:0;
+ const b=(t,i,l)=>`<button class="${s.tab===t?'on':''}" data-tab="${t}" ${s.tab===t?'aria-current="page"':''} ${t==='activity'&&n?`aria-label="Activity, ${n} belum dibaca"`:''}>${ic(i)}<span>${l}</span>${t==='activity'&&n?'<i class="badge" aria-hidden="true"></i>':''}</button>`;
  const c=`<button class="center" data-act="openChat" aria-label="HYERA, buka Chat"><span class="orb">${ic('spark')}</span><span>HYERA</span></button>`;
  return `<nav class="nav frost" aria-label="Navigasi">${b('home','home','Home')+b('planner','planner','Planner')+c+b('activity','activity','Activity')+b('more','more','More')}</nav>`;
 }
@@ -282,8 +446,8 @@ function bubble(m,i){
  if(m.who==='h'){
   let x=`<div class="who">HYERA</div><div class="hy">${esc(m.text)}</div>`;
   if(m.sources)x+=`<div class="muted" style="margin-top:6px">Sumber</div><span class="chip">${ic('doc')} Panduan Contoh.pdf · hlm. 2</span>`;
-  if(m.confirm)x+=`<div class="box solid"><b>Konfirmasi</b><p>Hapus tugas contoh "Bayar listrik"?</p><p class="muted">Berlaku sampai 17.00</p>${m.answered?`<p><b>${m.answered}</b></p>`:`<div class="row"><button class="sbtn pri" data-act="yes" data-i="${i}">Ya</button><button class="sbtn" data-act="no" data-i="${i}">Batal</button></div>`}</div>`;
-  else x+=`<div><button class="sbtn" style="margin-top:6px" data-act="reply" data-i="${i}">Balas</button></div>`;
+  if(m.confirm)x+=`<div class="box solid" ${m.card?'id="card" tabindex="-1"':''}><b>Konfirmasi</b><p>${m.card?'Hapus Tugas Contoh?':'Hapus tugas contoh "Bayar listrik"?'}</p><p class="muted">Berlaku sampai 17.00</p>${m.answered?`<p><b>${m.answered}</b></p>`:`<div class="row"><button class="sbtn pri" data-act="yes" data-i="${i}">Ya</button><button class="sbtn" data-act="no" data-i="${i}">Batal</button></div>`}</div>`;
+  else x+=`<div><button class="sbtn" style="margin-top:6px" data-act="reply" data-i="${i}">Balas</button>${o.tts?` <button class="sbtn" style="margin-top:6px" data-act="listen" data-i="${i}">Dengarkan</button>`:''}</div>`;
   return `<div class="msg">${x}</div>`;
  }
  let x='';
@@ -315,9 +479,10 @@ function composer(){
  return `${s.quote?`<div class="quote row"><span class="grow"><b>Membalas HYERA</b><div>${esc(s.quote)}</div></span><button class="ib" data-act="unquote" aria-label="Batalkan balasan">${ic('close')}</button></div>`:''}${tray()}<div class="composer">${o.att?`<button class="ib" data-act="attach" aria-label="Tambah lampiran">${ic('plus')}</button>`:''}<textarea id="chatInput" rows="1" maxlength="4000" aria-label="Pesan" placeholder="${s.busy?'Menunggu balasan…':'Tulis pesan…'}">${esc(s.draft)}</textarea>${mic?`<button class="ib fill" data-act="mic" aria-label="Rekam voice note" ${s.busy?'disabled':''}>${ic('mic')}</button>`:`<button class="ib fill" id="sendBtn" data-act="send" aria-label="Kirim" ${canSend()?'':'disabled'}>${ic('send')}</button>`}</div>`;
 }
 const canSend=()=>!s.busy&&(!!s.draft.trim()||s.tray.length>0);
+const listenBar=()=>o.tts&&s.listen!=null?`<div class="rec" role="status"><span class="grow"><b>${s.paused?'Dijeda':'Membacakan jawaban'}</b></span><button class="sbtn" data-act="pause">${s.paused?'Lanjut':'Jeda'}</button><button class="sbtn" data-act="stopListen">Hentikan</button></div>`:'';
 function chat(){
- return `<header class="hdr"><button class="ib" data-act="leave" aria-label="Kembali">${ic('back')}</button><div class="title"><img src="${PERSONA}" alt="">HYERA</div><button class="ib" data-act="drawer" aria-label="Buka menu" id="menuBtn">${ic('menu')}</button></header>
- <div class="list" id="list" role="log" aria-label="Percakapan">${s.msgs.map(bubble).join('')}</div><div class="bottom">${composer()}</div>`;
+ return `<header class="hdr"><button class="ib" data-act="drawer" aria-label="Buka menu" id="menuBtn">${ic('menu')}</button><div class="title"><img src="${PERSONA}" alt="">HYERA</div><span style="width:48px"></span></header>
+ <div class="list" id="list" role="log" aria-label="Percakapan">${s.msgs.map(bubble).join('')}</div><div class="bottom">${listenBar()}${composer()}</div>`;
 }
 function drawer(){
  if(!s.drawer)return'';
@@ -336,13 +501,15 @@ function sheet(){
  return `<div class="scrim" data-act="closeSheet"></div><div class="sheet" role="dialog" aria-modal="true">${b}</div>`;
 }
 function render(){
+ if(![s.detail,s.under,s.parent].some(x=>x&&(x==='finance'||x.startsWith('tx:'))))s.show=false;
+ if(!s.chat||s.detail)s.listen=null;
  const ph=$('#phone'),a=document.activeElement,fid=a&&ph.contains(a)?a.id:'';
  const prev=ph.dataset.screen,top=ph.querySelector('.scroll')?.scrollTop;
  const screen=s.detail||(s.chat?'chat':s.tab);ph.dataset.screen=screen;
  ph.className=`phone ${o.theme} ${o.solid?'solid':''} ${+o.width<360?'narrow':''} ${o.reduce?'reduce':''} ${+o.ts>1.3?'onecol':''}`;
  ph.style.width=o.width+'px';ph.style.setProperty('--ts',o.ts);
  let body;
- if(!s.paired)body=`<div class="scroll"><h2 class="greet">Hubungkan HP</h2><div class="box solid"><p><b>Hubungkan HP dulu, lalu bagikan lagi.</b></p><p>Isi yang dibagikan tidak disimpan.</p><button class="sbtn" data-demo="reset">Demo: sudah terhubung</button></div></div>`;
+ if(!s.paired)body=`<div class="scroll"><h2 class="greet">Hubungkan HP</h2><div class="box solid"><p><b>${s.loggedOut?'Kamu sudah logout.':'Hubungkan HP dulu, lalu bagikan lagi.'}</b></p><p>${s.loggedOut?'Masuk lagi perlu kode pairing baru.':'Isi yang dibagikan tidak disimpan.'}</p><button class="sbtn" data-demo="reset">Demo: sudah terhubung</button></div></div>`;
  else if(s.detail)body=detail();
  else if(s.chat)body=chat();
  else body=(s.tab==='home'?home():other())+nav();
@@ -400,7 +567,7 @@ function startRec(){
  if(s.busy)return snack('Menunggu balasan…');
  if(s.tray.length)return snack('Kirim atau hapus lampiran dulu.');
  if(s.rec)return;
- s.rec={mode:'rec',sec:0};render();
+ s.listen=null;s.rec={mode:'rec',sec:0};render();
  s.rec.timer=setInterval(()=>{const r=s.rec;if(!r||r.mode!=='rec')return;r.sec++;
   if(r.sec===110)snack('10 detik lagi');
   if(r.sec>=120)return stopRec();
@@ -427,13 +594,15 @@ function share(k){
 }
 
 /* ---------- Back ---------- */
+function openChat(){s.under=s.detail||s.under;s.detail=null;s.chat=true}
+function leaveChat(){s.chat=false;s.detail=s.under;s.under=null}
 function back(){
  if(s.sheet)s.sheet=null;
  else if(s.drawer)s.drawer=false;
  else if(document.activeElement&&document.activeElement.tagName==='TEXTAREA')document.activeElement.blur();
  else if(s.rec&&s.rec.mode==='rec')return stopRec();
- else if(s.detail)s.detail=null;
- else if(s.chat)s.chat=false;
+ else if(s.detail){s.detail=s.parent;s.parent=null}
+ else if(s.chat)leaveChat();
  else if(s.tab!=='home')s.tab='home';
  else return snack('Di App: keluar.');
  render();
@@ -446,9 +615,9 @@ document.addEventListener('click',e=>{
  if(!t||t.disabled)return;
  const d=t.dataset,i=+d.i;
  if(d.share)return share(d.share);
- if(d.tab){s.tab=d.tab;return render()}
- if(d.detail){s.detail=d.detail;render();$('#detailBack').focus();return}
- if(d.drawer){const k=d.drawer;s.drawer=false;if(MODS[k]||k==='settings')s.detail=k;else if(k!=='chat'){s.chat=false;s.tab=k}return render()}
+ if(d.tab){s.parent=null;s.tab=d.tab;s.under=null;return render()}
+ if(d.detail){s.parent=null;s.detail=d.detail;render();$('#detailBack').focus();return}
+ if(d.drawer){const k=d.drawer;s.drawer=false;s.parent=null;if(MODS[k]||k==='settings')s.detail=k;else if(k!=='chat'){s.chat=false;s.under=null;s.tab=k}return render()}
  if(d.demo){
   if(d.demo==='back')return back();
   if(d.demo==='reset'){init();return render()}
@@ -459,15 +628,34 @@ document.addEventListener('click',e=>{
   if(d.demo==='interrupt'){if(!s.rec||s.rec.mode!=='rec')return snack('Mulai merekam dulu.');return stopRec('Rekaman terhenti. Cek dulu sebelum mengirim.')}
  }
  switch(d.act){
-  case'openChat':case'toChat':s.detail=null;s.chat=true;render();break;
+  case'openChat':case'toChat':openChat();render();break;
+  case'plannerChat':openChat();render();$('#chatInput')?.focus();break;
+  case'seg':s.seg=d.k;render();break;
+  case'filter':s.filter=d.k;render();break;
+  case'sched':snack('Acara kalender. Ubah lewat Chat.');break;
+  case'task':s.detail='task:'+i;render();$('#detailBack').focus();break;
+  case'goals':s.detail='goals';render();$('#detailBack').focus();break;
+  case'actOpen':s.read[d.k]=1;s.detail='act:'+d.k;render();$('#detailBack').focus();break;
+  case'retryRead':snack('Demo: memuat ulang (hanya membaca).');break;
+  case'older':snack('Demo: tidak ada data yang lebih lama.');break;
+  case'openCard':{if(!s.msgs.some(m=>m.card))s.msgs.push({who:'h',text:'Ini yang akan dihapus.',confirm:true,card:true},{who:'h',text:'Ada lagi yang lain?'});openChat();render();const c=$('#card');c.scrollIntoView({block:'center'});c.focus();break}
+  case'openMsg':openChat();render();snack('Demo: Chat digulir ke pesan itu.');break;
   case'settings':s.detail='settings';render();break;
-  case'closeDetail':s.detail=null;render();break;
+  case'closeDetail':s.detail=s.parent;s.parent=null;render();break;
+  case'item':s.parent=s.detail;s.detail=d.k;render();$('#detailBack').focus();break;
+  case'reveal':s.show=!s.show;render();break;
+  case'period':s.period=d.k;render();snack('Demo: angka contoh sama untuk dua periode.');break;
+  case'search':s.kq=s.kqDraft.trim();render();break;
+  case'theme':s.themeSel=d.k;setOpt('theme',d.k==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):d.k);$('[data-opt=theme]').value=o.theme;break;
+  case'logout':s.sheet={type:'ask',title:'Logout dari HP ini?',body:'Perangkat ini akan dicabut di server. Untuk masuk lagi perlu kode pairing baru.',actions:[['Batal',()=>{}],['Logout',()=>{init();s.paired=false;s.loggedOut=true}]]};render();break;
+  case'listen':s.listen=i;s.paused=false;render();break;
+  case'pause':s.paused=!s.paused;render();break;
+  case'stopListen':s.listen=null;render();break;
   case'sample':snack('Ini contoh. Tidak ada yang berubah.');break;
   case'sampleOff':setOpt('sample',false);break;
   case'toggle':setOpt(d.k,!o[d.k]);break;
   case'homeMic':s.chat=true;render();startRec();break;
-  case'leave':s.chat=false;render();break;
-  case'drawer':s.drawer=true;render();$('#drawerClose').focus();break;
+   case'drawer':s.drawer=true;render();$('#drawerClose').focus();break;
   case'closeDrawer':s.drawer=false;render();$('#menuBtn')?.focus();break;
   case'attach':if(s.tray.length&&(s.tray[0].kind!=='img'||s.tray.length>=5))return snack('Sudah penuh. Hapus satu dulu.');s.sheet={type:'attach'};render();break;
   case'pick':pick(d.k);break;
@@ -488,10 +676,11 @@ document.addEventListener('click',e=>{
   case'reload':s.msgs.filter(m=>m.st==='unknown').forEach(m=>m.st='');s.msgs.push({who:'h',text:'(Dari riwayat) Permintaan tadi sudah tersimpan.'});render();break;
   case'reply':s.quote=s.msgs[i].text.slice(0,80);render();$('#chatInput')?.focus();break;
   case'unquote':s.quote=null;render();break;
-  case'yes':case'no':s.msgs[i].answered=d.act==='yes'?'Ya (contoh)':'Batal';render();break;
+  case'yes':case'no':s.msgs[i].answered=d.act==='yes'?'Ya (contoh)':'Batal';if(s.msgs[i].card)s.appr=d.act;render();break;
  }
 });
 document.addEventListener('input',e=>{
+ if(e.target.id==='kq')s.kqDraft=e.target.value;
  if(e.target.id==='homeInput')s.draft=e.target.value;
  if(e.target.id==='chatInput'){const was=s.draft.trim();s.draft=e.target.value;if(o.voice&&!s.tray.length&&!!was!==!!s.draft.trim())return render();const b=$('#sendBtn');if(b)b.disabled=!canSend()}
 });
@@ -501,7 +690,7 @@ document.addEventListener('change',e=>{
  o[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;
  render();
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape')back()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')back();if(e.key==='Enter'&&e.target.id==='kq'){s.kq=s.kqDraft.trim();render()}});
 init();render();
 })();
 </script>
