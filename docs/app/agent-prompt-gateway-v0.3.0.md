@@ -1,6 +1,6 @@
 # Prompt Eksekusi — HYERA Gateway `gateway-v0.3.0` Berkas dan Voice Note dari App (untuk agen Claude Code Gateway)
 
-> Status brief: SIAP DIJALANKAN (ditulis supervisor 13 Desember 2026)
+> Status brief: DIJALANKAN (dirilis sebagai `gateway-v0.3.0`, 15 Desember 2026)
 
 > Dokumen ini adalah **brief** yang dibaca agen gateway. Owner membuka sesi Claude Code baru di project `D:\Project\Hyera`; sesi itu membuat worktree dan branch-nya sendiri secara otomatis. Brief ini sudah memuat persetujuan owner untuk semua langkah di bagian **Wewenang**. Hal di luar itu tetap harus ditanyakan.
 

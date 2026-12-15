@@ -6,7 +6,7 @@
 | Atribut | Keterangan |
 | :--- | :--- |
 | Dibuat | 8 Desember 2026, disusun dari dokumen di `main` per `4f8e2e7` |
-| Cakupan | Alya `F1`–`F18`, `F-ALANA-01`–`60` (+ `06b`), `F-GW-01`–`08`, `F-APP-01`–`26` |
+| Cakupan | Alya `F1`–`F18`, `F-ALANA-01`–`71` (+ `06b`), `F-GW-01`–`08`, `F-APP-01`–`26` |
 | Pemelihara | Siapa pun yang membuat atau menutup temuan memperbarui baris di sini pada commit yang sama dengan dokumen asalnya |
 
 ## Cara membaca
@@ -117,6 +117,10 @@ Sumber utama: [alya/v0.2.5-baseline-inventory.md §9](alya/v0.2.5-baseline-inven
 | F-ALANA-65 | Log/Update Cashflow membuka ulang konfirmasi untuk error apa pun (termasuk hasil tidak pasti) dan "ya" kedua memakai kunci baru, sehingga bisa dobel | P2 | resolved (jalur "ya" Update Cashflow terbukti di produksi, eks `3091`) | v0.3.11 | v0.3.11 | [v0.3.11-design](alana/v0.3.11-design.md) |
 | F-ALANA-67 | Kategori cashflow dari model mengalahkan alias kamus ("bensin" tercatat "Perawatan Kendaraan", padahal alias "Transportasi") | — (rendah) | open | v0.3.11 uji owner | — | [v0.3.11-design §12.1](alana/v0.3.11-design.md) (eks `3069`, `3091`) |
 | F-ALANA-66 | Konfirmasi kategori baru cashflow yang dibuka ulang tidak bisa dijawab "ya" karena kategori sudah terbuat (gagal tertutup) | — (rendah) | open | v0.3.11 | — | [v0.3.11-design §13](alana/v0.3.11-design.md) |
+| F-ALANA-68 | Berkas App akan diarsipkan ke `Hyera/telegram` tanpa perubahan `Archive To Drive` | — | resolved | v0.3.12 | v0.3.12 | [v0.3.12-design §2.1](alana/v0.3.12-design.md) |
+| F-ALANA-69 | Audio uji buatan TTS tertranskripsi ngawur (eks `3205`, `3222`, `3242`); voice note suara asli di Telegram benar (eks `3289`, 15 Des 2026). Voice note dari App belum diuji | — | open (uji di `app-v0.3.2`) | v0.3.12 | — | [v0.3.12-design §8](alana/v0.3.12-design.md) |
+| F-ALANA-70 | Pesan ekstraktor menyebut "Telegram" untuk berkas App; sudah diganti di PA, tetapi `error_message` di log masih menyebut Telegram | — (rendah) | open | v0.3.12 | — | [v0.3.12-design §8](alana/v0.3.12-design.md) |
+| F-ALANA-71 | `Save Transcript` memakai peran Postgres n8n; tanpa hak, transkrip tidak tersimpan tanpa error. Dicek saat deploy 15 Des 2026: `bisa = true`, `bypass_rls = true` (eks `3306`) | — | resolved | v0.3.12 | v0.3.12 | [v0.3.12-design §8](alana/v0.3.12-design.md), [gateway-v0.3-deploy §2](app/gateway-v0.3-deploy.md) |
 
 ## 3. Gateway (`gateway-v0.x`)
 
@@ -170,13 +174,13 @@ Sumber utama: [app/app-v0.1-progress.md](app/app-v0.1-progress.md) (bagian Temua
 
 ---
 
-## Ringkasan per 13 Desember 2026
+## Ringkasan per 15 Desember 2026
 
 | Komponen | open | resolved | resolved (menunggu tag) | deferred | perlu verifikasi |
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | Alya | 1 | 14 | 0 | 1 | 2 |
-| Alana | 27 | 37 | 3 | 0 | 2 |
+| Alana | 29 | 39 | 3 | 0 | 2 |
 | Gateway | 0 | 7 | 0 | 0 | 1 |
 | App | 6 | 20 | 0 | 1 | 0 |
 
-Catatan penomoran: lanjutkan dari `F-ALANA-68`, `F-GW-10`, `F-APP-29` (`F-APP-28` hanya kandidat, didaftarkan sebagai `F-ALANA-64`). Bila sebuah temuan lintas komponen, pakai ID komponen yang memperbaikinya dan sebut ID terkait.
+Catatan penomoran: lanjutkan dari `F-ALANA-72`, `F-GW-10`, `F-APP-29` (`F-APP-28` hanya kandidat, didaftarkan sebagai `F-ALANA-64`). Bila sebuah temuan lintas komponen, pakai ID komponen yang memperbaikinya dan sebut ID terkait.

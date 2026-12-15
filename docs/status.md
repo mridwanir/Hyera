@@ -5,7 +5,7 @@
 
 | Atribut | Keterangan |
 | :--- | :--- |
-| Diperbarui | 15 Desember 2026 (tag terakhir: `app-v0.3.0` dan `app-design-v2.0` pada 15 Desember 2026) |
+| Diperbarui | 15 Desember 2026 (tag terakhir: `v0.3.12` dan `gateway-v0.3.0` pada 15 Desember 2026) |
 | Cara memperbarui | Pada commit yang sama dengan pembuatan tag: ubah baris versi itu menjadi `RELEASED` (tag, commit, tanggal), lalu perbarui bagian *Sedang berjalan* dan *Matrix kompatibilitas*. Lihat checklist "Sinkron dokumen" di [aturan-pengembangan.md](aturan-pengembangan.md). |
 | Cek otomatis | `sh scripts/check_docs_status.sh` mendaftar dokumen yang masih menyebut versi ber-tag sebagai belum rilis. |
 | Rincian rilis | [CHANGELOG.md](../CHANGELOG.md) · Temuan: [findings.md](findings.md) · Roadmap: [versioning.md](versioning.md) |
@@ -18,12 +18,12 @@ Kolom **commit** adalah commit yang ditunjuk tag (`git rev-list -n1 <tag>`). **T
 
 | Komponen | Versi | Status | Dokumen |
 | :--- | :--- | :--- | :--- |
-| Core | `v0.3.12` | Fase 1 selesai dan **sudah live** (PA `6800707b`, rollback `bb419083`; 7 workflow, tabel di rancangan §1), regresi Telegram owner lulus 15 Des 2026. Belum di-tag: menunggu deploy `gateway-v0.3.0` dan uji gabungan dari App. Temuan `F-ALANA-69` (transkrip audio TTS), `F-ALANA-71` (hak tabel transkrip) | [agent-prompt-v0.3.12](alana/agent-prompt-v0.3.12.md), [rancangan](alana/v0.3.12-design.md) |
-| App | `app-v0.3.1` | Berikutnya: lampiran dan berbagi dari aplikasi lain (polling job berlampiran 420 dtk, `Idempotency-Key` baru saat memilih ulang berkas); brief belum ditulis, setelah `gateway-v0.3.0` + Core `v0.3.12` | — |
+| Core | — | Tidak ada pekerjaan aktif. Berikutnya Astrid MVP "Executive Morning" ([ADR-ROADMAP-001](roadmap/ADR-ROADMAP-001-percepatan-dan-capability-mapping.md)) | — |
+| App | `app-v0.3.1` | Berikutnya: tombol lampiran dan berbagi dari aplikasi lain (gateway dan Core sudah siap; polling job berlampiran 420 dtk, `Idempotency-Key` baru saat memilih ulang berkas, unggah 20 MB ~16 dtk lewat Tailscale); brief belum ditulis. Lalu `app-v0.3.2` voice note | — |
 | Desain App | — | Tidak ada pekerjaan aktif. Kebutuhan kontrak terbuka `app-design-v2.0` di [progres](app/app-design-v2.0-progress.md) | — |
-| Gateway | `gateway-v0.3.0` | Kode, migrasi, test selesai (branch `feat/gateway-v0.3.0`, STOP Fase 4); pilihan K1–K8 dibakukan sebagai Revisi 3 kontrak. Menunggu deploy owner (runbook, uji 20 MB lewat Tailscale) bersama Core `v0.3.12` | [agent-prompt-gateway-v0.3.0](app/agent-prompt-gateway-v0.3.0.md), [rancangan](app/gateway-v0.3-design.md) |
+| Gateway | — | Tidak ada pekerjaan aktif (`gateway-v0.3.0` live, unggah menyala) | — |
 
-Berikutnya ([ADR-ROADMAP-001](roadmap/ADR-ROADMAP-001-percepatan-dan-capability-mapping.md)): deploy `gateway-v0.3.0` + rilis Core `v0.3.12`, lalu `app-v0.3.1` (lampiran) dan `app-v0.3.2` (voice note); sesudahnya Astrid MVP "Executive Morning" (data untuk Home/Planner Aurora); uji `F-ALANA-58` dari App saat dipakai sehari-hari.
+Berikutnya ([ADR-ROADMAP-001](roadmap/ADR-ROADMAP-001-percepatan-dan-capability-mapping.md)): `app-v0.3.1` (lampiran) dan `app-v0.3.2` (voice note, uji `F-ALANA-69` dari App), lalu Astrid MVP "Executive Morning" (data untuk Home/Planner Aurora); uji `F-ALANA-58` dari App saat dipakai sehari-hari.
 
 ---
 
@@ -31,6 +31,7 @@ Berikutnya ([ADR-ROADMAP-001](roadmap/ADR-ROADMAP-001-percepatan-dan-capability-
 
 | Versi | Codename / isi | Status | Tag → commit | Tanggal | Dokumen bukti |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| `v0.3.12` | Alana — pintu berkas dan voice note dari App: lampiran App memakai ulang ekstraktor Telegram, arsip ke `Hyera/app` (`F-ALANA-68`), transkrip voice note tersimpan (`F-ALANA-71`) | RELEASED | `v0.3.12` → `fe4b35a` | 2026-12-15 | [alana/v0.3.12-design.md](alana/v0.3.12-design.md) |
 | `v0.3.11` | Alana — pengaman konfirmasi 7 tool tulis: konfirmasi tidak hangus saat penulisan pasti gagal (maks 3 percobaan), hasil tidak pasti tidak dibuka ulang, "ya" kedua tidak menulis dobel (`F-ALANA-06b`, `F-ALANA-65`); Update Task Status memvalidasi jenis konfirmasi dan gate gagal tertutup (`F-ALANA-11`) | RELEASED | `v0.3.11` → `243f612` | 2026-12-13 | [alana/v0.3.11-design.md](alana/v0.3.11-design.md) |
 | `v0.3.10` | Alana — rujukan "ini/itu" pada balasan: kutipan netral pesan yang dibalas masuk ke input Agent (D1, `F-ALANA-58`); jalur konfirmasi tidak berubah. Efek perbaikan belum terbukti (kegagalan lama tidak tereproduksi), App belum diuji | RELEASED | `v0.3.10` → `61a714a` | 2026-12-13 | [alana/v0.3.10-design.md](alana/v0.3.10-design.md) |
 | `v0.3.9` | Alana — konteks pesan yang dibalas (App dan Telegram), "ya" ke pesan non-pratinjau tidak mengikat konfirmasi (`F-ALANA-55`); ikut dirilis: pesan proaktif disusun kode (`F-ALANA-60`). Known issue rujukan "ini/itu" (`F-ALANA-58`) | RELEASED | `v0.3.9` → `77f569f` | 2026-12-12 | [alana/v0.3.9-design.md](alana/v0.3.9-design.md) |
@@ -54,6 +55,7 @@ Berikutnya ([ADR-ROADMAP-001](roadmap/ADR-ROADMAP-001-percepatan-dan-capability-
 
 | Versi | Isi | Status | Tag → commit | Tanggal | Dokumen bukti |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| `gateway-v0.3.0` | Titipan berkas dan voice note dari App (`/uploads`, lampiran di pesan/job/riwayat, listener internal 8081, sapuan 24 jam, job berlampiran 420 dtk); deploy 15 Des 2026 | RELEASED | `gateway-v0.3.0` → `1ac8211` | 2026-12-15 | [app/gateway-v0.3-progress.md](app/gateway-v0.3-progress.md), [app/gateway-v0.3-deploy.md](app/gateway-v0.3-deploy.md) |
 | `gateway-v0.2.0` | Chat async (`POST /messages`, job, cancel, riwayat), idempotency, dispatcher HMAC ke n8n | RELEASED | `gateway-v0.2.0` → `f06dcf5` | 2026-12-07 | [app/gateway-v0.2-progress.md](app/gateway-v0.2-progress.md), [app/gateway-v0.2-design.md](app/gateway-v0.2-design.md) |
 | `gateway-v0.1.0` | Health, pairing QR sekali pakai, token sesi, `me`, logout, CLI | RELEASED | `gateway-v0.1.0` → `fbe9c3e` | 2026-12-04 | [app/gateway-v0.1-design.md §12](app/gateway-v0.1-design.md) |
 
@@ -92,7 +94,7 @@ Kombinasi yang teruji. Matrix rinci per rilis App (YAML, build number, bukti uji
 
 | App | Build Android | Gateway | Core | Kontrak API | `text_chat` | Bukti |
 | :--- | :---: | :--- | :--- | :--- | :---: | :--- |
-| `app-v0.3.0` | 10 | `gateway-v0.2.0` | `v0.3.12` (live, belum tag) | `/api/v1` (tidak berubah) | ✅ | uji HP owner Fase 4 dan header Chat 15 Des 2026 (frame p90 raster 5,6 ms); 671/671 test |
+| `app-v0.3.0` | 10 | `gateway-v0.2.0` | `v0.3.12` | `/api/v1` (tidak berubah) | ✅ | uji HP owner Fase 4 dan header Chat 15 Des 2026 (frame p90 raster 5,6 ms); 671/671 test |
 | `app-v0.2.2` | 9 | `gateway-v0.2.0` | `v0.3.10` | `/api/v1` (tidak berubah) | ✅ | uji HP owner H17–H22 13 Des 2026 (App Intake eks `2917`, `2920`, `2923`, `2939`); 602/602 test |
 | `app-v0.2.1` | 8 | `gateway-v0.2.0` | `v0.3.9` | `/api/v1` (`reply_to_message_id`, tidak berubah) | ✅ | uji HP owner H10–H16 9–12 Des 2026 (App Intake eks `2728`–`2777`; H12/H16 diterima owner); 514/514 test |
 | `app-v0.2.0` | 7 | `gateway-v0.2.0` | `v0.3.8` | `/api/v1` (gateway-v0.2-design §4 + §4.7, tidak berubah) | ✅ | uji HP owner H1–H9 9 Des 2026 (APK rilis bertanda tangan); server: H2 eks `2718`/`2719`, H3 eks `2714`–`2717` (1 job, 1 tulis); 483/483 test |

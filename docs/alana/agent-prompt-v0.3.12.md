@@ -1,6 +1,6 @@
 # Prompt Eksekusi — HYERA Core `v0.3.12` Alana: Pintu Berkas dan Voice Note dari App (untuk agen workflow)
 
-> Status brief: SIAP DIJALANKAN (ditulis supervisor 13 Desember 2026)
+> Status brief: DIJALANKAN (dirilis sebagai `v0.3.12`, 15 Desember 2026)
 
 > Dokumen ini adalah **brief** yang dibaca agen workflow. Brief ini sudah memuat persetujuan owner untuk semua langkah di bagian **Wewenang**. Hal di luar itu tetap harus ditanyakan.
 

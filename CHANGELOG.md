@@ -31,6 +31,20 @@ Seluruh perubahan tercatat mengikuti **HYERA Custom Versioning & Namespace Conve
 
 ---
 
+## [gateway-v0.3.0] — 2026-12-15 · Gateway — Titipan berkas dan voice note dari App (`tag: gateway-v0.3.0`)
+
+- **Unggah titipan:** `POST`/`DELETE /api/v1/uploads` (streaming, pengendus jenis berkas, kuota 10 titipan per perangkat, laju 20/menit dan 200/hari, idempotency), maks 20 MB per berkas; `POST /messages` menerima `attachments` (1 dokumen, 1–5 gambar, atau 1 audio) dan boleh bersama `reply_to_message_id`. Kontrak: [gateway-v0.3-design §4–§4.4c](docs/app/gateway-v0.3-design.md) (Revisi 1–3).
+- **Jalur n8n:** listener internal kedua (port 8081, hanya `hyera-net`, Bearer token internal) untuk mengunduh dan menghapus titipan; berkas dihapus segera setelah diproses, sapuan otomatis paling lama 24 jam. Job berlampiran boleh 420 detik (teks tetap 180).
+- **Deploy 15 Des 2026 (owner):** migrasi `gateway_v0.3_001_uploads`, compose baru (image 0.3.0, volume titipan), token internal, uji 20 MB lewat Tailscale Serve `HTTP 200` dalam ~16 detik, smoke test server lulus (job `succeeded` ~25 detik, berkas terhapus, memori 49 MiB dari 256 MiB). Runbook: [gateway-v0.3-deploy.md](docs/app/gateway-v0.3-deploy.md).
+- **Bukti kode:** `pytest` 414 lulus dengan Postgres 16 (agen), 360 lulus + 54 dilewati tanpa database (ulang supervisor setelah sinkron `main`). Tanpa dependensi baru. App dengan tombol lampiran menyusul di `app-v0.3.1`.
+
+## [v0.3.12] — 2026-12-15 · Alana — Pintu berkas dan voice note dari App (`tag: v0.3.12`)
+
+- **Lampiran App diproses seperti Telegram:** PA mengunduh titipan dari gateway lalu memakai ulang ekstraktor PDF, gambar (album sampai 5), spreadsheet, dan transkripsi voice note; arsip masuk `Hyera/app` (`Archive To Drive` dan `Drive Save File` diperbarui, `F-ALANA-68`). Transkrip ditulis lewat node terpisah; chat App tetap jalan bila tabel belum ada.
+- **Versi live:** PA `6800707b` (rollback `bb419083`), App Intake `044f8537`, Archive To Drive `14f7fd47`, Drive Save File `0b0698cf`, Extract Image `db4afe32`, Extract PDF `25b073d0`, Extract Spreadsheet `85795421` (rollback per workflow di [v0.3.12-design §1](docs/alana/v0.3.12-design.md)).
+- **Bukti:** uji agen dengan gateway tiruan (PDF teks/scan 9,9 MB, gambar, album 5 foto: unduhan terakhir mulai ~34 detik, spreadsheet, penolakan 404/HEIC/ukuran, injeksi dalam PDF tidak dijalankan; ~24 panggilan model dengan kredensial uji); regresi Telegram owner 15 Des 2026 lulus 7/7 termasuk voice note; smoke test App lewat gateway asli (App Intake `3307`, PA `3308`): total spreadsheet benar, arsip `Hyera/app`, titipan terhapus.
+- **Temuan:** `F-ALANA-68`, `F-ALANA-71` ditutup; `F-ALANA-69` (transkrip audio TTS, uji voice App di `app-v0.3.2`) dan `F-ALANA-70` terbuka.
+
 ## [app-v0.3.0] — 2026-12-15 · App — Aurora Shell (`tag: app-v0.3.0`)
 
 - **Navigasi baru:** Home · Planner · HYERA · Activity · More (Pengaturan di dalam More). HYERA membuka Chat layar penuh; Back kembali ke layar asal, predictive back Android tetap ditangani (`F-APP-24`).
