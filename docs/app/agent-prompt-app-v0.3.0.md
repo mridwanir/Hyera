@@ -1,6 +1,6 @@
 # Prompt Eksekusi — HYERA App `app-v0.3.0` "Aurora Shell" (untuk agen App)
 
-> Status brief: SIAP DIJALANKAN **setelah** revisi Slice A desain `app-design-v2.0` (5 tujuan + placeholder + mode contoh) di-merge ke `main` oleh supervisor (ditulis supervisor 13 Desember 2026)
+> Status brief: DIJALANKAN (dirilis sebagai `app-v0.3.0`, 15 Desember 2026)
 
 > Dokumen ini adalah **brief** yang dibaca agen App. Brief ini sudah memuat persetujuan owner untuk langkah di bagian **Wewenang**. Hal di luar itu tetap harus ditanyakan.
 

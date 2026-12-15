@@ -1,6 +1,6 @@
 # Prompt Eksekusi — Kajian Kelayakan Aurora di App Flutter (read-only, untuk agen App)
 
-> Status brief: SIAP DIJALANKAN (ditulis supervisor 13 Desember 2026)
+> Status brief: DIJALANKAN (kajian di-merge 15 Desember 2026: [app-aurora-feasibility.md](app-aurora-feasibility.md))
 
 > Dokumen ini adalah **brief** yang dibaca agen App. Pekerjaan ini **hanya membaca dan mengukur**; tidak ada perubahan kode produksi. Hal di luar **Wewenang** tetap harus ditanyakan.
 
