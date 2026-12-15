@@ -364,7 +364,7 @@ Isi contoh per layar (susunan yang kelak diisi data nyata; rinciannya Slice B/C)
 
 ### S04 Chat — Aurora
 
-Atas → bawah: header (← · persona + "HYERA" · menu) → banner riwayat gagal → daftar pesan → [NewMessagesPill] → [ReplyPreviewBar] → [AttachmentTray] → baris kotak tulis. Latar atmosfer tipis hanya di bagian atas. Bubble owner tetap `surfaceElevated`; jawaban HYERA di `background` solid; kartu konfirmasi, kartu masalah, chip sumber, status per pesan **tidak berubah**. Pemisah tanggal hanya bila riwayat membawa waktu.
+Atas → bawah: header (menu di kiri · persona + "HYERA" di tengah; tanpa tombol Kembali, keputusan owner 15 Des 2026) → banner riwayat gagal → daftar pesan → [NewMessagesPill] → [ReplyPreviewBar] → [AttachmentTray] → baris kotak tulis. Latar atmosfer tipis hanya di bagian atas. Bubble owner tetap `surfaceElevated`; jawaban HYERA di `background` solid; kartu konfirmasi, kartu masalah, chip sumber, status per pesan **tidak berubah**. Pemisah tanggal hanya bila riwayat membawa waktu.
 
 **Baris kotak tulis:** [+ lampiran] · kolom teks (1–4 baris, maks 4000) · [mic **atau** Kirim].
 

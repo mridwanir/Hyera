@@ -29,13 +29,24 @@ Menggantikan keputusan Tahap 0 nomor 2 dan 3.
 4. Material: mesh statis; frosted hanya satu grup backdrop per layar; tanpa blur per kartu/baris; tanpa mesh beranimasi; sakelar "Kurangi efek".
 5. Batas dan kontrak mengikuti gateway-v0.3 §4 dan §4.4a.
 
+## Keputusan owner 15 Des 2026 — header Chat (mengikat)
+
+Menggantikan pilihan desain Slice A "tombol menu di kanan header" dan label ← "Kembali" di Chat (Tahap 0 nomor 1).
+
+- Tombol menu di **kiri** header Chat; drawer terbuka dari kiri.
+- **Tidak ada tombol Kembali** yang terlihat di header Chat; keluar lewat Back sistem (gestur/tombol navigasi).
+- Back tidak berubah: tutup drawer dulu, lalu ke layar asal (tanpa asal → Home); draf, posisi, sesi tetap. Geser dari tepi untuk drawer tetap mati.
+- Alasan owner: tombol di kanan dengan drawer dari kiri tidak harmonis.
+- Layar detail tetap memakai ← (label "Kembali"); tidak termasuk keputusan ini.
+- **Untuk agen App:** `chat_screen.dart` (header), test, dan golden perlu mengikuti.
+
 ## Perbedaan eksplisit dari desain yang dirilis (`app-design-v1.3`)
 
 | Area | Dirilis | v2.0 |
 | :--- | :--- | :--- |
 | Nav | Beranda, Chat, Pengaturan | Home, Planner, HYERA, Activity, More; Pengaturan di More; rail lima tujuan di ≥ 840 |
 | Back | Back di Pengaturan menutup App | Planner/Activity/More → Home; layar detail → pembukanya |
-| Chat | ← "Kembali ke Beranda" | ← "Kembali" ke layar asal; drawer kiri lewat tombol menu |
+| Chat | ← "Kembali ke Beranda" | tanpa tombol Kembali; Back sistem ke layar asal; tombol menu di kiri, drawer dari kiri |
 | Home | avatar + "HYERA", tombol ke Chat | wordmark, kalimat tetap, kartu "Segera hadir", kotak tulis dengan draf bersama, latar Aurora |
 | Planner, Activity, Finance, Knowledge, Goals & Projects, Action History | tidak ada layarnya | placeholder "Segera hadir" + Mode contoh; susunan data nyata (baca saja) dirancang untuk nanti |
 | Pengaturan | Tema, perangkat, tentang, Logout | + "Kurangi efek", "Tampilkan data contoh", "Privasi dan data"; Pengaturan jadi layar detail |
@@ -51,7 +62,7 @@ Menggantikan keputusan Tahap 0 nomor 2 dan 3.
 - Label nav dan nama modul berbahasa Inggris, isi berbahasa Indonesia.
 - Frosted menyala bawaan (satu grup backdrop), dengan "Kurangi efek".
 - "Buka Chat" di placeholder hanya untuk yang sudah bisa dijawab Core.
-- Tombol menu di kanan header, drawer dari kiri (sesuai `aurora-design-spec`); mitigasi kajian Q2 diikuti: tanpa geser dari tepi.
+- ~~Tombol menu di kanan header, drawer dari kiri (sesuai `aurora-design-spec`)~~ diganti keputusan owner 15 Des 2026 (menu di kiri). Tetap: mitigasi kajian Q2, tanpa geser dari tepi.
 
 ## Pilihan desain Slice B (diterima 15 Des 2026)
 

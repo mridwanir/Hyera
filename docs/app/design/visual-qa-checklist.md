@@ -53,7 +53,7 @@ Status: NOT RUN (desain + prototipe HTML saja). Format bukti sama dengan di atas
 | VQA-38 | P1 | D7 | Jawaban dengan 0/1/4 sitasi, format tak dikenal, nama panjang, nama mirip id (diperluas `app-design-v1.2`: lihat VQA-42–49) | Chip benar; +N lainnya; fallback teks apa adanya; "Dokumen" untuk nama mirip id; chip tidak bisa diketuk; tautan Drive tetap seperti v0.1.5 |
 | VQA-39 | P1 | D1–D7 | Lebar 320/360/390/412, skala teks 1,3/2,0, keyboard terbuka | Tanpa overflow; aksi wrap; kotak tulis + kutipan terlihat; target ≥ 48 dp (✕, Kirim ulang, pill, +N) |
 | VQA-40 | P2 | D1–D7 | Reduced motion | Tanpa putar/sorot/geser animasi; status tetap terbaca; tidak ada pengumuman berulang per poll |
-| VQA-41 | P1 | R8 | Buka Chat di HP (360/412) dan tablet ≥ 840; tekan ← dan back Android; keluar-masuk saat job berjalan | HP: tanpa nav kapsul di Chat; ← dan back → **layar asal**, tanpa asal → Home (bukan keluar App); label tombol "Kembali" (diubah `app-design-v2.0`; App `app-v0.2.x` masih "ke Beranda"); sheet/keyboard ditutup dulu; draf, kutipan, posisi gulir, job tetap. ≥ 840: rail tetap |
+| VQA-41 | P1 | R8 | Buka Chat di HP (360/412) dan tablet ≥ 840; buka drawer lalu Back; Back sistem (gestur dan tombol navigasi) dari Chat; keluar-masuk saat job berjalan | HP: tanpa nav kapsul di Chat; header: menu di **kiri**, drawer dari kiri, **tanpa tombol Kembali**; geser dari tepi tidak membuka drawer; Back menutup drawer dulu, lalu → **layar asal**, tanpa asal → Home (bukan keluar App) (owner 15 Des 2026; App `app-v0.2.x` masih ← "ke Beranda"); sheet/keyboard ditutup dulu; draf, kutipan, posisi gulir, job tetap. ≥ 840: rail tetap |
 
 ## D7 locator bertipe (`app-design-v1.2`, 9 Des 2026)
 
@@ -108,7 +108,7 @@ Status: NOT RUN di App (desain + prototipe HTML). Setiap baris diuji **terang da
 | VQA-71 | P0 | D10 | Bagikan teks, tautan, 1 berkas, banyak, saat ada draf/baki, belum pairing, `attachments:false`, offline | Sesuai tabel D10; tidak pernah kirim otomatis; belum pairing = isi tidak disimpan |
 | VQA-72 | P0 | Konfirmasi | Lampiran / voice note berisi "ya" saat kartu tertunda | Tidak mengikat konfirmasi; hanya Ya/Batal pada kartu |
 | VQA-73 | P1 | Regresi D1–D7 | Fixture D7 dan alur D1–D6, VD-B22 di Chat Aurora | Perilaku tidak berubah |
-| VQA-74 | P2 | Lebar ≥ 840 / reduced motion | Tablet/landscape; animasi dimatikan | Rail lima tujuan; Chat tanpa ← dan drawer; tanpa animasi nonesensial |
+| VQA-74 | P2 | Lebar ≥ 840 / reduced motion | Tablet/landscape; animasi dimatikan | Rail lima tujuan; Chat tanpa tombol menu dan drawer; tanpa animasi nonesensial |
 | VQA-75 | P0 | Mode contoh | Nyalakan; kunjungi semua layar terdampak; ketuk semua kartu/tombol; pantau jaringan dan Chat | Spanduk di tiap layar terdampak, label "Contoh" tiap kartu; 0 aksi, 0 panggilan, draf dan riwayat Chat tidak berubah |
 | VQA-76 | P0 | Mode contoh | Instalasi baru; matikan lewat spanduk; tutup-buka App; `text_chat` nyata | Mati bawaan; mati = semua contoh hilang; pilihan tersimpan; Chat tidak pernah terpengaruh |
 | VQA-77 | P1 | Mode contoh a11y | TalkBack, skala 2,0 di 320 dp, terang/gelap | "Contoh" dibaca sebelum isi; spanduk wrap tanpa menutupi konten |

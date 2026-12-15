@@ -4,6 +4,7 @@
 - Brief: [agent-prompt-app-design-v2.0.md](../agent-prompt-app-design-v2.0.md) (replaces the never-run v1.4 brief). Input: [aurora-design-spec.md](aurora-design-spec.md) (`HYERA-COLLAB-014`). Choices and open items: [progress](../app-design-v2.0-progress.md). Slices A (`94c13d5`, revised `55c26b1`), B (`6f4169f`) and C (`33bba47`) accepted 15 Dec 2026. **Design only; nothing is implemented in the App.**
 - Differences from 1.3:
   - Navigation: five destinations (Home, Planner, HYERA, Activity, More); Settings moves under More; left drawer in Chat; Back from Chat returns to the origin screen; new Back table.
+  - **Owner decision, 15 Dec 2026** (replaces the delegated choice of Back on the left and menu on the right): the Chat header has the menu button on the **left** and **no visible Back button**; Chat is left only with system Back (drawer closes first, then the origin screen, or Home). Drawer edge-swipe stays off. Reason given by the owner: a button on the right with a drawer from the left felt inharmonious.
   - Home H4: greeting, persona hero, cards, shared-draft composer. Areas without data show "Segera hadir"; an off-by-default sample mode shows the layout with made-up data and no actions.
   - Planner, Activity, Finance, Knowledge, Goals & Projects, Action History: read-only layouts for when their APIs exist. No Yes/No outside the original confirmation card; confirmations are answered in their own channel (GW12); finance amounts masked by default.
   - Settings: reduce effects, sample data toggle, privacy text.

@@ -481,7 +481,7 @@ function composer(){
 const canSend=()=>!s.busy&&(!!s.draft.trim()||s.tray.length>0);
 const listenBar=()=>o.tts&&s.listen!=null?`<div class="rec" role="status"><span class="grow"><b>${s.paused?'Dijeda':'Membacakan jawaban'}</b></span><button class="sbtn" data-act="pause">${s.paused?'Lanjut':'Jeda'}</button><button class="sbtn" data-act="stopListen">Hentikan</button></div>`:'';
 function chat(){
- return `<header class="hdr"><button class="ib" data-act="leave" aria-label="Kembali">${ic('back')}</button><div class="title"><img src="${PERSONA}" alt="">HYERA</div><button class="ib" data-act="drawer" aria-label="Buka menu" id="menuBtn">${ic('menu')}</button></header>
+ return `<header class="hdr"><button class="ib" data-act="drawer" aria-label="Buka menu" id="menuBtn">${ic('menu')}</button><div class="title"><img src="${PERSONA}" alt="">HYERA</div><span style="width:48px"></span></header>
  <div class="list" id="list" role="log" aria-label="Percakapan">${s.msgs.map(bubble).join('')}</div><div class="bottom">${listenBar()}${composer()}</div>`;
 }
 function drawer(){
@@ -655,8 +655,7 @@ document.addEventListener('click',e=>{
   case'sampleOff':setOpt('sample',false);break;
   case'toggle':setOpt(d.k,!o[d.k]);break;
   case'homeMic':s.chat=true;render();startRec();break;
-  case'leave':leaveChat();render();break;
-  case'drawer':s.drawer=true;render();$('#drawerClose').focus();break;
+   case'drawer':s.drawer=true;render();$('#drawerClose').focus();break;
   case'closeDrawer':s.drawer=false;render();$('#menuBtn')?.focus();break;
   case'attach':if(s.tray.length&&(s.tray[0].kind!=='img'||s.tray.length>=5))return snack('Sudah penuh. Hapus satu dulu.');s.sheet={type:'attach'};render();break;
   case'pick':pick(d.k);break;

@@ -380,7 +380,7 @@
     }
   },
   "aurora": {
-    "_note": "app-design-v2.0 Slice A (revisi 13 Des 2026). EN draf; lokalisasi ID/EN belum disetujui untuk implementasi (VD-B03). Label nav dan nama modul sama di kedua bahasa. Batas dari gateway-v0.3 §4/§4.4a; ambil dari me.limits bila ada. \"back\" menggantikan appV02.backToHome.",
+    "_note": "app-design-v2.0 Slice A (revisi 13 Des 2026). EN draf; lokalisasi ID/EN belum disetujui untuk implementasi (VD-B03). Label nav dan nama modul sama di kedua bahasa. Batas dari gateway-v0.3 §4/§4.4a; ambil dari me.limits bila ada. \"back\" hanya untuk layar detail; header Chat tanpa tombol Kembali (owner 15 Des 2026), jadi appV02.backToHome hanya untuk app-v0.2.x.",
     "navHome": {
       "id": "Home",
       "en": "Home"

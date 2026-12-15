@@ -12,6 +12,8 @@ Startup → session check → pairing or Home. Pairing → scan/manual → enrol
 
 ## App v0.2 — Chat layar penuh (R8, permintaan owner 8 Des 2026)
 
+> Sejak `app-design-v2.0`, tombol ← di header Chat diganti keputusan owner 15 Des 2026 (lihat "Header Chat" di bawah). Tabel ini menggambarkan `app-v0.2.x`.
+
 Owner meminta layar Chat seperti WhatsApp/Telegram: **tanpa nav bawah** saat jendela chat terbuka.
 
 | Hal | Aturan |
@@ -68,13 +70,15 @@ flowchart TD
 ### Chat
 
 - Layar penuh **tanpa nav**.
-- Back atau ← kembali ke **layar asal** (layar yang terlihat saat Chat dibuka). Tanpa asal (deep link, App dibuka dari menu Bagikan saat mati) → Home.
+- Keluar dari Chat lewat **Back sistem** (gestur atau tombol navigasi); tujuannya **layar asal** (layar yang terlihat saat Chat dibuka). Tanpa asal (deep link, App dibuka dari menu Bagikan saat mati) → Home.
 - Keluar-masuk Chat **tidak mengubah** draf, lampiran yang disiapkan, rekaman yang belum dikirim, kutipan balasan, posisi baca, pill "Pesan baru", job yang berjalan, atau sesi. Tidak ada percakapan baru.
 - Tanpa sesi → Pairing. Tidak ada teks pribadi di path/query.
 
 ### Header Chat
 
-← (48 dp, label **"Kembali"**) · persona `chatAvatar` + "HYERA" di tengah · tombol menu (48 dp, "Buka menu") di kanan.
+Tombol menu (48 dp, "Buka menu") di **kiri** · persona `chatAvatar` + "HYERA" di tengah · sisi kanan kosong (penyeimbang 48 dp agar judul tetap di tengah).
+
+**Keputusan owner 15 Des 2026** (menggantikan "← di kiri, menu di kanan"): **tidak ada tombol Kembali yang terlihat** di header Chat. Keluar dari Chat hanya lewat Back sistem; urutannya di tabel Back di bawah. Alasan: tombol di kanan dengan drawer dari kiri dinilai tidak harmonis. Entri drawer tetap berfungsi sebagai navigasi.
 
 ### Drawer
 
@@ -117,7 +121,7 @@ Back tidak membuang draf, kutipan, lampiran, atau rekaman selesai. Predictive ba
 
 ### Layar lebar (≥ 840 dp)
 
-`NavigationRail`: Home, Planner, HYERA, Activity, More. Di Chat rail tetap tampil (HYERA tersorot), tanpa tombol ← dan tanpa drawer. Layar detail tampil di samping rail.
+`NavigationRail`: Home, Planner, HYERA, Activity, More. Di Chat rail tetap tampil (HYERA tersorot), tanpa tombol menu dan tanpa drawer. Layar detail tampil di samping rail.
 
 ### Menu Bagikan (D10)
 
@@ -128,8 +132,8 @@ Masuk ke Chat dengan teks/lampiran disiapkan; tidak pernah mengirim. Asal = laya
 | Lama | Sekarang |
 |---|---|
 | R8: tanpa nav di Chat HP; rail di lebar | **Tetap** |
-| R8: ← dan back → Beranda; label "Kembali ke Beranda" | **Diubah:** ke layar asal; label "Kembali" (VQA-41) |
-| R8: tidak ada menu baru di header | **Diubah:** tombol menu (drawer). VD-B20 selesai di desain |
+| R8: ← dan back → Beranda; label "Kembali ke Beranda" | **Diubah:** tanpa tombol ← (owner 15 Des 2026); Back sistem → layar asal (VQA-41) |
+| R8: tidak ada menu baru di header | **Diubah:** tombol menu (drawer) di kiri. VD-B20 selesai di desain |
 | Kapsul: Beranda, Chat, Pengaturan | Home, Planner, HYERA, Activity, More; Pengaturan di More |
 | "Quick menu v0.2" di spec Aurora §5 | Tidak ada di paket desain maupun header Chat App; tidak ada yang dipertahankan |
 
