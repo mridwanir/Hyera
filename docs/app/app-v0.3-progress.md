@@ -123,3 +123,75 @@ Bukti: `flutter analyze` bersih; **705 test lulus** (671 lama tanpa diubah
 assertion-nya + 34 baru di `test/attachments_l1_test.dart`). Belum ada perubahan UI
 atau golden; dependensi `image_picker`/`file_selector` ditambahkan di Fase 2 saat
 dipakai.
+
+## Fase 2 — L2–L4 pemilih, baki, kirim, bubble (selesai)
+
+- Paket (disetujui): `image_picker` 1.2.4, `file_selector` 1.1.0, dipin. Tanpa
+  `permission_handler`; izin kamera ditangani `image_picker`. Penolakan izin hanya
+  menampilkan SnackBar (tidak ada tombol "Buka Pengaturan HP").
+- `lib/features/chat/attachments/`: pengendus jenis dari isi (PDF/JPEG/PNG/WebP/HEIC/
+  M4A/OGG/MP3/WebM; XLSX/XLS/CSV hanya bila ekstensi cocok; docx/zip/AVIF ditolak),
+  aturan satu pesan (1 dokumen | 1–5 foto | 1 audio; angka dari `me.limits`),
+  `AttachmentStore` (ukuran diperiksa sebelum menyimpan; semua salinan di
+  `<cache>/hyera_attachments`), baki, widget, sheet (Kamera/Galeri/Berkas;
+  Terlalu banyak foto; Satu jenis per pesan).
+- `ChatController`: unggah berurutan dengan progres byte nyata, key unggah per
+  lampiran (pilih ulang = key baru, R15), Kirim ulang hanya sebelum `202` dengan
+  key sama, Batal saat unggah (teks dan lampiran kembali ke kotak tulis, titipan
+  `DELETE` best effort), `410`/`409` → "Lampiran sudah tidak ada. Pilih lagi.",
+  polling 420 dtk untuk job berlampiran (R6), label R5 disembunyikan di riwayat.
+- Tombol + hanya muncul bila `me.capabilities.attachments` true.
+- Tes: `attachments_l2_test` (29), `attachments_l3_test` (17), `attachments_ui_test`
+  (21), `golden_attachments_test` (4 golden baru: baki dan bubble, terang/gelap).
+  Golden lama tidak berubah (mock `attachments:false` menyembunyikan + dan baki).
+  HEIC memakai ikon, tidak didekode.
+
+## Fase 3 — L5 berbagi (D10) dan L6 cache (selesai di laptop)
+
+- `MainActivity.kt` (satu-satunya Kotlin; Gradle tidak diubah): `SEND` dan
+  `SEND_MULTIPLE` pada peluncuran dan `onNewIntent`, lewat **satu** `MethodChannel`
+  `id.my.hyera/share` (`takePending` Dart→Kotlin, `shared` Kotlin→Dart). `content://`
+  disalin streaming ke `cache/hyera_share/` dengan batas 20 MB (berhenti dan buang
+  bila lewat), maksimum 10 berkas, nama di disk netral (nama pengirim hanya label),
+  tanpa izin penyimpanan, `file://` ditolak, peluncuran dari riwayat tidak memutar
+  ulang, sisa salinan disapu pada peluncuran biasa. `text/plain` diteruskan sebagai
+  teks.
+- Manifest: dua `intent-filter` (SEND: teks, JPEG/PNG/WebP/HEIC/HEIF, PDF, XLSX,
+  XLS, CSV, audio mp4/m4a/mpeg/ogg/webm; SEND_MULTIPLE: gambar). `launchMode`
+  tetap `singleTop`.
+- Dart: `ShareIntake` menolak bila belum pairing (berkas dibuang, Pairing menampilkan
+  "Hubungkan HP dulu, lalu bagikan lagi."); `attachments:false` → berkas dibuang,
+  teks tetap, "Server belum menerima berkas. Gunakan Telegram."; Chat menyiapkan
+  teks (aturan draf: Pertahankan draf / Tambahkan di bawah draf) dan berkas (aturan
+  baki, pemeriksaan sama dengan pemilih), fokus kotak tulis. **Tidak pernah kirim
+  otomatis.**
+- L6: salinan dibuang saat terkirim (`202`), dibatalkan, ditolak, dikosongkan, sesi
+  berakhir, dan disapu saat App dimulai.
+- Tes: `share_l5_test` (20): bentuk payload, channel tiruan, intake, Chat.
+  **Sisi Kotlin hanya dibuktikan kompilasi** (debug dan rilis terbangun); belum
+  dijalankan (tidak ada `adb`/HP di laptop).
+- Total: `flutter analyze` bersih; **796 test lulus** (671 lama tanpa diubah).
+
+## Fase 4 — APK uji (menunggu uji HP owner)
+
+APK: `apps/hyera_app/build/uji/hyera-v0.3.1-uji.apk` (rilis arm64, URL dari
+`.env.device`, ditandatangani kunci rilis; menimpa App yang ada). Ukuran 36.304.273 B
+(34,6 MB) vs 36.006.428 B sebelum (+297.845 B, +0,8%).
+
+Daftar uji (berkas sintetis; catat jam WIB untuk dicocokkan dengan n8n):
+
+1. PDF kecil → Kirim → jawaban; bubble menampilkan nama/ukuran; tanpa label ganda
+   setelah buka ulang riwayat.
+2. Foto tunggal (kamera dan Galeri), album 5 foto; 6–7 foto → sheet "Ambil 5 pertama".
+3. XLSX dan CSV lewat Berkas; berkas audio (m4a/mp3) lewat Berkas.
+4. Berkas > 20 MB → ditolak jujur; docx/zip → "belum bisa mengirim jenis ini".
+5. Batal saat unggah (berkas besar): tidak terkirim, teks dan lampiran kembali.
+6. Mode pesawat saat unggah → gagal → matikan → **Kirim ulang** (satu unggahan di
+   server, bukan dua).
+7. Unggah 20 MB sungguhan (tolok ukur ~16 dtk; progres bergerak).
+8. Berbagi ke HYERA: teks dan tautan dari Chrome; foto dari Galeri (tunggal dan
+   banyak); PDF dari Files; draf sudah terisi → sheet; belum pairing → Pairing +
+   pesan, tanpa berkas tertinggal; App sudah terbuka (`singleTop`) dan masih
+   tertutup; **perhatikan apakah muncul dua instance App** (bila ya → `singleTask`).
+9. Tidak pernah terkirim sendiri setelah Bagikan; HEIC tampil ikon + nama.
+10. Konfirmasi tidak bisa dijawab dengan lampiran.
