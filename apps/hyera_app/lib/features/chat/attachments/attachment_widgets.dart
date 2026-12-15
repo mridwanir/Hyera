@@ -103,7 +103,10 @@ class _Thumb extends StatelessWidget {
       ),
     );
     final p = path;
-    if (p == null) return fallback;
+    final lower = p?.toLowerCase() ?? '';
+    if (p == null || lower.endsWith('.heic') || lower.endsWith('.heif')) {
+      return fallback;
+    }
     return ClipRRect(
       borderRadius: BorderRadius.circular(SanctuaryRadius.small),
       child: Image.file(
