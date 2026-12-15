@@ -12,3 +12,7 @@ String newClientMessageId() => 'msg-${_hex(8)}';
 
 /// Correlation ID baru untuk setiap request HTTP.
 String newCorrelationId() => 'corr-${_hex(8)}';
+
+/// `Idempotency-Key` unggah baru (`^[A-Za-z0-9_-]{8,64}$`). Memilih ulang
+/// berkas memakai key baru (gateway-v0.3-design.md §4.4c R15).
+String newUploadKey() => 'upl-${_hex(8)}';

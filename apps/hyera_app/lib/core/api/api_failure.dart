@@ -25,6 +25,11 @@ abstract final class ApiErrorCode {
   // gateway-v0.2-design.md §4.6 / §4.7 Revisi 1.
   static const idempotencyConflict = 'idempotency_conflict';
   static const chatUnavailable = 'chat_unavailable';
+  // gateway-v0.3-design.md §4.4a–§4.4c (lampiran).
+  static const unsupportedMediaType = 'unsupported_media_type';
+  static const uploadsUnavailable = 'uploads_unavailable';
+  static const uploadExpired = 'upload_expired';
+  static const uploadAttached = 'upload_attached';
   // Kode di dalam `job.error.code` (bukan status HTTP).
   static const coreUnavailable = 'core_unavailable';
   static const jobTimeout = 'job_timeout';
@@ -170,6 +175,10 @@ class ApiFailure implements Exception {
     ApiErrorCode.serverError,
     ApiErrorCode.idempotencyConflict,
     ApiErrorCode.chatUnavailable,
+    ApiErrorCode.unsupportedMediaType,
+    ApiErrorCode.uploadsUnavailable,
+    ApiErrorCode.uploadExpired,
+    ApiErrorCode.uploadAttached,
   };
 
   static String _codeForStatus(int status) => switch (status) {
@@ -177,7 +186,9 @@ class ApiFailure implements Exception {
     403 => ApiErrorCode.forbidden,
     404 => ApiErrorCode.notFound,
     409 => ApiErrorCode.conflict,
+    410 => ApiErrorCode.uploadExpired,
     413 => ApiErrorCode.payloadTooLarge,
+    415 => ApiErrorCode.unsupportedMediaType,
     422 || 400 => ApiErrorCode.invalidRequest,
     429 => ApiErrorCode.rateLimited,
     >= 500 && < 600 => ApiErrorCode.serverError,
@@ -202,6 +213,7 @@ class ApiFailure implements Exception {
     ApiErrorCode.timeout,
     ApiErrorCode.rateLimited,
     ApiErrorCode.serverError,
+    ApiErrorCode.uploadsUnavailable,
   };
 
   static const Map<String, String> _messages = {
@@ -232,6 +244,12 @@ class ApiFailure implements Exception {
     ApiErrorCode.idempotencyConflict:
         'ID pesan sudah dipakai untuk isi yang berbeda.',
     ApiErrorCode.chatUnavailable: 'Chat belum tersedia.',
+    ApiErrorCode.unsupportedMediaType:
+        'Jenis berkas tidak didukung atau isinya tidak sesuai.',
+    ApiErrorCode.uploadsUnavailable: 'Pengiriman berkas belum tersedia.',
+    ApiErrorCode.uploadExpired:
+        'Berkas sudah kedaluwarsa. Pilih ulang berkasnya.',
+    ApiErrorCode.uploadAttached: 'Berkas sudah dipakai di pesan lain.',
     ApiErrorCode.coreUnavailable:
         'HYERA belum dapat menerima pesan. Coba lagi nanti.',
     ApiErrorCode.jobTimeout:

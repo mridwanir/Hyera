@@ -11,6 +11,7 @@ class TestBackend {
   TestBackend({
     DateTime Function()? now,
     this.textChat = true,
+    this.attachments = false,
     this.policy = const PollPolicy(
       initialDelay: Duration.zero,
       maxDelay: Duration.zero,
@@ -21,6 +22,7 @@ class TestBackend {
 
   final DateTime Function()? _now;
   final bool textChat;
+  final bool attachments;
   MockScenario scenario = MockScenario.normal;
   final tokens = InMemoryTokenStore();
   late final MockHyeraRepository repo = MockHyeraRepository(
@@ -29,6 +31,7 @@ class TestBackend {
     scenario: () => scenario,
     now: _now,
     textChat: textChat,
+    attachments: attachments,
   );
   int _next = 0;
 

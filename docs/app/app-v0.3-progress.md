@@ -76,3 +76,50 @@ dipasang menimpa App yang ada.
 
 `apps/hyera_app/build/uji/hyera-v0.3.0+10.apk`. Tanpa push/merge/tag. Matriks
 kompatibilitas di `docs/app/README.md` diisi saat rilis.
+
+---
+
+# app-v0.3.1 — Lampiran dan berbagi dari aplikasi lain
+
+Branch `feat/app-v0.3.1` dari `main` @ `19e33b3`.
+
+## Fase 0 (disetujui supervisor 15 Des 2026)
+
+- Baseline: `flutter analyze` bersih, 671 test lulus. APK rilis arm64 sebelum:
+  36.006.428 B (34,3 MB).
+- `image_picker` 1.2.4 dan `file_selector` 1.1.0 lolos build rilis (APK +35 KB);
+  `file_selector` memfilter MIME di Android lewat `XTypeGroup(mimeTypes:)`.
+- `receive_sharing_intent` 1.9.0 (AGP 9.2.1, Kotlin 2.4.0) dan 1.8.1 (JVM target
+  tidak konsisten) tidak bisa dibangun di Gradle 8.14/AGP 8.11.1. Keputusan
+  supervisor: **L5 lewat kode native sendiri** (`MainActivity.kt` + intent-filter),
+  tanpa paket pengganti, tanpa mengubah Gradle.
+
+## Fase 1 — L1 kontrak, repository, mock (selesai)
+
+Bentuk mengikuti `services/gateway` (sumber kebenaran perilaku server):
+
+- `models.dart`: `AttachmentKind`, `Attachment` (metadata riwayat/job: nama, jenis,
+  ukuran, mime, `duration_ms`, `transcript`), `UploadedFile`, `UploadSource`
+  (aliran dibuka ulang tiap percobaan, tidak dimuat utuh ke memori),
+  `UploadCancelToken` (tanpa dio di antarmuka), `UploadLimits` (dari `me.limits`;
+  `fallback` 20 MB/5 foto hanya bila server lama tidak mengirimnya),
+  `Capabilities.voiceNotes` (opsional). `SubmitMessageRequest.attachmentIds`:
+  `type` `attachment`, `attachments` hanya ada bila ada lampiran (R9).
+  `Job.attachments` (R13) dan `HistoryMessage.attachments`.
+- `HyeraRepository.uploadFile` / `deleteUpload`. HTTP: byte mentah dengan
+  `Content-Type`, `Content-Length`, `X-Upload-Name` (URL-encoded),
+  `Idempotency-Key`, `X-Audio-Duration-Ms` (audio); progres byte nyata lewat
+  `onSendProgress`; timeout kirim 180 dtk (≥ 120), terima 60 dtk. `DELETE` → `204`.
+- `ApiFailure`: `upload_expired` (410), `unsupported_media_type` (415),
+  `uploads_unavailable` (503, boleh diulang), `upload_attached` (409); pesan dan
+  `safe_message` server dipakai.
+- `newUploadKey()` (R15: pilih ulang = key baru).
+- Mock meniru gateway: kuota, aturan satu jenis per pesan, 413/415, idempotensi
+  unggah, `410` lewat `expireUpload`, `409` titipan terikat, label R5 di riwayat,
+  lampiran tidak pernah menjawab konfirmasi. `attachments` mati bawaan di mock
+  (seperti produksi sebelum gateway-v0.3.0), dinyalakan per test.
+
+Bukti: `flutter analyze` bersih; **705 test lulus** (671 lama tanpa diubah
+assertion-nya + 34 baru di `test/attachments_l1_test.dart`). Belum ada perubahan UI
+atau golden; dependensi `image_picker`/`file_selector` ditambahkan di Fase 2 saat
+dipakai.

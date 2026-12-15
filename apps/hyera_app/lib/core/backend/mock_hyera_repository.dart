@@ -41,6 +41,8 @@ class MockHyeraRepository implements HyeraRepository {
     DateTime Function()? now,
     Random? random,
     this.textChat = true,
+    this.attachments = false,
+    this.limits = UploadLimits.fallback,
   }) : _tokenStore = tokenStore,
        _scenario = scenario ?? (() => MockScenario.normal),
        _now = now ?? DateTime.now,
@@ -64,12 +66,19 @@ class MockHyeraRepository implements HyeraRepository {
   /// gateway-v0.1.0 sungguhan mengirim `false`.
   final bool textChat;
 
+  /// Nilai `capabilities.attachments`. Bawaan `false` seperti produksi
+  /// sebelum gateway-v0.3.0; test dan mode contoh menyalakannya.
+  final bool attachments;
+  final UploadLimits limits;
+
   final Map<String, _MockCode> _codes = {};
   final Map<String, _MockDevice> _devicesByToken = {};
   final List<DateTime> _enrollCalls = [];
   final Map<String, _Submission> _submissions = {};
   final Map<String, _MockJob> _jobs = {};
   final List<_MockMessage> _messages = [];
+  final Map<String, _MockUpload> _uploads = {};
+  final Map<String, String> _uploadIdsByKey = {};
   bool _historySeeded = false;
 
   /// Jumlah aksi tulis yang dikonfirmasi "ya" (mock). Untuk test.
@@ -178,8 +187,13 @@ class MockHyeraRepository implements HyeraRepository {
       },
       'capabilities': {
         'text_chat': textChat,
-        'attachments': false,
+        'attachments': attachments,
+        'voice_notes': false,
         'push_notifications': false,
+      },
+      'limits': {
+        'max_upload_bytes': limits.maxUploadBytes,
+        'max_images_per_message': limits.maxImagesPerMessage,
       },
     });
   }
@@ -202,6 +216,13 @@ class MockHyeraRepository implements HyeraRepository {
     await _requireDevice();
     _requireChat(scenario);
     final key = request.clientMessageId;
+    if (request.attachmentIds.isNotEmpty && !attachments) {
+      throw _error(
+        503,
+        'uploads_unavailable',
+        'Pengiriman berkas belum tersedia.',
+      );
+    }
     final fingerprint = _fingerprint(request);
     final existing = _submissions[key];
     if (existing != null) {
@@ -226,9 +247,11 @@ class MockHyeraRepository implements HyeraRepository {
     if (text.length > maxTextLength) {
       throw _error(413, 'payload_too_large', 'Pesan terlalu panjang.');
     }
-    if (text.isEmpty || RegExp(r'[\x00-\x08\x0B-\x1F\x7F]').hasMatch(text)) {
+    if ((text.isEmpty && request.attachmentIds.isEmpty) ||
+        RegExp(r'[\x00-\x08\x0B-\x1F\x7F]').hasMatch(text)) {
       throw _error(422, 'invalid_request', 'Permintaan tidak valid.');
     }
+    final ready = _claimUploads(request.attachmentIds);
     final replyTo = request.replyToMessageId;
     if (replyTo != null &&
         !_messages.any(
@@ -238,6 +261,9 @@ class MockHyeraRepository implements HyeraRepository {
     }
     final active = _jobs.values.where((j) => !j.isFinal).length;
     if (active >= maxActiveJobs) throw _rateLimited(5);
+    for (final u in ready) {
+      u.attached = true;
+    }
 
     final n = _submissions.length + 1;
     final jobId = 'job-demo-${_pad(n)}';
@@ -255,6 +281,7 @@ class MockHyeraRepository implements HyeraRepository {
       id: jobId,
       text: text,
       replyTo: replyTo,
+      attachments: [for (final u in ready) u.metadata],
       kind: switch (scenario) {
         MockScenario.jobFails => _JobKind.fail,
         MockScenario.malformedResponse => _JobKind.malformed,
@@ -273,6 +300,7 @@ class MockHyeraRepository implements HyeraRepository {
         createdAt: _now(),
         jobId: jobId,
         replyTo: replyTo,
+        attachments: [for (final u in ready) u.metadata],
       ),
     );
     if (scenario == MockScenario.ackLost) {
@@ -426,6 +454,8 @@ class MockHyeraRepository implements HyeraRepository {
   }
 
   bool _isAnswer(_MockJob job) {
+    // Konfirmasi tidak pernah dijawab lewat lampiran.
+    if (job.attachments.isNotEmpty) return false;
     final t = job.text.toLowerCase();
     final preview = _messages
         .where((m) => m.id == job.replyTo && m.confirmation != null)
@@ -480,6 +510,9 @@ class MockHyeraRepository implements HyeraRepository {
       'outcome_unknown': job.outcomeUnknown,
     };
     if (!job.isFinal) body['retry_after_ms'] = 500;
+    if (job.attachments.isNotEmpty) {
+      body['attachments'] = [for (final a in job.attachments) a];
+    }
     switch (job.status) {
       case 'succeeded' || 'awaiting_confirmation':
         final m = _messages.firstWhere((m) => m.id == job.assistantId);
@@ -518,12 +551,242 @@ class MockHyeraRepository implements HyeraRepository {
   Map<String, Object?> _messageBody(_MockMessage m) => {
     'message_id': m.id,
     'role': m.role.wire,
-    'text': m.text,
+    // R5: label pengganti bila pesan berlampiran tanpa teks.
+    'text': m.text.isEmpty && m.attachments.isNotEmpty
+        ? _attachmentLabel(m.attachments)
+        : m.text,
+    if (m.attachments.isNotEmpty) 'attachments': m.attachments,
     'created_at': m.createdAt.toUtc().toIso8601String(),
     'job_id': m.jobId,
     'reply_to_message_id': m.replyTo,
     'confirmation': m.confirmation,
   };
+
+  static String _attachmentLabel(List<Map<String, Object?>> a) {
+    final kind = a.first['kind'];
+    if (kind == 'image') return 'Lampiran (${a.length} gambar)';
+    if (kind == 'audio') return 'Pesan suara';
+    return 'Lampiran: ${kind == 'pdf' ? 'PDF' : 'spreadsheet'}';
+  }
+
+  // ---- Titipan berkas (gateway-v0.3-design.md §4.1–§4.4c) ----
+
+  static const _uploadKeyPattern = r'^[A-Za-z0-9_-]{8,64}$';
+  static const uploadTtl = Duration(hours: 24);
+  static const maxPendingUploads = 10;
+
+  /// Jumlah titipan yang masih ada di "server" (belum dibuang). Untuk test.
+  int get storedUploadCount => _uploads.length;
+
+  /// Meniru penyapu server: titipan hilang, `POST /messages` → `410`.
+  void expireUpload(String uploadId) => _uploads[uploadId]?.expired = true;
+
+  @override
+  Future<UploadedFile> uploadFile({
+    required String idempotencyKey,
+    required UploadSource source,
+    void Function(int sent, int total)? onProgress,
+    UploadCancelToken? cancel,
+  }) async {
+    final scenario = _scenario();
+    await _precheck();
+    await _requireDevice();
+    if (!attachments) {
+      throw _error(
+        503,
+        'uploads_unavailable',
+        'Pengiriman berkas belum tersedia.',
+      );
+    }
+    if (!RegExp(_uploadKeyPattern).hasMatch(idempotencyKey)) {
+      throw _error(422, 'invalid_request', 'Permintaan tidak valid.');
+    }
+    if (source.size > limits.maxUploadBytes) {
+      throw _error(
+        413,
+        'payload_too_large',
+        'Berkas terlalu besar (maks 20 MB).',
+      );
+    }
+    final kind = _kindForMime(source.mime);
+    if (kind == null) {
+      throw _error(
+        415,
+        'unsupported_media_type',
+        'Jenis berkas tidak didukung atau isinya tidak sesuai.',
+      );
+    }
+    // Byte "dikirim": aliran dibaca utuh dengan progres nyata per potongan.
+    var sent = 0;
+    await for (final chunk in source.open()) {
+      if (cancel?.isCancelled ?? false) {
+        throw ApiFailure.fromCode(ApiErrorCode.cancelled);
+      }
+      sent += chunk.length;
+      onProgress?.call(sent, source.size);
+      await Future<void>.delayed(Duration.zero);
+    }
+    if (cancel?.isCancelled ?? false) {
+      throw ApiFailure.fromCode(ApiErrorCode.cancelled);
+    }
+    if (scenario == MockScenario.ackLost) {
+      // Titipan tersimpan, tetapi jawaban hilang: Kirim ulang dengan key sama.
+      _storeUpload(idempotencyKey, source, kind, sent);
+      throw ApiFailure.fromCode(ApiErrorCode.timeout);
+    }
+    return _storeUpload(idempotencyKey, source, kind, sent);
+  }
+
+  UploadedFile _storeUpload(
+    String key,
+    UploadSource source,
+    AttachmentKind kind,
+    int size,
+  ) {
+    final existingId = _uploadIdsByKey[key];
+    if (existingId != null) {
+      final u = _uploads[existingId];
+      if (u != null && (u.name != source.name || u.size != size)) {
+        throw _error(
+          409,
+          'idempotency_conflict',
+          'ID pesan sudah dipakai untuk isi yang berbeda.',
+        );
+      }
+      // R15: titipan lama yang sudah hilang tetap dijawab dengan id lama.
+      return UploadedFile.fromJson(
+        _uploadBody(existingId, u, source, kind, size),
+      );
+    }
+    if (_uploads.values.where((u) => !u.attached).length >= maxPendingUploads) {
+      throw _rateLimited(60);
+    }
+    final id = 'upload-${_hex(6)}';
+    _uploadIdsByKey[key] = id;
+    final u = _MockUpload(
+      id: id,
+      kind: kind,
+      name: source.name,
+      mime: source.mime,
+      size: size,
+      durationMs: source.durationMs,
+      expiresAt: _now().add(uploadTtl),
+    );
+    _uploads[id] = u;
+    return UploadedFile.fromJson(_uploadBody(id, u, source, kind, size));
+  }
+
+  Map<String, Object?> _uploadBody(
+    String id,
+    _MockUpload? u,
+    UploadSource source,
+    AttachmentKind kind,
+    int size,
+  ) => {
+    'api_contract_version': contractVersion,
+    'upload_id': id,
+    'kind': kind.wire,
+    'mime': source.mime,
+    'name': source.name,
+    'size': size,
+    'sha256': List.filled(64, 'a').join(),
+    'expires_at': (u?.expiresAt ?? _now().add(uploadTtl))
+        .toUtc()
+        .toIso8601String(),
+  };
+
+  @override
+  Future<void> deleteUpload(String uploadId) async {
+    await _precheck();
+    await _requireDevice();
+    final u = _uploads[uploadId];
+    if (u == null) {
+      // Titipan yang pernah ada lalu terbuang tetap `204` (R12).
+      if (_uploadIdsByKey.containsValue(uploadId)) return;
+      throw _error(404, 'not_found', 'Data tidak ditemukan.');
+    }
+    if (u.attached) {
+      throw _error(
+        409,
+        'upload_attached',
+        'Berkas sudah dipakai di pesan lain.',
+      );
+    }
+    _uploads.remove(uploadId);
+  }
+
+  /// Memeriksa titipan untuk satu pesan: aturan satu-jenis (§4.2) lalu
+  /// kedaluwarsa (`410`) dan sudah terpakai (`409`). Tidak mengikat apa pun.
+  List<_MockUpload> _claimUploads(List<String> ids) {
+    if (ids.isEmpty) return const [];
+    final found = <_MockUpload>[];
+    for (final id in ids) {
+      final u = _uploads[id];
+      if (u == null) {
+        if (_uploadIdsByKey.containsValue(id)) {
+          throw _error(
+            410,
+            'upload_expired',
+            'Berkas sudah kedaluwarsa. Pilih ulang berkasnya.',
+          );
+        }
+        throw _error(404, 'not_found', 'Data tidak ditemukan.');
+      }
+      if (u.expired || !_now().isBefore(u.expiresAt)) {
+        throw _error(
+          410,
+          'upload_expired',
+          'Berkas sudah kedaluwarsa. Pilih ulang berkasnya.',
+        );
+      }
+      if (u.attached) {
+        throw _error(
+          409,
+          'upload_attached',
+          'Berkas sudah dipakai di pesan lain.',
+        );
+      }
+      found.add(u);
+    }
+    final kinds = {for (final u in found) u.kind};
+    final images = kinds.length == 1 && kinds.first == AttachmentKind.image;
+    final valid = images
+        ? found.length <= limits.maxImagesPerMessage
+        : found.length == 1;
+    if (!valid || ids.toSet().length != ids.length) {
+      throw _error(422, 'invalid_request', 'Permintaan tidak valid.');
+    }
+    return found;
+  }
+
+  static AttachmentKind? _kindForMime(String mime) {
+    final m = mime.toLowerCase();
+    if (m == 'application/pdf') return AttachmentKind.pdf;
+    if (const {
+      'image/jpeg',
+      'image/png',
+      'image/webp',
+      'image/heic',
+    }.contains(m)) {
+      return AttachmentKind.image;
+    }
+    if (const {
+      'text/csv',
+      'application/vnd.ms-excel',
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    }.contains(m)) {
+      return AttachmentKind.spreadsheet;
+    }
+    if (const {
+      'audio/mp4',
+      'audio/ogg',
+      'audio/mpeg',
+      'audio/webm',
+    }.contains(m)) {
+      return AttachmentKind.audio;
+    }
+    return null;
+  }
 
   void _requireChat(MockScenario scenario) {
     if (scenario == MockScenario.chatUnavailable) {
@@ -591,8 +854,12 @@ class MockHyeraRepository implements HyeraRepository {
     (_) => _random.nextInt(256).toRadixString(16).padLeft(2, '0'),
   ).join();
 
-  static String _fingerprint(SubmitMessageRequest r) =>
-      [r.conversationId, r.text, r.replyToMessageId ?? ''].join('\u0000');
+  static String _fingerprint(SubmitMessageRequest r) => [
+    r.conversationId,
+    r.text,
+    r.replyToMessageId ?? '',
+    ...r.attachmentIds,
+  ].join('\u0000');
 
   static String _pad(int n) => n.toString().padLeft(3, '0');
 }
@@ -635,10 +902,12 @@ class _MockJob {
     required this.text,
     required this.kind,
     this.replyTo,
+    this.attachments = const [],
   });
 
   final String id;
   final String text;
+  final List<Map<String, Object?>> attachments;
   final String? replyTo;
   final _JobKind kind;
   String status = 'queued';
@@ -663,8 +932,10 @@ class _MockMessage {
     this.jobId,
     this.replyTo,
     this.confirmation,
+    this.attachments = const [],
   });
 
+  final List<Map<String, Object?>> attachments;
   final String id;
   final MessageRole role;
   final String text;
@@ -672,4 +943,35 @@ class _MockMessage {
   final String? jobId;
   final String? replyTo;
   final Map<String, Object?>? confirmation;
+}
+
+class _MockUpload {
+  _MockUpload({
+    required this.id,
+    required this.kind,
+    required this.name,
+    required this.mime,
+    required this.size,
+    required this.expiresAt,
+    this.durationMs,
+  });
+
+  final String id;
+  final AttachmentKind kind;
+  final String name;
+  final String mime;
+  final int size;
+  final int? durationMs;
+  final DateTime expiresAt;
+  bool attached = false;
+  bool expired = false;
+
+  /// Metadata seperti `attachment_payload` gateway: tanpa id atau sha256.
+  Map<String, Object?> get metadata => {
+    'kind': kind.wire,
+    'name': name,
+    'size': size,
+    'mime': mime,
+    'duration_ms': ?durationMs,
+  };
 }
