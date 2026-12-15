@@ -8,8 +8,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hyera_app/app/app.dart';
 import 'package:hyera_app/core/backend/mock_hyera_repository.dart';
+import 'package:hyera_app/core/widgets/nav_keys.dart';
 import 'package:hyera_app/features/home/presentation/home_screen.dart';
 
+import 'helpers/navigation.dart';
 import 'helpers/test_overrides.dart';
 
 Future<TestBackend> _pump(
@@ -65,7 +67,7 @@ void main() {
 
     testWidgets('golden Chat $t', (tester) async {
       await _pump(tester, b);
-      await tester.tap(find.text('Chat').last);
+      await tester.tap(find.byKey(NavKeys.chat));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'Tampilkan task hari ini');
       await tester.pump();
@@ -80,7 +82,7 @@ void main() {
 
     testWidgets('golden Pengaturan $t', (tester) async {
       await _pump(tester, b);
-      await tester.tap(find.text('Pengaturan').last);
+      await goTo(tester, NavTarget.settings);
       await tester.pumpAndSettle();
       await expectLater(
         find.byType(HyeraApp),
@@ -98,6 +100,10 @@ void main() {
 
     testWidgets('golden state error $t', (tester) async {
       await _pump(tester, b, scenario: MockScenario.malformedResponse);
+      // Kartu status ada di bawah kartu "Segera hadir" dan kotak tulis.
+      await tester.drag(find.byType(ListView).first, const Offset(0, -2000));
+      await tester.pumpAndSettle();
+      await _settleImages(tester);
       expect(find.text('Status layanan belum bisa dimuat.'), findsOneWidget);
       await expectLater(
         find.byType(HyeraApp),

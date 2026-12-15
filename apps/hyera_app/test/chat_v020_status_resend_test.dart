@@ -15,6 +15,7 @@ import 'package:hyera_app/core/backend/repository_providers.dart';
 import 'package:hyera_app/core/config/app_config.dart';
 import 'package:hyera_app/core/theme/app_theme.dart';
 import 'package:hyera_app/core/widgets/hyera_icons.dart';
+import 'package:hyera_app/core/widgets/nav_keys.dart';
 import 'package:hyera_app/features/chat/domain/chat_entry.dart';
 import 'package:hyera_app/features/chat/presentation/chat_controller.dart';
 import 'package:hyera_app/features/chat/presentation/chat_widgets.dart';
@@ -444,7 +445,7 @@ void main() {
         ProviderScope(overrides: backend.overrides, child: const HyeraApp()),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Chat').last);
+      await tester.tap(find.byKey(NavKeys.chat));
       await tester.pumpAndSettle();
       // Skenario berlaku untuk kirim pesan (setelah pairing & riwayat).
       backend.scenario = scenario;

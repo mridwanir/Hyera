@@ -292,3 +292,353 @@ Format final Core sudah diketahui (K-3 selesai di sisi desain, `app-design-v1.2`
 ### S05 Settings — D5 tema tersimpan (`app-v0.2.0`)
 
 `ThemeSelector` tetap (Sistem/Terang/Gelap). Memilih → tema berganti seketika → disimpan di perangkat. Tidak ada pesan saat berhasil. Gagal menyimpan → `ThemePersistenceNote` di bawah selector. Saat App dibuka: nilai tersimpan dibaca sebelum frame pertama; gagal/kosong → Sistem tanpa pesan. Nilai tetap setelah Keluar (R6; bukan data pribadi, bukan riwayat chat — ADR-APP-005 tetap: tanpa database lokal, hanya satu preferensi). Teks bantuan di bawah judul grup Tampilan: "Pilihan tema disimpan di HP ini."
+
+---
+
+## Aurora Hybrid — `app-design-v2.0` Slice A (13 Des 2026)
+
+Menggantikan susunan visual S03 dan menambah S04. D1–D7, R5, D6 konfirmasi, dan VD-B22 **tetap berlaku**. Navigasi: `navigation-specifications.md` §Aurora. Material: `color-typography.md` §Aurora. Komponen: `component-specifications.md` §Aurora. Copy: `localization-copy.json` blok `aurora`. Prototipe: [references/prototype-v2.0.html](references/prototype-v2.0.html). Belum diimplementasikan.
+
+### S03 Home
+
+Susunan atas → bawah: [spanduk Mode contoh] → header ✦ "HYERA" → sapaan menurut jam (+ nama dari `me`) → satu kalimat → persona hero → kartu utama → dua kartu ringkas → kotak tulis → status koneksi ringkas. Padding 20; konten bergulir; kapsul nav tidak menutupi konten; di ≥ 840 rail + konten maks 720. Di layar pendek persona boleh turun ke `heroMin`; teks tidak dikecilkan. Tidak ada lonceng. Kartu "Mode demo" (repository mock) tetap seperti sekarang; itu berbeda dari Mode contoh.
+
+| Bagian | Data belum ada (bawaan) | Mode contoh | Setelah API konteks (nanti) |
+|---|---|---|---|
+| Kalimat di bawah sapaan | "Satu hal dalam satu waktu." | sesuai state | sesuai state |
+| Kartu utama | "Alur hari ini" · Segera hadir | contoh sesuai state | data nyata |
+| Dua kartu ringkas | "Planner" dan "Keuangan" · Segera hadir | contoh sesuai state | data nyata |
+
+**Kotak tulis Home.** Menulis di draf yang **sama** dengan Chat, sehingga tidak ada draf yang tertimpa. Tombol → "Lanjutkan di Chat" hanya membuka Chat; **tidak mengirim**. Mic hanya bila `voice_notes`: ketuk → buka Chat dan mulai merekam (D9). Tidak ada tombol lampiran di Home. Bila di Chat ada lampiran atau kutipan yang menunggu, tampil satu baris "Ada lampiran/balasan yang belum dikirim di Chat". `text_chat: false` → kartu "Chat belum tersedia" seperti sekarang. Kotak tulis selalu **nyata**, juga saat Mode contoh.
+
+#### Logika state Home
+
+Prioritas: **mode yang dipilih owner > aktivitas nyata (blok fokus aktif dari server) > ritme waktu lokal**. Tidak pernah menebak mood, lelah, atau energi. Tema tidak ikut state. Tanpa data nyata, state hanya memengaruhi sapaan (jam App 04/11/15/18); Mode contoh mengikuti ritme di bawah supaya empat susunan bisa dilihat.
+
+| State | Ritme cadangan | Kartu utama | Kartu ringkas (maks 2) | Persona |
+|---|---|---|---|---|
+| Morning | 05–11 | Today's Flow / briefing | prioritas, acara berikutnya | `neutral` |
+| Working | 11–17 | Fokus sekarang + waktu **hanya bila ada**; tanpa fokus aktif: "Prioritas hari ini" tanpa timer | progres tugas, jeda/acara berikutnya | `neutral` |
+| Evening | 17–22 | Refleksi harian | selesai, besok | `neutral` |
+| Resting | 22–05 | Gambaran besok | belum selesai, agenda pertama | `neutral` |
+
+- Pemilihan kartu ringkas (data nyata): agenda mendesak, prioritas, konfirmasi tertunda, insight yang tersedia. Konfirmasi tertunda hanya **membuka kartu asli di Chat**.
+- State tidak berganti saat owner sedang mengetik.
+- Kartu keuangan nyata: angka tertutup ("Rp ••••") sampai diketuk; tidak pernah di notifikasi.
+- Data ada tetapi kosong (nanti): "Apa yang ingin kamu fokuskan hari ini?" + Buka Chat.
+
+### Placeholder "Segera hadir"
+
+Untuk setiap area yang belum punya sumber data. Jujur: tidak ada angka, daftar kerangka, skeleton, atau progres.
+
+Anatomi (`SoonCard`): ikon · judul · label "Segera hadir" · satu–dua kalimat isi nanti · opsional **Buka Chat** (hanya bila Core sudah bisa menjawabnya; tanpa teks isian, tanpa kirim). Di bawah daftar kartu satu baris: "Ingin melihat susunannya? Nyalakan data contoh di Pengaturan." yang membuka Pengaturan.
+
+| Layar | Judul kartu | Isi penjelasan | Buka Chat |
+|---|---|---|---|
+| Home | Alur hari ini | "Ringkasan prioritas dan agenda hari ini akan muncul di sini." | ya |
+| Home | Planner / Keuangan | "Tugas dan agenda." / "Ringkasan bulan ini." | — |
+| Planner | Agenda & time block · Tugas · Proyek | "Jadwal, blok fokus, dan saran waktu." · "Daftar tugas dan statusnya." · "Langkah berikutnya tiap proyek." | ya untuk agenda dan tugas |
+| Activity | Aktivitas | "Briefing, check-in, dan persetujuan akan muncul di sini. Untuk sekarang pesan itu datang lewat Telegram." | — |
+| More | daftar: Finance, Knowledge, Goals & Projects, Action History (subjudul "Segera hadir"), Pengaturan | — | — |
+| Finance | Keuangan | "Pemasukan, pengeluaran, dan transaksi." | ya |
+| Knowledge | Pengetahuan | "Cari dan lihat dokumenmu." | ya |
+| Goals & Projects | Tujuan & proyek | "Target, milestone, dan hambatan." | — |
+| Action History | Riwayat tindakan | "Apa yang sudah HYERA lakukan, beserta statusnya." | — |
+
+Layar placeholder **tidak memanggil endpoint apa pun**, sehingga tidak punya state loading, error, atau offline.
+
+### Mode contoh
+
+**Sakelar** "Tampilkan data contoh" di Pengaturan, **mati** secara bawaan, disimpan di HP seperti tema. Teks bantuan: "Data karangan untuk melihat susunan layar. Chat tidak terpengaruh."
+
+| Aturan | Rincian |
+|---|---|
+| Spanduk | `SampleBanner` "Mode contoh — kartu di layar ini karangan." + **Matikan**; menempel di atas (tidak ikut bergulir) di Home, Planner, Activity, More, Finance, Knowledge, Goals & Projects, Action History |
+| Label | setiap kartu dan setiap kelompok daftar berlabel **"Contoh"**; TalkBack membaca "Contoh" sebelum isi |
+| Nilai | jelas fiktif: "Rapat Contoh", "Proyek Contoh A", rupiah berpola ("Rp 1.111.000") |
+| Tanpa aksi | tidak ada Ya/Batal, centang, atau kirim. Ketuk kartu atau tombol → "Ini contoh. Tidak ada yang berubah." (baris daftar di More tetap membuka layar modulnya: itu navigasi nyata) Tidak pernah membuka Chat, menulis draf, atau memanggil server |
+| Tidak dicampur | satu area berisi data nyata **atau** contoh, tidak keduanya |
+| Tidak terpengaruh | Chat, drawer, Pengaturan, kotak tulis, status koneksi, badge (tetap tidak ada), notifikasi |
+
+Isi contoh per layar (susunan yang kelak diisi data nyata; rinciannya Slice B/C): **Home** kartu sesuai state. **Planner** Hari ini/Mendatang, prioritas, blok waktu berlabel Kalender / Tugas / **Saran (belum terjadwal)**, daftar tugas. **Activity** Hari ini/Sebelumnya: briefing, check-in, persetujuan. **More** subjudul contoh per modul. **Finance** pemasukan, pengeluaran, selisih, transaksi. **Knowledge** daftar dokumen fiktif. **Goals & Projects** proyek dengan langkah berikutnya dan hambatan. **Action History** tindakan dengan status.
+
+### S04 Chat — Aurora
+
+Atas → bawah: header (menu di kiri · persona + "HYERA" di tengah; tanpa tombol Kembali, keputusan owner 15 Des 2026) → banner riwayat gagal → daftar pesan → [NewMessagesPill] → [ReplyPreviewBar] → [AttachmentTray] → baris kotak tulis. Latar atmosfer tipis hanya di bagian atas. Bubble owner tetap `surfaceElevated`; jawaban HYERA di `background` solid; kartu konfirmasi, kartu masalah, chip sumber, status per pesan **tidak berubah**. Pemisah tanggal hanya bila riwayat membawa waktu.
+
+**Baris kotak tulis:** [+ lampiran] · kolom teks (1–4 baris, maks 4000) · [mic **atau** Kirim].
+
+| Keadaan | Tombol kanan | Tombol + |
+|---|---|---|
+| Kosong, `voice_notes: true` | mic | tampil bila `attachments: true` |
+| Ada teks atau lampiran | Kirim | sama |
+| Ada pesan aktif | Kirim nonaktif, "Menunggu balasan…" (teks dan lampiran tetap bisa disiapkan); mic nonaktif | aktif |
+| `voice_notes: false` | Kirim (nonaktif bila kosong) | sama |
+| `attachments: false` (**produksi sekarang**) | Kirim | **tidak ada** |
+
+Kapabilitas dibaca dari `GET /api/v1/me`; App tidak menebak. Capability tidak ada = tidak ditampilkan (bukan nonaktif).
+
+### D8 — Lampiran
+
+> Kontrak: [gateway-v0.3-design.md §4 dan §4.4a](../gateway-v0.3-design.md); GW21–GW28 **disetujui owner 13 Des 2026**. Angka diambil dari `me.limits` bila ada.
+
+Job berlampiran boleh berjalan sampai **420 detik** (§4.4b R6): App terus memantau selama itu, bukan batas ±200 detik pesan teks.
+
+**Satu pesan = 1 dokumen, ATAU 1–5 foto, ATAU 1 audio.** Maks 20 MB per berkas. Dokumen = PDF, XLSX, XLS, CSV. Foto = JPEG, PNG, WebP, HEIC. Audio (dipilih lewat Berkas) = m4a, ogg, mp3, webm. Jenis lain **ditolak dengan jujur** (GW24).
+
+Alur: + → sheet **Kamera · Galeri · Berkas** (izin diminta saat itu) → baki lampiran di atas kotak tulis → owner boleh menambah teks → **Kirim** → unggah → `POST /messages`. **Tidak ada byte yang keluar dari HP sebelum Kirim.**
+
+| State | Tampilan | Aksi |
+|---|---|---|
+| Memilih | picker sistem | batal = tidak ada perubahan |
+| Izin ditolak | SnackBar penjelasan; ditolak permanen → sheet dengan "Buka Pengaturan HP" | teks tetap |
+| Siap kirim | chip/thumbnail: ikon jenis atau gambar, nama (potong tengah), ukuran, ✕ | hapus per item; ketuk foto → pratinjau |
+| HEIC tanpa pratinjau | ikon gambar + nama | tetap bisa dikirim |
+| Terlalu besar | tidak masuk baki; pesan "… lebih dari 20 MB" | — |
+| Jenis tidak didukung | tidak masuk baki; "HYERA App belum bisa mengirim jenis ini" | — |
+| Lebih dari 5 foto | tidak ada yang dibuang diam-diam: sheet "Ambil 5 pertama" / "Batal" | — |
+| Campuran jenis | yang sudah ada dipertahankan; sheet "Satu pesan hanya satu jenis": **Pertahankan** / **Ganti lampiran** | — |
+| Baki penuh (1 dokumen, 1 audio, atau 5 foto) | tombol + membuka alasan "Sudah penuh" | — |
+| Mengunggah | bubble owner dengan lampiran + progres **byte nyata** (bilah + "2 dari 3"), tombol Batal | Batal → tidak terkirim, lampiran dan teks kembali ke kotak tulis; titipan yang sudah sampai dibuang (`DELETE /uploads/{id}`) |
+| Gagal unggah (jaringan) | "Gagal terkirim" + "Kirim ulang" (D2, key unggah dan pesan sama) | salinan lokal masih ada selama App hidup |
+| Ditolak server (besar, jenis palsu, campuran, kuota) | "Gagal terkirim" + `safe_message`, tanpa Kirim ulang | "Kembalikan ke kotak tulis" |
+| `410 upload_expired` / salinan lokal hilang | "Gagal terkirim" + "Lampiran sudah tidak ada. Pilih lagi.", tanpa Kirim ulang | teks kembali ke kotak tulis; pilih ulang (pesan baru, `Idempotency-Key` unggah **baru**, §4.4c R15) |
+| Owner membuang lampiran pesan yang gagal | — | titipan dibuang (`DELETE`); `409` (sudah terpakai) → muat ulang riwayat |
+| Terkirim / Diproses | status D1; progres unggah hilang; **tanpa** persentase pemrosesan | Hentikan seperti D1 |
+| Core gagal membaca | jawaban HYERA biasa yang menjelaskan (bukan kartu merah) | — |
+| Riwayat (App dibuka ulang) | bubble berisi nama, jenis, ukuran; **tanpa** thumbnail dan tanpa buka/unduh | — |
+
+Interaksi: **D6** balas + lampiran diperbolehkan (§4.4a R2); kutipan tampil di bubble berlampiran. **D2** kirim ulang hanya sebelum `202`; sesudah `202` berlaku aturan hasil belum pasti (tanpa kirim ulang). **D2-B** "Tulis ulang" untuk pesan berlampiran hanya mengisi teks; lampiran harus dipilih lagi (ditulis di bawah tombol). **D3** Salin menyalin teks saja. **Konfirmasi:** lampiran tidak pernah dihitung sebagai "ya". Berkas tidak disimpan permanen di HP; salinan sementara dihapus setelah `202`, saat dihapus owner, atau saat Keluar.
+
+Privasi: di baki tampil "Berkas dikirim ke server HYERA-mu setelah kamu menekan Kirim. Salinannya disimpan di Drive Hyera." (GW25).
+
+### D9 — Voice note
+
+Pola: **ketuk mulai, ketuk berhenti** (tidak perlu menahan; bisa dipakai dengan TalkBack dan satu jari). Maks **2 menit**. Format m4a (`audio/mp4`; cadangan ogg/opus bila transkripsi gagal di uji Core). App mengirim durasi lewat `X-Audio-Duration-Ms` (1–120000).
+
+| State | Tampilan | Aksi |
+|---|---|---|
+| Izin pertama | penjelasan singkat → dialog sistem | tolak → kembali ke kotak tulis |
+| Ditolak | SnackBar "Izin mikrofon diperlukan untuk merekam" | coba lagi lewat mic |
+| Ditolak permanen | sheet "Buka Pengaturan HP" | — |
+| Merekam | `VoiceRecorderBar` menggantikan baris kotak tulis: titik merah + "Merekam" + waktu `m:ss / 2:00`; ✕ Batal; ■ Selesai | gelombang hanya bila amplitudo nyata |
+| 1:50 | pengumuman "10 detik lagi" | — |
+| 2:00 | berhenti otomatis → Dengar ulang. **Tidak terkirim** | — |
+| Terputus (telepon, App ke belakang, mic direbut) | berhenti, bagian yang terekam disimpan → Dengar ulang + "Rekaman terhenti" | — |
+| Dengar ulang | `VoiceReviewBar`: putar/jeda, durasi, Hapus, **Kirim** | Back tidak membuang |
+| < 1 detik | dibuang, "Rekaman terlalu singkat" | — |
+| Mengunggah / gagal | seperti D8 | — |
+| Terkirim | `VoiceNoteBubble`: ikon mic + durasi; putar hanya selama salinan lokal ada | — |
+| Transkrip | "Transkrip: …" di bawah bubble **bila server mengembalikannya** | bisa Salin |
+| Gagal transkripsi | jawaban HYERA yang menjelaskan | rekam lagi |
+| Riwayat | "Voice note · m:ss" dari `duration_ms` (tanpa durasi: "Voice note"), tanpa putar | — |
+
+Voice note dikirim sendiri: tanpa teks dan tanpa lampiran lain. Draf teks tidak disentuh dan kembali setelah rekaman dikirim atau dihapus. Kalau baki lampiran terisi, mic tidak tampil. Tidak ada mic yang selalu menyala; suara tidak bisa menjawab konfirmasi tanpa kartu asli (teks transkrip "ya" tidak mengikat kartu tanpa balasan ke kartu itu).
+
+### D10 — Berbagi dari aplikasi lain
+
+HYERA muncul di menu Bagikan Android untuk berkas/gambar yang didukung, teks, dan tautan (`SEND`, `SEND_MULTIPLE`). Hanya aktif untuk berkas bila `attachments: true`.
+
+```mermaid
+flowchart TD
+  A[Bagikan ke HYERA] --> B{Sudah pairing dan sesi aktif?}
+  B -- tidak --> C["Layar Pairing + 'Hubungkan HP dulu, lalu bagikan lagi.' Isi tidak disimpan"]
+  B -- ya --> D{Jenis, jumlah, ukuran sesuai D8?}
+  D -- tidak --> E["Chat + penjelasan; tidak ada yang ditambahkan"]
+  D -- ya --> F{Kotak tulis / baki sudah berisi?}
+  F -- tidak --> G["Chat: teks/lampiran disiapkan, fokus kotak tulis"]
+  F -- ya --> H["Sheet: Pertahankan / Tambahkan atau Ganti"]
+  G --> I["Owner menekan Kirim"]
+  H --> I
+```
+
+| Kasus | Perilaku |
+|---|---|
+| Belum pairing / sesi habis | Ditolak jelas; **tidak** disimpan sementara (menghindari berkas pribadi tertinggal dan terkirim dari sesi lain) |
+| App sedang menunggu balasan | Disiapkan; Kirim nonaktif sampai selesai |
+| Draf teks ada, yang dibagikan teks/tautan | Sheet: **Pertahankan draf** (bawaan) / **Tambahkan di bawah draf**. Menutup = pertahankan |
+| Baki berisi, yang dibagikan sejenis (foto, total ≤ 5) | Ditambahkan |
+| Baki berisi, jenis lain atau penuh | Sheet: **Pertahankan** (bawaan) / **Ganti lampiran** |
+| Berkas + teks sekaligus | teks mengikuti aturan draf, berkas mengikuti aturan baki |
+| `attachments: false` | Teks/tautan tetap disiapkan; berkas: "Server belum menerima berkas. Gunakan Telegram." |
+| Offline | Tetap disiapkan; Kirim gagal → D2 |
+| Sedang merekam | Rekaman dihentikan ke Dengar ulang; isi yang dibagikan disiapkan sesudahnya |
+
+**Tidak pernah kirim otomatis.** Isi berkas atau tautan adalah data, bukan perintah.
+
+### State matrix Slice A
+
+| Keadaan | Home | Planner / Activity / More | Chat | Lampiran / voice |
+|---|---|---|---|---|
+| Belum ada sumber data (bawaan) | kartu "Segera hadir" | kartu "Segera hadir" | — | — |
+| Mode contoh | spanduk + kartu "Contoh" | spanduk + isi "Contoh" | tidak terpengaruh | tidak terpengaruh |
+| Loading | kotak tulis menunggu `me` | tidak ada (tanpa panggilan) | LoadingView riwayat | +/mic belum tampil sampai kapabilitas diketahui |
+| Offline | status + Coba lagi; draf tetap | tampilan statis yang sama | banner riwayat; D2 saat kirim | pilih/rekam bisa; kirim gagal → Kirim ulang |
+| Sesi habis | Pairing | Pairing | draf, baki, rekaman dibersihkan | salinan sementara dihapus |
+| Konfirmasi tertunda | tidak ada kartu (belum ada sumber) | tidak ada | `ConfirmationCard` solid | lampiran bukan jawaban |
+| Hasil tidak pasti | — | — | kartu kuning (D2) | tidak ada unggah ulang otomatis |
+| Kemampuan tidak tersedia | tanpa mic | — | tanpa +/mic; `text_chat:false` → "Chat belum tersedia" | disembunyikan |
+
+State data nyata Planner dan Activity ada di bagian Slice B di bawah; More di Slice C.
+
+## Aurora Hybrid Slice B — Planner dan Activity (`app-design-v2.0`)
+
+Belum ada API App untuk agenda, tugas, atau aktivitas. **Produksi hari ini** tetap placeholder "Segera hadir" (+ Mode contoh, lihat Slice A). Bagian ini merancang susunan yang dipakai Mode contoh sekarang dan data nyata nanti. Keduanya satu susunan; bedanya Mode contoh berlabel "Contoh" dan tanpa aksi (tanpa filter belum-dibaca). Begitu API suatu layar ada, layar itu menampilkan data nyata dan Mode contoh tidak berlaku lagi di sana. Kebutuhan data: P7 di [app-design-v2.0-progress.md](../app-design-v2.0-progress.md).
+
+### S05 Planner
+
+Atas → bawah: [spanduk] → judul "Planner" → segmen **Hari ini | Mendatang** → baris tanggal (+ "Diperbarui HH.mm") → Prioritas (maks 3) → Jadwal → Tugas → baris "Proyek" → tombol utama **Tambah lewat Chat**.
+
+| Bagian | Isi dan perilaku |
+|---|---|
+| Segmen | Hari ini (bawaan) / Mendatang = 7 hari sesudah hari ini, dikelompokkan per tanggal; hari tanpa isi tidak ditampilkan. Pilihan bertahan selama App hidup. Tidak ada pemilih tanggal di versi pertama |
+| Prioritas | daftar bernomor, hanya dari server; App tidak mengurutkan atau memilih sendiri |
+| Jadwal | `ScheduleRow` urut waktu; acara sepanjang hari di atas. Tiga jenis, dibedakan **teks + ikon + tepi** (bukan warna saja): **Kalender**, **Tugas**, **Saran · belum terjadwal** (tepi putus-putus) |
+| Saran | tidak ikut dihitung sebagai jadwal; aksi hanya "Bahas di Chat". Tidak ada "Terima" sampai ada kontrak tulis dengan konfirmasi |
+| Tugas | `TaskRow`: judul, status teks (**Belum / Terlambat / Selesai**), tenggat. **Tanpa kotak centang** (belum ada kontrak selesai-tugas); ketuk → detail tugas |
+| Proyek | satu baris → layar Goals & Projects |
+| Tambah lewat Chat | membuka Chat dengan kotak tulis fokus; tanpa teks isian, tanpa kirim, draf tidak disentuh |
+
+Waktu memakai zona dan format HP. Nama zona (mis. "WIB") ditulis di baris tanggal; bila zona data server berbeda, jam tetap zona HP. Tidak ada jam kerja atau istirahat baku, tidak ada timer atau persentase.
+
+#### S05a Detail tugas
+
+Layar detail (← , tanpa nav): judul, status, tenggat, sumber ("Dicatat lewat Telegram/App"; tanpa info: baris tidak tampil), proyek (bila ada). Tombol "Bahas di Chat" (aturan sama dengan Tambah lewat Chat). Tugas yang sudah dihapus: "Tugas ini sudah tidak ada." + Kembali. Menjadwal ulang, mengubah prioritas, atau menyelesaikan tugas dilakukan di Chat dengan konfirmasi yang berlaku.
+
+### S06 Activity
+
+Atas → bawah: [spanduk] → judul "Activity" → [Semua | Belum dibaca] → **Hari ini** → **Sebelumnya** → [Muat lebih lama].
+
+- Filter dan titik belum-dibaca di nav **hanya** bila server memberi status baca. Tanpa itu keduanya tidak ada.
+- Terbaru di atas. Satu peristiwa = satu kartu (dedup `event_id`); pembaruan job mengganti kartu yang sama, tidak menambah.
+- `ActivityCard`: ikon jenis · judul · waktu · ringkasan maks 2 baris · label status. Seluruh kartu = satu tombol → detail.
+- Membuka kartu **tidak pernah** menjalankan, menyetujui, atau mengulang apa pun.
+- Activity bukan log audit; Action History tetap terpisah.
+
+| Jenis | Status yang boleh tampil |
+|---|---|
+| Briefing, Check-in, Pengingat, Tinjauan mingguan | — |
+| Saran | "Saran" (bukan tindakan) |
+| Proses | Menunggu giliran · Diproses · Selesai · Gagal · Hasil belum pasti · Dihentikan. **Tanpa persentase** |
+| Persetujuan | Menunggu · Disetujui · Dibatalkan · Kedaluwarsa |
+
+#### S06a Detail aktivitas
+
+Layar detail: judul, waktu, teks penuh (solid, bisa Salin), status. Tombol "Buka di Chat" hanya bila item menunjuk pesan di riwayat App. Nominal keuangan di ringkasan feed ditutup ("Rp ••••"); angka hanya di detail.
+
+#### Persetujuan (deep link)
+
+Konfirmasi berlaku **per kanal** (GW12, gateway-v0.2). Activity tidak punya tombol Ya/Batal.
+
+| Asal konfirmasi | Di detail aktivitas |
+|---|---|
+| App, menunggu | **Buka kartu di Chat** → Chat digulir ke kartu konfirmasi asli dan fokus ke kartu; Back kembali ke detail aktivitas |
+| App, kartu tidak ada di riwayat yang termuat | Muat riwayat; tetap tidak ketemu → "Kartu konfirmasi tidak ditemukan. Minta lagi lewat Chat." |
+| Telegram, menunggu | "Jawab di Telegram. Persetujuan ini dibuat di sana." Tanpa tombol |
+| Sudah dijawab atau kedaluwarsa | status saja |
+
+### State matrix Slice B (berlaku setelah API ada)
+
+| Keadaan | Planner | Activity |
+|---|---|---|
+| Kemampuan belum ada (**sekarang**) | placeholder | placeholder |
+| Mode contoh | spanduk + susunan berlabel "Contoh", tanpa aksi | sama |
+| Loading pertama | indikator berlabel "Memuat…"; tanpa isi karangan | sama |
+| Kosong | "Belum ada agenda atau tugas hari ini." + Tambah lewat Chat | "Belum ada aktivitas." |
+| Sebagian gagal | bagian yang berhasil tetap tampil; bagian gagal: "Tidak bisa dimuat" + Coba lagi (hanya membaca) | halaman lama gagal: baris "Coba lagi" di bawah |
+| Basi (muat ulang gagal) | data terakhir + "Terakhir diperbarui HH.mm" | sama |
+| Offline tanpa data di memori | "Koneksi tidak tersedia" + Coba lagi | sama |
+| Sesi habis | Pairing; data di memori dibuang | sama |
+| Konfirmasi tertunda | — | kartu Persetujuan "Menunggu" |
+| Hasil tidak pasti | — | "Hasil belum pasti" + penjelasan "Cek dulu sebelum meminta lagi."; tanpa ulang |
+
+Muat ulang: saat layar dibuka dan tarik-untuk-segarkan (tersedia juga sebagai aksi TalkBack). Data hanya di memori (ADR-APP-005: tanpa cache di disk). "Kosong" dan "gagal" tidak pernah disamakan.
+
+## Aurora Hybrid Slice C — More dan kluster (`app-design-v2.0`)
+
+Aturan yang sama dengan Slice B: **produksi hari ini** hanya placeholder "Segera hadir" (+ Mode contoh); susunan di bawah dipakai Mode contoh sekarang dan data nyata per layar begitu API-nya ada. Semua kluster **hanya baca**; perubahan lewat Chat dengan konfirmasi yang berlaku. "Bahas di Chat" / "Catat lewat Chat" membuka Chat dengan kotak tulis fokus, tanpa teks isian dan tanpa kirim. Pengaturan selalu nyata.
+
+### S07 More
+
+Judul "More" → daftar `MoreList`: Finance, Knowledge, Goals & Projects, Action History, Pengaturan. Tanpa pencarian. **More tidak memanggil server** dan tidak menampilkan angka.
+
+| Keadaan baris | Subjudul |
+|---|---|
+| Belum ada API | "Segera hadir" |
+| Mode contoh | label "Contoh" + isi contoh singkat |
+| API ada | keterangan tetap ("Pemasukan dan pengeluaran", "Dokumen dan catatan", "Proyek dan target", "Tindakan HYERA") |
+| Pengaturan | "Tampilan, perangkat, dan privasi" |
+
+### S08 Finance
+
+← "Finance" → [Bulan ini | Bulan lalu] → Ringkasan (pemasukan, pengeluaran, selisih) + **Tampilkan angka** → Per kategori → Portofolio (hanya bila server memberikannya) → Transaksi → **Catat lewat Chat**.
+
+- **Penyamaran:** semua nominal "Rp ••••" secara bawaan, termasuk kategori, portofolio, transaksi, dan detail; batang perbandingan ikut disembunyikan. "Tampilkan angka" / "Sembunyikan angka" berlaku sampai owner keluar dari Finance atau App ke belakang. TalkBack membaca "disembunyikan". Pencegahan tangkapan layar (`FLAG_SECURE`): **belum disetujui** (VD-B34). Mode contoh menampilkan nominal fiktif tanpa penyamaran (tujuannya melihat susunan).
+- Total berasal dari server (deterministik); App tidak menjumlah ulang atau memperkirakan. Format IDR `id-ID`.
+- Kategori: nama + nominal sebagai teks; batang hanya hiasan pembanding. Tanpa grafik yang bergantung pada warna.
+- Portofolio: nilai + "harga per <waktu>". Tanpa data: bagian tidak ada (bukan Rp 0).
+- **Sumber tidak lengkap** (`partial`): "Sebagian sumber belum terbaca. Angka mungkin belum lengkap." **Sumber gagal**: SectionError, tidak pernah Rp 0. Tanpa transaksi: "Belum ada transaksi di periode ini."
+- **S08a Detail transaksi:** nominal (tersamar mengikuti pilihan), jenis (Pemasukan/Pengeluaran sebagai teks), kategori, tanggal, keterangan, kanal pencatat, diperbarui. Aksi: Bahas di Chat. Tanpa ubah atau hapus.
+
+### S09 Knowledge
+
+← "Knowledge" → kotak cari → Dokumen terbaru → Catatan (Brain Dump).
+
+- Cari mengirim kueri saat owner menekan Cari (bukan tiap ketikan). Kueri tidak disimpan di HP. Kosong: "Tidak ada yang cocok." Hapus kueri → kembali ke daftar.
+- Baris: ikon jenis, nama, jenis, tanggal. Tanpa thumbnail, tanpa tautan, tanpa unduh.
+- **S09a Detail dokumen/catatan:** nama, jenis, tanggal masuk, sumber (Drive Hyera / Brain Dump), ringkasan **hanya bila server menyediakan**; tanpa ringkasan: baris tidak tampil. Aksi: Bahas di Chat. Jawaban bersumber tetap di Chat (D7); App tidak membuat URL.
+- Menambah berkas tetap lewat lampiran Chat (D8), bukan di sini.
+- Mode contoh: kotak cari diganti tombol contoh (tanpa aksi).
+
+### S10 Goals & Projects
+
+← judul → Proyek aktif (nama, "n dari m milestone", langkah berikutnya, hambatan bila ada) → Target.
+
+- **S10a Detail proyek:** tujuan, milestone (tiap baris status teks: Belum / Berjalan / Selesai), langkah berikutnya, hambatan, bukti kemajuan (teks + tanggal), diperbarui. Aksi: Bahas di Chat.
+- Angka milestone hanya dari server; tanpa persentase hitungan App. Saran ubah prioritas tampil berlabel "Saran"; tidak ada perubahan otomatis.
+- Pekerjaan coding tidak dijalankan dari sini (tanpa terminal; persetujuan mengikuti tata kelola).
+
+### S11 Action History
+
+← "Action History" → daftar per tanggal → [Muat lebih lama].
+
+- Baris: nama tindakan, waktu, status: **Diminta · Menunggu konfirmasi · Dikonfirmasi · Selesai · Gagal · Hasil belum pasti · Dibatalkan**.
+- **S11a Detail:** ID tindakan (bisa Salin), jenis, waktu, status, kanal asal, rincian yang sudah disamarkan server.
+- Catatan tidak bisa diubah: **tanpa** ulang, batalkan, hapus, atau Ya/Batal. Tindakan dari App: "Lihat di Chat" (deep link ke kartu/pesan asli). Dari Telegram: "Dibuat di Telegram." (GW12).
+
+### S05 Pengaturan — Aurora
+
+Layar detail (←). Urutan:
+
+| Grup | Isi |
+|---|---|
+| Tampilan | Tema Sistem/Terang/Gelap (D5, teks bantuan tetap); "Kurangi efek" |
+| Data contoh | "Tampilkan data contoh" (hilang bila semua area sudah punya API) |
+| Perangkat | nama, ID singkat, berlaku sampai (tetap) |
+| Privasi dan data | teks, bukan sakelar: "Di HP: sesi dan pilihan tampilan. Riwayat chat App disimpan di server sampai 90 hari." |
+| Tentang dan sistem | versi, sumber data, kontrak API (tetap; tanpa URL server, token, atau id chat) |
+| Logout | tombol + dialog yang sudah ada (tidak diubah) |
+
+Tidak ditampilkan sampai kemampuannya ada: bahasa (VD-B03), notifikasi dan jam tenang. Animasi mengikuti setelan Android; tidak ada sakelar sendiri. "Simulasi mock" tetap hanya di mode demo.
+
+### Suara: "Dengarkan" jawaban (opsional, VD-B26)
+
+**Belum disetujui untuk dibangun** (ditunda 15 Des): butuh dependensi TTS baru (brief §6). Rancangan bila disetujui:
+
+- Aksi **Dengarkan** pada jawaban HYERA (bersama Balas/Salin). Tidak pernah memutar otomatis.
+- Selama memutar: `ListenBar` di atas kotak tulis: "Membacakan jawaban" + Jeda/Lanjut + Hentikan. Hanya satu jawaban sekaligus.
+- Berhenti saat: keluar dari Chat, App ke belakang, mulai merekam, telepon masuk, atau pesan itu hilang dari daftar.
+- Teks yang dibacakan = isi jawaban tanpa sitasi dan chip sumber. Kartu konfirmasi bisa dibacakan, tetapi suara tidak menjawab konfirmasi.
+- Suara di perangkat (offline). Tidak ada suara offline Bahasa Indonesia → "Suara belum tersedia di HP ini."; teks tidak dikirim ke layanan lain.
+- Percakapan suara bolak-balik (dengar–berpikir–bicara) tidak dirancang: belum ada kontrak. Mic tetap D9.
+
+### State matrix Slice C (setelah API ada)
+
+Loading, kosong, sebagian gagal, basi, offline, dan sesi habis mengikuti matriks Slice B. Tambahan:
+
+| Keadaan | Perilaku |
+|---|---|
+| Kosong | Finance "Belum ada transaksi di periode ini." · Knowledge "Belum ada dokumen atau catatan." · Goals "Belum ada proyek aktif." · History "Belum ada tindakan." |
+| Item sudah tidak ada | "Data ini sudah tidak ada." + Kembali |
+| Cari gagal | SectionError; kueri tetap di kotak |
+| Hasil tindakan tidak pasti | status "Hasil belum pasti" + "Cek dulu sebelum meminta lagi." |

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hyera_app/app/app.dart';
+import 'package:hyera_app/core/widgets/nav_keys.dart';
 import 'package:hyera_app/features/chat/domain/chat_entry.dart';
 import 'package:hyera_app/features/chat/presentation/chat_controller.dart';
 
@@ -61,7 +62,7 @@ Future<TestBackend> openSeededChat(
     ),
   );
   await tester.pumpAndSettle();
-  await tester.tap(find.text('Chat').last);
+  await tester.tap(find.byKey(NavKeys.chat));
   await tester.pumpAndSettle();
   addTearDown(() async {
     await tester.pumpWidget(const SizedBox());

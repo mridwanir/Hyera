@@ -38,8 +38,12 @@ void main() {
     ) async {
       _view(tester, scale);
       await _pump(tester);
-      for (final label in ['Beranda', 'Chat', 'Pengaturan']) {
-        await goToTab(tester, label);
+      for (final label in [
+        NavTarget.home,
+        NavTarget.chat,
+        NavTarget.settings,
+      ]) {
+        await goTo(tester, label);
         expect(tester.takeException(), isNull, reason: '$label @ $scale');
       }
     });
@@ -56,7 +60,7 @@ void main() {
       _view(tester, scale, h: 900);
       await _pump(tester);
       expect(find.textContaining('Selamat '), findsOneWidget);
-      await tester.tap(find.text('Pengaturan').last);
+      await goTo(tester, NavTarget.settings);
       await tester.pumpAndSettle();
       expect(find.text('Tampilan'), findsOneWidget);
     });
@@ -65,8 +69,8 @@ void main() {
   testWidgets('label dan target sentuh di semua tab (VQA-05)', (tester) async {
     _view(tester, 1.0, h: 900);
     await _pump(tester);
-    for (final label in ['Beranda', 'Chat', 'Pengaturan']) {
-      await goToTab(tester, label);
+    for (final label in [NavTarget.home, NavTarget.chat, NavTarget.settings]) {
+      await goTo(tester, label);
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
     }

@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hyera_app/app/app.dart';
 import 'package:hyera_app/core/backend/mock_hyera_repository.dart';
+import 'package:hyera_app/core/widgets/nav_keys.dart';
 import 'package:hyera_app/features/home/presentation/home_screen.dart';
 
 import 'helpers/test_overrides.dart';
@@ -38,7 +39,7 @@ Future<void> _open(
     ),
   );
   await tester.pumpAndSettle();
-  await tester.tap(find.text('Chat').last);
+  await tester.tap(find.byKey(NavKeys.chat));
   await tester.pumpAndSettle();
   if (send != null) {
     await tester.enterText(find.byType(TextField), send);

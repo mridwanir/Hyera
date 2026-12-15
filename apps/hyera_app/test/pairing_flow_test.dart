@@ -6,9 +6,11 @@ import 'package:hyera_app/app/router.dart';
 import 'package:hyera_app/core/backend/mock_hyera_repository.dart';
 import 'package:hyera_app/core/backend/repository_providers.dart';
 import 'package:hyera_app/core/session/session_controller.dart';
-import 'package:hyera_app/core/widgets/app_shell.dart';
+import 'package:hyera_app/core/widgets/aurora_shell.dart';
+import 'package:hyera_app/core/widgets/nav_keys.dart';
 import 'package:hyera_app/features/pairing/presentation/qr_scan_screen.dart';
 
+import 'helpers/navigation.dart';
 import 'helpers/test_overrides.dart';
 
 Future<void> _pump(WidgetTester tester, TestBackend backend) async {
@@ -32,7 +34,7 @@ void main() {
     await _pump(tester, TestBackend());
     expect(find.text('Hubungkan HP'), findsOneWidget);
     expect(find.textContaining('Selamat '), findsNothing);
-    expect(find.byType(SanctuaryNavBar), findsNothing);
+    expect(find.byType(HyeraNavBar), findsNothing);
   });
 
   testWidgets('pairing sukses (ketik manual) → Home dengan nama dari me', (
@@ -49,7 +51,7 @@ void main() {
     expect(await backend.tokens.readAccessToken(), startsWith('hyr_'));
 
     // Nama perangkat kini tampil di Pengaturan → Perangkat (bukan di Home).
-    await tester.tap(find.text('Pengaturan').last);
+    await goTo(tester, NavTarget.settings);
     await tester.pumpAndSettle();
     expect(find.text('HP Owner'), findsOneWidget);
   });
@@ -102,7 +104,7 @@ void main() {
     final backend = TestBackend();
     await tester.runAsync(backend.signIn);
     await _pump(tester, backend);
-    await tester.tap(find.text('Pengaturan').last);
+    await goTo(tester, NavTarget.settings);
     await tester.pumpAndSettle();
     expect(find.text('HP Uji'), findsOneWidget);
     expect(find.textContaining('berlaku sampai'), findsOneWidget);
@@ -128,7 +130,7 @@ void main() {
     final backend = TestBackend();
     await tester.runAsync(backend.signIn);
     await _pump(tester, backend);
-    await tester.tap(find.text('Pengaturan').last);
+    await goTo(tester, NavTarget.settings);
     await tester.pumpAndSettle();
     backend.scenario = MockScenario.networkError;
     await tester.scrollUntilVisible(
@@ -154,11 +156,10 @@ void main() {
     expect(find.textContaining('Selamat '), findsOneWidget);
 
     backend.repo.revokeDevice(enrolled.deviceId);
-    await tester.tap(find.text('Pengaturan').last);
+    await goTo(tester, NavTarget.settings);
     await tester.pumpAndSettle();
     // Request ber-auth berikutnya (me) menerima 401.
-    await tester.tap(find.text('Beranda').last);
-    await tester.pumpAndSettle();
+    await goTo(tester, NavTarget.home);
     final container = ProviderScope.containerOf(
       tester.element(find.byType(MaterialApp)),
     );
@@ -176,7 +177,7 @@ void main() {
     final backend = TestBackend(textChat: false);
     await tester.runAsync(backend.signIn);
     await _pump(tester, backend);
-    await tester.tap(find.text('Chat').last);
+    await tester.tap(find.byKey(NavKeys.chat));
     await tester.pumpAndSettle();
     expect(find.text('Chat belum tersedia'), findsOneWidget);
     expect(find.byType(TextField), findsNothing);

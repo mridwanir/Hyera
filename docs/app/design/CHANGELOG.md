@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.0 — 2026-12-15 (`app-design-v2.0`, "Aurora Hybrid")
+- Brief: [agent-prompt-app-design-v2.0.md](../agent-prompt-app-design-v2.0.md) (replaces the never-run v1.4 brief). Input: [aurora-design-spec.md](aurora-design-spec.md) (`HYERA-COLLAB-014`). Choices and open items: [progress](../app-design-v2.0-progress.md). Slices A (`94c13d5`, revised `55c26b1`), B (`6f4169f`) and C (`33bba47`) accepted 15 Dec 2026. **Design only; nothing is implemented in the App.**
+- Differences from 1.3:
+  - Navigation: five destinations (Home, Planner, HYERA, Activity, More); Settings moves under More; left drawer in Chat; Back from Chat returns to the origin screen; new Back table.
+  - **Owner decision, 15 Dec 2026** (replaces the delegated choice of Back on the left and menu on the right): the Chat header has the menu button on the **left** and **no visible Back button**; Chat is left only with system Back (drawer closes first, then the origin screen, or Home). Drawer edge-swipe stays off. Reason given by the owner: a button on the right with a drawer from the left felt inharmonious.
+  - Home H4: greeting, persona hero, cards, shared-draft composer. Areas without data show "Segera hadir"; an off-by-default sample mode shows the layout with made-up data and no actions.
+  - Planner, Activity, Finance, Knowledge, Goals & Projects, Action History: read-only layouts for when their APIs exist. No Yes/No outside the original confirmation card; confirmations are answered in their own channel (GW12); finance amounts masked by default.
+  - Settings: reduce effects, sample data toggle, privacy text.
+  - D8 attachments, D9 voice note, D10 share from other apps (shown only when the server capability is on; follows gateway-v0.3 §4–§4.4c).
+  - Material: static mesh plus one frosted backdrop group per layer, solid fallback. Tokens added: `auroraMist`, `auroraBloom` and three sizes; existing tokens unchanged.
+  - Unchanged: D1–D7, R5, VD-B22, confirmation safety.
+- Prototype [references/prototype-v2.0.html](references/prototype-v2.0.html); VQA-60..96 (all NOT RUN in the App); backlog VD-B23..B35.
+- Not approved (designed only): "Dengarkan"/TTS (VD-B26, new dependency) and `FLAG_SECURE` on finance screens (VD-B34).
+- Open contract needs: table P7 in the progress document.
+- Migration: none in code yet. Rollback: revert the v2.0 design commits; 1.3 rules return.
+
 ## Perapian dokumen — 2026-12-12 (tanpa versi desain baru)
 - Dihapus `implementation-brief.md` (brief awal paket v1.0, sudah digantikan brief `docs/app/agent-prompt-app-design-*.md`) dan `flutter-implementation.md` (snapshot App 0.1.3, usang). Isinya tetap ada di riwayat Git.
 - `README.md` dan `visual-qa-checklist.md`: baris status diperbarui (implementasi Flutter sudah ada; hasil VQA dicatat di dokumen progres).

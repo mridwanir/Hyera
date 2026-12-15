@@ -5,7 +5,7 @@
 
 | Atribut | Keterangan |
 | :--- | :--- |
-| Diperbarui | 13 Desember 2026 (tag terakhir: `v0.3.11` pada 13 Desember 2026) |
+| Diperbarui | 15 Desember 2026 (tag terakhir: `app-v0.3.0` dan `app-design-v2.0` pada 15 Desember 2026) |
 | Cara memperbarui | Pada commit yang sama dengan pembuatan tag: ubah baris versi itu menjadi `RELEASED` (tag, commit, tanggal), lalu perbarui bagian *Sedang berjalan* dan *Matrix kompatibilitas*. Lihat checklist "Sinkron dokumen" di [aturan-pengembangan.md](aturan-pengembangan.md). |
 | Cek otomatis | `sh scripts/check_docs_status.sh` mendaftar dokumen yang masih menyebut versi ber-tag sebagai belum rilis. |
 | Rincian rilis | [CHANGELOG.md](../CHANGELOG.md) · Temuan: [findings.md](findings.md) · Roadmap: [versioning.md](versioning.md) |
@@ -18,12 +18,12 @@ Kolom **commit** adalah commit yang ditunjuk tag (`git rev-list -n1 <tag>`). **T
 
 | Komponen | Versi | Status | Dokumen |
 | :--- | :--- | :--- | :--- |
-| Core | `v0.3.12` | Brief siap: pintu berkas dan voice note dari App (pasangan `gateway-v0.3.0`); menunggu sesi agen workflow. Pantau `F-ALANA-58` lewat App | [agent-prompt-v0.3.12](alana/agent-prompt-v0.3.12.md) |
-| App | — | Kajian kelayakan Aurora (read-only) siap dijalankan; implementasi menunggu hasil kajian + slice desain A | [agent-prompt-app-aurora-feasibility](app/agent-prompt-app-aurora-feasibility.md) |
-| Desain App | `app-design-v2.0` | Brief siap: **Aurora Hybrid** (arah disetujui owner 13 Des 2026, spesifikasi ChatGPT `HYERA-COLLAB-014`), per slice A–D; Slice A memuat lampiran, voice note, dan berbagi dari aplikasi lain | [agent-prompt-app-design-v2.0](app/agent-prompt-app-design-v2.0.md) |
-| Gateway | `gateway-v0.3.0` | Brief siap: unggah berkas dan voice note dari App mengikuti alur Telegram (GW21–GW28 disetujui 13 Des 2026; spike selesai, uji unggah Tailscale saat deploy); menunggu sesi agen gateway | [agent-prompt-gateway-v0.3.0](app/agent-prompt-gateway-v0.3.0.md), [rancangan](app/gateway-v0.3-design.md) |
+| Core | `v0.3.12` | Fase 1 selesai dan **sudah live** (PA `6800707b`, rollback `bb419083`; 7 workflow, tabel di rancangan §1), regresi Telegram owner lulus 15 Des 2026. Belum di-tag: menunggu deploy `gateway-v0.3.0` dan uji gabungan dari App. Temuan `F-ALANA-69` (transkrip audio TTS), `F-ALANA-71` (hak tabel transkrip) | [agent-prompt-v0.3.12](alana/agent-prompt-v0.3.12.md), [rancangan](alana/v0.3.12-design.md) |
+| App | `app-v0.3.1` | Berikutnya: lampiran dan berbagi dari aplikasi lain (polling job berlampiran 420 dtk, `Idempotency-Key` baru saat memilih ulang berkas); brief belum ditulis, setelah `gateway-v0.3.0` + Core `v0.3.12` | — |
+| Desain App | — | Tidak ada pekerjaan aktif. Kebutuhan kontrak terbuka `app-design-v2.0` di [progres](app/app-design-v2.0-progress.md) | — |
+| Gateway | `gateway-v0.3.0` | Kode, migrasi, test selesai (branch `feat/gateway-v0.3.0`, STOP Fase 4); pilihan K1–K8 dibakukan sebagai Revisi 3 kontrak. Menunggu deploy owner (runbook, uji 20 MB lewat Tailscale) bersama Core `v0.3.12` | [agent-prompt-gateway-v0.3.0](app/agent-prompt-gateway-v0.3.0.md), [rancangan](app/gateway-v0.3-design.md) |
 
-Berikutnya ([ADR-ROADMAP-001](roadmap/ADR-ROADMAP-001-percepatan-dan-capability-mapping.md)): rancangan `gateway-v0.3` (unggah berkas App), desain Aurora `app-design-v2.0` + kajian kelayakan App, lalu Astrid MVP "Executive Morning"; uji `F-ALANA-58` dari App saat dipakai sehari-hari.
+Berikutnya ([ADR-ROADMAP-001](roadmap/ADR-ROADMAP-001-percepatan-dan-capability-mapping.md)): deploy `gateway-v0.3.0` + rilis Core `v0.3.12`, lalu `app-v0.3.1` (lampiran) dan `app-v0.3.2` (voice note); sesudahnya Astrid MVP "Executive Morning" (data untuk Home/Planner Aurora); uji `F-ALANA-58` dari App saat dipakai sehari-hari.
 
 ---
 
@@ -61,6 +61,7 @@ Berikutnya ([ADR-ROADMAP-001](roadmap/ADR-ROADMAP-001-percepatan-dan-capability-
 
 | Versi | Isi | Status | Tag → commit | Tanggal | Dokumen bukti |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| `app-v0.3.0` | Aurora Shell: lima tujuan (Home · Planner · HYERA · Activity · More), drawer di Chat (menu kiri, tanpa tombol Kembali — keputusan owner), material Aurora + "Kurangi efek", Home dengan draf bersama Chat, placeholder "Segera hadir" + Mode contoh | RELEASED | `app-v0.3.0` → `c1112d5` | 2026-12-15 | [app/app-v0.3-progress.md](app/app-v0.3-progress.md) |
 | `app-v0.2.2` | Chip sumber dokumen D7 (parser 51/51 kasus §D7-E, catatan `partial`), Tulis ulang tidak menimpa draf (VD-B22), `F-APP-26`; ikon dan menu bawah mengikuti prototype | RELEASED | `app-v0.2.2` → `7bf4d85` | 2026-12-13 | [app/app-v0.2-progress.md](app/app-v0.2-progress.md) |
 | `app-v0.2.1` | Balas pesan HYERA tertentu (menu, geser, bar kutipan, kutipan di bubble, lompat ke pesan asli) + "Kirim tanpa kutipan" (`F-APP-23`) | RELEASED | `app-v0.2.1` → `07f91b1` | 2026-12-12 | [app/app-v0.2-progress.md](app/app-v0.2-progress.md) |
 | `app-v0.2.0` | Chat yang andal: status per pesan, kirim ulang aman, salin/pilih teks, posisi baca + "Pesan baru", tema tersimpan, Chat layar penuh (R8); APK rilis bertanda tangan kunci owner (`F-APP-04`) | RELEASED | `app-v0.2.0` → `f528362` | 2026-12-09 | [app/app-v0.2-progress.md](app/app-v0.2-progress.md) |
@@ -77,6 +78,7 @@ Berikutnya ([ADR-ROADMAP-001](roadmap/ADR-ROADMAP-001-percepatan-dan-capability-
 
 | Versi | Isi | Status | Tag → commit | Tanggal | Dokumen bukti |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| `app-design-v2.0` | Aurora Hybrid (Slice A–C): lima tujuan, Chat + drawer, placeholder + Mode contoh, material dari pengukuran HP, Planner/Activity/kluster More hanya baca, header Chat keputusan owner | RELEASED (desain; implementasi awal `app-v0.3.0`) | `app-design-v2.0` → `7793327` | 2026-12-15 | [app/app-design-v2.0-progress.md](app/app-design-v2.0-progress.md), [app/design/CHANGELOG.md](app/design/CHANGELOG.md) |
 | `app-design-v1.3` | Perbaikan parser chip sumber D7 (T1–T9 dari `HYERA-COLLAB-005`: tautan/URL/kode dilindungi, kurung bersarang, spasi, kelompok sitasi, label yatim, `partial`), 51 contoh sintetis, aksesibilitas chip, VD-B22 Tulis ulang vs draf, VQA-50–59 | RELEASED (desain; implementasi `app-v0.2.2`) | `app-design-v1.3` → `f3fb643` | 2026-12-12 | [app/app-design-v1.3-progress.md](app/app-design-v1.3-progress.md), [app/design/CHANGELOG.md](app/design/CHANGELOG.md) |
 | `app-design-v1.2` | Chip sumber bertipe `hlm.`/`bagian` (D7, keputusan owner 8 Des 2026) dengan aturan parser, 29 contoh sintetis, VQA-42–49; backlog desain dirapikan | RELEASED (desain; implementasi `app-v0.2.2`) | `app-design-v1.2` → `c354c2f` | 2026-12-09 | [app/app-design-v1.2-progress.md](app/app-design-v1.2-progress.md), [app/design/CHANGELOG.md](app/design/CHANGELOG.md) |
 | `app-design-v1.1` | App v0.2 — chat andal: status per pesan, kirim ulang aman, salin, posisi baca, tema tersimpan, balas, chip sumber, Chat layar penuh (D1–D7, R8) | RELEASED (desain; implementasi `app-v0.2.x`) | `app-design-v1.1` → `f400c33` | 2026-12-08 | [app/app-design-v1.1-progress.md](app/app-design-v1.1-progress.md), [app/design/CHANGELOG.md](app/design/CHANGELOG.md) |
@@ -90,6 +92,7 @@ Kombinasi yang teruji. Matrix rinci per rilis App (YAML, build number, bukti uji
 
 | App | Build Android | Gateway | Core | Kontrak API | `text_chat` | Bukti |
 | :--- | :---: | :--- | :--- | :--- | :---: | :--- |
+| `app-v0.3.0` | 10 | `gateway-v0.2.0` | `v0.3.12` (live, belum tag) | `/api/v1` (tidak berubah) | ✅ | uji HP owner Fase 4 dan header Chat 15 Des 2026 (frame p90 raster 5,6 ms); 671/671 test |
 | `app-v0.2.2` | 9 | `gateway-v0.2.0` | `v0.3.10` | `/api/v1` (tidak berubah) | ✅ | uji HP owner H17–H22 13 Des 2026 (App Intake eks `2917`, `2920`, `2923`, `2939`); 602/602 test |
 | `app-v0.2.1` | 8 | `gateway-v0.2.0` | `v0.3.9` | `/api/v1` (`reply_to_message_id`, tidak berubah) | ✅ | uji HP owner H10–H16 9–12 Des 2026 (App Intake eks `2728`–`2777`; H12/H16 diterima owner); 514/514 test |
 | `app-v0.2.0` | 7 | `gateway-v0.2.0` | `v0.3.8` | `/api/v1` (gateway-v0.2-design §4 + §4.7, tidak berubah) | ✅ | uji HP owner H1–H9 9 Des 2026 (APK rilis bertanda tangan); server: H2 eks `2718`/`2719`, H3 eks `2714`–`2717` (1 job, 1 tulis); 483/483 test |

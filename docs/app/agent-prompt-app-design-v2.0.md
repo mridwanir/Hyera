@@ -1,6 +1,6 @@
 # Prompt Eksekusi — Desain App `app-design-v2.0` "Aurora Hybrid" (untuk agen desain App)
 
-> Status brief: SIAP DIJALANKAN (ditulis supervisor 13 Desember 2026). Menggantikan brief `app-design-v1.4` yang belum pernah dijalankan; isi v1.4 (lampiran, voice note, berbagi dari aplikasi lain) kini menjadi bagian Slice A dan C di bawah.
+> Status brief: DIJALANKAN (dirilis sebagai `app-design-v2.0`, 15 Desember 2026)
 
 > Dokumen ini adalah **brief** yang dibaca agen desain App. Brief ini sudah memuat persetujuan owner untuk langkah di bagian **Wewenang**. Hal di luar itu tetap harus ditanyakan.
 

@@ -31,6 +31,23 @@ Seluruh perubahan tercatat mengikuti **HYERA Custom Versioning & Namespace Conve
 
 ---
 
+## [app-v0.3.0] — 2026-12-15 · App — Aurora Shell (`tag: app-v0.3.0`)
+
+- **Navigasi baru:** Home · Planner · HYERA · Activity · More (Pengaturan di dalam More). HYERA membuka Chat layar penuh; Back kembali ke layar asal, predictive back Android tetap ditangani (`F-APP-24`).
+- **Header Chat (keputusan owner 15 Des 2026):** tombol menu di kiri membuka drawer; tombol Kembali dihapus, keluar lewat Back sistem (drawer ditutup dulu). Geser dari tepi tidak membuka drawer.
+- **Tampilan Aurora:** latar gradient, permukaan frosted, sakelar "Kurangi efek".
+- **Home:** persona, sapaan, kotak tulis dengan draf yang sama dengan Chat (tidak terkirim sendiri), status layanan.
+- **Planner, Activity, Finance, Knowledge, Goals & Projects, Action History:** kartu "Segera hadir"; belum ada data nyata.
+- **Mode contoh** (mati bawaan): data karangan berlabel "Contoh" dengan spanduk menetap, tanpa aksi, tanpa jaringan; Chat tidak terpengaruh.
+- **Bukti:** `flutter analyze` bersih, **671/671 test**; uji HP owner Fase 4 lulus (frame p90: UI 0,7–0,9 ms, raster 5,6 ms; 1/240 di atas 8,3 ms) pada APK sebelum perubahan header. Versi `0.3.0+10`; kontrak `/api/v1` tidak berubah. Dependensi baru: `flutter_localizations`, `intl`. Rincian: [docs/app/app-v0.3-progress.md](docs/app/app-v0.3-progress.md).
+
+## [app-design-v2.0] — 2026-12-15 · Desain App — Aurora Hybrid (`tag: app-design-v2.0`)
+
+- Rancangan Aurora Hybrid dari spesifikasi ChatGPT (`HYERA-COLLAB-014`): lima tujuan Home · Planner · HYERA · Activity · More, Chat layar penuh dengan drawer, placeholder "Segera hadir" + Mode contoh, aturan material dari pengukuran HP owner (mesh statis, satu grup backdrop, sakelar "Kurangi efek").
+- Slice A (fondasi, Home, Chat, lampiran/voice/berbagi D8–D10), B (Planner, Activity) dan C (More, Finance, Knowledge, Goals & Projects, Action History, Pengaturan) diterima 15 Des 2026. Semua kluster hanya baca; nominal keuangan tersamar; konfirmasi dijawab di kanal asal (GW12).
+- **Keputusan owner 15 Des 2026:** header Chat dengan tombol menu di kiri dan tanpa tombol Kembali (keluar lewat Back sistem).
+- Ditunda (belum disetujui): "Dengarkan"/TTS (VD-B26), `FLAG_SECURE` layar keuangan (VD-B34). Kebutuhan kontrak terbuka (agenda/blok waktu dari Astrid MVP, feed Activity dari API konteks gateway) di [docs/app/app-design-v2.0-progress.md](docs/app/app-design-v2.0-progress.md). Rincian: [docs/app/design/CHANGELOG.md](docs/app/design/CHANGELOG.md). Implementasi pertama: `app-v0.3.0` (shell, Home, placeholder).
+
 ## [v0.3.11] — 2026-12-13 · Alana — Pengaman konfirmasi tool tulis (`tag: v0.3.11`)
 
 - **Konfirmasi tidak hangus (`F-ALANA-06b`, `F-ALANA-65`):** di Create Task, Create Calendar Event, Update Task Status, Create Email Draft, Quick Brain Dump, Log Cashflow, dan Update Cashflow, penulisan yang **pasti gagal** sesudah "ya" membuka lagi konfirmasi (maks 3 percobaan, lalu `failed`); hasil **tidak pasti** (timeout, 5xx) tidak dibuka ulang. "ya" kedua memakai kunci dari `confirmation_id`, sehingga penulisan yang sudah berhasil tidak terulang.

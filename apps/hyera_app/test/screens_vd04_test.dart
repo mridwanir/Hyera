@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hyera_app/app/app.dart';
 import 'package:hyera_app/core/theme/app_theme.dart';
+import 'package:hyera_app/core/widgets/nav_keys.dart';
 import 'package:hyera_app/features/home/presentation/home_screen.dart';
 import 'package:hyera_app/features/pairing/presentation/qr_scanner_frame.dart';
 
@@ -52,28 +53,29 @@ void main() {
     testWidgets('menampilkan sapaan + nama dari me + status nyata', (
       tester,
     ) async {
-      _size(tester, 400, 900);
+      _size(tester, 400, 1600);
       await _pump(tester, hour: 16);
       expect(find.text('Selamat sore, Owner Demo'), findsOneWidget);
       expect(find.text('Terhubung ke HYERA'), findsOneWidget);
     });
 
-    testWidgets('text_chat true → "Tanya HYERA…" pindah ke Chat tanpa kirim', (
-      tester,
-    ) async {
-      _size(tester, 400, 900);
+    testWidgets('text_chat true → "Lanjutkan di Chat" membawa draf tanpa '
+        'kirim', (tester) async {
+      _size(tester, 400, 1600);
       final backend = await _pump(tester);
       expect(find.text('Chat belum tersedia'), findsNothing);
-      await tester.tap(find.text('Tanya HYERA…'));
+      await tester.enterText(find.byType(TextField), 'draf dari Home');
+      await tester.tap(find.byKey(NavKeys.homeContinue));
       await tester.pumpAndSettle();
       expect(find.text('Belum ada pesan'), findsOneWidget);
+      expect(find.text('draf dari Home'), findsOneWidget);
       expect(backend.repo.storedMessageCount, 0);
     });
 
     testWidgets('text_chat false → status + Telegram, tanpa composer/aksi', (
       tester,
     ) async {
-      _size(tester, 400, 900);
+      _size(tester, 400, 1600);
       await _pump(tester, textChat: false);
       expect(find.text('Chat belum tersedia'), findsOneWidget);
       expect(find.textContaining('Telegram'), findsOneWidget);
@@ -89,11 +91,12 @@ void main() {
       expect(find.byIcon(Icons.notifications_outlined), findsNothing);
       expect(find.byIcon(Icons.mic), findsNothing);
       expect(find.byIcon(Icons.attach_file), findsNothing);
-      expect(find.textContaining('Satu hal'), findsNothing);
+      // v2.0: kalimat tetap, bukan insight karangan.
+      expect(find.textContaining('Satu hal'), findsOneWidget);
     });
 
     testWidgets('data contoh diberi label "Mode demo" di mock', (tester) async {
-      _size(tester, 400, 900);
+      _size(tester, 400, 1600);
       await _pump(tester);
       expect(find.text('Mode demo'), findsOneWidget);
     });
@@ -126,7 +129,7 @@ void main() {
     ) async {
       _size(tester, 400, 1400);
       await _pump(tester);
-      await tester.tap(find.text('Pengaturan').last);
+      await goTo(tester, NavTarget.settings);
       await tester.pumpAndSettle();
       for (final t in ['Tampilan', 'Perangkat', 'Tentang dan sistem', 'Tema']) {
         expect(find.text(t), findsOneWidget, reason: t);
@@ -144,7 +147,7 @@ void main() {
           tester.platformDispatcher.textScaleFactorTestValue = 2;
           addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
           await _pump(tester);
-          await tester.tap(find.text('Pengaturan').last);
+          await goTo(tester, NavTarget.settings);
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
           await tester.scrollUntilVisible(
@@ -163,7 +166,7 @@ void main() {
       (tester) async {
         _size(tester, 400, 900);
         await _pump(tester);
-        await tester.tap(find.text('Chat').last);
+        await tester.tap(find.byKey(NavKeys.chat));
         await tester.pumpAndSettle();
         await tester.enterText(find.byType(TextField), 'Halo');
         await tester.pump();
@@ -199,9 +202,9 @@ void main() {
     testWidgets('judul menandai mode demo hanya di mock', (tester) async {
       _size(tester, 400, 900);
       await _pump(tester);
-      await tester.tap(find.text('Chat').last);
+      await tester.tap(find.byKey(NavKeys.chat));
       await tester.pumpAndSettle();
-      expect(find.text('Chat (demo)'), findsOneWidget);
+      expect(find.text('HYERA (demo)'), findsOneWidget);
     });
 
     testWidgets('lebar 320 dp, teks 2,0, kirim pesan panjang tanpa overflow', (
@@ -211,7 +214,7 @@ void main() {
       tester.platformDispatcher.textScaleFactorTestValue = 2;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       await _pump(tester);
-      await tester.tap(find.text('Chat').last);
+      await tester.tap(find.byKey(NavKeys.chat));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'kata ' * 60);
       await tester.pump();
@@ -263,8 +266,12 @@ void main() {
       tester.platformDispatcher.platformBrightnessTestValue = brightness;
       addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
       await _pump(tester);
-      for (final label in ['Chat', 'Pengaturan', 'Beranda']) {
-        await goToTab(tester, label);
+      for (final label in [
+        NavTarget.chat,
+        NavTarget.settings,
+        NavTarget.home,
+      ]) {
+        await goTo(tester, label);
         await expectLater(tester, meetsGuideline(textContrastGuideline));
         await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       }

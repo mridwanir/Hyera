@@ -21,7 +21,7 @@ Kamu adalah agen pelaksana **HYERA Gateway `gateway-v0.3.0`**. Gateway `v0.2.0` 
 
 ## 0. Sumber kebenaran
 
-1. **Desain mengikat:** [gateway-v0.3-design.md](gateway-v0.3-design.md) seluruhnya: §2 (prinsip), §3 (arsitektur), **§4 (kontrak) termasuk §4.4a Revisi 1** (durasi voice, balas + lampiran, `DELETE /uploads`, `410 upload_expired`), §5 (data), §7 (keamanan), §8 (retensi), §9.1 (hasil spike, terutama listener internal kedua), §10 (gate), §11 (GW21–GW28).
+1. **Desain mengikat:** [gateway-v0.3-design.md](gateway-v0.3-design.md) seluruhnya: §2 (prinsip), §3 (arsitektur), **§4 (kontrak) termasuk §4.4a Revisi 1 dan §4.4b Revisi 2** (durasi voice, balas + lampiran, `DELETE /uploads`, `410 upload_expired`), §5 (data), §7 (keamanan), §8 (retensi), §9.1 (hasil spike, terutama listener internal kedua), §10 (gate), §11 (GW21–GW28).
 2. [gateway-v0.2-design.md](gateway-v0.2-design.md) (pola job, idempotency, dispatch HMAC, sweeper, error flat) dan kode `services/gateway/` (`app.py`, `db.py` `Store` + `PostgresStore`, `n8n.py`, `workers.py`, `ratelimit.py`, `cli.py`, `tests/`).
 3. Migrasi `db/migrations/gateway_v0.1_001_*`, `gateway_v0.2_001_*` (pola RLS, `REVOKE`, role `hyera_gateway`) dan [gateway-v0.2-deploy.md](gateway-v0.2-deploy.md) (pola runbook owner).
 4. ADR `ADR-APP-002` (keamanan gateway) dan `ADR-APP-005` (retensi).
