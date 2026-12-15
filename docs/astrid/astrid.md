@@ -107,3 +107,24 @@ Peringkat dihitung **kode**, model hanya menulis kalimat penghubung (pelajaran p
 | Planner "Mendatang" (App, nanti) | Besok sampai H+7, terpisah dari "Hari ini" |
 | Keadaan | Kosong terverifikasi, sebagian, basi/offline, kelebihan kapasitas, semua terblokir, estimasi kosong, reply ambigu: perilaku mengikuti tabel `HYERA-COLLAB-017` §I |
 | App | Read model untuk Home/Planner/Goals & Projects dirancang **sesudah** data Astrid ada (kontrak gateway baru); bukan bagian `v0.4.0` |
+
+## 11. Copy keadaan khusus (`HYERA-COLLAB-019`, diterima supervisor 15 Des 2026)
+
+Acuan teks untuk briefing dan jawaban Telegram (App nanti memakai teks yang sama). Angka dan tanggal di contoh diganti hasil kode; pilih hanya baris yang relevan, satu sapaan per briefing.
+
+| Keadaan | Copy |
+| :--- | :--- |
+| Kosong terverifikasi | Belum ada komitmen tercatat hari ini. Mau kita susun fokus? |
+| Tasks gagal | Data tugas belum berhasil dimuat. Agenda yang tersedia tetap bisa dilihat, tetapi prioritas tugas belum dapat dipastikan. |
+| Kalender gagal | Data kalender belum berhasil dimuat. Berikut prioritas dari data tugas yang tersedia; saran blok waktu belum bisa dibuat. |
+| Registry gagal | Data proyek belum berhasil dimuat. Prioritas berikut hanya berdasarkan data tugas yang tersedia. |
+| Semua sumber gagal | Data hari ini belum berhasil dimuat. Saya belum bisa menyusun rekomendasi yang andal. |
+| Data lama | Data terakhir: `<tanggal, jam> WIB`. Kondisi terbaru belum terverifikasi. |
+| Kelebihan kapasitas | Saran fokus: `<x>` dari kapasitas `<y>`. `<n>` tugas belum mendapat alokasi; tenggatnya `<tanggal>`. Mau tinjau ulang rencana? |
+| Semua terblokir | `<item>` menunggu `<alasan>`. Belum ada pekerjaan siap dikerjakan dari daftar ini. |
+| Pembuka blocker ada | `<item>` masih menunggu `<blocker>`. `<next action>` bisa menjadi fokus berikutnya. |
+| Durasi tidak diketahui | Durasi tugas ini belum diketahui. Total waktu fokus belum mencakup tugas tersebut. |
+| Reply ambigu | Yang ingin digeser, saran waktu fokus atau tenggat tugas? |
+| Reply kedaluwarsa | Rujukan ini tidak lagi dapat dipastikan. Sebutkan tugas yang dimaksud agar saya bisa memeriksanya kembali. |
+
+"Kosong" hanya bila sumber terkait berhasil dibaca; kegagalan tidak pernah ditampilkan sebagai nol. Teks fallback tidak pernah memicu tulis.
