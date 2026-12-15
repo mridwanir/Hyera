@@ -1,6 +1,6 @@
 # Prompt Eksekusi — HYERA App `app-v0.3.1`: Lampiran dan Berbagi dari Aplikasi Lain (untuk agen App)
 
-> Status brief: SIAP DIJALANKAN **setelah owner menyetujui dependensi §5** (ditulis supervisor 15 Desember 2026)
+> Status brief: SIAP DIJALANKAN (ditulis supervisor 15 Desember 2026; dependensi §5 disetujui owner 15 Desember 2026)
 
 > Dokumen ini adalah **brief** yang dibaca agen App. Brief ini sudah memuat persetujuan owner untuk langkah di bagian **Wewenang**. Hal di luar itu tetap harus ditanyakan.
 
@@ -58,7 +58,7 @@ Gateway dan Core sudah live, jadi Fase 4 menguji ujung-ke-ujung dari HP owner: P
 
 - Branch `feat/app-v0.3.1`; versi `0.3.1+11` di Fase penutupan.
 - Mengubah `apps/hyera_app/lib/**`, `apps/hyera_app/test/**`, `apps/hyera_app/android/app/src/main/AndroidManifest.xml` (intent-filter, mode activity), copy.
-- **Dependensi yang diajukan supervisor (MENUNGGU persetujuan owner):**
+- **Dependensi (disetujui owner 15 Desember 2026):**
 
 | Paket | Versi | Fungsi | Alasan pilihan |
 | :--- | :--- | :--- | :--- |

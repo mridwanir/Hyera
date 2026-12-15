@@ -2,7 +2,8 @@
 
 | Atribut | Keterangan |
 | :--- | :--- |
-| Status | **Rancangan awal supervisor (15 Desember 2026).** Detail teknis dipastikan di Fase 0 agen workflow ([brief](agent-prompt-v0.4.0.md)) |
+| Status | **Rancangan supervisor (15 Desember 2026), keputusan AS1–AS5 disetujui owner 15 Des 2026.** Detail teknis dipastikan di Fase 0 agen workflow ([brief](agent-prompt-v0.4.0.md)) |
+| Masukan desain | `HYERA-COLLAB-017` (ChatGPT Design Lab, 15 Des 2026), diterapkan di §10 |
 | Dasar | [ADR-ROADMAP-001](../roadmap/ADR-ROADMAP-001-percepatan-dan-capability-mapping.md) (D1, D4), roadmap [era-0.md §6.4](../roadmap/era-0.md), keputusan owner D1–D5 (12 Des 2026) |
 | Rilis | `v0.4.0` "Executive Morning" (lihat §2 pemetaan micro-goal) |
 
@@ -79,7 +80,7 @@ Peringkat dihitung **kode**, model hanya menulis kalimat penghubung (pelajaran p
 - Status proyek HYERA cocok 100% dengan tag Git dan versi live pada 10 pertanyaan uji.
 - Uji multi-proyek dengan **proyek sintetis hanya di harness**, tidak di registry live.
 
-## 9. Keputusan owner yang dibutuhkan (diajukan supervisor)
+## 9. Keputusan owner (disetujui 15 Desember 2026)
 
 | # | Hal | Usulan supervisor |
 | :--- | :--- | :--- |
@@ -88,3 +89,21 @@ Peringkat dihitung **kode**, model hanya menulis kalimat penghubung (pelajaran p
 | AS3 | Token GitHub read-only untuk bagian D | Ya, *fine-grained*, hanya repo HYERA, izin `Contents: read`, masa berlaku 90 hari |
 | AS4 | Rilis satu tag `v0.4.0` untuk MVP | Ya (bagian A–D dengan STOP per bagian) |
 | AS5 | Morning Briefing lama diganti versi rekomendasi | Ya, dengan rollback ke versi lama |
+
+## 10. Aturan tambahan dari Design Lab (`HYERA-COLLAB-017`, keputusan supervisor 15 Des 2026)
+
+| Hal | Aturan MVP |
+| :--- | :--- |
+| Jumlah prioritas | **Maksimum 3, tidak wajib 3.** Tanpa item siap: tawarkan menyusun fokus bersama, jangan mengarang. Bila banyak terlambat/terblokir: sebut jumlah yang benar, detail saat diminta |
+| Item terblokir | Tidak dijadwalkan. **Next action yang membuka blocker** (statusnya siap) boleh direkomendasikan dan naik satu tingkat di kelompok urgensinya |
+| Tenggat | Berbasis tanggal WIB: tenggat hari ini = "jatuh tempo hari ini", **terlambat = tenggat < hari ini**. Bila Google Tasks memberi jam, pakai jam itu |
+| Kapasitas | `min(batas fokus 240 mnt, jendela 09.00–17.00 − agenda − istirahat − buffer)`; agenda dan istirahat digabung sebagai **union interval** (tanpa pengurangan ganda). Istirahat bawaan 12.00–13.00 WIB. Buffer ≥ 25% waktu luang, dibagi 10–15 menit per transisi |
+| Kalender gagal dimuat | **Tidak menyarankan blok waktu** (jangan menyimpulkan jam kosong); briefing menyebut sumber yang gagal |
+| Durasi tidak diketahui | Label "estimasi belum ada"; tidak menghitung total pasti; owner boleh mengoreksi (`estimated_minutes`) |
+| Briefing pagi | Prioritas + alasan + agenda + kapasitas; **blok waktu tidak wajib** di pesan proaktif, tersedia saat diminta ("tampilkan saran blok waktunya") |
+| Penyimpanan saran | MVP **tidak menyimpan** saran atau penolakan: dihitung ulang setiap diminta, selalu berlabel "saran, bukan jadwal". "Jangan sarankan lagi hari ini" → backlog |
+| Geser saran vs ubah komitmen | "Geser yang itu" ambigu → tanyakan: geser saran saja (tanpa write) atau ubah tenggat task (konfirmasi tulis yang sudah ada, before/after). Agenda kalender tidak pernah digeser |
+| Konfirmasi registry | Pola konfirmasi deterministik yang ada (pratinjau dari sistem, Ya/Batal di kanal asal), `action_type` khusus registry yang divalidasi seperti `F-ALANA-11`; menandai milestone selesai tidak menutup proyek atau task |
+| Planner "Mendatang" (App, nanti) | Besok sampai H+7, terpisah dari "Hari ini" |
+| Keadaan | Kosong terverifikasi, sebagian, basi/offline, kelebihan kapasitas, semua terblokir, estimasi kosong, reply ambigu: perilaku mengikuti tabel `HYERA-COLLAB-017` §I |
+| App | Read model untuk Home/Planner/Goals & Projects dirancang **sesudah** data Astrid ada (kontrak gateway baru); bukan bagian `v0.4.0` |

@@ -1,6 +1,6 @@
 # Prompt Eksekusi — HYERA Core `v0.4.0` Astrid: MVP "Executive Morning" (untuk agen workflow)
 
-> Status brief: SIAP DIJALANKAN untuk **Fase 0 saja**. Fase 1 dst. menunggu keputusan owner AS1–AS5 di [astrid.md §9](astrid.md) (ditulis supervisor 15 Desember 2026)
+> Status brief: SIAP DIJALANKAN (ditulis supervisor 15 Desember 2026). Keputusan AS1–AS5 [astrid.md §9](astrid.md) **disetujui owner 15 Desember 2026**; Fase 1 tetap dimulai setelah review supervisor atas Fase 0
 
 > Dokumen ini adalah **brief** yang dibaca agen workflow. Brief ini sudah memuat persetujuan owner untuk langkah di bagian **Wewenang**. Hal di luar itu tetap harus ditanyakan.
 
@@ -37,7 +37,7 @@ MVP "Executive Morning" sesuai [astrid.md](astrid.md): **A** registry proyek (HY
 - Membaca workflow live, eksekusi, dan skema DB (SELECT/katalog saja).
 - Membuat `docs/astrid/v0.4.0-design.md`; commit lokal di branch sendiri.
 
-**Disetujui owner bersama keputusan AS1–AS5 (supervisor akan mengonfirmasi sebelum Fase 1):**
+**Disetujui owner 15 Desember 2026 (AS1–AS5), berlaku mulai Fase 1 setelah review supervisor atas Fase 0:**
 - Draft migrasi `db/migrations/core_v0.4.0_001_registry.sql` + rollback (dijalankan **owner**, bukan agen).
 - Draft dan publish satu per satu: PA (tool registry, tool rencana harian, tool status proyek), workflow Morning Briefing, sub-workflow baru yang diperlukan; catat versi live sebelum mengubah sebagai rollback.
 - Workflow `TEMP` untuk harness; arsipkan sesudahnya.
