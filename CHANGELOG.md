@@ -44,6 +44,16 @@ Seluruh perubahan tercatat mengikuti **HYERA Custom Versioning & Namespace Conve
 - **Bukti:** unit test 30 lulus; regresi R5–R10 di harness TEMP (diarsipkan); uji owner L1–L4 di Telegram lulus (eks `2906`, `2907`, `2910`, `2911`). Versi aktif PA `bb419083`, rollback `e21a68be`. Rincian: [docs/alana/v0.3.10-design.md](docs/alana/v0.3.10-design.md).
 - **Batas:** kegagalan lama tidak tereproduksi di harness, dan pintu App belum diuji, jadi `F-ALANA-58` berstatus perlu verifikasi. Temuan baru: `F-ALANA-61`–`64`.
 
+## [app-v0.3.0] — 2026-12-15 · App — Aurora Shell (belum di-tag)
+
+- **Navigasi baru:** Home · Planner · HYERA · Activity · More (Pengaturan di dalam More). HYERA membuka Chat layar penuh; Back kembali ke layar asal, predictive back Android tetap ditangani (`F-APP-24`).
+- **Header Chat (keputusan owner 15 Des 2026):** tombol menu di kiri membuka drawer; tombol Kembali dihapus, keluar lewat Back sistem (drawer ditutup dulu). Geser dari tepi tidak membuka drawer.
+- **Tampilan Aurora:** latar gradient, permukaan frosted, sakelar "Kurangi efek".
+- **Home:** persona, sapaan, kotak tulis dengan draf yang sama dengan Chat (tidak terkirim sendiri), status layanan.
+- **Planner, Activity, Finance, Knowledge, Goals & Projects, Action History:** kartu "Segera hadir"; belum ada data nyata.
+- **Mode contoh** (mati bawaan): data karangan berlabel "Contoh" dengan spanduk menetap, tanpa aksi, tanpa jaringan; Chat tidak terpengaruh.
+- **Bukti:** `flutter analyze` bersih, **671/671 test**; uji HP owner Fase 4 lulus (frame p90: UI 0,7–0,9 ms, raster 5,6 ms; 1/240 di atas 8,3 ms) pada APK sebelum perubahan header. Versi `0.3.0+10`; kontrak `/api/v1` tidak berubah. Dependensi baru: `flutter_localizations`, `intl`. Rincian: [docs/app/app-v0.3-progress.md](docs/app/app-v0.3-progress.md).
+
 ## [app-v0.2.2] — 2026-12-13 · App — Chip sumber dan Tulis ulang aman (`tag: app-v0.2.2`)
 
 - **Chip sumber D7 (`app-design-v1.2` + `v1.3`):** sitasi `[file, hlm. N]` / `[file, bagian N]` di jawaban tampil sebagai chip di bawah bubble; parser hanya presentasi dan tidak merusak tautan, URL, atau kode (fixture §D7-E 51/51); Salin tetap teks asli.
