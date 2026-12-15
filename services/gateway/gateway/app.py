@@ -1,6 +1,6 @@
-"""Aplikasi FastAPI gateway-v0.2.0 (design §6–§8 v0.1 dan §3–§11 v0.2).
+"""Aplikasi FastAPI publik (design §6–§8 v0.1, §3–§11 v0.2, §4 v0.3).
 
-Jalankan: uvicorn gateway.app:create_app --factory
+Jalankan: python -m gateway serve (listener publik + internal, server.py).
 """
 
 from __future__ import annotations
@@ -17,29 +17,37 @@ import sys
 import time
 import uuid
 from contextlib import asynccontextmanager
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any, Callable, Literal
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
+from starlette.requests import ClientDisconnect
 from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from . import API_CONTRACT_VERSION
 from . import auth
+from . import uploads as files
 from .db import (
+    MAX_IMAGES_PER_MESSAGE,
     PERSONAL_CONVERSATION,
+    Attachment,
     Device,
+    DiscardOutcome,
     EnrollOutcome,
     Job,
     NewDevice,
     NewMessage,
+    NewUpload,
     PostgresStore,
     Store,
     StoreUnavailable,
     SubmitOutcome,
+    Upload,
+    UploadOutcome,
 )
 from .n8n import N8nClient
 from .ratelimit import RateLimiter
@@ -62,8 +70,16 @@ SAFE_MESSAGES = {
     "server_error": "Terjadi gangguan di server. Coba lagi nanti.",
     "idempotency_conflict": "ID pesan sudah dipakai untuk isi yang berbeda.",
     "chat_unavailable": "Chat belum tersedia.",
+    "uploads_unavailable": "Pengiriman berkas belum tersedia.",
+    "unsupported_media_type": "Jenis berkas tidak didukung atau isinya tidak sesuai.",
+    "upload_expired": "Berkas sudah kedaluwarsa. Pilih ulang berkasnya.",
+    "upload_attached": "Berkas sudah dipakai di pesan lain.",
 }
-RETRYABLE = {"rate_limited", "server_error"}
+RETRYABLE = {"rate_limited", "server_error", "uploads_unavailable"}
+STORAGE_FULL_MESSAGE = "Penyimpanan sementara penuh. Coba lagi nanti."
+QUOTA_MESSAGE = "Terlalu banyak berkas belum terkirim. Kirim atau buang dulu."
+UPLOAD_RATE_MESSAGE = "Terlalu banyak unggahan. Coba lagi sebentar."
+QUOTA_RETRY_AFTER_S = 60
 
 # Kode error di dalam job (design §4.6): safe_message dan retryable ditetapkan
 # gateway; n8n hanya mengirim error_code dari daftar tertutup.
@@ -80,8 +96,11 @@ MAX_ACTIVE_JOBS = 2
 ACTIVE_RETRY_AFTER_S = 5
 _KEY_RE = re.compile(r"^[A-Za-z0-9_-]{8,64}$")
 _TEXT_CONTROL_RE = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")
-_SEND_REQUIRED = {"client_message_id", "conversation_id", "type", "text"}
-_SEND_FIELDS = _SEND_REQUIRED | {"reply_to_message_id"}
+_SEND_REQUIRED = {"client_message_id", "conversation_id", "type"}
+_SEND_FIELDS = _SEND_REQUIRED | {"text", "reply_to_message_id", "attachments"}
+_SEND_TYPES = ("text", "attachment", "voice")
+MAX_AUDIO_DURATION_MS = 120_000
+UPLOADS_PATH = "/api/v1/uploads"
 HISTORY_DEFAULT_LIMIT = 30
 HISTORY_MAX_LIMIT = 50
 
@@ -145,6 +164,26 @@ def ok_response(request: Request, payload: dict[str, Any], status: int = 200) ->
         status_code=status,
         headers=_headers(corr),
     )
+
+
+def attachment_label(attachments: tuple[Attachment, ...]) -> str:
+    """Label pengganti teks kosong di riwayat (R5): app-v0.2.2 menolak `text` kosong."""
+    kind = attachments[0].kind
+    if kind == "image":
+        return f"Lampiran ({len(attachments)} gambar)"
+    if kind == "audio":
+        return "Pesan suara"
+    return "Lampiran: " + ("PDF" if kind == "pdf" else "spreadsheet")
+
+
+def attachment_payload(a: Attachment) -> dict[str, Any]:
+    """Metadata saja; tanpa upload_id, sha256, atau isi."""
+    out: dict[str, Any] = {"kind": a.kind, "name": a.name, "size": a.size, "mime": a.mime}
+    if a.duration_ms is not None:
+        out["duration_ms"] = a.duration_ms
+    if a.transcript:
+        out["transcript"] = a.transcript
+    return out
 
 
 def log_line(**fields: Any) -> None:
@@ -216,6 +255,12 @@ class GatewayMiddleware:
             await response(scope, receive, send_wrapper)
 
         try:
+            if scope.get("method") == "POST" and scope.get("path") == UPLOADS_PATH:
+                # Badan besar: diteruskan apa adanya, dibatasi dan ditulis streaming
+                # oleh handler. Panjang yang rusak ditolak di sana.
+                await self.app(scope, receive, send_wrapper)
+                return
+
             if content_length is not None and (content_length < 0 or content_length > MAX_BODY_BYTES):
                 code = "payload_too_large" if content_length > MAX_BODY_BYTES else "invalid_request"
                 await respond(error_response(413 if code == "payload_too_large" else 400, code, corr))
@@ -310,6 +355,11 @@ def create_app(
     limiter = limiter or RateLimiter()
     owns_store = store is None
 
+    area = files.UploadArea(settings.upload_dir)
+    # Folder tidak bisa ditulis = fitur mati, bukan error saat unggah.
+    uploads_ready = settings.uploads_configured and area.prepare()
+    attachment_timeout = timedelta(seconds=settings.attachment_job_timeout_s)
+
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         nonlocal store
@@ -323,14 +373,22 @@ def create_app(
             await run_in_threadpool(store.purge, clock())
         except Exception as exc:  # noqa: BLE001
             log_line(at=_utcnow().isoformat(), level="warn", event="purge_failed", error=type(exc).__name__)
+        if settings.uploads_enabled and not uploads_ready:
+            log_line(at=_utcnow().isoformat(), level="warn", event="uploads_config_incomplete")
         tasks: list[asyncio.Task] = []
         n8n_client: N8nClient | None = None
         if background:
             # Sweeper selalu jalan (menutup job lama walau chat dimatikan);
             # dispatcher hanya bila chat aktif dan transport n8n terisi.
-            tasks.append(
-                asyncio.create_task(Sweeper(store, clock, log_line, interval=sweep_interval_s).run())
+            sweeper = Sweeper(
+                store,
+                clock,
+                log_line,
+                interval=sweep_interval_s,
+                area=area,
+                attachment_timeout=attachment_timeout,
             )
+            tasks.append(asyncio.create_task(sweeper.run()))
             if settings.chat_ready:
                 n8n_client = N8nClient(
                     settings.n8n_url,
@@ -517,8 +575,13 @@ def create_app(
                 },
                 "capabilities": {
                     "text_chat": settings.chat_ready,
-                    "attachments": False,
+                    "attachments": uploads_ready,
+                    "voice_notes": uploads_ready,
                     "push_notifications": False,
+                },
+                "limits": {
+                    "max_upload_bytes": settings.max_upload_bytes,
+                    "max_images_per_message": MAX_IMAGES_PER_MESSAGE,
                 },
             },
         )
@@ -567,7 +630,12 @@ def create_app(
             "action_type": c.get("action_type"),
         }
 
-    def _job_payload(request: Request, job: Job, assistant_text: str | None) -> dict[str, Any]:
+    def _job_payload(
+        request: Request,
+        job: Job,
+        assistant_text: str | None,
+        attachments: tuple[Attachment, ...] = (),
+    ) -> dict[str, Any]:
         body: dict[str, Any] = {"job_id": str(job.job_id), "status": job.status}
         if job.status in ("queued", "running", "cancel_requested"):
             body["retry_after_ms"] = _retry_after_ms(job.job_id)
@@ -585,6 +653,8 @@ def create_app(
         if job.status in ("failed", "cancelled"):
             body["error"] = _job_error(job, request)
         body["outcome_unknown"] = bool(job.outcome_unknown)
+        if attachments:  # lampiran pesan owner; transcript diisi Core
+            body["attachments"] = [attachment_payload(a) for a in attachments]
         return body
 
     def _parse_send(request_body: bytes, idempotency_key: str | None):
@@ -601,32 +671,53 @@ def create_app(
         for name in _SEND_REQUIRED:
             if not isinstance(payload[name], str):
                 raise ApiError(422, "invalid_request")
+        raw_ids = payload.get("attachments")
+        if raw_ids is None:
+            raw_ids = []
+        if (
+            not isinstance(raw_ids, list)
+            or len(raw_ids) > MAX_IMAGES_PER_MESSAGE
+            or not all(isinstance(i, str) for i in raw_ids)
+        ):
+            raise ApiError(422, "invalid_request")
+        upload_ids = tuple(_parse_uuid(i) for i in raw_ids)
+        if len(set(upload_ids)) != len(upload_ids):
+            raise ApiError(422, "invalid_request")
+        msg_type = payload["type"]
+        if msg_type not in _SEND_TYPES or (msg_type == "text") == bool(upload_ids):
+            raise ApiError(422, "invalid_request")
+        if msg_type == "voice" and len(upload_ids) != 1:
+            raise ApiError(422, "invalid_request")
+        # `text` wajib kecuali ada lampiran (seperti caption Telegram).
+        raw_text = payload.get("text")
+        if raw_text is None and upload_ids:
+            raw_text = ""
+        if not isinstance(raw_text, str):
+            raise ApiError(422, "invalid_request")
         reply_to = payload.get("reply_to_message_id")
         if reply_to is not None and not isinstance(reply_to, str):
             raise ApiError(422, "invalid_request")
         client_id = payload["client_message_id"]
         if not _KEY_RE.fullmatch(client_id) or idempotency_key != client_id:
             raise ApiError(422, "invalid_request")
-        if payload["type"] != "text":
-            raise ApiError(422, "invalid_request")
         if payload["conversation_id"] != PERSONAL_CONVERSATION:
             raise ApiError(404, "not_found")
-        text = payload["text"].strip()
-        if _TEXT_CONTROL_RE.search(text) or not text:
+        text = raw_text.strip()
+        if _TEXT_CONTROL_RE.search(text) or not (text or upload_ids):
             raise ApiError(422, "invalid_request")
         if len(text) > MAX_TEXT_CHARS:
             raise ApiError(413, "payload_too_large", message="Pesan terlalu panjang.")
         reply_uuid = None
         if reply_to is not None:
             reply_uuid = _parse_uuid(reply_to)
-        return client_id, text, reply_uuid
+        return client_id, text, reply_uuid, msg_type, upload_ids
 
     @app.post("/api/v1/messages", status_code=202)
     async def send_message(request: Request):
         device = await require_device(request)
         if not settings.chat_ready:
             raise ApiError(503, "chat_unavailable")
-        client_id, text, reply_uuid = _parse_send(
+        client_id, text, reply_uuid, msg_type, upload_ids = _parse_send(
             await request.body(), request.headers.get("idempotency-key")
         )
         retry = limiter.check_message("msg:" + str(device.device_id), _now_s())
@@ -634,13 +725,18 @@ def create_app(
             raise ApiError(
                 429, "rate_limited", {"Retry-After": str(retry)}, "Terlalu banyak pesan. Coba lagi sebentar."
             )
+        if upload_ids and not uploads_ready:
+            raise ApiError(503, "uploads_unavailable")
+        hashed: dict[str, Any] = {
+            "conversation_id": PERSONAL_CONVERSATION,
+            "type": msg_type,
+            "text": text,
+            "reply_to_message_id": str(reply_uuid) if reply_uuid else None,
+        }
+        if upload_ids:  # hanya bila ada: hash pesan teks tidak berubah (R9)
+            hashed["attachments"] = [str(i) for i in upload_ids]
         canonical = json.dumps(
-            {
-                "conversation_id": PERSONAL_CONVERSATION,
-                "type": "text",
-                "text": text,
-                "reply_to_message_id": str(reply_uuid) if reply_uuid else None,
-            },
+            hashed,
             sort_keys=True,
             separators=(",", ":"),
             ensure_ascii=False,
@@ -658,6 +754,8 @@ def create_app(
                 reply_to_message_id=reply_uuid,
                 request_id="req-" + secrets.token_hex(8),
                 correlation_id=request.state.correlation_id,
+                msg_type=msg_type,
+                upload_ids=upload_ids,
             ),
             now,
             MAX_ACTIVE_JOBS,
@@ -665,8 +763,22 @@ def create_app(
         outcome = result.outcome
         if outcome is SubmitOutcome.CONFLICT:
             raise ApiError(409, "idempotency_conflict")
-        if outcome in (SubmitOutcome.CONVERSATION_NOT_FOUND, SubmitOutcome.REPLY_NOT_FOUND):
+        if outcome in (
+            SubmitOutcome.CONVERSATION_NOT_FOUND,
+            SubmitOutcome.REPLY_NOT_FOUND,
+            SubmitOutcome.UPLOAD_NOT_FOUND,
+        ):
             raise ApiError(404, "not_found")
+        if outcome is SubmitOutcome.UPLOAD_EXPIRED:
+            raise ApiError(410, "upload_expired")
+        if outcome is SubmitOutcome.UPLOAD_ATTACHED:
+            raise ApiError(409, "upload_attached")
+        if outcome is SubmitOutcome.UPLOAD_MIX:
+            raise ApiError(
+                422,
+                "invalid_request",
+                message="Kirim 1 dokumen, 1 sampai 5 gambar, atau 1 audio per pesan.",
+            )
         if outcome is SubmitOutcome.TOO_MANY_ACTIVE:
             raise ApiError(
                 429,
@@ -698,7 +810,10 @@ def create_app(
         detail = await run_in_threadpool(_store(request).get_job, device.user_id, jid)
         if detail is None:
             raise ApiError(404, "not_found")
-        return ok_response(request, _job_payload(request, detail.job, detail.assistant_text))
+        return ok_response(
+            request,
+            _job_payload(request, detail.job, detail.assistant_text, detail.attachments),
+        )
 
     @app.post("/api/v1/jobs/{job_id}/cancel")
     async def cancel_job(job_id: str, request: Request):
@@ -747,26 +862,182 @@ def create_app(
         items, more = await run_in_threadpool(
             _store(request).list_messages, device.user_id, conversation_id, limit, before
         )
+        def item(i) -> dict[str, Any]:
+            text = i.text
+            if not text and i.attachments:
+                text = attachment_label(i.attachments)
+            out = {
+                "message_id": str(i.message_id),
+                "role": i.role,
+                "text": text,
+                "created_at": auth.iso(i.created_at),
+                "job_id": str(i.job_id) if i.job_id else None,
+                "reply_to_message_id": (
+                    str(i.reply_to_message_id) if i.reply_to_message_id else None
+                ),
+                "confirmation": i.confirmation,
+            }
+            if i.attachments:
+                out["attachments"] = [attachment_payload(a) for a in i.attachments]
+            return out
+
         return ok_response(
             request,
             {
-                "items": [
-                    {
-                        "message_id": str(i.message_id),
-                        "role": i.role,
-                        "text": i.text,
-                        "created_at": auth.iso(i.created_at),
-                        "job_id": str(i.job_id) if i.job_id else None,
-                        "reply_to_message_id": (
-                            str(i.reply_to_message_id) if i.reply_to_message_id else None
-                        ),
-                        "confirmation": i.confirmation,
-                    }
-                    for i in items
-                ],
+                "items": [item(i) for i in items],
                 "next_cursor": _encode_cursor(items[-1].seq) if more and items else None,
             },
         )
+
+    # --- Titipan berkas (gateway-v0.3, design §4.1) ---
+
+    # Unggahan yang sedang berjalan ikut dihitung dalam kuota (satu proses).
+    reserved: dict[uuid.UUID, tuple[uuid.UUID, int, bool]] = {}
+
+    def _upload_payload(u: Upload) -> dict[str, Any]:
+        return {
+            "upload_id": str(u.upload_id),
+            "kind": u.kind,
+            "mime": u.mime,
+            "name": u.name,
+            "size": u.size,
+            "sha256": u.sha256.hex(),
+            "expires_at": auth.iso(u.expires_at),
+        }
+
+    def _content_length(request: Request) -> int:
+        raw = request.headers.get("content-length", "")
+        if not raw.isascii() or not raw.isdigit() or int(raw) < 1:
+            raise ApiError(422, "invalid_request")
+        if int(raw) > settings.max_upload_bytes:
+            raise ApiError(413, "payload_too_large", message="Berkas terlalu besar (maks 20 MB).")
+        return int(raw)
+
+    def _duration_ms(request: Request, group: str) -> int | None:
+        raw = request.headers.get("x-audio-duration-ms")
+        if group != "audio" or raw is None:
+            return None
+        if not raw.isascii() or not raw.isdigit() or not 1 <= int(raw) <= MAX_AUDIO_DURATION_MS:
+            raise ApiError(422, "invalid_request")
+        return int(raw)
+
+    @app.post(UPLOADS_PATH, status_code=201)
+    async def create_upload(request: Request):
+        device = await require_device(request)
+        if not uploads_ready:
+            raise ApiError(503, "uploads_unavailable")
+        retry = limiter.check_upload("up:" + str(device.device_id), _now_s())
+        if retry:
+            raise ApiError(429, "rate_limited", {"Retry-After": str(retry)}, UPLOAD_RATE_MESSAGE)
+
+        length = _content_length(request)
+        key = request.headers.get("idempotency-key", "")
+        name = files.clean_name(request.headers.get("x-upload-name"))
+        if not _KEY_RE.fullmatch(key) or name is None:
+            raise ApiError(422, "invalid_request")
+        group = files.claimed_group(request.headers.get("content-type"))
+        if group is None:
+            raise ApiError(415, "unsupported_media_type")
+        duration = _duration_ms(request, group)
+
+        # Kuota sebelum satu byte pun ditulis. Pengulangan key tidak kena kuota.
+        known = await run_in_threadpool(_store(request).find_upload, device.device_id, key)
+        usage = await run_in_threadpool(_store(request).upload_usage, device.device_id)
+        if known is None:
+            others = [r for r in reserved.values() if not r[2]]
+            mine = sum(1 for r in others if r[0] == device.device_id)
+            if usage.pending + mine >= settings.max_pending_uploads:
+                raise ApiError(
+                    429, "rate_limited", {"Retry-After": str(QUOTA_RETRY_AFTER_S)}, QUOTA_MESSAGE
+                )
+            if usage.total_bytes + sum(r[1] for r in others) + length > settings.max_total_upload_bytes:
+                raise ApiError(503, "uploads_unavailable", message=STORAGE_FULL_MESSAGE)
+
+        upload_id = uuid.uuid4()
+        reserved[upload_id] = (device.device_id, length, known is not None)
+        try:
+            try:
+                received = await area.receive(
+                    request.stream(), upload_id, length, settings.upload_timeout_s
+                )
+            except files.TooLarge:
+                raise ApiError(413, "payload_too_large", message="Berkas terlalu besar.") from None
+            except (files.Incomplete, ClientDisconnect):
+                raise ApiError(422, "invalid_request") from None
+            try:
+                return await _store_upload(request, device, key, name, group, duration, received, upload_id)
+            finally:
+                received.path.unlink(missing_ok=True)  # sudah dipindah bila disimpan
+        finally:
+            reserved.pop(upload_id, None)
+
+    async def _store_upload(request, device, key, name, group, duration, received, upload_id):
+        mime = await run_in_threadpool(files.sniff, received, group)
+        if mime is None:
+            log_line(
+                at=_utcnow().isoformat(), level="info", event="upload_rejected",
+                size=received.size, kind=group,
+            )
+            raise ApiError(415, "unsupported_media_type")
+        # Byte dipindah dulu, baru baris dibuat: baris tidak pernah tanpa berkas.
+        await run_in_threadpool(area.keep, received, upload_id)
+        kept = False
+        try:
+            result = await run_in_threadpool(
+                _store(request).create_upload,
+                NewUpload(
+                    upload_id=upload_id,
+                    user_id=device.user_id,
+                    device_id=device.device_id,
+                    idempotency_key=key,
+                    sha256=received.sha256,
+                    size=received.size,
+                    mime=mime,
+                    kind=group,
+                    name=name,
+                    duration_ms=duration,
+                ),
+                clock(),
+                settings.max_pending_uploads,
+                settings.max_total_upload_bytes,
+            )
+            kept = result.outcome is UploadOutcome.CREATED
+        finally:
+            if not kept:
+                area.remove(upload_id)
+
+        outcome = result.outcome
+        if outcome is UploadOutcome.CONFLICT:
+            raise ApiError(409, "idempotency_conflict")
+        if outcome is UploadOutcome.DEVICE_QUOTA:
+            raise ApiError(
+                429, "rate_limited", {"Retry-After": str(QUOTA_RETRY_AFTER_S)}, QUOTA_MESSAGE
+            )
+        if outcome is UploadOutcome.TOTAL_FULL:
+            raise ApiError(503, "uploads_unavailable", message=STORAGE_FULL_MESSAGE)
+        upload = result.upload
+        created = outcome is UploadOutcome.CREATED
+        log_line(
+            at=_utcnow().isoformat(), level="info",
+            event="upload_stored" if created else "upload_replay",
+            upload_id=str(upload.upload_id), size=upload.size, kind=upload.kind,
+        )
+        return ok_response(request, _upload_payload(upload), status=201 if created else 200)
+
+    @app.delete(UPLOADS_PATH + "/{upload_id}")
+    async def discard_upload(upload_id: str, request: Request):
+        """R3: buang titipan yang batal dikirim. Berlaku walau fitur dimatikan."""
+        device = await require_device(request)
+        uid = _parse_uuid(upload_id)
+        outcome = await run_in_threadpool(
+            _store(request).discard_upload, device.device_id, uid, clock()
+        )
+        if outcome is DiscardOutcome.NOT_FOUND:
+            raise ApiError(404, "not_found")
+        if outcome is DiscardOutcome.ATTACHED:
+            raise ApiError(409, "upload_attached")
+        area.remove(uid)
+        return Response(status_code=204, headers=_headers(request.state.correlation_id))
 
     app.add_middleware(GatewayMiddleware)
     return app

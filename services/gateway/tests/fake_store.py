@@ -9,6 +9,7 @@ from datetime import datetime
 
 from gateway.auth import PAIRING_MAX_FAILED_ATTEMPTS
 from gateway.db import (
+    ATTACHMENT_RUNNING_TIMEOUT,
     AUDIT_RETENTION,
     CANCEL_UNCLAIMED_GRACE,
     JOB_RETENTION,
@@ -16,7 +17,10 @@ from gateway.db import (
     PAIRING_RETENTION,
     QUEUED_TIMEOUT,
     RUNNING_TIMEOUT,
+    UPLOAD_TTL,
+    Attachment,
     Device,
+    DiscardOutcome,
     DispatchJob,
     EnrollOutcome,
     EnrollResult,
@@ -25,11 +29,17 @@ from gateway.db import (
     JobDetail,
     NewDevice,
     NewMessage,
+    NewUpload,
     Owner,
     StoreUnavailable,
     SubmitOutcome,
     SubmitResult,
     SweptJob,
+    Upload,
+    UploadOutcome,
+    UploadResult,
+    UploadUsage,
+    check_attachable,
     confirmation_projection,
 )
 
@@ -54,6 +64,8 @@ class FakeStore:
         self.conversations: dict[str, dict] = {}
         self.jobs: dict[uuid.UUID, Job] = {}
         self.messages: list[dict] = []
+        self.uploads: dict[uuid.UUID, Upload] = {}
+        self.attachments: dict[uuid.UUID, list[Attachment]] = {}  # per message_id
         self._seq = 0
         self.down = False
         self.closed = False
@@ -202,6 +214,17 @@ class FakeStore:
             if m["job_id"] is not None and m["job_id"] not in self.jobs:
                 m["job_id"] = None  # ON DELETE SET NULL
         self.messages = [m for m in self.messages if m["created_at"] >= now - MESSAGE_RETENTION]
+        kept = {m["message_id"] for m in self.messages}
+        self.attachments = {k: v for k, v in self.attachments.items() if k in kept}
+        self.uploads = {
+            k: (
+                u
+                if u.message_id is None or u.message_id in kept
+                else dataclasses.replace(u, message_id=None)
+            )
+            for k, u in self.uploads.items()
+            if not (u.status in ("deleted", "expired") and u.created_at < now - MESSAGE_RETENTION)
+        }
 
     # --- chat (gateway-v0.2) ---
 
@@ -252,6 +275,13 @@ class FakeStore:
                 return SubmitResult(SubmitOutcome.REPLY_NOT_FOUND)
             if self._active(msg.user_id) >= max_active:
                 return SubmitResult(SubmitOutcome.TOO_MANY_ACTIVE)
+            uploads = []
+            if msg.upload_ids:
+                mine = {k: u for k, u in self.uploads.items() if u.device_id == msg.device_id}
+                rejected = check_attachable(msg, mine, now)
+                if rejected is not None:
+                    return SubmitResult(rejected)
+                uploads = [mine[i] for i in msg.upload_ids]
             job = Job(
                 job_id=uuid.uuid4(),
                 user_id=msg.user_id,
@@ -285,6 +315,16 @@ class FakeStore:
                 reply_to_message_id=msg.reply_to_message_id,
                 created_at=now,
             )
+            for position, u in enumerate(uploads):
+                self.attachments.setdefault(job.message_id, []).append(
+                    Attachment(
+                        position, u.upload_id, u.kind, u.mime, u.name, u.size,
+                        u.duration_ms, None, u.sha256,
+                    )
+                )
+                self.uploads[u.upload_id] = dataclasses.replace(
+                    u, status="attached", message_id=job.message_id
+                )
             return SubmitResult(SubmitOutcome.CREATED, job)
 
     def _active(self, user_id) -> int:
@@ -310,7 +350,7 @@ class FakeStore:
                 for m in self.messages:
                     if m["message_id"] == job.assistant_message_id:
                         text = m["text"]
-            return JobDetail(job, text)
+            return JobDetail(job, text, tuple(self.attachments.get(job.message_id, ())))
 
     def cancel_job(self, user_id, job_id, now):
         self._check()
@@ -365,6 +405,7 @@ class FakeStore:
                         m["job_id"],
                         m["reply_to_message_id"],
                         conf,
+                        tuple(self.attachments.get(m["message_id"], ())),
                     )
                 )
             return items, len(rows) > limit
@@ -386,7 +427,12 @@ class FakeStore:
                 return None
             job = self._replace(queued[0], status="running", dispatched_at=now)
             msg = next(m for m in self.messages if m["message_id"] == job.message_id)
-            return DispatchJob(job, msg["text"], msg["reply_to_message_id"])
+            return DispatchJob(
+                job,
+                msg["text"],
+                msg["reply_to_message_id"],
+                tuple(self.attachments.get(job.message_id, ())),
+            )
 
     def mark_dispatch_failed(self, job_id, now):
         self._check()
@@ -403,7 +449,7 @@ class FakeStore:
             )
             return True
 
-    def sweep(self, now):
+    def sweep(self, now, attachment_timeout=ATTACHMENT_RUNNING_TIMEOUT):
         self._check()
         swept: list[SweptJob] = []
         with self._lock:
@@ -421,6 +467,9 @@ class FakeStore:
 
             for job in list(self.jobs.values()):
                 kind = None
+                limit = (
+                    attachment_timeout if job.message_id in self.attachments else RUNNING_TIMEOUT
+                )
                 if (
                     job.status == "queued"
                     and job.conversation_id not in busy
@@ -434,7 +483,7 @@ class FakeStore:
                         finished_at=now,
                     )
                     kind = "queued_timeout"
-                elif job.status == "running" and job.dispatched_at < now - RUNNING_TIMEOUT:
+                elif job.status == "running" and job.dispatched_at < now - limit:
                     self._replace(
                         job,
                         status="failed",
@@ -459,7 +508,7 @@ class FakeStore:
                             m["job_id"] == job.job_id and m["role"] == "assistant"
                             for m in self.messages
                         )
-                        if answered or job.dispatched_at < now - RUNNING_TIMEOUT:
+                        if answered or job.dispatched_at < now - limit:
                             self._replace(
                                 job,
                                 status="cancelled",
@@ -472,6 +521,102 @@ class FakeStore:
                     swept.append(SweptJob(job.job_id, job.device_id, kind))
         return swept
 
+    # --- titipan berkas (gateway-v0.3) ---
+
+    def _find_upload(self, device_id, idempotency_key):
+        for u in self.uploads.values():
+            if u.device_id == device_id and u.idempotency_key == idempotency_key:
+                return u
+        return None
+
+    def find_upload(self, device_id, idempotency_key):
+        self._check()
+        with self._lock:
+            return self._find_upload(device_id, idempotency_key)
+
+    def _live(self):
+        return [u for u in self.uploads.values() if u.status in ("stored", "attached", "fetched")]
+
+    def _usage(self, device_id):
+        live = self._live()
+        pending = sum(1 for u in live if u.device_id == device_id and u.status == "stored")
+        return UploadUsage(pending, sum(u.size for u in live))
+
+    def upload_usage(self, device_id):
+        self._check()
+        with self._lock:
+            return self._usage(device_id)
+
+    def create_upload(self, new: NewUpload, now, max_pending, max_total):
+        self._check()
+        with self._lock:
+            old = self._find_upload(new.device_id, new.idempotency_key)
+            if old is not None:
+                same = old.sha256 == new.sha256
+                return UploadResult(UploadOutcome.REPLAY if same else UploadOutcome.CONFLICT, old)
+            usage = self._usage(new.device_id)
+            if usage.pending >= max_pending:
+                return UploadResult(UploadOutcome.DEVICE_QUOTA)
+            if usage.total_bytes + new.size > max_total:
+                return UploadResult(UploadOutcome.TOTAL_FULL)
+            u = Upload(
+                **dataclasses.asdict(new), status="stored", message_id=None,
+                created_at=now, expires_at=now + UPLOAD_TTL, deleted_at=None,
+            )
+            self.uploads[u.upload_id] = u
+            return UploadResult(UploadOutcome.CREATED, u)
+
+    def discard_upload(self, device_id, upload_id, now):
+        self._check()
+        with self._lock:
+            u = self.uploads.get(upload_id)
+            if u is None or u.device_id != device_id:
+                return DiscardOutcome.NOT_FOUND
+            if u.message_id is not None:
+                return DiscardOutcome.ATTACHED
+            if u.status == "stored":
+                self.uploads[upload_id] = dataclasses.replace(u, status="deleted", deleted_at=now)
+            return DiscardOutcome.DISCARDED
+
+    def fetch_upload(self, upload_id, now):
+        self._check()
+        with self._lock:
+            u = self.uploads.get(upload_id)
+            if u is None or u.status not in ("attached", "fetched") or u.expires_at <= now:
+                return None
+            if not any(
+                j.message_id == u.message_id and j.status == "running" for j in self.jobs.values()
+            ):
+                return None
+            self.uploads[upload_id] = u = dataclasses.replace(u, status="fetched")
+            return u
+
+    def release_upload(self, upload_id, now):
+        self._check()
+        with self._lock:
+            u = self.uploads.get(upload_id)
+            if u is None or u.status not in ("attached", "fetched"):
+                return False
+            self.uploads[upload_id] = dataclasses.replace(u, status="deleted", deleted_at=now)
+            return True
+
+    def expire_uploads(self, now):
+        self._check()
+        with self._lock:
+            done = []
+            for u in self._live():
+                if u.expires_at <= now:
+                    self.uploads[u.upload_id] = dataclasses.replace(
+                        u, status="expired", deleted_at=now
+                    )
+                    done.append(u.upload_id)
+            return done
+
+    def live_upload_ids(self):
+        self._check()
+        with self._lock:
+            return {u.upload_id for u in self._live()}
+
     # --- penulisan sisi n8n (brief §3.1-§3.2). Hanya untuk uji; gateway
     # sendiri tidak pernah memanggil ini. ---
 
@@ -483,6 +628,11 @@ class FakeStore:
                 return False
             self._replace(job, n8n_execution_id=execution_id)
             return True
+
+    def n8n_write_transcript(self, message_id, transcript, position=0) -> None:
+        with self._lock:
+            items = self.attachments[message_id]
+            items[position] = dataclasses.replace(items[position], transcript=transcript)
 
     def n8n_write_result(
         self,

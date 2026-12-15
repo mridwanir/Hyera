@@ -44,6 +44,20 @@ class ConfigError(RuntimeError):
 DEFAULT_N8N_URL = "http://hyera-n8n:5678/webhook/hyera-app-intake"
 MIN_N8N_SECRET_LEN = 32
 
+# Titipan berkas (gateway-v0.3, brief §4).
+DEFAULT_UPLOAD_DIR = "/data/uploads"
+MIN_INTERNAL_TOKEN_LEN = 32
+DEFAULT_INTERNAL_PORT = 8081
+DEFAULT_ATTACHMENT_JOB_TIMEOUT_S = 420
+
+
+def _env_int(name: str, default: int, low: int, high: int) -> int:
+    """Nilai di luar rentang atau bukan angka -> bawaan."""
+    raw = os.environ.get(name, "").strip()
+    if not raw.isascii() or not raw.isdigit() or not low <= int(raw) <= high:
+        return default
+    return int(raw)
+
 
 @dataclass(frozen=True)
 class Settings:
@@ -54,6 +68,27 @@ class Settings:
     n8n_url: str = DEFAULT_N8N_URL
     n8n_token: str = ""
     n8n_hmac_secret: str = ""
+    # Titipan berkas. Default mati: kill switch GW27.
+    uploads_enabled: bool = False
+    upload_dir: str = DEFAULT_UPLOAD_DIR
+    internal_token: str = ""
+    internal_port: int = DEFAULT_INTERNAL_PORT
+    attachment_job_timeout_s: int = DEFAULT_ATTACHMENT_JOB_TIMEOUT_S
+    # Batas (GW22); tidak dibaca dari env, hanya diubah test.
+    max_upload_bytes: int = 20 * 1024 * 1024
+    max_pending_uploads: int = 10
+    max_total_upload_bytes: int = 500 * 1024 * 1024
+    upload_timeout_s: float = 300.0
+
+    @property
+    def internal_token_ok(self) -> bool:
+        return len(self.internal_token) >= MIN_INTERNAL_TOKEN_LEN
+
+    @property
+    def uploads_configured(self) -> bool:
+        """Flag menyala, token internal terisi, dan chat hidup. Folder titipan
+        diperiksa terpisah oleh aplikasi."""
+        return self.uploads_enabled and self.internal_token_ok and self.chat_ready
 
     @property
     def n8n_configured(self) -> bool:
@@ -85,6 +120,13 @@ class Settings:
             n8n_url=os.environ.get("GATEWAY_N8N_URL", "").strip() or DEFAULT_N8N_URL,
             n8n_token=os.environ.get("GATEWAY_N8N_TOKEN", "").strip(),
             n8n_hmac_secret=os.environ.get("GATEWAY_N8N_HMAC_SECRET", "").strip(),
+            uploads_enabled=os.environ.get("GATEWAY_UPLOADS_ENABLED", "0").strip() == "1",
+            upload_dir=os.environ.get("GATEWAY_UPLOAD_DIR", "").strip() or DEFAULT_UPLOAD_DIR,
+            internal_token=os.environ.get("GATEWAY_INTERNAL_TOKEN", "").strip(),
+            internal_port=_env_int("GATEWAY_INTERNAL_PORT", DEFAULT_INTERNAL_PORT, 1, 65535),
+            attachment_job_timeout_s=_env_int(
+                "GATEWAY_ATTACHMENT_JOB_TIMEOUT_S", DEFAULT_ATTACHMENT_JOB_TIMEOUT_S, 180, 3600
+            ),
         )
 
 

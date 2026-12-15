@@ -258,7 +258,13 @@ def test_me(env: Env):
             "enrolled_at": auth.iso(env.clock.now),
             "expires_at": auth.iso(env.clock.now + timedelta(days=30)),
         },
-        "capabilities": {"text_chat": False, "attachments": False, "push_notifications": False},
+        "capabilities": {
+            "text_chat": False,
+            "attachments": False,
+            "voice_notes": False,
+            "push_notifications": False,
+        },
+        "limits": {"max_upload_bytes": 20 * 1024 * 1024, "max_images_per_message": 5},
     }
 
 

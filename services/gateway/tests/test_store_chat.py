@@ -187,6 +187,7 @@ def postgres_ctx(clock):
     for name in (
         "gateway_v0.1_001_identity_devices.sql",
         "gateway_v0.2_001_conversations_jobs.sql",
+        "gateway_v0.3_001_uploads.sql",
     ):
         _exec_file(name)
     with psycopg.connect(DB_URL, autocommit=True) as conn:
@@ -201,6 +202,7 @@ def postgres_ctx(clock):
     store.create_conversation(owner.user_id, CONV, LEGACY_BINDING, clock())
     yield c
     store.close()
+    _exec_file("gateway_v0.3_001_rollback.sql")
     _exec_file("gateway_v0.2_001_rollback.sql")
     _exec_file("gateway_v0.1_001_rollback.sql")
 
