@@ -18,8 +18,8 @@ Kolom **commit** adalah commit yang ditunjuk tag (`git rev-list -n1 <tag>`). **T
 
 | Komponen | Versi | Status | Dokumen |
 | :--- | :--- | :--- | :--- |
-| Core | — | Tidak ada pekerjaan aktif. Berikutnya Astrid MVP "Executive Morning" ([ADR-ROADMAP-001](roadmap/ADR-ROADMAP-001-percepatan-dan-capability-mapping.md)) | — |
-| App | `app-v0.3.1` | Berikutnya: tombol lampiran dan berbagi dari aplikasi lain (gateway dan Core sudah siap; polling job berlampiran 420 dtk, `Idempotency-Key` baru saat memilih ulang berkas, unggah 20 MB ~16 dtk lewat Tailscale); brief belum ditulis. Lalu `app-v0.3.2` voice note | — |
+| Core | `v0.4.0` | Astrid MVP "Executive Morning": blueprint dan brief Fase 0 siap (registry, rencana harian beralasan, saran blok waktu, status proyek berbasis bukti); Fase 1 menunggu keputusan owner AS1–AS5 | [astrid.md](astrid/astrid.md), [agent-prompt-v0.4.0](astrid/agent-prompt-v0.4.0.md) |
+| App | `app-v0.3.1` | Brief siap: lampiran dan berbagi dari aplikasi lain (gateway dan Core sudah live); menunggu persetujuan owner atas dependensi `image_picker`, `file_selector`, `receive_sharing_intent`. Berikutnya `app-v0.3.2` voice note (`record`, `just_audio`) | [agent-prompt-app-v0.3.1](app/agent-prompt-app-v0.3.1.md), [agent-prompt-app-v0.3.2](app/agent-prompt-app-v0.3.2.md) |
 | Desain App | — | Tidak ada pekerjaan aktif. Kebutuhan kontrak terbuka `app-design-v2.0` di [progres](app/app-design-v2.0-progress.md) | — |
 | Gateway | — | Tidak ada pekerjaan aktif (`gateway-v0.3.0` live, unggah menyala) | — |
 
