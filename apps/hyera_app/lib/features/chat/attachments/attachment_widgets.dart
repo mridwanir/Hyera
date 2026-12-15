@@ -44,6 +44,13 @@ abstract final class AttachCopy {
   static const rewriteNoAttachment =
       'Hanya teks yang disalin. Pilih lampiran lagi.';
   static const fileTypeGeneric = 'Berkas';
+
+  // D10: berbagi dari aplikasi lain.
+  static const sharePairFirst = 'Hubungkan HP dulu, lalu bagikan lagi.';
+  static const shareNoFiles = 'Server belum menerima berkas. Gunakan Telegram.';
+  static const shareDraftTitle = 'Kotak tulis sudah berisi';
+  static const shareKeepDraft = 'Pertahankan draf';
+  static const shareAppend = 'Tambahkan di bawah draf';
 }
 
 /// Ukuran berkas untuk tampilan: "1,2 MB", "340 KB", "12 B".
@@ -446,8 +453,10 @@ Future<bool> showAttachDecisionSheet(
                   header: true,
                   child: Text(title, style: theme.textTheme.titleMedium),
                 ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(body, style: theme.textTheme.bodyMedium),
+                if (body.isNotEmpty) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(body, style: theme.textTheme.bodyMedium),
+                ],
               ],
             ),
           ),

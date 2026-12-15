@@ -18,6 +18,7 @@ import '../../../core/widgets/hyera_icons.dart';
 import '../../../core/widgets/hyera_persona.dart';
 import '../../../core/widgets/nav_keys.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../share/share_intake.dart';
 import '../attachments/attachment_rules.dart';
 import '../attachments/attachment_tray.dart';
 import '../attachments/attachment_widgets.dart';
@@ -89,6 +90,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
     WidgetsBinding.instance.addObserver(this);
     _input = ref.read(chatDraftProvider)..addListener(_onDraftChanged);
     _scroll.addListener(_onScroll);
+    // D10: isi Bagikan yang sudah menunggu saat Chat dibuka.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _consumeShare());
   }
 
   @override
@@ -286,6 +289,62 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
             replyToMessageId: target?.assistantMessageId,
             attachments: attachments,
           ),
+    );
+  }
+
+  // ---- D10: berbagi dari aplikasi lain ----
+
+  bool _sharing = false;
+
+  /// Menyiapkan isi Bagikan di kotak tulis/baki. **Tidak pernah mengirim**:
+  /// owner menekan Kirim sendiri. Teks mengikuti aturan draf, berkas aturan
+  /// baki (sheet Pertahankan / Tambahkan atau Ganti).
+  Future<void> _consumeShare() async {
+    if (_sharing || !mounted) return;
+    final share = ref.read(shareIntakeProvider.notifier).take();
+    if (share == null) return;
+    _sharing = true;
+    try {
+      if (share.messages.isNotEmpty) _snack(share.messages.join(' '));
+      final text = share.text;
+      if (text != null) await _applySharedText(text);
+      if (!mounted) return;
+      if (share.files.isNotEmpty) {
+        final result = await ref
+            .read(attachmentTrayProvider.notifier)
+            .addRaw(share.files);
+        if (!mounted) return;
+        await _handleAdd(result);
+      }
+      if (mounted) _inputFocus.requestFocus();
+    } finally {
+      _sharing = false;
+    }
+    if (mounted && ref.read(shareIntakeProvider) != null) {
+      unawaited(_consumeShare());
+    }
+  }
+
+  Future<void> _applySharedText(String text) async {
+    if (_input.text.trim().isEmpty) {
+      _input.value = TextEditingValue(
+        text: text,
+        selection: TextSelection.collapsed(offset: text.length),
+      );
+      return;
+    }
+    final append = await showAttachDecisionSheet(
+      context,
+      title: AttachCopy.shareDraftTitle,
+      body: '',
+      safeLabel: AttachCopy.shareKeepDraft,
+      changeLabel: AttachCopy.shareAppend,
+    );
+    if (!append || !mounted) return; // menutup sheet = pertahankan draf
+    final merged = '${_input.text.trimRight()}\n\n$text';
+    _input.value = TextEditingValue(
+      text: merged,
+      selection: TextSelection.collapsed(offset: merged.length),
     );
   }
 
@@ -529,6 +588,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(shareIntakeProvider, (_, next) {
+      if (next != null) unawaited(_consumeShare());
+    });
     final draft = ref.watch(chatDraftProvider);
     if (!identical(draft, _input)) {
       _input.removeListener(_onDraftChanged);
