@@ -93,17 +93,25 @@ void main() {
       expect(handles.last, isFalse);
     });
 
-    testWidgets('Chat dari $path: ← dan Back kembali ke asal', (tester) async {
+    testWidgets('Chat dari $path: tanpa tombol Kembali, Back sistem ke asal', (
+      tester,
+    ) async {
       final c = await _pumpApp(tester);
-      for (final useSystemBack in [false, true]) {
-        await _tap(tester, key);
-        await _tap(tester, NavKeys.chat);
-        expect(_location(c), AppRoutes.chat);
-        expect(find.byType(HyeraNavBar), findsNothing);
-        expect(find.byTooltip('Kembali'), findsOneWidget);
-        useSystemBack ? await _back(tester) : await _tap(tester, NavKeys.back);
-        expect(_location(c), path);
-      }
+      await _tap(tester, key);
+      await _tap(tester, NavKeys.chat);
+      expect(_location(c), AppRoutes.chat);
+      expect(find.byType(HyeraNavBar), findsNothing);
+      expect(find.byKey(NavKeys.back), findsNothing);
+      expect(find.byTooltip('Kembali'), findsNothing);
+      expect(find.byType(BackButton), findsNothing);
+      // Menu di kiri header.
+      expect(
+        tester.getCenter(find.byKey(NavKeys.menu)).dx,
+        lessThan(tester.getCenter(find.byType(AppBar)).dx / 2),
+      );
+      expect(find.byTooltip('Buka menu'), findsOneWidget);
+      await _back(tester);
+      expect(_location(c), path);
     });
   }
 

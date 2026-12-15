@@ -46,7 +46,7 @@ class FrameSummary {
       ' ms (p90)\nlewat 8,3 ms: $over/$count · ketuk = reset';
 }
 
-/// Kotak kecil di atas layar; 240 frame terakhir, diperbarui tiap detik.
+/// Kotak kecil di kiri bawah layar; 240 frame terakhir, diperbarui tiap detik.
 class FrameStatsOverlay extends StatefulWidget {
   const FrameStatsOverlay({super.key, required this.child});
 
@@ -103,8 +103,9 @@ class _FrameStatsOverlayState extends State<FrameStatsOverlay> {
     children: [
       widget.child,
       Positioned(
-        top: MediaQuery.paddingOf(context).top,
-        right: 4,
+        // Kiri bawah, di atas kapsul nav: header Chat tetap bisa diketuk.
+        bottom: MediaQuery.paddingOf(context).bottom + 96,
+        left: 4,
         child: GestureDetector(
           onTap: _reset,
           child: ColoredBox(

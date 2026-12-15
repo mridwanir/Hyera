@@ -76,6 +76,28 @@ void main() {
     expect(_location(c), AppRoutes.home);
   });
 
+  testWidgets('asal Planner: Back menutup drawer, lalu ke Planner', (
+    tester,
+  ) async {
+    final (_, c) = await _pumpChat(tester);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(NavKeys.planner));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(NavKeys.chat));
+    await tester.pumpAndSettle();
+    await _openMenu(tester);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(HyeraDrawer), findsNothing);
+    expect(_location(c), AppRoutes.chat);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(_location(c), AppRoutes.planner);
+  });
+
   testWidgets('tanpa geser dari tepi', (tester) async {
     await _pumpChat(tester);
     await tester.dragFrom(const Offset(2, 300), const Offset(300, 0));

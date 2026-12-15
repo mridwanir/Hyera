@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import '../../app/router.dart';
 import '../theme/app_tokens.dart';
 import '../theme/sanctuary_theme.dart';
-import 'app_shell.dart';
 import 'aurora_background.dart';
 import 'aurora_copy.dart';
 import 'frosted_surface.dart';
@@ -96,17 +95,14 @@ class _AuroraShellState extends State<AuroraShell> {
           const NavigationNotification(canHandlePop: true).dispatch(context);
           return true;
         },
-        child: AuroraScope(
-          exitChat: _exitChat,
-          // Satu grup backdrop per layar: kapsul nav + kartu ringkasan.
-          child: BackdropGroup(
-            child: Scaffold(
-              body: AuroraBackground(
-                intensity: index == auroraChatBranch
-                    ? AuroraIntensity.chat
-                    : AuroraIntensity.home,
-                child: body,
-              ),
+        // Satu grup backdrop per layar: kapsul nav + kartu ringkasan.
+        child: BackdropGroup(
+          child: Scaffold(
+            body: AuroraBackground(
+              intensity: index == auroraChatBranch
+                  ? AuroraIntensity.chat
+                  : AuroraIntensity.home,
+              child: body,
             ),
           ),
         ),

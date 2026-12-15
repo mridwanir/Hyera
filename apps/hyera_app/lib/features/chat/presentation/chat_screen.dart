@@ -423,22 +423,27 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
       drawerEnableOpenDragGesture: false,
       onDrawerChanged: _onDrawerChanged,
       appBar: AppBar(
-        leading: chatBackButton(context),
+        // Aurora: menu di kiri, tanpa tombol Kembali (keluar lewat Back
+        // sistem). Shell lama tetap memakai ← ke Beranda.
+        automaticallyImplyLeading: false,
+        leading: !aurora
+            ? chatBackButton(context)
+            : drawer
+            ? Center(
+                child: KeyedSubtree(
+                  key: _menuKey,
+                  child: IconButton(
+                    key: NavKeys.menu,
+                    focusNode: _menuFocus,
+                    tooltip: AuroraCopy.openMenu,
+                    icon: const HyeraIcon(HyeraIcons.menu),
+                    onPressed: _openDrawer,
+                  ),
+                ),
+              )
+            : null,
         centerTitle: aurora,
         title: _ChatTitle(demo: demo, name: aurora ? 'HYERA' : 'Chat'),
-        actions: [
-          if (drawer)
-            KeyedSubtree(
-              key: _menuKey,
-              child: IconButton(
-                key: NavKeys.menu,
-                focusNode: _menuFocus,
-                tooltip: AuroraCopy.openMenu,
-                icon: const HyeraIcon(HyeraIcons.menu),
-                onPressed: _openDrawer,
-              ),
-            ),
-        ],
       ),
       body: body,
     );

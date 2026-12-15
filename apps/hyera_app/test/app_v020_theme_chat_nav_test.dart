@@ -224,7 +224,7 @@ void main() {
   });
 
   group('R8 + Aurora: Chat layar penuh di HP', () {
-    testWidgets('HP: tanpa kapsul di Chat, ← kembali ke Beranda', (
+    testWidgets('HP: tanpa kapsul dan tanpa ← di Chat, Back ke Beranda', (
       tester,
     ) async {
       await _pumpApp(tester);
@@ -232,11 +232,12 @@ void main() {
       await tester.tap(find.byKey(NavKeys.chat));
       await tester.pumpAndSettle();
       expect(find.byType(HyeraNavBar), findsNothing);
-      final back = find.byKey(NavKeys.back);
-      expect(back, findsOneWidget);
-      expect(tester.getSize(back).height, greaterThanOrEqualTo(48));
+      expect(find.byKey(NavKeys.back), findsNothing);
+      final menu = find.byKey(NavKeys.menu);
+      expect(tester.getSize(menu).height, greaterThanOrEqualTo(48));
+      expect(tester.getSize(menu).width, greaterThanOrEqualTo(48));
 
-      await tester.tap(back);
+      await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(find.textContaining('Selamat '), findsOneWidget);
       expect(find.byType(HyeraNavBar), findsOneWidget);
@@ -269,7 +270,7 @@ void main() {
         expect(handles, isNotEmpty);
         expect(handles.last, isTrue);
 
-        await tester.tap(find.byKey(NavKeys.back));
+        await tester.binding.handlePopRoute();
         await tester.pumpAndSettle();
         expect(handles.last, isFalse);
       });
@@ -307,7 +308,9 @@ void main() {
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(find.text(MessageActionCopy.copy), findsNothing);
-      expect(find.byKey(NavKeys.back), findsOneWidget);
+      // Masih di Chat.
+      expect(find.byKey(NavKeys.menu), findsOneWidget);
+      expect(find.byType(HyeraNavBar), findsNothing);
     });
 
     testWidgets('draf dan job berjalan tetap ada setelah keluar-masuk Chat', (
@@ -327,7 +330,7 @@ void main() {
       await tester.enterText(find.byType(TextField), 'draf belum dikirim');
       await tester.pump();
 
-      await tester.tap(find.byKey(NavKeys.back));
+      await tester.binding.handlePopRoute();
       await tester.pump(const Duration(seconds: 1));
       expect(find.textContaining('Selamat '), findsOneWidget);
       await tester.tap(find.byKey(NavKeys.chat));

@@ -1,12 +1,13 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hyera_app/core/widgets/nav_keys.dart';
+import 'package:hyera_app/features/chat/presentation/chat_screen.dart';
 import 'package:hyera_app/features/overview/presentation/more_screen.dart';
 
 enum NavTarget { home, chat, settings }
 
 /// Pindah tujuan seperti pengguna. Chat (R8) dan layar detail tidak punya
-/// kapsul navigasi: keluar lewat ← lebih dulu.
+/// kapsul navigasi: keluar dulu lewat ← (detail) atau Back sistem (Chat).
 Future<void> goTo(WidgetTester tester, NavTarget target) async {
   Future<void> tap(Finder finder) async {
     await tester.tap(finder);
@@ -19,7 +20,12 @@ Future<void> goTo(WidgetTester tester, NavTarget target) async {
     return;
   }
   final back = find.byKey(NavKeys.back);
-  if (back.evaluate().isNotEmpty) await tap(back);
+  if (back.evaluate().isNotEmpty) {
+    await tap(back);
+  } else if (find.byType(ChatScreen).evaluate().isNotEmpty) {
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+  }
   if (target == NavTarget.home) {
     await tap(find.byKey(NavKeys.home));
     return;

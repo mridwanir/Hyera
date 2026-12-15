@@ -3,7 +3,6 @@ import 'package:go_router/go_router.dart';
 
 import '../theme/app_tokens.dart';
 import '../theme/sanctuary_theme.dart';
-import 'aurora_copy.dart';
 import 'hyera_icons.dart';
 import 'nav_keys.dart';
 import 'sanctuary_background.dart';
@@ -112,43 +111,13 @@ class AppShell extends StatelessWidget {
   }
 }
 
-/// Dipasang oleh shell Aurora agar header Chat tahu cara keluar ke layar
-/// asal.
-class AuroraScope extends InheritedWidget {
-  const AuroraScope({super.key, required this.exitChat, required super.child});
-
-  final VoidCallback exitChat;
-
-  static AuroraScope? maybeOf(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<AuroraScope>();
-
-  @override
-  bool updateShouldNotify(AuroraScope old) => false;
-}
-
 /// `ChatBackButton` (R8): ← 48×48 di kiri header Chat, hanya di HP
 /// (< [AppSizes.wideLayoutBreakpoint]) saat kapsul navigasi disembunyikan.
 /// Ketuk → Beranda. `null` bila tidak perlu (layar lebar / di luar shell).
+/// Hanya shell lama; shell Aurora keluar dari Chat lewat Back sistem.
 Widget? chatBackButton(BuildContext context) {
   final wide =
       MediaQuery.sizeOf(context).width >= AppSizes.wideLayoutBreakpoint;
-  final aurora = AuroraScope.maybeOf(context);
-  if (aurora != null) {
-    // Aurora: kembali ke layar asal.
-    if (wide) return null;
-    return IconButton(
-      key: NavKeys.back,
-      tooltip: AuroraCopy.back,
-      style: IconButton.styleFrom(
-        minimumSize: const Size(
-          SanctuarySizes.touchTargetMin,
-          SanctuarySizes.touchTargetMin,
-        ),
-      ),
-      icon: const HyeraIcon(HyeraIcons.back),
-      onPressed: aurora.exitChat,
-    );
-  }
   final shell = StatefulNavigationShell.maybeOf(context);
   if (wide || shell == null) return null;
   return IconButton(
