@@ -81,7 +81,7 @@ volumes:
 
 `read_only: true`, `tmpfs: /tmp`, `mem_limit: 256m` tetap. Volume titipan **tidak** masuk backup (isinya paling lama 24 jam).
 
-Sebaiknya perubahan ini di-commit ke repo (oleh supervisor) agar `git pull` berikutnya tidak bentrok dengan suntingan di server.
+**Sudah di-commit ke repo oleh supervisor (15 Desember 2026)**, jadi langkah 1 (`git pull`) sudah membawanya; owner tidak perlu menyunting manual. Cek: `grep -n 'hyera-gateway:0.3.0\|GATEWAY_INTERNAL_PORT\|hyera-gateway-uploads' docker-compose.yml` (4 baris). Bila `git pull` menolak karena `docker-compose.yml` di server pernah disunting, simpan dulu salinannya (`cp docker-compose.yml /tmp/compose-lama.yml`), `git checkout -- docker-compose.yml`, ulangi `git pull`, lalu laporkan perbedaannya ke supervisor.
 
 ## 4. Token internal di `.env`
 

@@ -37,7 +37,7 @@ services:
   # Hanya mendengar di loopback host; akses luar hanya lewat Tailscale Serve.
   hyera-gateway:
     build: ./services/gateway
-    image: hyera-gateway:0.2.0
+    image: hyera-gateway:0.3.0
     container_name: hyera-gateway
     restart: unless-stopped
     ports:
@@ -49,7 +49,16 @@ services:
       - GATEWAY_N8N_URL=${GATEWAY_N8N_URL:-http://hyera-n8n:5678/webhook/hyera-app-intake}
       - GATEWAY_N8N_TOKEN=${GATEWAY_N8N_TOKEN:-}
       - GATEWAY_N8N_HMAC_SECRET=${GATEWAY_N8N_HMAC_SECRET:-}
+      # gateway-v0.3.0: titipan berkas/voice note App (unggah mati sampai diisi 1 di .env)
+      - GATEWAY_UPLOADS_ENABLED=${GATEWAY_UPLOADS_ENABLED:-0}
+      - GATEWAY_UPLOAD_DIR=/data/uploads
+      - GATEWAY_INTERNAL_TOKEN=${GATEWAY_INTERNAL_TOKEN:-}
+      - GATEWAY_INTERNAL_PORT=8081
+      - GATEWAY_ATTACHMENT_JOB_TIMEOUT_S=${GATEWAY_ATTACHMENT_JOB_TIMEOUT_S:-420}
       - TZ=Asia/Jakarta
+    volumes:
+      # Titipan sementara (maks 24 jam), tidak masuk backup. Port internal 8081 sengaja tidak dipublikasikan.
+      - hyera-gateway-uploads:/data/uploads
     read_only: true
     tmpfs:
       - /tmp
@@ -63,6 +72,9 @@ services:
       - hyera-net
     extra_hosts:
       - "host.docker.internal:host-gateway"
+
+volumes:
+  hyera-gateway-uploads:
 
 networks:
   hyera-net:
