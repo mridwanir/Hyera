@@ -64,7 +64,9 @@ Gateway dan Core sudah live, jadi Fase 4 menguji ujung-ke-ujung dari HP owner: P
 | :--- | :--- | :--- | :--- |
 | `image_picker` | 1.2.4 | Kamera dan Galeri (multi-pilih) | Paket resmi flutter.dev |
 | `file_selector` | 1.1.0 | Pilih dokumen (PDF, XLSX, XLS, CSV, audio) | Paket resmi flutter.dev; alternatif `file_picker` 13.6.2 hanya bila `file_selector` tidak bisa memfilter MIME di Android (laporkan di Fase 0) |
-| `receive_sharing_intent` | 1.9.0 | Menerima Bagikan dari aplikasi lain | Paling aktif di kelasnya (satu pengelola; dicatat sebagai risiko) |
+| ~~`receive_sharing_intent`~~ | — | **Dibatalkan 15 Des 2026** (Fase 0: 1.9.0 butuh AGP 9/Kotlin 2.4, 1.8.1 tidak dirawat). Diganti kode native sendiri, lihat catatan L5 di bawah | Keputusan supervisor |
+
+  **L5 (keputusan supervisor 15 Des 2026):** berbagi diterima lewat kode native sendiri: `MainActivity.kt` meneruskan `SEND`/`SEND_MULTIPLE` (awal dan `onNewIntent`) ke Dart lewat satu `MethodChannel`/`EventChannel`. Berkas `content://` disalin ke cache App secara streaming dengan batas 20 MB (berhenti dan buang bila lewat), jenis diendus dari isi, tanpa izin penyimpanan. Izin mengubah `android/app/src/main/kotlin/**/MainActivity.kt` diberikan; berkas Gradle tidak diubah.
 
   Tidak ada dependensi lain. **`permission_handler` tidak dipakai** (kajian Q5). Bila Fase 0 menemukan konflik Gradle/Kotlin, laporkan, jangan ganti paket diam-diam.
 - Menulis progres di `docs/app/app-v0.3-progress.md` (bagian `app-v0.3.1`); commit lokal.
