@@ -63,20 +63,10 @@ class HomeScreen extends ConsumerWidget {
               const SizedBox(height: SanctuarySpacing.md),
               _ChatEntry(capabilities: me?.capabilities),
               const SizedBox(height: SanctuarySpacing.sm),
-              const _ServiceStatusCard(),
+              const ServiceStatusCard(),
               if (mode == RepositoryMode.mock) ...[
                 const SizedBox(height: SanctuarySpacing.sm),
-                const Card(
-                  child: ListTile(
-                    leading: HyeraIcon(HyeraIcons.flask),
-                    title: Text('Mode demo'),
-                    subtitle: Text(
-                      'Belum terhubung ke backend HYERA. Semua data di '
-                      'aplikasi ini sintetis.',
-                    ),
-                    minTileHeight: AppSizes.minTouchTarget,
-                  ),
-                ),
+                const DemoModeCard(),
               ],
             ],
           ),
@@ -101,6 +91,42 @@ class _Header extends StatelessWidget {
   }
 }
 
+/// Kartu repository mock (berbeda dari "Mode contoh" Aurora).
+class DemoModeCard extends StatelessWidget {
+  const DemoModeCard({super.key});
+
+  @override
+  Widget build(BuildContext context) => const Card(
+    child: ListTile(
+      leading: HyeraIcon(HyeraIcons.flask),
+      title: Text('Mode demo'),
+      subtitle: Text(
+        'Belum terhubung ke backend HYERA. Semua data di aplikasi ini '
+        'sintetis.',
+      ),
+      minTileHeight: AppSizes.minTouchTarget,
+    ),
+  );
+}
+
+/// `text_chat: false`: status dan panduan Telegram, bukan kotak tulis aktif.
+class ChatUnavailableCard extends StatelessWidget {
+  const ChatUnavailableCard({super.key});
+
+  @override
+  Widget build(BuildContext context) => const Card(
+    child: ListTile(
+      leading: HyeraIcon(HyeraIcons.chat),
+      title: Text('Chat belum tersedia'),
+      subtitle: Text(
+        'Server HYERA belum membuka chat untuk aplikasi. Gunakan Telegram '
+        'untuk sementara.',
+      ),
+      minTileHeight: AppSizes.minTouchTarget,
+    ),
+  );
+}
+
 /// Pintu masuk ke Chat. Hanya muncul bila server membuka `text_chat`;
 /// tidak membawa draft dan tidak mengirim apa pun. Bila belum tersedia,
 /// tampil status dan panduan Telegram (bukan composer aktif).
@@ -114,19 +140,7 @@ class _ChatEntry extends StatelessWidget {
     final caps = capabilities;
     if (caps == null) return const SizedBox.shrink();
     final scheme = Theme.of(context).colorScheme;
-    if (!caps.textChat) {
-      return const Card(
-        child: ListTile(
-          leading: HyeraIcon(HyeraIcons.chat),
-          title: Text('Chat belum tersedia'),
-          subtitle: Text(
-            'Server HYERA belum membuka chat untuk aplikasi. Gunakan '
-            'Telegram untuk sementara.',
-          ),
-          minTileHeight: AppSizes.minTouchTarget,
-        ),
-      );
-    }
+    if (!caps.textChat) return const ChatUnavailableCard();
     return Semantics(
       button: true,
       label: 'Tanya HYERA',
@@ -169,8 +183,8 @@ class _ChatEntry extends StatelessWidget {
 
 /// Status koneksi ringkas dari data nyata (health + me). Info teknis
 /// (kontrak API, perangkat) ada di Pengaturan.
-class _ServiceStatusCard extends ConsumerWidget {
-  const _ServiceStatusCard();
+class ServiceStatusCard extends ConsumerWidget {
+  const ServiceStatusCard({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

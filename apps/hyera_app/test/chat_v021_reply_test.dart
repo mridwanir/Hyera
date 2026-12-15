@@ -19,6 +19,7 @@ import 'package:hyera_app/core/backend/repository_providers.dart';
 import 'package:hyera_app/core/config/app_config.dart';
 import 'package:hyera_app/core/session/session_controller.dart';
 import 'package:hyera_app/core/widgets/hyera_icons.dart';
+import 'package:hyera_app/core/widgets/nav_keys.dart';
 import 'package:hyera_app/features/chat/domain/chat_entry.dart';
 import 'package:hyera_app/features/chat/presentation/chat_controller.dart';
 import 'package:hyera_app/features/chat/presentation/chat_screen.dart';
@@ -60,7 +61,7 @@ Future<TestBackend> _open(
     ProviderScope(overrides: backend.overrides, child: const HyeraApp()),
   );
   await tester.pumpAndSettle();
-  await tester.tap(find.text('Chat').last);
+  await tester.tap(find.byKey(NavKeys.chat));
   await tester.pumpAndSettle();
   addTearDown(() async {
     await tester.pumpWidget(const SizedBox());
@@ -384,8 +385,8 @@ void main() {
       await _send(tester, 'Halo');
       await _replyViaMenu(tester, find.byType(AssistantMessage));
       await _type(tester, 'draf');
-      await goToTab(tester, 'Beranda');
-      await goToTab(tester, 'Chat');
+      await goTo(tester, NavTarget.home);
+      await goTo(tester, NavTarget.chat);
       expect(find.byType(ReplyPreviewBar), findsOneWidget);
       expect(find.text('draf'), findsOneWidget);
     });

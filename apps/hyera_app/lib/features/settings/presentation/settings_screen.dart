@@ -5,13 +5,19 @@ import '../../../core/backend/mock_hyera_repository.dart';
 import '../../../core/backend/models.dart';
 import '../../../core/backend/repository_providers.dart';
 import '../../../core/config/app_config.dart';
+import '../../../core/config/aurora_flag.dart';
 import '../../../core/session/session_controller.dart';
 import '../../../core/theme/app_tokens.dart';
+import '../../../core/theme/aurora_effects.dart';
 import '../../../core/theme/sanctuary_theme.dart';
 import '../../../core/theme/theme_mode_provider.dart';
 import '../../../core/util/date_format.dart';
 import '../../../core/widgets/app_shell.dart';
+import '../../../core/widgets/aurora_copy.dart';
+import '../../../core/widgets/aurora_shell.dart';
 import '../../../core/widgets/hyera_icons.dart';
+import '../../demo/sample_copy.dart';
+import '../../demo/sample_mode.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -55,7 +61,13 @@ class SettingsScreen extends ConsumerWidget {
     final scheme = Theme.of(context).colorScheme;
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: AppBar(title: const Text('Pengaturan')),
+      appBar: AppBar(
+        // Aurora: Pengaturan adalah layar detail di dalam More.
+        leading: ref.watch(auroraShellProvider)
+            ? const DetailBackButton()
+            : null,
+        title: const Text('Pengaturan'),
+      ),
       body: ContentWidth(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(
@@ -110,6 +122,22 @@ class SettingsScreen extends ConsumerWidget {
                     ],
                   ),
                 ),
+                if (ref.watch(auroraShellProvider)) ...[
+                  SwitchListTile(
+                    title: const Text(AuroraCopy.reduceEffects),
+                    subtitle: const Text(AuroraCopy.reduceEffectsHelp),
+                    value: ref.watch(reduceEffectsProvider),
+                    onChanged: (v) =>
+                        ref.read(reduceEffectsProvider.notifier).set(v),
+                  ),
+                  SwitchListTile(
+                    title: const Text(SampleCopy.toggle),
+                    subtitle: const Text(SampleCopy.toggleHelp),
+                    value: ref.watch(sampleModeProvider),
+                    onChanged: (v) =>
+                        ref.read(sampleModeProvider.notifier).set(v),
+                  ),
+                ],
               ],
             ),
             _Group(

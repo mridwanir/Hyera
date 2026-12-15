@@ -4,9 +4,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hyera_app/app/app.dart';
 import 'package:hyera_app/core/backend/mock_hyera_repository.dart';
 import 'package:hyera_app/core/widgets/hyera_icons.dart';
+import 'package:hyera_app/core/widgets/nav_keys.dart';
 import 'package:hyera_app/features/chat/presentation/chat_widgets.dart';
 
 import 'helpers/icons.dart';
+import 'helpers/navigation.dart';
 import 'helpers/test_overrides.dart';
 
 Future<TestBackend> _openChat(WidgetTester tester) async {
@@ -16,7 +18,7 @@ Future<TestBackend> _openChat(WidgetTester tester) async {
     ProviderScope(overrides: backend.overrides, child: const HyeraApp()),
   );
   await tester.pumpAndSettle();
-  await tester.tap(find.text('Chat').last);
+  await tester.tap(find.byKey(NavKeys.chat));
   await tester.pumpAndSettle();
   return backend;
 }
@@ -90,7 +92,7 @@ void main() {
       ProviderScope(overrides: backend.overrides, child: const HyeraApp()),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Pengaturan').last);
+    await goTo(tester, NavTarget.settings);
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('Kontrak API'), 200);
     expect(find.text('Kontrak API'), findsOneWidget);
@@ -98,6 +100,10 @@ void main() {
   });
 
   testWidgets('Home: respons rusak → error aman + coba lagi', (tester) async {
+    // Kartu status Home ada di bawah kartu dan kotak tulis (susunan v2.0).
+    tester.view.physicalSize = const Size(400, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     final backend = TestBackend();
     await tester.runAsync(backend.signIn);
     backend.scenario = MockScenario.malformedResponse;
@@ -108,9 +114,6 @@ void main() {
     expect(find.text('Status layanan belum bisa dimuat.'), findsOneWidget);
 
     backend.scenario = MockScenario.normal;
-    // Kartu status ada di bawah lipatan pada viewport uji 600 dp.
-    await tester.ensureVisible(find.text('Coba lagi'));
-    await tester.pumpAndSettle();
     await tester.tap(find.text('Coba lagi'));
     await tester.pumpAndSettle();
     expect(find.text('Terhubung ke HYERA'), findsOneWidget);

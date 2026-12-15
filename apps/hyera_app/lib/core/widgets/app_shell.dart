@@ -4,13 +4,15 @@ import 'package:go_router/go_router.dart';
 import '../theme/app_tokens.dart';
 import '../theme/sanctuary_theme.dart';
 import 'hyera_icons.dart';
+import 'nav_keys.dart';
 import 'sanctuary_background.dart';
 
 class _Destination {
-  const _Destination(this.label, this.icon);
+  const _Destination(this.label, this.icon, this.key);
 
   final String label;
   final HyeraIconData icon;
+  final Key key;
 }
 
 /// Indeks cabang (urutan sama dengan `router.dart`).
@@ -18,9 +20,9 @@ const homeBranchIndex = 0;
 const chatBranchIndex = 1;
 
 const _destinations = [
-  _Destination('Beranda', HyeraIcons.home),
-  _Destination('Chat', HyeraIcons.chat),
-  _Destination('Pengaturan', HyeraIcons.settings),
+  _Destination('Beranda', HyeraIcons.home, NavKeys.home),
+  _Destination('Chat', HyeraIcons.chat, NavKeys.chat),
+  _Destination('Pengaturan', HyeraIcons.settings, NavKeys.settings),
 ];
 
 /// Kerangka navigasi responsif Pure Sanctuary: kapsul [SanctuaryNavBar]
@@ -56,7 +58,7 @@ class AppShell extends StatelessWidget {
                   for (final d in _destinations)
                     NavigationRailDestination(
                       icon: HyeraIcon(d.icon),
-                      label: Text(d.label),
+                      label: Text(d.label, key: d.key),
                     ),
                 ],
               ),
@@ -112,12 +114,14 @@ class AppShell extends StatelessWidget {
 /// `ChatBackButton` (R8): ← 48×48 di kiri header Chat, hanya di HP
 /// (< [AppSizes.wideLayoutBreakpoint]) saat kapsul navigasi disembunyikan.
 /// Ketuk → Beranda. `null` bila tidak perlu (layar lebar / di luar shell).
+/// Hanya shell lama; shell Aurora keluar dari Chat lewat Back sistem.
 Widget? chatBackButton(BuildContext context) {
   final wide =
       MediaQuery.sizeOf(context).width >= AppSizes.wideLayoutBreakpoint;
   final shell = StatefulNavigationShell.maybeOf(context);
   if (wide || shell == null) return null;
   return IconButton(
+    key: NavKeys.back,
     tooltip: chatBackToHomeLabel,
     style: IconButton.styleFrom(
       minimumSize: const Size(
@@ -234,6 +238,7 @@ class _NavItem extends StatelessWidget {
         context,
       ).tabLabel(tabIndex: index + 1, tabCount: _destinations.length),
       child: Material(
+        key: destination.key,
         color: selected ? scheme.surfaceContainerHighest : Colors.transparent,
         borderRadius: radius,
         child: InkWell(

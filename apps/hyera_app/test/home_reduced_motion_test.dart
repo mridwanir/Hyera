@@ -12,6 +12,10 @@ void main() {
     tester.platformDispatcher.accessibilityFeaturesTestValue =
         const FakeAccessibilityFeatures(disableAnimations: true);
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    // Kartu status Home ada di bawah kartu dan kotak tulis (susunan v2.0).
+    tester.view.physicalSize = const Size(400, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     final backend = TestBackend();
     await tester.runAsync(backend.signIn);
     await tester.pumpWidget(

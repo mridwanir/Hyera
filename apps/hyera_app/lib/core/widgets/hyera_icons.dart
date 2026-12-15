@@ -148,10 +148,38 @@ abstract final class HyeraIcons {
     strokeWidth: 1.8,
   );
 
+  static const menu = HyeraIconData('menu', 'M4 7h16M4 12h16M4 17h16');
+  static const planner = HyeraIconData(
+    'planner',
+    'M5 5h14v15H5zM5 10h14M9 3v4M15 3v4M9 15l2 2 4-4',
+    strokeWidth: 1.8,
+  );
+  static const activity = HyeraIconData(
+    'activity',
+    'M5 20v-6M12 20V5M19 20v-10',
+    strokeWidth: 1.8,
+  );
+  static const more = HyeraIconData(
+    'more',
+    'M5 12h.01M12 12h.01M19 12h.01',
+    strokeWidth: 3,
+  );
+
   static const List<HyeraIconData> values = [
     home, chat, settings, send, back, down, clock, check, spin, alert, help,
     stopped, retry, copy, reply, select, doc, history, edit, stop, close, spark,
-    phone, scan, logout, storage, flask, keyboard, inbox, cloudDone, //
+    phone,
+    scan,
+    logout,
+    storage,
+    flask,
+    keyboard,
+    inbox,
+    cloudDone,
+    menu,
+    planner,
+    activity,
+    more, //
   ];
 }
 

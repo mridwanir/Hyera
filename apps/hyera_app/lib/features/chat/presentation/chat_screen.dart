@@ -9,13 +9,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/backend/repository_providers.dart';
 import '../../../core/config/app_config.dart';
+import '../../../core/config/aurora_flag.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/app_shell.dart';
+import '../../../core/widgets/aurora_copy.dart';
+import '../../../core/widgets/hyera_drawer.dart';
 import '../../../core/widgets/hyera_icons.dart';
 import '../../../core/widgets/hyera_persona.dart';
+import '../../../core/widgets/nav_keys.dart';
 import '../../../core/widgets/state_views.dart';
 import '../domain/chat_entry.dart';
 import 'chat_controller.dart';
+import 'chat_draft.dart';
 import 'chat_widgets.dart';
 import 'message_actions.dart';
 import 'reply_widgets.dart';
@@ -30,9 +35,13 @@ class ChatScreen extends ConsumerStatefulWidget {
 
 class _ChatScreenState extends ConsumerState<ChatScreen>
     with WidgetsBindingObserver {
-  final _input = TextEditingController();
+  /// Draf bersama dengan kotak tulis Home; dimiliki [chatDraftProvider].
+  late TextEditingController _input;
   final _inputFocus = FocusNode();
   final _scroll = ScrollController();
+  final _scaffold = GlobalKey<ScaffoldState>();
+  final _menuKey = GlobalKey();
+  final _menuFocus = FocusNode();
   bool _historyRequested = false;
 
   // ---- D4: posisi baca ----
@@ -75,7 +84,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _input.addListener(() => setState(() {}));
+    _input = ref.read(chatDraftProvider)..addListener(_onDraftChanged);
     _scroll.addListener(_onScroll);
   }
 
@@ -84,9 +93,12 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
     WidgetsBinding.instance.removeObserver(this);
     _scroll.dispose();
     _inputFocus.dispose();
-    _input.dispose();
+    _menuFocus.dispose();
+    _input.removeListener(_onDraftChanged);
     super.dispose();
   }
+
+  void _onDraftChanged() => setState(() {});
 
   /// App kembali ke depan: muat ulang riwayat (job yang berjalan di
   /// latar direkonsiliasi tanpa kirim ulang).
@@ -376,23 +388,81 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
       ..showSnackBar(chatSnackBar(ChatCopy.rewriteHint));
   }
 
-  Widget _unavailable({required Widget body}) => Scaffold(
-    backgroundColor: Colors.transparent,
-    appBar: AppBar(
-      leading: chatBackButton(context),
-      title: const _ChatTitle(demo: false),
-    ),
-    body: body,
-  );
+  /// Drawer hanya di Chat shell Aurora pada lebar HP (rail sudah ada di
+  /// layar lebar).
+  bool get _hasDrawer =>
+      ref.watch(auroraShellProvider) &&
+      MediaQuery.sizeOf(context).width < AppSizes.wideLayoutBreakpoint;
+
+  void _openDrawer() {
+    // Keyboard ditutup dulu; menutup drawer tidak memunculkannya lagi.
+    _inputFocus.unfocus();
+    _scaffold.currentState?.openDrawer();
+  }
+
+  /// Sesudah drawer ditutup, fokus (dan TalkBack) kembali ke tombol menu.
+  void _onDrawerChanged(bool open) {
+    if (open) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _menuFocus.requestFocus();
+      _menuKey.currentContext?.findRenderObject()?.sendSemanticsEvent(
+        const FocusSemanticEvent(),
+      );
+    });
+  }
+
+  Widget _shell({required bool demo, required Widget body}) {
+    final aurora = ref.watch(auroraShellProvider);
+    final drawer = _hasDrawer;
+    return Scaffold(
+      key: _scaffold,
+      backgroundColor: Colors.transparent,
+      drawer: drawer ? const HyeraDrawer() : null,
+      // Tanpa geser dari tepi: bentrok dengan back gesture dan geser-balas.
+      drawerEnableOpenDragGesture: false,
+      onDrawerChanged: _onDrawerChanged,
+      appBar: AppBar(
+        // Aurora: menu di kiri, tanpa tombol Kembali (keluar lewat Back
+        // sistem). Shell lama tetap memakai ← ke Beranda.
+        automaticallyImplyLeading: false,
+        leading: !aurora
+            ? chatBackButton(context)
+            : drawer
+            ? Center(
+                child: KeyedSubtree(
+                  key: _menuKey,
+                  child: IconButton(
+                    key: NavKeys.menu,
+                    focusNode: _menuFocus,
+                    tooltip: AuroraCopy.openMenu,
+                    icon: const HyeraIcon(HyeraIcons.menu),
+                    onPressed: _openDrawer,
+                  ),
+                ),
+              )
+            : null,
+        centerTitle: aurora,
+        title: _ChatTitle(demo: demo, name: aurora ? 'HYERA' : 'Chat'),
+      ),
+      body: body,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
+    final draft = ref.watch(chatDraftProvider);
+    if (!identical(draft, _input)) {
+      _input.removeListener(_onDraftChanged);
+      _input = draft..addListener(_onDraftChanged);
+    }
     final me = ref.watch(meProvider);
     final meta = ref.watch(chatMetaProvider);
     final textChat = me.value?.capabilities.textChat;
     if (textChat != true || meta.chatUnavailable) {
       // Server belum/tidak membuka chat (text_chat false atau 503).
-      return _unavailable(
+      return _shell(
+        demo: false,
         body: me.isLoading && !me.hasValue
             ? const LoadingView()
             : me.hasError && !me.hasValue
@@ -431,12 +501,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
     _trackChanges(entries);
     final loadingFirst =
         entries.isEmpty && !meta.historyLoaded && meta.historyError == null;
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      appBar: AppBar(
-        leading: chatBackButton(context),
-        title: _ChatTitle(demo: isMock),
-      ),
+    return _shell(
+      demo: isMock,
       body: ContentWidth(
         child: Column(
           children: [
@@ -687,9 +753,10 @@ class _HistoryBanner extends StatelessWidget {
 
 /// Judul Chat: avatar persona + nama; penanda mode demo hanya di mock.
 class _ChatTitle extends StatelessWidget {
-  const _ChatTitle({required this.demo});
+  const _ChatTitle({required this.demo, required this.name});
 
   final bool demo;
+  final String name;
 
   @override
   Widget build(BuildContext context) {
@@ -700,7 +767,7 @@ class _ChatTitle extends StatelessWidget {
         const SizedBox(width: SanctuarySpacing.sm),
         Flexible(
           child: Text(
-            demo ? 'Chat (demo)' : 'Chat',
+            demo ? '$name (demo)' : name,
             overflow: TextOverflow.ellipsis,
           ),
         ),

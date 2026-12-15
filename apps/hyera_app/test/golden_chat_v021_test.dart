@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hyera_app/app/app.dart';
+import 'package:hyera_app/core/widgets/nav_keys.dart';
 import 'package:hyera_app/features/chat/presentation/chat_controller.dart';
 import 'package:hyera_app/features/chat/presentation/chat_screen.dart';
 import 'package:hyera_app/features/chat/presentation/chat_widgets.dart';
@@ -40,7 +41,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Chat').last);
+      await tester.tap(find.byKey(NavKeys.chat));
       await tester.pumpAndSettle();
 
       Future<void> send(String text) async {
