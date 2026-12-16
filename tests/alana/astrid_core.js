@@ -9,7 +9,7 @@ const WIB_MS = 7 * 3600000;
 const DAY_MS = 86400000;
 const NL = String.fromCharCode(10);
 const DASH = String.fromCharCode(0x2014);
-const DEFAULT_CAP = { work_start: '09:00', work_end: '17:00', work_days: [1, 2, 3, 4, 5], max_focus_min: 240, buffer_pct: 25, break_start: '12:00', break_end: '13:00' };
+const DEFAULT_CAP = { work_start: '09:00', work_end: '17:00', work_days: [1, 2, 3, 4, 5], max_focus_min: 240, buffer_pct: 25, break_start: '12:00', break_end: '13:00', block_min: 60, block_max: 90, transition_min: 10 };
 const MAX_PRIORITIES = 3;
 const MAX_BLOCKED_SHOWN = 5;
 const MILESTONE_DAYS = 7;
@@ -22,7 +22,10 @@ const COPY = {
   registry: 'Data proyek belum berhasil dimuat. Prioritas berikut hanya berdasarkan data tugas yang tersedia.',
   semua: 'Data hari ini belum berhasil dimuat. Saya belum bisa menyusun rekomendasi yang andal.',
   durasi: 'Durasi tugas ini belum diketahui. Total waktu fokus belum mencakup tugas tersebut.',
-  sebagian: 'Daftar tugas sangat panjang, hanya sebagian yang terbaca. Prioritas mungkin tidak lengkap.'
+  sebagian: 'Daftar tugas sangat panjang, hanya sebagian yang terbaca. Prioritas mungkin tidak lengkap.',
+  hari_libur: 'Hari ini bukan hari kerja, jadi saya tidak menyarankan blok waktu.',
+  tanpa_celah: 'Tidak ada celah kosong yang cukup untuk blok fokus hari ini (jadwal penuh atau jam kerja sudah lewat).',
+  tanpa_tugas: 'Tidak ada tugas siap untuk dijadwalkan sebagai blok waktu.'
 };
 
 const asJson = (v, d) => {
@@ -81,6 +84,95 @@ function computeCapacity(cap, nowMin, dayEvents) {
   const freeMin = Math.max(0, we - from - busyMin);
   const usable = Math.min(Number(cap.max_focus_min) || 240, Math.floor(freeMin * (1 - (Number(cap.buffer_pct) || 0) / 100)));
   return { window: cap.work_start + '-' + cap.work_end, from_min: from, busy_min: busyMin, free_min: freeMin, usable_min: usable, buffer_pct: Number(cap.buffer_pct) || 0, past_window: nowMin >= we };
+}
+
+const MIN_BLOCK = 30;
+const ceil15 = (m) => Math.ceil(m / 15) * 15;
+const clock = (m) => pad2(Math.floor(m / 60)) + ':' + pad2(m % 60);
+
+// Bagian C: saran blok waktu. Murni, tanpa efek samping, tidak menulis kalender, tidak menyimpan apa pun.
+// Hanya tugas siap (tidak terblokir) yang masuk antrean; blok hanya di celah kosong dalam jendela kerja.
+function suggestBlocks(ready, capacity, cfg, busyIv) {
+  const ws = hm(cfg.work_start, 540);
+  const we = hm(cfg.work_end, 1020);
+  const bmin = Number(cfg.block_min) || 60;
+  const bmax = Math.max(bmin, Number(cfg.block_max) || 90);
+  const tr = Number(cfg.transition_min);
+  const trans = isNaN(tr) ? 10 : tr;
+  const from = Math.max(ws, ceil15(capacity.from_min));
+  const busyRaw = busyIv.map((e) => [Math.max(e[0], from), Math.min(e[1], we)]);
+  busyRaw.push([Math.max(hm(cfg.break_start, 720), from), Math.min(hm(cfg.break_end, 780), we)]);
+  const busy = mergeIntervals(busyRaw);
+  const gaps = [];
+  let cur = from;
+  busy.forEach((b) => {
+    if (b[0] > cur) gaps.push([cur, b[0]]);
+    cur = Math.max(cur, b[1]);
+  });
+  if (cur < we) gaps.push([cur, we]);
+  const queue = [];
+  ready.forEach((r) => {
+    const est = r.est ? Number(r.est) : 0;
+    if (est > bmax) {
+      const n = Math.ceil(est / bmax);
+      const part = Math.round(est / n);
+      for (let k = 1; k <= n; k += 1) queue.push({ r: r, title: r.title + ' (bagian ' + k + '/' + n + ')', est: k < n ? part : est - part * (n - 1), known: true, key: r.title });
+    } else {
+      queue.push({ r: r, title: r.title, est: est, known: est > 0, key: r.title });
+    }
+  });
+  let remaining = capacity.usable_min;
+  const out = [];
+  const touched = {};
+  gaps.forEach((g) => {
+    let c = g[0];
+    while (queue.length && remaining >= MIN_BLOCK && c + MIN_BLOCK <= g[1]) {
+      const first = queue.shift();
+      const items = [first];
+      let need = first.known ? first.est : bmin;
+      if (first.known && need < bmin) {
+        while (queue.length && queue[0].known && queue[0].est < bmin && need < bmin && need + queue[0].est <= bmax) {
+          const nx = queue.shift();
+          items.push(nx);
+          need += nx.est;
+        }
+      }
+      need = Math.max(need, MIN_BLOCK);
+      const len = Math.min(need, remaining, g[1] - c);
+      if (len < MIN_BLOCK) { queue.unshift.apply(queue, items); break; }
+      const unknown = items.some((x) => !x.known);
+      out.push({ start: clock(c), end: clock(c + len), minutes: len, unknown_estimate: unknown, items: items.map((x) => ({ title: x.title, task_id: x.r.task_id, item_id: x.r.item_id })) });
+      items.forEach((x) => { touched[x.key] = true; });
+      if (len < need && items.length === 1 && first.known) {
+        queue.unshift({ r: first.r, title: first.title, est: need - len, known: true, key: first.key });
+      }
+      remaining -= len;
+      c += len + trans;
+    }
+  });
+  const left = [];
+  const partial = [];
+  const seen = {};
+  queue.forEach((q) => {
+    if (seen[q.key]) return;
+    seen[q.key] = true;
+    if (touched[q.key]) partial.push({ title: q.key, due: q.r.due });
+    else left.push({ title: q.key, due: q.r.due });
+  });
+  const total = out.reduce((a, b) => a + b.minutes, 0);
+  return { blocks: out, total_min: total, unallocated: left, partial: partial, gaps: gaps.length };
+}
+
+function blocksText(res, usable) {
+  const lines = res.blocks.map((b) => '- ' + b.start + '-' + b.end + ' ' + b.items.map((x) => x.title).join(' + ') + (b.unknown_estimate ? ' (estimasi belum ada)' : ''));
+  const parts = [lines.join(NL), 'Total saran: ' + dur(res.total_min) + ' dari kapasitas ' + dur(usable) + '. Ini saran, bukan jadwal; belum ditulis ke kalender.'];
+  if (res.blocks.some((b) => b.unknown_estimate)) parts.push('Blok berlabel "estimasi belum ada" hanya ruang kerja yang disisihkan, bukan perkiraan durasi.');
+  if (res.unallocated.length) {
+    const dues = res.unallocated.map((x) => x.due).filter((d) => d).sort();
+    parts.push(res.unallocated.length + ' tugas belum mendapat alokasi' + (dues.length ? '; tenggatnya ' + tgl(dues[0]) : '') + '. Mau tinjau ulang rencana?');
+  }
+  if (res.partial.length) parts.push(res.partial.length + ' tugas baru sebagian teralokasi: ' + res.partial.map((x) => x.title).join(', ') + '.');
+  return '**Saran blok waktu (saran, bukan jadwal)**' + NL + parts.join(NL);
 }
 
 function buildPlan(i) {
@@ -222,6 +314,20 @@ function buildPlan(i) {
     capacity.overflow = overflow.length;
   }
 
+  let timeBlocks = null;
+  let blocksNote = '';
+  let blocksBlock = '';
+  if (i.blocks) {
+    if (!isWorkday) { blocksNote = 'bukan_hari_kerja'; blocksBlock = COPY.hari_libur; }
+    else if (!capacity) blocksNote = 'kalender_gagal';
+    else if (!ready.length) { blocksNote = 'tanpa_tugas'; blocksBlock = COPY.tanpa_tugas; }
+    else {
+      timeBlocks = suggestBlocks(ready, capacity, settings, busyIv);
+      if (!timeBlocks.blocks.length) { blocksNote = 'tanpa_celah'; blocksBlock = COPY.tanpa_celah; }
+      else blocksBlock = blocksText(timeBlocks, capacity.usable_min);
+    }
+  }
+
   // ---- teks ----
   const H = (s) => '**' + s + '**';
   const blocks = [];
@@ -273,6 +379,7 @@ function buildPlan(i) {
         const more = blocked.length - shown.length;
         blocks.push(H('Terblokir') + NL + shown.map((b) => '- ' + b.title + ': ' + b.reason).join(NL) + (more > 0 ? NL + '- dan ' + more + ' lainnya' : ''));
       }
+      if (blocksBlock) blocks.push(blocksBlock);
       blocks.push('Ringkasan: ' + openTasks.length + ' tugas terbuka, ' + overdueTasks.length + ' terlambat, ' + blocked.length + ' terblokir.');
     }
     if (tSt === 'error') failures.push(COPY.tasks);
@@ -293,10 +400,12 @@ function buildPlan(i) {
     capacity_note: capacityNote,
     priorities: priorities,
     blocked: blocked.map((b) => ({ title: b.title, reason: b.reason })),
+    time_blocks: timeBlocks ? timeBlocks.blocks : null,
+    blocks_note: blocksNote,
     counts: { events: events.length, open_tasks: openTasks.length, overdue: overdueTasks.length, today: todayTasks.length, blocked: blocked.length, ready: ready.length },
     text: blocks.join(NL + NL)
   };
 }
 // <<< NODE-END
 
-if (typeof module !== 'undefined') module.exports = { buildPlan: buildPlan, computeCapacity: computeCapacity, COPY: COPY };
+if (typeof module !== 'undefined') module.exports = { buildPlan: buildPlan, suggestBlocks: suggestBlocks, computeCapacity: computeCapacity, COPY: COPY };
