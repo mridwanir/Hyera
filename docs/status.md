@@ -5,7 +5,7 @@
 
 | Atribut | Keterangan |
 | :--- | :--- |
-| Diperbarui | 15 Desember 2026 (tag terakhir: `v0.3.12` dan `gateway-v0.3.0` pada 15 Desember 2026) |
+| Diperbarui | 16 Desember 2026 (tag terakhir: `app-v0.3.1` pada 16 Desember 2026) |
 | Cara memperbarui | Pada commit yang sama dengan pembuatan tag: ubah baris versi itu menjadi `RELEASED` (tag, commit, tanggal), lalu perbarui bagian *Sedang berjalan* dan *Matrix kompatibilitas*. Lihat checklist "Sinkron dokumen" di [aturan-pengembangan.md](aturan-pengembangan.md). |
 | Cek otomatis | `sh scripts/check_docs_status.sh` mendaftar dokumen yang masih menyebut versi ber-tag sebagai belum rilis. |
 | Rincian rilis | [CHANGELOG.md](../CHANGELOG.md) · Temuan: [findings.md](findings.md) · Roadmap: [versioning.md](versioning.md) |
@@ -19,7 +19,7 @@ Kolom **commit** adalah commit yang ditunjuk tag (`git rev-list -n1 <tag>`). **T
 | Komponen | Versi | Status | Dokumen |
 | :--- | :--- | :--- | :--- |
 | Core | `v0.4.0` | Astrid MVP "Executive Morning": blueprint dan brief Fase 0 siap (registry, rencana harian beralasan, saran blok waktu, status proyek berbasis bukti); keputusan owner AS1–AS5 disetujui 15 Des 2026; Fase 0 agen workflow selesai, Fase 1 setelah review supervisor | [astrid.md](astrid/astrid.md), [agent-prompt-v0.4.0](astrid/agent-prompt-v0.4.0.md) |
-| App | `app-v0.3.1` | Brief siap: lampiran dan berbagi dari aplikasi lain (gateway dan Core sudah live); menunggu persetujuan owner atas dependensi `image_picker`, `file_selector`, `receive_sharing_intent`. Berikutnya `app-v0.3.2` voice note (`record`, `just_audio`) | [agent-prompt-app-v0.3.1](app/agent-prompt-app-v0.3.1.md), [agent-prompt-app-v0.3.2](app/agent-prompt-app-v0.3.2.md) |
+| App | `app-v0.3.2` | Brief siap: voice note (`record`, `just_audio` disetujui owner) + jam di bubble, pemisah hari/tanggal, tombol ke pesan terbaru (permintaan owner 16 Des 2026) | [agent-prompt-app-v0.3.2](app/agent-prompt-app-v0.3.2.md) |
 | Desain App | — | Tidak ada pekerjaan aktif. Kebutuhan kontrak terbuka `app-design-v2.0` di [progres](app/app-design-v2.0-progress.md) | — |
 | Gateway | — | Tidak ada pekerjaan aktif (`gateway-v0.3.0` live, unggah menyala) | — |
 
@@ -63,6 +63,7 @@ Berikutnya ([ADR-ROADMAP-001](roadmap/ADR-ROADMAP-001-percepatan-dan-capability-
 
 | Versi | Isi | Status | Tag → commit | Tanggal | Dokumen bukti |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| `app-v0.3.1` | Lampiran (kamera, galeri, berkas; unggah dengan progres, Batal, Kirim ulang, polling 420 dtk) dan Bagikan dari aplikasi lain lewat kode native (teks, tautan, foto, PDF; `singleTask`, satu jendela) | RELEASED | `app-v0.3.1` → `ac52aaf` | 2026-12-16 | [app/app-v0.3-progress.md](app/app-v0.3-progress.md) |
 | `app-v0.3.0` | Aurora Shell: lima tujuan (Home · Planner · HYERA · Activity · More), drawer di Chat (menu kiri, tanpa tombol Kembali — keputusan owner), material Aurora + "Kurangi efek", Home dengan draf bersama Chat, placeholder "Segera hadir" + Mode contoh | RELEASED | `app-v0.3.0` → `c1112d5` | 2026-12-15 | [app/app-v0.3-progress.md](app/app-v0.3-progress.md) |
 | `app-v0.2.2` | Chip sumber dokumen D7 (parser 51/51 kasus §D7-E, catatan `partial`), Tulis ulang tidak menimpa draf (VD-B22), `F-APP-26`; ikon dan menu bawah mengikuti prototype | RELEASED | `app-v0.2.2` → `7bf4d85` | 2026-12-13 | [app/app-v0.2-progress.md](app/app-v0.2-progress.md) |
 | `app-v0.2.1` | Balas pesan HYERA tertentu (menu, geser, bar kutipan, kutipan di bubble, lompat ke pesan asli) + "Kirim tanpa kutipan" (`F-APP-23`) | RELEASED | `app-v0.2.1` → `07f91b1` | 2026-12-12 | [app/app-v0.2-progress.md](app/app-v0.2-progress.md) |
@@ -94,6 +95,7 @@ Kombinasi yang teruji. Matrix rinci per rilis App (YAML, build number, bukti uji
 
 | App | Build Android | Gateway | Core | Kontrak API | `text_chat` | Bukti |
 | :--- | :---: | :--- | :--- | :--- | :---: | :--- |
+| `app-v0.3.1` | 11 | `gateway-v0.3.0` | `v0.3.12` (+ Astrid `v0.4.0` live, belum tag) | `/api/v1` + unggah (`gateway-v0.3` §4–§4.4c) | ✅ | uji HP owner 16 Des 2026: lampiran semua jenis, unggah 19 MB, mode pesawat + Kirim ulang, Bagikan termasuk dari WhatsApp (satu jendela, varian `singleTask`); 796/796 test |
 | `app-v0.3.0` | 10 | `gateway-v0.2.0` | `v0.3.12` | `/api/v1` (tidak berubah) | ✅ | uji HP owner Fase 4 dan header Chat 15 Des 2026 (frame p90 raster 5,6 ms); 671/671 test |
 | `app-v0.2.2` | 9 | `gateway-v0.2.0` | `v0.3.10` | `/api/v1` (tidak berubah) | ✅ | uji HP owner H17–H22 13 Des 2026 (App Intake eks `2917`, `2920`, `2923`, `2939`); 602/602 test |
 | `app-v0.2.1` | 8 | `gateway-v0.2.0` | `v0.3.9` | `/api/v1` (`reply_to_message_id`, tidak berubah) | ✅ | uji HP owner H10–H16 9–12 Des 2026 (App Intake eks `2728`–`2777`; H12/H16 diterima owner); 514/514 test |

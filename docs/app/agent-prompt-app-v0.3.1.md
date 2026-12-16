@@ -1,6 +1,6 @@
 # Prompt Eksekusi — HYERA App `app-v0.3.1`: Lampiran dan Berbagi dari Aplikasi Lain (untuk agen App)
 
-> Status brief: SIAP DIJALANKAN (ditulis supervisor 15 Desember 2026; dependensi §5 disetujui owner 15 Desember 2026)
+> Status brief: DIJALANKAN (dirilis sebagai `app-v0.3.1`, 16 Desember 2026)
 
 > Dokumen ini adalah **brief** yang dibaca agen App. Brief ini sudah memuat persetujuan owner untuk langkah di bagian **Wewenang**. Hal di luar itu tetap harus ditanyakan.
 
