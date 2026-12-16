@@ -195,3 +195,24 @@ Daftar uji (berkas sintetis; catat jam WIB untuk dicocokkan dengan n8n):
    tertutup; **perhatikan apakah muncul dua instance App** (bila ya → `singleTask`).
 9. Tidak pernah terkirim sendiri setelah Bagikan; HEIC tampil ikon + nama.
 10. Konfirmasi tidak bisa dijawab dengan lampiran.
+
+## Hasil uji HP Fase 4 (owner, 16 Des 2026): LULUS
+
+PDF, foto tunggal (kamera/galeri), album, XLSX, audio, Batal saat unggah, mode
+pesawat lalu Kirim ulang, dan Bagikan teks/foto/PDF berfungsi; eksekusi n8n sukses.
+CSV dan ZIP tidak diuji terpisah (jalur sama dengan XLSX dan penolakan jenis).
+**Belum terbukti:** unggah ~19 MB (owner menguji 3 MB; diuji dengan APK rilis) dan
+cek dua instance saat Bagikan (`singleTop` dipertahankan).
+
+## Fase 5 — penutupan app-v0.3.1
+
+- Versi `0.3.1+11`; `AppConfig.appVersion` `app-v0.3.1` (dijaga test F-APP-22).
+  CHANGELOG diisi, **belum di-tag**, tanpa push/merge.
+- `flutter analyze` bersih; **796 test lulus**.
+- APK rilis arm64: `apps/hyera_app/build/uji/hyera-v0.3.1+11.apk`, **36.304.273 B**
+  (34,6 MB); sebelum (app-v0.3.0) 36.006.428 B → +297.845 B (+0,8%).
+- Tanda tangan (`apksigner verify`, skema v2): lolos; sertifikat SHA-256
+  `fbcf02fa…ad22ea`, **sama persis** dengan `hyera-app-v0.3.0-build10.apk`
+  (menimpa instalasi lama tanpa uninstall).
+- Uji tersisa untuk owner dengan APK ini: unggah ~19 MB (progres, tidak timeout) dan
+  pengamatan dua instance saat Bagikan.
