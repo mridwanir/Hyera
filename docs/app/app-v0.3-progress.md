@@ -241,24 +241,47 @@ task yang sama; share dari app lain meluncur di task pengirim). Hanya
   Back/"asal" sebenarnya dikendalikan go_router di dalam task, tapi `singleTask`
   bisa mengubah tujuan Back keluar App dari Bagikan; owner perlu memeriksanya.
 
-## app-v0.3.2 — CHECKPOINT: dihentikan owner (16 Des 2026)
+## app-v0.3.2 — Fase 1 selesai (17 Des 2026)
 
-Sesi agen App dihentikan owner di tengah Fase 1. Supervisor mengamankan semua
-perubahan yang belum dikomit sebagai satu commit WIP di `feat/app-v0.3.2`
-(tidak di-push). **Belum lulus uji; jangan dirilis dari titik ini.**
+Dilanjutkan dari checkpoint `8814a70` di `feat/app-v0.3.2`. Belum di-push/merge/tag.
 
-Isi checkpoint (dari diff, belum diverifikasi lewat uji):
-- Dependensi `record 6.2.1` + `just_audio 0.10.6` (pubspec + lock, transitif
-  disetujui supervisor); izin `RECORD_AUDIO` + mikrofon `required=false`.
-- Folder baru `lib/features/chat/voice/` (controller, models, player, recorder,
-  widgets) dan sheet penjelasan/izin mic: V1–V5 sebagian.
-- `chat_time.dart` + pemisah hari (W1/W2), tombol ke pesan terbaru dengan badge
-  menggantikan NewMessagesPill (W3), kotak tulis gaya WhatsApp: lampiran +
-  kamera di dalam kolom, tombol kanan mic ↔ Kirim (W4).
-- Belum ada test baru untuk voice/W1–W4. Golden test Chat gagal (gambar
-  `test/failures/` hasil run lokal, sengaja TIDAK dikomit; golden perlu
-  diperbarui dalam commit terpisah setelah UI final).
+**Bukti:** `flutter analyze` bersih; `flutter test` **850 lulus** (baseline
+v0.3.1: 796). Build debug `record 6.2.1` + `just_audio 0.10.6` lolos
+(AGP 8.11.1, Kotlin 2.2.20). Golden Chat/drawer diperbarui di commit terpisah
+(`eeb8ff7`) + golden baru `voice_light/dark.png`.
 
-Saat melanjutkan: mulai dengan `flutter analyze` + `flutter test`, periksa ulang
-tiap butir V1–V5 dan W1–W4 terhadap brief (main `7fb0a03`), tulis test yang
-belum ada, perbarui golden terpisah, lalu teruskan Fase 1 sampai STOP.
+**Dikerjakan (V1–V5, W1–W4):**
+- V1 rekam (ketuk mulai/berhenti, 2:00 otomatis ke Dengar ulang, 1:50, <1 dtk
+  dibuang, terputus/ke belakang/tab lain → simpan + "Rekaman terhenti", m4a
+  mono 64 kb/s, gelombang hanya dari amplitudo nyata). V2 izin (penjelasan →
+  dialog → SnackBar / sheet). V3 Dengar ulang. V4 kirim lewat jalur v0.3.1,
+  `type: voice` hanya rekaman mic. V5 bubble + transkrip + Salin.
+- W1 jam `HH.mm` (user + jawaban, `replyAt` baru di `ChatEntry`), W2 pemisah
+  hari, W3 tombol ke pesan terbaru + badge (menggantikan `NewMessagesPill`),
+  W4 kotak tulis gaya WhatsApp (sheet lampiran kini Galeri · Berkas).
+
+**Keputusan teknis:**
+- API `record` tidak membedakan "ditolak" dari "ditolak permanen": heuristik
+  `hasPermission()` yang kembali `false` < 400 ms = dialog tidak muncul =
+  permanen.
+- Plugin mikrofon dibuat lazy (membuka Chat tidak menyentuh plugin).
+- Voice note tidak membawa kutipan balasan; draf teks, kutipan, dan baki tidak
+  disentuh saat Kirim voice.
+- Rekaman disimpan di folder lampiran App (`voice-<id>/`): ikut dihapus setelah
+  `202`, Hapus, keluar sesi, dan disapu `AttachmentStore.sweepAll()` saat App
+  dimulai.
+- Pemisah hari juga tampil di atas entri pertama yang punya waktu.
+- Jam bubble user berdampingan dengan ikon status kecil; baris status teks
+  di bawah bubble tidak diubah (sumber pembaca layar).
+- Audio dari riwayat server tampil sebagai "Voice note" (gateway tidak
+  membedakan jenis pesan, R14); audio dari Berkas lokal tetap baris berkas
+  sampai riwayat dimuat ulang.
+- Test lampiran/D4 lama disesuaikan ke W4/W3 (kamera = ikon sendiri; pill →
+  tombol W3); tidak ada yang dilemahkan.
+
+**Terbuka (perlu keputusan supervisor):** tombol "Buka Pengaturan HP" memanggil
+`MethodChannel('id.my.hyera/share')` metode `openAppSettings`, yang belum ada
+di `MainActivity.kt` (di luar Wewenang). Sementara sheet menampilkan jalur
+manual. Butuh ~6 baris Kotlin (`ACTION_APPLICATION_DETAILS_SETTINGS`).
+Di perangkat nyata baru terbukti di Fase 4: telepon masuk, perilaku audio
+focus, TalkBack, dan transkrip suara asli (`F-ALANA-69`).
