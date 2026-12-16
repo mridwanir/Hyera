@@ -216,3 +216,27 @@ cek dua instance saat Bagikan (`singleTop` dipertahankan).
   (menimpa instalasi lama tanpa uninstall).
 - Uji tersisa untuk owner dengan APK ini: unggah ~19 MB (progres, tidak timeout) dan
   pengamatan dua instance saat Bagikan.
+
+## Perbaikan instance ganda saat Bagikan (16 Des 2026) — rilis ditahan
+
+Uji HP owner dengan `0.3.1+11`: Bagikan foto saat App terbuka membuat lebih dari
+satu jendela HYERA (`singleTop` hanya memakai ulang instance bila ada di puncak
+task yang sama; share dari app lain meluncur di task pengirim). Hanya
+`AndroidManifest.xml` yang diubah.
+
+- **Varian 1 (dikomit):** `launchMode="singleTask"`, `taskAffinity=""` dipertahankan.
+  APK: `build/uji/hyera-v0.3.1+11-varian1-singleTask.apk` (36.304.273 B).
+- **Varian 2 (cadangan, tidak dikomit):** `singleTask` + atribut `taskAffinity`
+  dihapus (afinitas bawaan paket). APK:
+  `build/uji/hyera-v0.3.1+11-varian2-singleTask-affinitas-bawaan.apk` (36.304.249 B).
+  Pakai hanya bila varian 1 masih menduplikasi. Alasan varian 1 diutamakan:
+  `taskAffinity=""` adalah mitigasi StrandHogg dari template Flutter; varian 2
+  melepasnya, jadi hanya dipilih bila terbukti perlu.
+- Kode pengantar tidak berubah: `onNewIntent` (App terbuka) dan intent awal
+  (`onCreate`, App tertutup) sudah satu jalur ke Dart; deep link/pairing tidak
+  memakai intent-filter lain (QR dipindai dalam App), jadi tidak terpengaruh.
+- Versi tetap `0.3.1+11` (kedua APK versionCode sama, tanda tangan sama, bisa
+  saling menimpa). `flutter analyze` bersih, 796 test lulus.
+- **Belum terbukti (uji HP):** duplikat hilang, dan Back dari Chat tetap ke asal.
+  Back/"asal" sebenarnya dikendalikan go_router di dalam task, tapi `singleTask`
+  bisa mengubah tujuan Back keluar App dari Bagikan; owner perlu memeriksanya.
