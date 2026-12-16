@@ -108,6 +108,23 @@ abstract final class HyeraIcons {
     'M4 5h16v14H4zM4 16l5-5 5 5 3-3 3 3M15 9h.01',
   );
 
+  // app-v0.3.2: voice note (D9) dan kotak tulis W4. Digambar sendiri dengan
+  // gaya garis yang sama (kanvas 24×24, garis 2).
+  static const mic = HyeraIconData(
+    'mic',
+    'M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0zM5 11a7 7 0 0 0 14 0M12 18v3',
+  );
+  static const play = HyeraIconData('play', 'M8 5v14l11-7z');
+  static const pause = HyeraIconData('pause', 'M8 5v14M16 5v14');
+  static const trash = HyeraIconData(
+    'trash',
+    'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13',
+  );
+  static const attach = HyeraIconData(
+    'attach',
+    'M20 11l-8 8a5 5 0 0 1-7-7l9-9a3.5 3.5 0 0 1 5 5l-9 9a2 2 0 0 1-3-3l8-8',
+  );
+
   // Hanya ada di `prototype.html` (v1.0, garis 1,8).
   static const spark = HyeraIconData(
     'spark',
@@ -191,7 +208,12 @@ abstract final class HyeraIcons {
     menu,
     planner,
     activity,
-    more, //
+    more,
+    mic,
+    play,
+    pause,
+    trash,
+    attach, //
   ];
 }
 

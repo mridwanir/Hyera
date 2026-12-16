@@ -344,6 +344,7 @@ class SubmitMessageRequest {
     this.conversationId = 'personal-default',
     this.replyToMessageId,
     this.attachmentIds = const [],
+    this.voice = false,
   });
 
   final String clientMessageId;
@@ -354,8 +355,16 @@ class SubmitMessageRequest {
   /// `upload_id` hasil `POST /uploads`. Kosong = pesan teks biasa.
   final List<String> attachmentIds;
 
-  /// `text` bila tanpa lampiran, selain itu `attachment` (§4.4b R8).
-  String get type => attachmentIds.isEmpty ? 'text' : 'attachment';
+  /// Tepat 1 audio rekaman tombol mic App (D9, §4.4b R8).
+  final bool voice;
+
+  /// `text` bila tanpa lampiran; `voice` untuk rekaman mic App (tepat 1
+  /// lampiran); selain itu `attachment` (§4.4b R8).
+  String get type => attachmentIds.isEmpty
+      ? 'text'
+      : voice && attachmentIds.length == 1
+      ? 'voice'
+      : 'attachment';
 
   /// `attachments` hanya ada bila ada lampiran, jadi badan pesan teks tidak
   /// berubah (R9).

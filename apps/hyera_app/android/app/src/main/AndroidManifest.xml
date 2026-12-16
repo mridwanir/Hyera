@@ -4,6 +4,9 @@
     <!-- app-v0.1.3: kamera hanya untuk memindai QR pairing (GW3). -->
     <uses-permission android:name="android.permission.CAMERA"/>
     <uses-feature android:name="android.hardware.camera" android:required="false"/>
+    <!-- app-v0.3.2 V2: mikrofon hanya saat owner mengetuk tombol rekam (D9). -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <uses-feature android:name="android.hardware.microphone" android:required="false"/>
     <application
         android:label="HYERA"
         android:networkSecurityConfig="@xml/network_security_config"

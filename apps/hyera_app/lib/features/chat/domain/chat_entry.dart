@@ -75,6 +75,7 @@ class ChatEntry {
     this.cancelRequested = false,
     this.notice,
     this.createdAt,
+    this.replyAt,
     this.fromHistory = false,
     this.errorCode,
     this.resendAfter,
@@ -124,6 +125,10 @@ class ChatEntry {
   /// Pesan singkat non-fatal (mis. gagal menghentikan).
   final String? notice;
   final DateTime? createdAt;
+
+  /// Waktu jawaban HYERA (W1): dari riwayat server; untuk jawaban yang baru
+  /// datang, jam HP saat jawaban diterima.
+  final DateTime? replyAt;
   final bool fromHistory;
 
   /// Kode [ApiFailure] untuk kegagalan sebelum `202` (memilih kalimat
@@ -226,6 +231,7 @@ class ChatEntry {
     String? messageId,
     String? jobId,
     String? replyText,
+    DateTime? replyAt,
     String? assistantMessageId,
     String? sourceStatus,
     bool? partial,
@@ -269,6 +275,7 @@ class ChatEntry {
     cancelRequested: cancelRequested ?? this.cancelRequested,
     notice: clearNotice ? null : notice ?? this.notice,
     createdAt: createdAt,
+    replyAt: replyAt ?? this.replyAt,
     fromHistory: fromHistory,
     errorCode: clearError ? null : errorCode ?? this.errorCode,
     resendAfter: clearError ? null : resendAfter ?? this.resendAfter,

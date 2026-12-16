@@ -240,3 +240,25 @@ task yang sama; share dari app lain meluncur di task pengirim). Hanya
 - **Belum terbukti (uji HP):** duplikat hilang, dan Back dari Chat tetap ke asal.
   Back/"asal" sebenarnya dikendalikan go_router di dalam task, tapi `singleTask`
   bisa mengubah tujuan Back keluar App dari Bagikan; owner perlu memeriksanya.
+
+## app-v0.3.2 — CHECKPOINT: dihentikan owner (16 Des 2026)
+
+Sesi agen App dihentikan owner di tengah Fase 1. Supervisor mengamankan semua
+perubahan yang belum dikomit sebagai satu commit WIP di `feat/app-v0.3.2`
+(tidak di-push). **Belum lulus uji; jangan dirilis dari titik ini.**
+
+Isi checkpoint (dari diff, belum diverifikasi lewat uji):
+- Dependensi `record 6.2.1` + `just_audio 0.10.6` (pubspec + lock, transitif
+  disetujui supervisor); izin `RECORD_AUDIO` + mikrofon `required=false`.
+- Folder baru `lib/features/chat/voice/` (controller, models, player, recorder,
+  widgets) dan sheet penjelasan/izin mic: V1–V5 sebagian.
+- `chat_time.dart` + pemisah hari (W1/W2), tombol ke pesan terbaru dengan badge
+  menggantikan NewMessagesPill (W3), kotak tulis gaya WhatsApp: lampiran +
+  kamera di dalam kolom, tombol kanan mic ↔ Kirim (W4).
+- Belum ada test baru untuk voice/W1–W4. Golden test Chat gagal (gambar
+  `test/failures/` hasil run lokal, sengaja TIDAK dikomit; golden perlu
+  diperbarui dalam commit terpisah setelah UI final).
+
+Saat melanjutkan: mulai dengan `flutter analyze` + `flutter test`, periksa ulang
+tiap butir V1–V5 dan W1–W4 terhadap brief (main `7fb0a03`), tulis test yang
+belum ada, perbarui golden terpisah, lalu teruskan Fase 1 sampai STOP.

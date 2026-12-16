@@ -12,6 +12,7 @@ import '../../../core/session/session_controller.dart';
 import '../attachments/attachment_models.dart';
 import '../attachments/attachment_tray.dart';
 import '../domain/chat_entry.dart';
+import '../voice/voice_controller.dart';
 import 'chat_draft.dart';
 
 /// Kebijakan polling job (bisa di-override di test).
@@ -237,6 +238,8 @@ class ChatController extends Notifier<List<ChatEntry>> {
           text: entry.text,
           replyToMessageId: entry.replyToMessageId,
           attachmentIds: [for (final a in entry.attachments) ?a.uploadId],
+          voice:
+              entry.attachments.length == 1 && entry.attachments.first.isVoice,
         ),
       );
     } on ApiFailure catch (f) {
@@ -446,14 +449,21 @@ class ChatController extends Notifier<List<ChatEntry>> {
             kind: a.kind,
             path: path,
             durationMs: a.durationMs,
+            isVoice: a.isVoice,
           ),
         );
       } else if (path != null) {
         await store.delete(path);
       }
     }
-    if (restored.isNotEmpty) {
-      await ref.read(attachmentTrayProvider.notifier).restore(restored);
+    // Rekaman mic kembali ke Dengar ulang, bukan ke baki lampiran (D9).
+    final voice = restored.where((r) => r.isVoice).toList();
+    final files = restored.where((r) => !r.isVoice).toList();
+    for (final v in voice) {
+      await ref.read(voiceControllerProvider.notifier).restore(v);
+    }
+    if (files.isNotEmpty) {
+      await ref.read(attachmentTrayProvider.notifier).restore(files);
     }
     // Titipan yang sudah sampai dibuang; kegagalan hanya berarti penyapu
     // server (≤ 24 jam) yang membersihkannya.
@@ -550,6 +560,7 @@ class ChatController extends Notifier<List<ChatEntry>> {
           (e) => e.copyWith(
             status: ChatEntryStatus.done,
             replyText: result.text,
+            replyAt: ref.read(chatClockProvider)(),
             assistantMessageId: result.assistantMessageId,
             sourceStatus: result.sourceStatus,
             partial: job.status == JobStatus.partial,
@@ -567,6 +578,7 @@ class ChatController extends Notifier<List<ChatEntry>> {
           (e) => e.copyWith(
             status: ChatEntryStatus.done,
             replyText: result.text,
+            replyAt: ref.read(chatClockProvider)(),
             assistantMessageId: result.assistantMessageId,
             sourceStatus: result.sourceStatus,
             confirmation: confirmation,
@@ -910,6 +922,7 @@ class ChatController extends Notifier<List<ChatEntry>> {
         entries[i] = entries[i].copyWith(
           status: ChatEntryStatus.done,
           replyText: m.text,
+          replyAt: m.createdAt,
           assistantMessageId: m.messageId,
           confirmation: m.confirmation,
         );
@@ -921,6 +934,7 @@ class ChatController extends Notifier<List<ChatEntry>> {
             status: ChatEntryStatus.done,
             jobId: m.jobId,
             replyText: m.text,
+            replyAt: m.createdAt,
             assistantMessageId: m.messageId,
             confirmation: m.confirmation,
             createdAt: m.createdAt,

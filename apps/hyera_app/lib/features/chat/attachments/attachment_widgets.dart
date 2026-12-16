@@ -5,11 +5,15 @@ import 'package:flutter/material.dart';
 import '../../../core/backend/models.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/hyera_icons.dart';
+import '../voice/voice_widgets.dart';
 import 'attachment_models.dart';
 
 /// Copy D8/D10 (`localization-copy.json` blok `aurora`, ID).
 abstract final class AttachCopy {
   static const add = 'Tambah lampiran';
+  // W4: label ikon di dalam kolom tulis.
+  static const attachFile = 'Lampirkan berkas';
+  static const openCamera = 'Buka kamera';
   static const camera = 'Kamera';
   static const gallery = 'Galeri';
   static const files = 'Berkas';
@@ -273,49 +277,55 @@ class BubbleAttachments extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         for (final a in attachments)
-          Padding(
-            padding: const EdgeInsets.only(bottom: SanctuarySpacing.xxs),
-            child: Semantics(
-              container: true,
-              label: AttachCopy.semantics(
-                a.name,
-                kindLabel(a.kind),
-                formatBytes(a.size),
-              ),
-              child: ExcludeSemantics(
-                child: Row(
-                  children: [
-                    if (a.kind == AttachmentKind.image && a.localPath != null)
-                      _Thumb(path: a.localPath, size: 56)
-                    else
-                      HyeraIcon(kindIcon(a.kind), size: 24, color: color),
-                    const SizedBox(width: SanctuarySpacing.xs),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            middleEllipsis(a.name),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: color,
+          if (isVoiceNote(a))
+            Padding(
+              padding: const EdgeInsets.only(bottom: SanctuarySpacing.xxs),
+              child: VoiceNoteBubble(attachment: a),
+            )
+          else
+            Padding(
+              padding: const EdgeInsets.only(bottom: SanctuarySpacing.xxs),
+              child: Semantics(
+                container: true,
+                label: AttachCopy.semantics(
+                  a.name,
+                  kindLabel(a.kind),
+                  formatBytes(a.size),
+                ),
+                child: ExcludeSemantics(
+                  child: Row(
+                    children: [
+                      if (a.kind == AttachmentKind.image && a.localPath != null)
+                        _Thumb(path: a.localPath, size: 56)
+                      else
+                        HyeraIcon(kindIcon(a.kind), size: 24, color: color),
+                      const SizedBox(width: SanctuarySpacing.xs),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              middleEllipsis(a.name),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: color,
+                              ),
                             ),
-                          ),
-                          Text(
-                            '${kindLabel(a.kind)} · ${formatBytes(a.size)}',
-                            style: theme.textTheme.labelSmall?.copyWith(
-                              color: color,
+                            Text(
+                              '${kindLabel(a.kind)} · ${formatBytes(a.size)}',
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: color,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
-          ),
         if (p != null)
           Padding(
             padding: const EdgeInsets.only(top: SanctuarySpacing.xxs),
@@ -347,6 +357,11 @@ class BubbleAttachments extends StatelessWidget {
   }
 }
 
+/// Lampiran yang tampil sebagai voice note (D9): rekaman mic App, atau audio
+/// dari riwayat server (gateway tidak membedakan jenis pesan, §4.4c R14).
+bool isVoiceNote(ChatAttachment a) =>
+    a.kind == AttachmentKind.audio && (a.isVoice || a.uploadKey == null);
+
 /// Pilihan di sheet tambah lampiran.
 enum AttachSource { camera, gallery, files }
 
@@ -365,8 +380,8 @@ Future<T?> _showSheet<T>(BuildContext context, WidgetBuilder builder) =>
       builder: builder,
     );
 
-/// Sheet **Kamera · Galeri · Berkas** (D8). Izin diminta oleh pemilih saat
-/// dipilih, bukan di sini.
+/// Sheet **Galeri · Berkas** (D8 + W4; kamera kini ikon sendiri di kolom
+/// tulis). Izin diminta oleh pemilih saat dipilih, bukan di sini.
 Future<AttachSource?> showAttachSheet(
   BuildContext context, {
   required UploadLimits limits,
@@ -396,7 +411,6 @@ Future<AttachSource?> showAttachSheet(
             child: Text(AttachCopy.add, style: theme.textTheme.titleMedium),
           ),
         ),
-        option(AttachSource.camera, HyeraIcons.camera, AttachCopy.camera),
         option(AttachSource.gallery, HyeraIcons.image, AttachCopy.gallery),
         option(AttachSource.files, HyeraIcons.doc, AttachCopy.files),
         Padding(

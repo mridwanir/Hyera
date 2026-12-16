@@ -339,7 +339,7 @@ void main() {
       expect(find.text(NewMessagesCopy.label), findsNothing);
     });
 
-    testWidgets('pill: target sentuh 48 dp dan diumumkan sebagai live region', (
+    testWidgets('tombol W3: target sentuh 48 dp dan diumumkan sebagai live region', (
       tester,
     ) async {
       final handle = tester.ensureSemantics();
@@ -347,24 +347,30 @@ void main() {
         MaterialApp(
           theme: AppTheme.light(),
           home: Scaffold(
-            body: Center(child: NewMessagesPill(visible: true, onTap: () {})),
+            body: Center(
+              child: ScrollToLatestButton(
+                visible: true,
+                unseen: 2,
+                onTap: () {},
+              ),
+            ),
           ),
         ),
       );
       await tester.pumpAndSettle();
       expect(
-        tester.getSize(find.byType(NewMessagesPill)).height,
+        tester.getSize(find.byType(ScrollToLatestButton)).height,
         greaterThanOrEqualTo(48),
       );
       final data = tester
           .getSemantics(
             find.descendant(
-              of: find.byType(NewMessagesPill),
-              matching: find.byKey(const ValueKey('new-messages-pill')),
+              of: find.byType(ScrollToLatestButton),
+              matching: find.byKey(const ValueKey('scroll-to-latest')),
             ),
           )
           .getSemanticsData();
-      expect(data.label, NewMessagesCopy.announce);
+      expect(data.label, NewMessagesCopy.semantics(2));
       expect(data.flagsCollection.isLiveRegion, isTrue);
       expect(data.flagsCollection.isButton, isTrue);
       handle.dispose();
