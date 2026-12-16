@@ -1081,21 +1081,20 @@ class _FieldActions extends StatelessWidget {
           onPressed: onAttach,
           icon: const HyeraIcon(HyeraIcons.attach),
         ),
-        if (duration == Duration.zero)
-          if (showCamera)
-            camera()
-          else
-            AnimatedSize(
+        if (duration == Duration.zero) ...[
+          if (showCamera) camera(),
+        ] else
+          AnimatedSize(
+            duration: duration,
+            curve: Curves.easeOutCubic,
+            alignment: Alignment.centerRight,
+            child: AnimatedSwitcher(
               duration: duration,
-              curve: Curves.easeOutCubic,
-              alignment: Alignment.centerRight,
-              child: AnimatedSwitcher(
-                duration: duration,
-                child: showCamera
-                    ? camera()
-                    : const SizedBox.shrink(key: ValueKey('no-camera')),
-              ),
+              child: showCamera
+                  ? camera()
+                  : const SizedBox.shrink(key: ValueKey('no-camera')),
             ),
+          ),
       ],
     );
   }

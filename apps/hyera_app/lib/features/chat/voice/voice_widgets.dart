@@ -89,25 +89,17 @@ class VoiceRecorderBar extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final largeText = MediaQuery.textScalerOf(context).scale(14) > 14 * 1.3;
-    final cancel = Semantics(
-      button: true,
-      label: VoiceCopy.cancel,
-      excludeSemantics: true,
-      child: IconButton(
-        constraints: _touch,
-        onPressed: onCancel,
-        icon: const HyeraIcon(HyeraIcons.close),
-      ),
+    final cancel = IconButton(
+      tooltip: VoiceCopy.cancel,
+      constraints: _touch,
+      onPressed: onCancel,
+      icon: const HyeraIcon(HyeraIcons.close),
     );
-    final finish = Semantics(
-      button: true,
-      label: VoiceCopy.finish,
-      excludeSemantics: true,
-      child: IconButton.filled(
-        constraints: _touch,
-        onPressed: onFinish,
-        icon: const HyeraIcon(HyeraIcons.stop),
-      ),
+    final finish = IconButton.filled(
+      tooltip: VoiceCopy.finish,
+      constraints: _touch,
+      onPressed: onFinish,
+      icon: const HyeraIcon(HyeraIcons.stop),
     );
     final status = Row(
       mainAxisSize: MainAxisSize.min,
@@ -133,67 +125,79 @@ class VoiceRecorderBar extends StatelessWidget {
         ),
       ],
     );
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(SanctuaryRadius.composer),
-        border: Border.all(color: scheme.outline),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: SanctuarySpacing.xs,
-          vertical: SanctuarySpacing.xxs,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (largeText) ...[
-              Padding(
-                padding: const EdgeInsets.all(SanctuarySpacing.xs),
-                child: status,
-              ),
-              if (levels.isNotEmpty)
-                _Waveform(levels: levels, color: scheme.primary),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [cancel, finish],
-              ),
-            ] else
-              Row(
-                children: [
-                  cancel,
-                  Flexible(child: status),
-                  const SizedBox(width: SanctuarySpacing.xs),
-                  Expanded(
-                    child: levels.isEmpty
-                        ? const SizedBox.shrink()
-                        : _Waveform(levels: levels, color: scheme.primary),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final compact = largeText || constraints.maxWidth < 420;
+        return DecoratedBox(
+          decoration: BoxDecoration(
+            color: scheme.surfaceContainerHigh,
+            borderRadius: BorderRadius.circular(SanctuaryRadius.composer),
+            border: Border.all(color: scheme.outline),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: SanctuarySpacing.xs,
+              vertical: SanctuarySpacing.xxs,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (compact) ...[
+                  Padding(
+                    padding: const EdgeInsets.all(SanctuarySpacing.xs),
+                    child: status,
                   ),
-                  const SizedBox(width: SanctuarySpacing.xs),
-                  finish,
-                ],
-              ),
-            if (warned)
-              Semantics(
-                liveRegion: true,
-                child: Padding(
-                  padding: const EdgeInsets.only(
-                    left: SanctuarySpacing.xs,
-                    bottom: SanctuarySpacing.xxs,
+                  if (levels.isNotEmpty)
+                    _Waveform(levels: levels, color: scheme.primary),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [cancel, finish],
                   ),
-                  child: Text(
-                    VoiceCopy.tenSecondsLeft,
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: scheme.onSurface,
-                      fontWeight: FontWeight.w600,
+                ] else
+                  Row(
+                    children: [
+                      cancel,
+                      Flexible(
+                        // Tidak dipatah: mengecil bila ruang sempit.
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: status,
+                        ),
+                      ),
+                      const SizedBox(width: SanctuarySpacing.xs),
+                      Expanded(
+                        child: levels.isEmpty
+                            ? const SizedBox.shrink()
+                            : _Waveform(levels: levels, color: scheme.primary),
+                      ),
+                      const SizedBox(width: SanctuarySpacing.xs),
+                      finish,
+                    ],
+                  ),
+                if (warned)
+                  Semantics(
+                    liveRegion: true,
+                    child: Padding(
+                      padding: const EdgeInsets.only(
+                        left: SanctuarySpacing.xs,
+                        bottom: SanctuarySpacing.xxs,
+                      ),
+                      child: Text(
+                        VoiceCopy.tenSecondsLeft,
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: scheme.onSurface,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                     ),
                   ),
-                ),
-              ),
-          ],
-        ),
-      ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }
@@ -365,16 +369,12 @@ class _VoiceReviewBarState extends ConsumerState<VoiceReviewBar> {
               children: [
                 ValueListenableBuilder<bool>(
                   valueListenable: _play.playing,
-                  builder: (_, playing, _) => Semantics(
-                    button: true,
-                    label: playing ? VoiceCopy.pause : VoiceCopy.play,
-                    excludeSemantics: true,
-                    child: IconButton(
-                      constraints: _touch,
-                      onPressed: () => unawaited(_play.toggle()),
-                      icon: HyeraIcon(
-                        playing ? HyeraIcons.pause : HyeraIcons.play,
-                      ),
+                  builder: (_, playing, _) => IconButton(
+                    tooltip: playing ? VoiceCopy.pause : VoiceCopy.play,
+                    constraints: _touch,
+                    onPressed: () => unawaited(_play.toggle()),
+                    icon: HyeraIcon(
+                      playing ? HyeraIcons.pause : HyeraIcons.play,
                     ),
                   ),
                 ),
@@ -407,25 +407,17 @@ class _VoiceReviewBarState extends ConsumerState<VoiceReviewBar> {
                     style: theme.textTheme.labelMedium,
                   ),
                 ),
-                Semantics(
-                  button: true,
-                  label: VoiceCopy.delete,
-                  excludeSemantics: true,
-                  child: IconButton(
-                    constraints: _touch,
-                    onPressed: widget.onDelete,
-                    icon: const HyeraIcon(HyeraIcons.trash),
-                  ),
+                IconButton(
+                  tooltip: VoiceCopy.delete,
+                  constraints: _touch,
+                  onPressed: widget.onDelete,
+                  icon: const HyeraIcon(HyeraIcons.trash),
                 ),
-                Semantics(
-                  button: true,
-                  label: VoiceCopy.send,
-                  excludeSemantics: true,
-                  child: IconButton.filled(
-                    constraints: _touch,
-                    onPressed: widget.canSend ? widget.onSend : null,
-                    icon: const HyeraIcon(HyeraIcons.send),
-                  ),
+                IconButton.filled(
+                  tooltip: VoiceCopy.send,
+                  constraints: _touch,
+                  onPressed: widget.canSend ? widget.onSend : null,
+                  icon: const HyeraIcon(HyeraIcons.send),
                 ),
               ],
             ),
@@ -517,17 +509,13 @@ class _VoiceNoteBubbleState extends ConsumerState<VoiceNoteBubble> {
               if (path != null)
                 ValueListenableBuilder<bool>(
                   valueListenable: _controller(path).playing,
-                  builder: (_, playing, _) => Semantics(
-                    button: true,
-                    label: playing ? VoiceCopy.pause : VoiceCopy.play,
-                    excludeSemantics: true,
-                    child: IconButton(
-                      constraints: _touch,
-                      color: color,
-                      onPressed: () => unawaited(_controller(path).toggle()),
-                      icon: HyeraIcon(
-                        playing ? HyeraIcons.pause : HyeraIcons.play,
-                      ),
+                  builder: (_, playing, _) => IconButton(
+                    tooltip: playing ? VoiceCopy.pause : VoiceCopy.play,
+                    constraints: _touch,
+                    color: color,
+                    onPressed: () => unawaited(_controller(path).toggle()),
+                    icon: HyeraIcon(
+                      playing ? HyeraIcons.pause : HyeraIcons.play,
                     ),
                   ),
                 )

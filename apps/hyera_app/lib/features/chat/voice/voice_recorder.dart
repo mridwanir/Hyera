@@ -43,10 +43,15 @@ const permissionQuickDenyMs = 400;
 
 class RecordPackageRecorder implements VoiceRecorder {
   RecordPackageRecorder({AudioRecorder? recorder, DateTime Function()? now})
-    : _rec = recorder ?? AudioRecorder(),
+    : _injected = recorder,
       _now = now ?? DateTime.now;
 
-  final AudioRecorder _rec;
+  final AudioRecorder? _injected;
+
+  /// Dibuat saat pertama dipakai: membuka Chat tidak menyentuh plugin
+  /// mikrofon sama sekali (hanya ketukan owner yang melakukannya).
+  AudioRecorder? _made;
+  AudioRecorder get _rec => _made ??= _injected ?? AudioRecorder();
   final DateTime Function() _now;
   bool _stoppingByUs = false;
 
@@ -105,7 +110,15 @@ class RecordPackageRecorder implements VoiceRecorder {
       .map((_) {});
 
   @override
-  Future<void> dispose() => _rec.dispose();
+  Future<void> dispose() async {
+    final made = _made;
+    if (made == null) return;
+    try {
+      await made.dispose();
+    } on Object {
+      // Plugin tidak tersedia (test) atau sudah dilepas.
+    }
+  }
 }
 
 final voiceRecorderProvider = Provider<VoiceRecorder>((ref) {
