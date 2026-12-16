@@ -76,9 +76,11 @@ class UserBubble extends StatelessWidget {
             : 480.0;
         return Semantics(
           container: true,
-          label: time == null
-              ? userMessageSemantics
-              : '$userMessageSemantics, ${clockSemantics(time!)}',
+          label: [
+            userMessageSemantics,
+            if (time != null) clockSemantics(time!),
+            if (status != null) messageStatusLabel(status!),
+          ].join(', '),
           customSemanticsActions: semanticsActions,
           child: ConstrainedBox(
             constraints: BoxConstraints(maxWidth: maxWidth),
@@ -382,6 +384,12 @@ class MessageStatusLine extends StatelessWidget {
     );
   }
 }
+
+/// Baris teks status di bawah bubble hanya untuk keadaan yang butuh tindakan
+/// atau perhatian (keputusan supervisor 17 Des 2026). Terkirim/diterima
+/// normal cukup ikon kecil di samping jam (W1).
+bool statusNeedsLine(MessageDisplayStatus status) =>
+    status != MessageDisplayStatus.accepted;
 
 /// Teks jujur di samping tombol Hentikan (§4.3).
 const cancelHonestyText =

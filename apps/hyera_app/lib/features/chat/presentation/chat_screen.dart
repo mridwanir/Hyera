@@ -1309,7 +1309,7 @@ class _EntryTile extends ConsumerWidget {
             // langsung bila reduced motion.
             AnimatedSwitcher(
               duration: SanctuaryMotion.resolve(context, SanctuaryMotion.micro),
-              child: status == null
+              child: status == null || !statusNeedsLine(status)
                   ? const SizedBox.shrink()
                   : Padding(
                       key: ValueKey(status),

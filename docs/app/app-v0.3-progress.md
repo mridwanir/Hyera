@@ -285,3 +285,23 @@ di `MainActivity.kt` (di luar Wewenang). Sementara sheet menampilkan jalur
 manual. Butuh ~6 baris Kotlin (`ACTION_APPLICATION_DETAILS_SETTINGS`).
 Di perangkat nyata baru terbukti di Fase 4: telepon masuk, perilaku audio
 focus, TalkBack, dan transkrip suara asli (`F-ALANA-69`).
+
+### Tindak lanjut review supervisor (17 Des 2026)
+- `openAppSettings` ditambahkan di `MainActivity.kt` pada channel
+  `id.my.hyera/share` (`ACTION_APPLICATION_DETAILS_SETTINGS`, uri
+  `package:<applicationId>`, `FLAG_ACTIVITY_NEW_TASK`; true/false ke Dart,
+  gagal → jalur manual tetap tampil). Tanpa izin manifest/dependensi baru.
+  Sisi Dart diuji dengan channel tiruan (`app_settings_opener_test.dart`).
+- Status ganda: ikon status di samping jam jadi penanda utama. Baris teks di
+  bawah bubble hanya untuk keadaan selain `accepted` (mengirim, berjalan,
+  berhenti, gagal + Coba lagi, antre/offline); `accepted` (202 diterima)
+  disembunyikan. Label semantik bubble kini memuat teks + jam + status.
+  Tidak ada golden yang berubah.
+- Bukti: `flutter analyze` bersih; `flutter test` 854 lulus.
+- Build debug APK lolos (`build/app/outputs/flutter-apk/app-debug.apk`,
+  ~208 MB, hanya untuk uji perangkat Fase 4, bukan rilis).
+
+### Fase 4 — STOP: uji di HP owner
+Pasang APK debug, lalu uji suara asli: rekam → Dengar ulang → kirim; izin
+ditolak/ditolak permanen → "Buka Pengaturan HP"; telepon masuk saat merekam;
+1:50 dan 2:00; transkrip benar (`F-ALANA-69`); TalkBack; tema gelap.
