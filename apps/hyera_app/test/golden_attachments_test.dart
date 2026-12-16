@@ -8,6 +8,7 @@ import 'package:hyera_app/core/api/api_failure.dart';
 import 'package:hyera_app/core/backend/models.dart';
 import 'package:hyera_app/features/chat/attachments/attachment_models.dart';
 import 'package:hyera_app/features/chat/attachments/attachment_store.dart';
+import 'package:hyera_app/features/chat/attachments/attachment_widgets.dart';
 import 'package:hyera_app/features/chat/domain/chat_entry.dart';
 import 'package:hyera_app/features/chat/presentation/chat_controller.dart';
 
@@ -55,7 +56,7 @@ void main() {
         for (final n in ['IMG_0042.heic', 'Foto Rapat.heic'])
           RawPick(path: '/plugin/$n', name: n, size: 2 * 1024 * 1024),
       ];
-      await tester.tap(find.byTooltip('Tambah lampiran'));
+      await tester.tap(find.byTooltip(AttachCopy.attachFile));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Galeri'));
       await tester.pumpAndSettle();
