@@ -76,3 +76,167 @@ dipasang menimpa App yang ada.
 
 `apps/hyera_app/build/uji/hyera-v0.3.0+10.apk`. Tanpa push/merge/tag. Matriks
 kompatibilitas di `docs/app/README.md` diisi saat rilis.
+
+---
+
+# app-v0.3.1 — Lampiran dan berbagi dari aplikasi lain
+
+Branch `feat/app-v0.3.1` dari `main` @ `19e33b3`.
+
+## Fase 0 (disetujui supervisor 15 Des 2026)
+
+- Baseline: `flutter analyze` bersih, 671 test lulus. APK rilis arm64 sebelum:
+  36.006.428 B (34,3 MB).
+- `image_picker` 1.2.4 dan `file_selector` 1.1.0 lolos build rilis (APK +35 KB);
+  `file_selector` memfilter MIME di Android lewat `XTypeGroup(mimeTypes:)`.
+- `receive_sharing_intent` 1.9.0 (AGP 9.2.1, Kotlin 2.4.0) dan 1.8.1 (JVM target
+  tidak konsisten) tidak bisa dibangun di Gradle 8.14/AGP 8.11.1. Keputusan
+  supervisor: **L5 lewat kode native sendiri** (`MainActivity.kt` + intent-filter),
+  tanpa paket pengganti, tanpa mengubah Gradle.
+
+## Fase 1 — L1 kontrak, repository, mock (selesai)
+
+Bentuk mengikuti `services/gateway` (sumber kebenaran perilaku server):
+
+- `models.dart`: `AttachmentKind`, `Attachment` (metadata riwayat/job: nama, jenis,
+  ukuran, mime, `duration_ms`, `transcript`), `UploadedFile`, `UploadSource`
+  (aliran dibuka ulang tiap percobaan, tidak dimuat utuh ke memori),
+  `UploadCancelToken` (tanpa dio di antarmuka), `UploadLimits` (dari `me.limits`;
+  `fallback` 20 MB/5 foto hanya bila server lama tidak mengirimnya),
+  `Capabilities.voiceNotes` (opsional). `SubmitMessageRequest.attachmentIds`:
+  `type` `attachment`, `attachments` hanya ada bila ada lampiran (R9).
+  `Job.attachments` (R13) dan `HistoryMessage.attachments`.
+- `HyeraRepository.uploadFile` / `deleteUpload`. HTTP: byte mentah dengan
+  `Content-Type`, `Content-Length`, `X-Upload-Name` (URL-encoded),
+  `Idempotency-Key`, `X-Audio-Duration-Ms` (audio); progres byte nyata lewat
+  `onSendProgress`; timeout kirim 180 dtk (≥ 120), terima 60 dtk. `DELETE` → `204`.
+- `ApiFailure`: `upload_expired` (410), `unsupported_media_type` (415),
+  `uploads_unavailable` (503, boleh diulang), `upload_attached` (409); pesan dan
+  `safe_message` server dipakai.
+- `newUploadKey()` (R15: pilih ulang = key baru).
+- Mock meniru gateway: kuota, aturan satu jenis per pesan, 413/415, idempotensi
+  unggah, `410` lewat `expireUpload`, `409` titipan terikat, label R5 di riwayat,
+  lampiran tidak pernah menjawab konfirmasi. `attachments` mati bawaan di mock
+  (seperti produksi sebelum gateway-v0.3.0), dinyalakan per test.
+
+Bukti: `flutter analyze` bersih; **705 test lulus** (671 lama tanpa diubah
+assertion-nya + 34 baru di `test/attachments_l1_test.dart`). Belum ada perubahan UI
+atau golden; dependensi `image_picker`/`file_selector` ditambahkan di Fase 2 saat
+dipakai.
+
+## Fase 2 — L2–L4 pemilih, baki, kirim, bubble (selesai)
+
+- Paket (disetujui): `image_picker` 1.2.4, `file_selector` 1.1.0, dipin. Tanpa
+  `permission_handler`; izin kamera ditangani `image_picker`. Penolakan izin hanya
+  menampilkan SnackBar (tidak ada tombol "Buka Pengaturan HP").
+- `lib/features/chat/attachments/`: pengendus jenis dari isi (PDF/JPEG/PNG/WebP/HEIC/
+  M4A/OGG/MP3/WebM; XLSX/XLS/CSV hanya bila ekstensi cocok; docx/zip/AVIF ditolak),
+  aturan satu pesan (1 dokumen | 1–5 foto | 1 audio; angka dari `me.limits`),
+  `AttachmentStore` (ukuran diperiksa sebelum menyimpan; semua salinan di
+  `<cache>/hyera_attachments`), baki, widget, sheet (Kamera/Galeri/Berkas;
+  Terlalu banyak foto; Satu jenis per pesan).
+- `ChatController`: unggah berurutan dengan progres byte nyata, key unggah per
+  lampiran (pilih ulang = key baru, R15), Kirim ulang hanya sebelum `202` dengan
+  key sama, Batal saat unggah (teks dan lampiran kembali ke kotak tulis, titipan
+  `DELETE` best effort), `410`/`409` → "Lampiran sudah tidak ada. Pilih lagi.",
+  polling 420 dtk untuk job berlampiran (R6), label R5 disembunyikan di riwayat.
+- Tombol + hanya muncul bila `me.capabilities.attachments` true.
+- Tes: `attachments_l2_test` (29), `attachments_l3_test` (17), `attachments_ui_test`
+  (21), `golden_attachments_test` (4 golden baru: baki dan bubble, terang/gelap).
+  Golden lama tidak berubah (mock `attachments:false` menyembunyikan + dan baki).
+  HEIC memakai ikon, tidak didekode.
+
+## Fase 3 — L5 berbagi (D10) dan L6 cache (selesai di laptop)
+
+- `MainActivity.kt` (satu-satunya Kotlin; Gradle tidak diubah): `SEND` dan
+  `SEND_MULTIPLE` pada peluncuran dan `onNewIntent`, lewat **satu** `MethodChannel`
+  `id.my.hyera/share` (`takePending` Dart→Kotlin, `shared` Kotlin→Dart). `content://`
+  disalin streaming ke `cache/hyera_share/` dengan batas 20 MB (berhenti dan buang
+  bila lewat), maksimum 10 berkas, nama di disk netral (nama pengirim hanya label),
+  tanpa izin penyimpanan, `file://` ditolak, peluncuran dari riwayat tidak memutar
+  ulang, sisa salinan disapu pada peluncuran biasa. `text/plain` diteruskan sebagai
+  teks.
+- Manifest: dua `intent-filter` (SEND: teks, JPEG/PNG/WebP/HEIC/HEIF, PDF, XLSX,
+  XLS, CSV, audio mp4/m4a/mpeg/ogg/webm; SEND_MULTIPLE: gambar). `launchMode`
+  tetap `singleTop`.
+- Dart: `ShareIntake` menolak bila belum pairing (berkas dibuang, Pairing menampilkan
+  "Hubungkan HP dulu, lalu bagikan lagi."); `attachments:false` → berkas dibuang,
+  teks tetap, "Server belum menerima berkas. Gunakan Telegram."; Chat menyiapkan
+  teks (aturan draf: Pertahankan draf / Tambahkan di bawah draf) dan berkas (aturan
+  baki, pemeriksaan sama dengan pemilih), fokus kotak tulis. **Tidak pernah kirim
+  otomatis.**
+- L6: salinan dibuang saat terkirim (`202`), dibatalkan, ditolak, dikosongkan, sesi
+  berakhir, dan disapu saat App dimulai.
+- Tes: `share_l5_test` (20): bentuk payload, channel tiruan, intake, Chat.
+  **Sisi Kotlin hanya dibuktikan kompilasi** (debug dan rilis terbangun); belum
+  dijalankan (tidak ada `adb`/HP di laptop).
+- Total: `flutter analyze` bersih; **796 test lulus** (671 lama tanpa diubah).
+
+## Fase 4 — APK uji (menunggu uji HP owner)
+
+APK: `apps/hyera_app/build/uji/hyera-v0.3.1-uji.apk` (rilis arm64, URL dari
+`.env.device`, ditandatangani kunci rilis; menimpa App yang ada). Ukuran 36.304.273 B
+(34,6 MB) vs 36.006.428 B sebelum (+297.845 B, +0,8%).
+
+Daftar uji (berkas sintetis; catat jam WIB untuk dicocokkan dengan n8n):
+
+1. PDF kecil → Kirim → jawaban; bubble menampilkan nama/ukuran; tanpa label ganda
+   setelah buka ulang riwayat.
+2. Foto tunggal (kamera dan Galeri), album 5 foto; 6–7 foto → sheet "Ambil 5 pertama".
+3. XLSX dan CSV lewat Berkas; berkas audio (m4a/mp3) lewat Berkas.
+4. Berkas > 20 MB → ditolak jujur; docx/zip → "belum bisa mengirim jenis ini".
+5. Batal saat unggah (berkas besar): tidak terkirim, teks dan lampiran kembali.
+6. Mode pesawat saat unggah → gagal → matikan → **Kirim ulang** (satu unggahan di
+   server, bukan dua).
+7. Unggah 20 MB sungguhan (tolok ukur ~16 dtk; progres bergerak).
+8. Berbagi ke HYERA: teks dan tautan dari Chrome; foto dari Galeri (tunggal dan
+   banyak); PDF dari Files; draf sudah terisi → sheet; belum pairing → Pairing +
+   pesan, tanpa berkas tertinggal; App sudah terbuka (`singleTop`) dan masih
+   tertutup; **perhatikan apakah muncul dua instance App** (bila ya → `singleTask`).
+9. Tidak pernah terkirim sendiri setelah Bagikan; HEIC tampil ikon + nama.
+10. Konfirmasi tidak bisa dijawab dengan lampiran.
+
+## Hasil uji HP Fase 4 (owner, 16 Des 2026): LULUS
+
+PDF, foto tunggal (kamera/galeri), album, XLSX, audio, Batal saat unggah, mode
+pesawat lalu Kirim ulang, dan Bagikan teks/foto/PDF berfungsi; eksekusi n8n sukses.
+CSV dan ZIP tidak diuji terpisah (jalur sama dengan XLSX dan penolakan jenis).
+**Belum terbukti:** unggah ~19 MB (owner menguji 3 MB; diuji dengan APK rilis) dan
+cek dua instance saat Bagikan (`singleTop` dipertahankan).
+
+## Fase 5 — penutupan app-v0.3.1
+
+- Versi `0.3.1+11`; `AppConfig.appVersion` `app-v0.3.1` (dijaga test F-APP-22).
+  CHANGELOG diisi, **belum di-tag**, tanpa push/merge.
+- `flutter analyze` bersih; **796 test lulus**.
+- APK rilis arm64: `apps/hyera_app/build/uji/hyera-v0.3.1+11.apk`, **36.304.273 B**
+  (34,6 MB); sebelum (app-v0.3.0) 36.006.428 B → +297.845 B (+0,8%).
+- Tanda tangan (`apksigner verify`, skema v2): lolos; sertifikat SHA-256
+  `fbcf02fa…ad22ea`, **sama persis** dengan `hyera-app-v0.3.0-build10.apk`
+  (menimpa instalasi lama tanpa uninstall).
+- Uji tersisa untuk owner dengan APK ini: unggah ~19 MB (progres, tidak timeout) dan
+  pengamatan dua instance saat Bagikan.
+
+## Perbaikan instance ganda saat Bagikan (16 Des 2026) — rilis ditahan
+
+Uji HP owner dengan `0.3.1+11`: Bagikan foto saat App terbuka membuat lebih dari
+satu jendela HYERA (`singleTop` hanya memakai ulang instance bila ada di puncak
+task yang sama; share dari app lain meluncur di task pengirim). Hanya
+`AndroidManifest.xml` yang diubah.
+
+- **Varian 1 (dikomit):** `launchMode="singleTask"`, `taskAffinity=""` dipertahankan.
+  APK: `build/uji/hyera-v0.3.1+11-varian1-singleTask.apk` (36.304.273 B).
+- **Varian 2 (cadangan, tidak dikomit):** `singleTask` + atribut `taskAffinity`
+  dihapus (afinitas bawaan paket). APK:
+  `build/uji/hyera-v0.3.1+11-varian2-singleTask-affinitas-bawaan.apk` (36.304.249 B).
+  Pakai hanya bila varian 1 masih menduplikasi. Alasan varian 1 diutamakan:
+  `taskAffinity=""` adalah mitigasi StrandHogg dari template Flutter; varian 2
+  melepasnya, jadi hanya dipilih bila terbukti perlu.
+- Kode pengantar tidak berubah: `onNewIntent` (App terbuka) dan intent awal
+  (`onCreate`, App tertutup) sudah satu jalur ke Dart; deep link/pairing tidak
+  memakai intent-filter lain (QR dipindai dalam App), jadi tidak terpengaruh.
+- Versi tetap `0.3.1+11` (kedua APK versionCode sama, tanda tangan sama, bisa
+  saling menimpa). `flutter analyze` bersih, 796 test lulus.
+- **Belum terbukti (uji HP):** duplikat hilang, dan Back dari Chat tetap ke asal.
+  Back/"asal" sebenarnya dikendalikan go_router di dalam task, tapi `singleTask`
+  bisa mengubah tujuan Back keluar App dari Bagikan; owner perlu memeriksanya.

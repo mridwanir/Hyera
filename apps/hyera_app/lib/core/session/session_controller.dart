@@ -78,6 +78,13 @@ class SessionController extends Notifier<SessionState> {
     return serverConfirmed;
   }
 
+  /// Pesan untuk layar Pairing tanpa mengubah status (mis. isi Bagikan yang
+  /// ditolak karena HP belum terhubung). Hanya berlaku saat belum login.
+  void showNotice(String notice) {
+    if (state.status != SessionStatus.signedOut) return;
+    state = SessionState(SessionStatus.signedOut, notice: notice);
+  }
+
   /// Dipanggil saat endpoint ber-auth menjawab `401`.
   Future<void> onUnauthorized() async {
     await ref.read(tokenStoreProvider).clear();

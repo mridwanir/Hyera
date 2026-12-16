@@ -97,6 +97,17 @@ abstract final class HyeraIcons {
   );
   static const close = HyeraIconData('close', 'M6 6l12 12M18 6 6 18');
 
+  // `prototype-v2.0.html` (Slice A: lampiran).
+  static const plus = HyeraIconData('plus', 'M12 5v14M5 12h14');
+  static const camera = HyeraIconData(
+    'camera',
+    'M4 8h3l2-3h6l2 3h3v11H4zM8.5 13a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0',
+  );
+  static const image = HyeraIconData(
+    'image',
+    'M4 5h16v14H4zM4 16l5-5 5 5 3-3 3 3M15 9h.01',
+  );
+
   // Hanya ada di `prototype.html` (v1.0, garis 1,8).
   static const spark = HyeraIconData(
     'spark',
@@ -167,7 +178,8 @@ abstract final class HyeraIcons {
 
   static const List<HyeraIconData> values = [
     home, chat, settings, send, back, down, clock, check, spin, alert, help,
-    stopped, retry, copy, reply, select, doc, history, edit, stop, close, spark,
+    stopped, retry, copy, reply, select, doc, history, edit, stop, close, plus,
+    camera, image, spark,
     phone,
     scan,
     logout,

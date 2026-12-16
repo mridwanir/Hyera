@@ -42,6 +42,19 @@ extension type JsonReader(Map<String, Object?> json) {
     throw ApiFailure.invalidResponse();
   }
 
+  /// Bilangan bulat wajib.
+  int integer(String key) {
+    final v = json[key];
+    if (v is int) return v;
+    throw ApiFailure.invalidResponse();
+  }
+
+  bool? optionalBool(String key) {
+    final v = json[key];
+    if (v == null || v is bool) return v as bool?;
+    throw ApiFailure.invalidResponse();
+  }
+
   int? optionalInt(String key) {
     final v = json[key];
     if (v == null || v is int) return v as int?;

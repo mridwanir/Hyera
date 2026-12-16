@@ -70,6 +70,55 @@ class HttpHyeraRepository implements HyeraRepository {
     MessagePage.fromJson,
   );
 
+  /// Batas kirim berkas: 20 MB lewat Tailscale terukur ~16 dtk; 180 dtk
+  /// memberi ruang untuk jaringan lambat (brief app-v0.3.1 §3, minimal 120).
+  static const uploadSendTimeout = Duration(seconds: 180);
+  static const uploadReceiveTimeout = Duration(seconds: 60);
+
+  @override
+  Future<UploadedFile> uploadFile({
+    required String idempotencyKey,
+    required UploadSource source,
+    void Function(int sent, int total)? onProgress,
+    UploadCancelToken? cancel,
+  }) {
+    final token = CancelToken();
+    cancel?.onCancel(() {
+      if (!token.isCancelled) token.cancel();
+    });
+    return _send(
+      () => _dio.post<String>(
+        '/api/v1/uploads',
+        data: source.open(),
+        cancelToken: token,
+        onSendProgress: onProgress,
+        options: Options(
+          contentType: source.mime,
+          sendTimeout: uploadSendTimeout,
+          receiveTimeout: uploadReceiveTimeout,
+          headers: {
+            Headers.contentLengthHeader: source.size,
+            'X-Upload-Name': Uri.encodeComponent(source.name),
+            'X-Audio-Duration-Ms': ?source.durationMs,
+          },
+          extra: {idempotencyKeyExtra: idempotencyKey},
+        ),
+      ),
+      UploadedFile.fromJson,
+    );
+  }
+
+  @override
+  Future<void> deleteUpload(String uploadId) async {
+    try {
+      await _dio.delete<String>(
+        '/api/v1/uploads/${Uri.encodeComponent(uploadId)}',
+      );
+    } on DioException catch (e) {
+      throw ApiFailure.fromDioException(e);
+    }
+  }
+
   Future<T> _get<T>(String path, T Function(Map<String, Object?>) parse) =>
       _send(() => _dio.get<String>(path), parse);
 

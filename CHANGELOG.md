@@ -45,6 +45,13 @@ Seluruh perubahan tercatat mengikuti **HYERA Custom Versioning & Namespace Conve
 - **Bukti:** uji agen dengan gateway tiruan (PDF teks/scan 9,9 MB, gambar, album 5 foto: unduhan terakhir mulai ~34 detik, spreadsheet, penolakan 404/HEIC/ukuran, injeksi dalam PDF tidak dijalankan; ~24 panggilan model dengan kredensial uji); regresi Telegram owner 15 Des 2026 lulus 7/7 termasuk voice note; smoke test App lewat gateway asli (App Intake `3307`, PA `3308`): total spreadsheet benar, arsip `Hyera/app`, titipan terhapus.
 - **Temuan:** `F-ALANA-68`, `F-ALANA-71` ditutup; `F-ALANA-69` (transkrip audio TTS, uji voice App di `app-v0.3.2`) dan `F-ALANA-70` terbuka.
 
+## [app-v0.3.1] — 2026-12-16 · App — Lampiran dan Bagikan (belum di-tag)
+
+- **Lampiran di Chat (D8):** tombol + (hanya bila server `attachments: true`) → Kamera, Galeri, Berkas. Satu pesan: 1 dokumen, atau 1–5 foto, atau 1 audio (angka dari `me.limits`); jenis diendus dari isi, bukan nama/MIME pengirim. Baki di atas kotak tulis, unggah berurutan dengan progres byte nyata, Batal saat unggah, Kirim ulang hanya sebelum `202` dengan key sama, lampiran kedaluwarsa (`410`) → "Pilih lagi", polling job berlampiran sampai 420 dtk, label riwayat tidak ganda. Lampiran tidak pernah menjawab konfirmasi.
+- **Bagikan ke HYERA (D10):** menu Bagikan Android untuk teks/tautan, foto, PDF, XLSX/XLS/CSV, audio. Kode native kecil di `MainActivity.kt` (satu MethodChannel, salin streaming ≤ 20 MB, tanpa izin penyimpanan); `receive_sharing_intent` dibatalkan karena tidak kompatibel dengan Gradle/AGP proyek. Belum pairing → ditolak tanpa menyimpan; isi hanya disiapkan di kotak tulis/baki, **tidak pernah terkirim otomatis**.
+- **Kebersihan cache:** semua salinan lokal dibuang saat terkirim, dibatalkan, ditolak, sesi berakhir, dan App dimulai.
+- **Bukti:** `flutter analyze` bersih, **796/796 test** (671 lama tanpa diubah + 125 baru, 4 golden baru); uji HP owner Fase 4 lulus (PDF, foto kamera/galeri, album, XLSX, audio, batal, mode pesawat + Kirim ulang, Bagikan teks/foto/PDF; eksekusi n8n sukses). Belum diuji: unggah ~19 MB (dijadwalkan dengan APK rilis) dan dua instance saat Bagikan (`singleTop` dipertahankan). Versi `0.3.1+11`; kontrak `/api/v1` tidak berubah. Dependensi baru: `image_picker` 1.2.4, `file_selector` 1.1.0. Rincian: [docs/app/app-v0.3-progress.md](docs/app/app-v0.3-progress.md).
+
 ## [app-v0.3.0] — 2026-12-15 · App — Aurora Shell (`tag: app-v0.3.0`)
 
 - **Navigasi baru:** Home · Planner · HYERA · Activity · More (Pengaturan di dalam More). HYERA membuka Chat layar penuh; Back kembali ke layar asal, predictive back Android tetap ditangani (`F-APP-24`).

@@ -40,10 +40,14 @@ class UserBubble extends StatelessWidget {
     this.failed = false,
     this.semanticsActions,
     this.quote,
+    this.attachments,
   });
 
   final String text;
   final bool failed;
+
+  /// D8: lampiran di atas teks (thumbnail/ikon, nama, ukuran, progres unggah).
+  final Widget? attachments;
 
   /// D6: `QuotedReply` di atas teks (pesan ini membalas pesan HYERA).
   final Widget? quote;
@@ -89,7 +93,7 @@ class UserBubble extends StatelessWidget {
                   horizontal: AppSpacing.md,
                   vertical: AppSpacing.sm,
                 ),
-                child: quote == null
+                child: quote == null && attachments == null
                     ? Text(
                         text,
                         style: TextStyle(color: scheme.onPrimaryContainer),
@@ -99,14 +103,23 @@ class UserBubble extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            quote!,
-                            const SizedBox(height: AppSpacing.sm),
-                            Text(
-                              text,
-                              style: TextStyle(
-                                color: scheme.onPrimaryContainer,
+                            if (quote != null) ...[
+                              quote!,
+                              if (attachments != null || text.isNotEmpty)
+                                const SizedBox(height: AppSpacing.sm),
+                            ],
+                            if (attachments != null) ...[
+                              attachments!,
+                              if (text.isNotEmpty)
+                                const SizedBox(height: AppSpacing.xs),
+                            ],
+                            if (text.isNotEmpty)
+                              Text(
+                                text,
+                                style: TextStyle(
+                                  color: scheme.onPrimaryContainer,
+                                ),
                               ),
-                            ),
                           ],
                         ),
                       ),

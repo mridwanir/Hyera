@@ -1,5 +1,6 @@
 import '../../../core/api/api_failure.dart';
 import '../../../core/backend/models.dart';
+import '../attachments/attachment_models.dart';
 
 /// Status tampilan satu giliran di layar Chat. Hanya mencerminkan status
 /// dari backend; tidak ada keputusan bisnis di client.
@@ -78,6 +79,8 @@ class ChatEntry {
     this.errorCode,
     this.resendAfter,
     this.processFailed = false,
+    this.attachments = const [],
+    this.upload,
   });
 
   /// ID stabil pesan, sekaligus `Idempotency-Key`. Untuk entri dari riwayat:
@@ -133,6 +136,20 @@ class ChatEntry {
 
   /// Server memastikan job `failed` (bukan sekadar status tidak terbaca).
   final bool processFailed;
+
+  /// Lampiran pesan ini (D8): salinan lokal selama belum `202`, selebihnya
+  /// metadata dari server.
+  final List<ChatAttachment> attachments;
+
+  /// Kemajuan unggah byte nyata; `null` bila tidak sedang mengunggah.
+  final UploadProgress? upload;
+
+  /// Batal tersedia selama berkas masih diunggah (sebelum `POST /messages`).
+  bool get canCancelUpload =>
+      status == ChatEntryStatus.sending && upload != null;
+
+  /// Gagal sebelum `202` dan lampiran (bukan teks saja) ikut gagal.
+  bool get hasAttachments => attachments.isNotEmpty;
 
   /// Status tampilan D1. `null` = tanpa label: pesan selesai (R1), pesan
   /// riwayat yang aktif/selesai (K-1 tidak dikerjakan), atau entri yang
@@ -226,6 +243,9 @@ class ChatEntry {
     String? errorCode,
     DateTime? resendAfter,
     bool? processFailed,
+    List<ChatAttachment>? attachments,
+    UploadProgress? upload,
+    bool clearUpload = false,
   }) => ChatEntry(
     clientMessageId: clientMessageId ?? this.clientMessageId,
     text: text,
@@ -253,6 +273,8 @@ class ChatEntry {
     errorCode: clearError ? null : errorCode ?? this.errorCode,
     resendAfter: clearError ? null : resendAfter ?? this.resendAfter,
     processFailed: clearError ? false : processFailed ?? this.processFailed,
+    attachments: attachments ?? this.attachments,
+    upload: clearUpload ? null : upload ?? this.upload,
   );
 }
 
