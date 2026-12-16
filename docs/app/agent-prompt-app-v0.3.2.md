@@ -1,4 +1,4 @@
-# Prompt Eksekusi — HYERA App `app-v0.3.2`: Voice Note (untuk agen App)
+# Prompt Eksekusi — HYERA App `app-v0.3.2`: Voice Note + Waktu Pesan (untuk agen App)
 
 > Status brief: SIAP DIJALANKAN **setelah `app-v0.3.1` dirilis** (ditulis supervisor 15 Desember 2026; dependensi §5 disetujui owner 15 Desember 2026)
 
@@ -35,8 +35,13 @@ Sesi Claude Code baru dengan worktree sendiri dari `main` terbaru (yang sudah be
 | V3 | **Dengar ulang**: putar/jeda, durasi, Hapus, Kirim; Back tidak membuang | |
 | V4 | **Kirim**: unggah lewat jalur `app-v0.3.1` dengan `X-Audio-Duration-Ms`, `type: voice`; voice note dikirim sendiri (tanpa teks/lampiran lain); draf teks tidak tersentuh | Polling 420 dtk seperti job berlampiran |
 | V5 | **Bubble & transkrip**: `VoiceNoteBubble` (putar hanya selama salinan lokal ada), "Transkrip: …" bila server mengembalikannya, bisa Salin; riwayat "Voice note · m:ss" tanpa putar | Mic tidak tampil bila baki lampiran terisi |
+| W1 | **Jam di setiap bubble** (permintaan owner 16 Des 2026, pola WhatsApp): teks kecil `HH.mm` waktu lokal HP di pojok kanan bawah bubble; untuk pesan owner berdampingan dengan ikon status D1. Pesan yang masih `sending` tanpa jam. Label semantik bubble memuat jam | Waktu dari `createdAt` server untuk riwayat; pesan lokal memakai waktu kirim lalu diganti waktu server setelah diterima |
+| W2 | **Pemisah hari/tanggal** di antara pesan beda hari: chip kecil di tengah, "Hari ini", "Kemarin", nama hari untuk 2–6 hari lalu ("Senin"), selain itu "14 Des 2026" (tahun ditulis bila beda tahun berjalan). Tidak lengket (non-sticky) di rilis ini | Dihitung dari zona waktu HP; tidak memengaruhi posisi baca D4 |
+| W3 | **Tombol ke pesan terbaru**: tombol bulat kecil ikon panah bawah di kanan bawah, 12 dp di atas kotak tulis/kutipan, muncul saat posisi baca lebih dari satu tinggi layar dari dasar; ketuk = gulir ke dasar (animasi bila dekat, lompat bila jauh). Bila ada jawaban baru yang belum terlihat, tombol memuat **badge jumlah**; tombol ini **menggantikan** `NewMessagesPill` (D4) agar tidak ada dua kontrol | Aturan D4 lain tetap: posisi tidak melompat sendiri saat jawaban datang; Kirim tetap gulir ke dasar. Area sentuh 48 dp, label "Ke pesan terbaru" |
 
-**Di luar scope:** TTS/"Dengarkan" (VD-B26, belum disetujui), mic yang selalu menyala, menjawab konfirmasi dengan suara.
+**Di luar scope:** TTS/"Dengarkan" (VD-B26, belum disetujui), mic yang selalu menyala, menjawab konfirmasi dengan suara, pemisah tanggal lengket (sticky).
+
+W1–W3 tidak butuh kontrak atau dependensi baru (`intl` sudah ada). Tampilan memakai token `app-design-v2.0`; detail visual kecil diputuskan agen dan dicatat di progres. Golden Chat akan berubah (jam + pemisah): commit terpisah.
 
 ## 3. Aturan keras
 
