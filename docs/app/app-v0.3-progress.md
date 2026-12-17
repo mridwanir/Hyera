@@ -318,3 +318,26 @@ sementara ke worktree, dihapus setelah build).
   `hyera-app-v0.3.1-build11.apk` (SHA-1 sertifikat `237db79e…fc19c`).
 - Package `id.my.hyera.app`, versionCode 12, versionName 0.3.2: bisa
   menimpa v0.3.1 build 11 tanpa uninstall/pairing ulang.
+
+### Temuan proses F-APP-29 — APK uji tanpa konfigurasi server (17 Des 2026)
+`hyera-v0.3.2-uji-fase4.apk` dibangun tanpa `--dart-define-from-file=.env.device`,
+jadi `AppConfig` jatuh ke `RepositoryMode.mock`: App meminta pairing ulang dan
+kode pairing asli ditolak. Ukuran 71 MB (universal) juga menyimpang dari pola
+v0.3.1. Berkas itu dihapus; **jangan dipakai**.
+
+Checklist build APK owner (ditambahkan): **`--dart-define-from-file=.env.device`
+wajib untuk APK owner** (tanpa itu = mode mock), rilis, `--target-platform
+android-arm64`, kunci rilis; `.env.device` dan `key.properties` disalin
+sementara dari checkout utama dan dihapus setelah build, tanpa dibaca/ditampilkan.
+
+Pengganti: `apps/hyera_app/build/uji/hyera-v0.3.2-uji-fase4b.apk`
+(`flutter build apk --release --target-platform android-arm64
+--dart-define-from-file=.env.device --build-name=0.3.2 --build-number=12`;
+`pubspec.yaml` tidak diubah, tanpa CHANGELOG).
+- Ukuran 37.390.155 B (~35,7 MB), arm64 (v0.3.1: 36.304.273 B).
+- SHA-1 berkas `de75eb6daf343e59f9083394161ad4c9a7bb3b64`.
+- apksigner: sertifikat SHA-256 sama dengan `hyera-app-v0.3.1-build11.apk`
+  (`fbcf02fa…02ad22ea`).
+- Bukan mock: `libapp.so` memuat base URL non-localhost (enam string `https://`
+  selain localhost/contoh, termasuk domain tailnet); bukan hanya `mockBaseUrl`.
+  URL tidak ditulis di sini.
