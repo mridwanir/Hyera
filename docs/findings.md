@@ -121,6 +121,9 @@ Sumber utama: [alya/v0.2.5-baseline-inventory.md §9](alya/v0.2.5-baseline-inven
 | F-ALANA-69 | Audio uji buatan TTS tertranskripsi ngawur (eks `3205`, `3222`, `3242`); voice note suara asli di Telegram benar (eks `3289`, 15 Des 2026). Voice note dari App belum diuji | — | open (uji di `app-v0.3.2`) | v0.3.12 | — | [v0.3.12-design §8](alana/v0.3.12-design.md) |
 | F-ALANA-70 | Pesan ekstraktor menyebut "Telegram" untuk berkas App; sudah diganti di PA, tetapi `error_message` di log masih menyebut Telegram | — (rendah) | open | v0.3.12 | — | [v0.3.12-design §8](alana/v0.3.12-design.md) |
 | F-ALANA-71 | `Save Transcript` memakai peran Postgres n8n; tanpa hak, transkrip tidak tersimpan tanpa error. Dicek saat deploy 15 Des 2026: `bisa = true`, `bypass_rls = true` (eks `3306`) | — | resolved | v0.3.12 | v0.3.12 | [v0.3.12-design §8](alana/v0.3.12-design.md), [gateway-v0.3-deploy §2](app/gateway-v0.3-deploy.md) |
+| F-ALANA-76 | Tool Google Calendar (getAll) di cluster Workspace memakai `$fromAI('Fields')`; model mengisi nama field tak valid, Google 400 "Invalid field selection" berulang (eks `3643`/`3644`) | P1 | resolved (hotfix 17 Des 2026) | hotfix-76-78 | hotfix-76-78 | [hotfix-76-78](astrid/hotfix-76-78.md) |
+| F-ALANA-77 | Pertanyaan pengetahuan umum yang mirip judul agenda ("keamanan informasi itu apa?") memicu baca Calendar, bukan jawaban langsung | P2 | resolved (hotfix 17 Des 2026) | hotfix-76-78 | hotfix-76-78 | [hotfix-76-78](astrid/hotfix-76-78.md) |
+| F-ALANA-78 | Event multi-hari yang dipecah dua: hanya event pertama masuk konfirmasi, kedua hilang setelah "ya" | P2 | resolved (hotfix 17 Des 2026) | hotfix-76-78 | hotfix-76-78 | [hotfix-76-78](astrid/hotfix-76-78.md) |
 
 ## 3. Gateway (`gateway-v0.x`)
 
