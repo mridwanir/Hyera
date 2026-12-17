@@ -305,3 +305,16 @@ focus, TalkBack, dan transkrip suara asli (`F-ALANA-69`).
 Pasang APK debug, lalu uji suara asli: rekam → Dengar ulang → kirim; izin
 ditolak/ditolak permanen → "Buka Pengaturan HP"; telepon masuk saat merekam;
 1:50 dan 2:00; transkrip benar (`F-ALANA-69`); TalkBack; tema gelap.
+
+### Fase 4 — APK uji bertanda tangan rilis (17 Des 2026)
+APK debug tidak bisa menimpa v0.3.1 (kunci beda), jadi dibuat
+`flutter build apk --release --build-name=0.3.2 --build-number=12` (versi
+`0.3.2+12` lewat flag; `pubspec.yaml` TIDAK diubah, tanpa CHANGELOG; versi
+resmi tetap di Fase 5). Kunci rilis dipakai tanpa dibaca isinya (disalin
+sementara ke worktree, dihapus setelah build).
+- Berkas: `apps/hyera_app/build/uji/hyera-v0.3.2-uji-fase4.apk` (di luar Git).
+- Ukuran 74.598.501 B (~71,1 MB); SHA-1 berkas `edb703ba0019bb366a6b097c6e31a30dfa5013f5`.
+- apksigner: sertifikat SHA-256 `fbcf02fa…02ad22ea` SAMA dengan
+  `hyera-app-v0.3.1-build11.apk` (SHA-1 sertifikat `237db79e…fc19c`).
+- Package `id.my.hyera.app`, versionCode 12, versionName 0.3.2: bisa
+  menimpa v0.3.1 build 11 tanpa uninstall/pairing ulang.
