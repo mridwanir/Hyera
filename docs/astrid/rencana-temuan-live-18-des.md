@@ -237,3 +237,30 @@ Urutan rollback bila perlu: PA, lalu Briefing/Check-in/Weekly Review, lalu Astri
 2. **Balas briefing itu dari App** (swipe/reply pada pesan briefing) dengan "nomor 1 selesai": Hyera harus merujuk task nomor 1 briefing (dan meminta/menjalankan konfirmasi sesuai alur update task biasa), bukan menebak task lain.
 3. **Beri estimasi:** "estimasi nomor 1 dan 2 sekitar 90 menit": Hyera harus bertanya "masing-masing atau total?" tanpa menyimpan; jawab "masing-masing"; Hyera menggemakan daftar dan cara batal. Lalu "bagaimana membagi waktu hari ini?": blok memakai estimasi itu (tanpa "estimasi belum ada" untuk dua tugas tadi). Coba juga "batal estimasi".
 4. Check-in 12.00/17.00 dan Weekly Review Minggu 22.00 juga muncul di App (opsional, otomatis).
+
+## 10. Tahap D — rencana (belum dikerjakan; menunggu review supervisor) — 18 Desember 2026
+
+Temuan live owner 12.00–12.14 WIB: F-ALANA-81 (P1), F-ALANA-82 (P2), F-ALANA-83 (P2). Fakta yang saya cek di kode: `daily_plan` (Build Plan) hanya menerima `manual`, `now_override`, `catatan`, `blok`; kalender dibaca apa adanya; `next_days` memakai `lookahead_days` (default 7, maksimum 14) dan `work_days`; tidak ada daftar libur. Satu-satunya tool tulis Calendar di PA adalah `create_calendar_event` (membuat saja; tidak ada update/hapus event).
+
+### 10.1 Rancangan per temuan
+**F-ALANA-83 (paling mandiri, dikerjakan pertama).**
+- `daily_plan` menerima `tanggal` (satu tanggal) atau `dari`..`sampai` (maksimum 14 hari). Kapasitas dihitung per hari memakai fungsi yang sama dengan `next_days`; hasilnya daftar per tanggal (kapasitas fokus, agenda, alasan bila nol).
+- Daftar libur nasional statis di pengaturan Astrid (kunci `holidays`: tanggal ISO + nama; isi awal 25 Des, 1 Jan, plus libur 2027 yang saya pastikan dulu). Hari libur = kapasitas 0 kecuali `catatan` owner menyatakan tetap kerja (parameter `kerja_tetap`).
+- Aturan PA: dilarang menyebut kapasitas tanpa hasil tool; bila tanggal di luar rentang, bilang tidak dihitung, bukan "tidak tersedia".
+
+**F-ALANA-82.**
+- Event blok buatan HYERA diberi penanda `extendedProperties.private.hyera_block=1` plus baris awal deskripsi `[HYERA-BLOK]` (cadangan bila properti tidak terbaca). `create_calendar_event` mendapat parameter `blok_tugas` yang menambahkan penanda; nilai lain tidak berubah.
+- Build Plan memisahkan event bertanda: tidak dihitung sibuk, dikembalikan sebagai `allocated_blocks` (judul, jam, task terkait). Penataan ulang menghitung dari nol tanpa blok lama.
+- Memindah/menghapus blok lama butuh tool baru `update_calendar_event` (lihat 10.2), selalu ber-konfirmasi dan hanya untuk event bertanda HYERA. Event lama yang dibuat sebelum penanda ada (dua event uji owner tadi) dikenali lewat kecocokan judul dengan task dan konfirmasi owner.
+
+**F-ALANA-81 (P1).**
+- `daily_plan` menerima override sementara: `free_from` (HH:MM, agenda hari ini dianggap selesai pada jam itu; bagian setelahnya bebas) dan `cancel_events` (judul/id yang dianggap batal), keduanya hanya untuk perhitungan, tidak menulis kalender. Hasil menandai "memakai perubahan dari owner, kalender belum diubah".
+- Aturan PA: bila owner menyebut agenda selesai lebih cepat/batal/mundur, panggil `daily_plan` dengan override agar rencana langsung benar, lalu tawarkan mengubah event di Calendar lewat `update_calendar_event` (ber-konfirmasi). Tanpa konfirmasi, kalender tidak disentuh.
+
+### 10.2 Hal yang perlu keputusan supervisor
+1. **Tool baru `update_calendar_event`** (ubah jam/hapus event; ber-konfirmasi memakai pola konfirmasi `create_calendar_event`, bukan lewat `Google Calendar` langsung). Ini perluasan tulis Calendar; saya usulkan boleh dengan konfirmasi untuk event bertanda HYERA dan event lain milik owner hanya ubah jam akhir/mulai. Setuju atau dibatasi hanya event bertanda?
+2. Libur nasional: cukup daftar statis 2026–2027 di pengaturan, diperbarui manual tiap tahun?
+3. Perubahan terhadap prompt PA diperlukan (aturan 15 dan 16, dan penyesuaian deskripsi `daily_plan`/`create_calendar_event`). Dikoordinasikan sesuai aturan "tidak ada perubahan PA tanpa koordinasi".
+
+### 10.3 Urutan, uji, dan batasan
+Urutan: 83 → 82 → 81 (dependensi: 82 dan 81 memakai tool update). Tiap tahap: tes offline (tambahan di `test_astrid_core.js`), uji pin data Astrid Plan, lalu harness "OpenAI - uji agen" satu kasus per run (kasus: kalimat 81 asli; "atur ulang agar empat tugas dapat alokasi" dengan blok bertanda; "kapasitas Rabu–Jumat 23–25 Des"; satu kasus penolakan mengarang kapasitas). Perkiraan ≤ 14 panggilan model. Event uji di Calendar hanya sementara dan dihapus. Publish sesudah lulus, dengan versi live dicatat dan rollback. Tidak ada migrasi baru (daftar libur dan penanda memakai pengaturan/extendedProperties yang sudah ada); bila pengaturan Astrid ternyata butuh kolom, saya berhenti dan minta migrasi.
