@@ -264,3 +264,52 @@ Temuan live owner 12.00–12.14 WIB: F-ALANA-81 (P1), F-ALANA-82 (P2), F-ALANA-8
 
 ### 10.3 Urutan, uji, dan batasan
 Urutan: 83 → 82 → 81 (dependensi: 82 dan 81 memakai tool update). Tiap tahap: tes offline (tambahan di `test_astrid_core.js`), uji pin data Astrid Plan, lalu harness "OpenAI - uji agen" satu kasus per run (kasus: kalimat 81 asli; "atur ulang agar empat tugas dapat alokasi" dengan blok bertanda; "kapasitas Rabu–Jumat 23–25 Des"; satu kasus penolakan mengarang kapasitas). Perkiraan ≤ 14 panggilan model. Event uji di Calendar hanya sementara dan dihapus. Publish sesudah lulus, dengan versi live dicatat dan rollback. Tidak ada migrasi baru (daftar libur dan penanda memakai pengaturan/extendedProperties yang sudah ada); bila pengaturan Astrid ternyata butuh kolom, saya berhenti dan minta migrasi.
+
+## 11. Tahap D — bukti dan status — 18 Desember 2026
+
+Urutan sesuai persetujuan supervisor: 83 → 82 → 81. Bagian 83 dan 82 live; bagian 81 live **sebagian** (penyesuaian agenda sementara). Ubah/hapus event Calendar **tertahan menunggu migrasi `core_v0.4.0_003`** (owner yang menjalankan).
+
+### 11.1 Versi live dan rollback
+
+| Workflow | Sebelum (rollback) | Sesudah (live) | Bagian |
+|---|---|---|---|
+| Astrid Plan | `7b88d30a-b4f5-409b-815c-082cba40b513` | `06c7c8b6-72e3-4bcb-998d-fc6ecfc69359` | 83 (+82, +81a input override) |
+| Personal Assistant | `0248b2b4-d32b-4f15-8073-4f28eebfabeb` | 83 `bc874ebf-da6e-4c6b-a862-bc62264c5aaf` → 82 `e09102d0-d61b-4f0b-ae9b-e0ab41219474` → 81a `164d1130-0ba1-4424-a78c-3acf410a06ce` | 83/82/81a |
+| Create Calendar Event | `d322f1ba-f218-4455-b4fd-8ae81e182df7` | `19a9d280-8935-46fc-b206-a25f8abee473` | 82 (input `blok_tugas`) |
+| Cluster Workspace & Notes | `c4fd1deb-6373-43e0-b1b7-599a7565acbc` | `f902baab-64bd-445b-a4a4-d4f422fc7ba9` | 82 (input tool `blok_tugas`) |
+| Project Proactive Message | `4be9f430-…` (isi sama) | `4be9f430-3714-4684-94d7-f93a2fdd59e4` | `errorWorkflow` diset (draft dipublikasi) |
+| Estimate Write | `193d6fb2-…` (isi sama) | `193d6fb2-973e-413d-b910-44b8fd60c489` | `errorWorkflow` diset |
+| Update Calendar Event (BARU, belum disambung ke PA) | — | `b6269be4-7980-488b-bb2d-c5194e9deb73` | 81 (tertahan) |
+
+Update Calendar Event adalah workflow baru yang belum dipanggil siapa pun; rollback = arsipkan.
+
+### 11.2 Isi perubahan
+
+- **F-ALANA-83**: daftar libur statis 2026–2027 (libur nasional + cuti bersama) di `tests/alana/astrid_core.js`; `daily_plan` menerima `tanggal` atau `dari`/`sampai` (maks 14 hari, tidak boleh lampau), kapasitas per tanggal dari Calendar + jam kerja; libur nasional/cuti bersama berkapasitas nol kecuali `kerja_tetap`; deskripsi tool melarang PA menyebut kapasitas tanpa hasil tool. Rencana mengikuti libur (hari ini libur → tanpa blok waktu; saran hari berikut melewati libur).
+- **F-ALANA-82**: blok tugas buatan HYERA diberi `extendedProperties.private.hyera_block=1` dan awalan deskripsi `[HYERA-BLOK]` (input `blok_tugas` pada Create Calendar Event). Astrid memperlakukannya bisa ditata ulang (bukan agenda sibuk); event lama tanpa penanda tetap dihitung sibuk kecuali owner mengonfirmasi (`abaikan_event`).
+- **F-ALANA-81 (bagian a, live)**: `daily_plan` menerima penyesuaian agenda sementara (`ov_ref`, `ov_mulai`, `ov_selesai`, `ov_batal`, `ov_date`); kapasitas dan blok waktu dihitung ulang dari jam yang disebut owner tanpa mengubah Calendar.
+- **F-ALANA-81 (bagian b, tertahan)**: workflow "Hyera Tool - Update Calendar Event" sudah dibuat dan dipublikasi tetapi **belum disambung ke PA**. Aturan: ubah jam hanya untuk event milik owner (selalu dengan konfirmasi ya/batal); hapus hanya blok bertanda HYERA; event dengan peserta lain atau yang diselenggarakan orang lain tidak pernah diubah (`sendUpdates=none`, owner diminta mengubah sendiri, rencana tetap memakai penyesuaian sementara). Uji nyata berhenti karena CHECK `hyera_pending_confirmations_action_type_check` belum memuat `update_calendar_event`. Migrasi siap: `db/migrations/core_v0.4.0_003_calendar_update.sql` (+ `_003_rollback.sql`).
+
+### 11.3 Sumber daftar libur (disimpan sebagai catatan, tanpa ID mentah)
+
+- 2026: SKB Nomor 1497 Tahun 2025, Nomor 2 Tahun 2025, Nomor 5 Tahun 2025 (Menag, Menaker, MenPANRB; ditetapkan 19 September 2025): 17 libur nasional + 8 cuti bersama. Sumber terbaca: setneg.go.id (satu sumber; PDF SKB belum dibaca).
+- 2027: SKB Menag Nomor 1205, Menaker Nomor 3, MenPANRB Nomor 2 Tahun 2026 (ditandatangani 15 September 2026): 18 libur nasional + 8 cuti bersama; isi sama di setneg.go.id dan kemenkopmk.go.id.
+- Perlu konfirmasi supervisor: Isra Mikraj tercantum dua kali di 2027 (5 Jan 1448 H dan 26 Des 1449 H) — masuk akal secara kalender Hijriah tetapi tolong dipastikan. Tanggal yang belum terkonfirmasi lain: tidak ada yang ditebak.
+- Pengingat memperbarui daftar tiap Desember di Weekly Review **belum dipasang** (lihat 11.5).
+
+### 11.4 Uji
+
+- Offline: `test_astrid_core` 62/62 (16 tes baru untuk 83/82/81), `test_astrid_blocks` 31/31.
+- Pin data (draft): eksekusi `3807` (Bimtek 08–16, override selesai 14:00, dua blok HYERA malam): override diterapkan, kapasitas 135 menit (sebelumnya 45), blok 14:00–15:00/15:10–15:55/16:05–16:35, blok malam tersedia.
+- Data nyata (read-only, setelah publish): `3812` rentang 23–25 Des → Rabu 4 j, Kamis libur Cuti bersama Natal, Jumat libur Natal; `3836` override Bimtek selesai 14:00 pada Jumat 12:40 → kapasitas 2 j 15 mnt, blok 14:00–15:00 dan 15:10–16:10.
+- Uji penanda nyata: `3815` buat blok (Create Calendar Event dengan `blok_tugas`) → Calendar mengembalikan `hyera_block=true`, `can_delete=true`; blok dihapus kembali dan terverifikasi hilang.
+- Harness "OpenAI - uji agen" (satu kasus per run): `3808` rentang 23–25 Des → memanggil `daily_plan` dengan `dari=2026-12-23`, `sampai=2026-12-25`, menjawab sesuai hasil tool (tanpa karangan); `3810` rentang 4–25 Jan 2027 (>14 hari) → tool menolak, agen menyampaikan penolakan; `3819` "tata ulang blok malam 30 Des" → `blok=true`, `tanggal=2026-12-30`; `3834` "Bimtek selesai jam 14.00, jadwalkan ulang" → `blok=true`, `ov_ref=Bimtek`, `ov_selesai=14:00`. Total 4 kasus, 8 panggilan model (batas 14).
+- Update Calendar Event: eksekusi `3821`/`3825` gagal pada penahanan karena CHECK constraint (lihat 11.2); event uji yang sempat terbuat dihapus dan terverifikasi hilang. Jalur konfirmasi/ubah/hapus belum teruji end-to-end.
+
+### 11.5 Belum selesai / catatan jujur
+
+1. Bagian 81(b): menunggu migrasi `core_v0.4.0_003`; sesudahnya tersisa: sambung tool ke PA, cabang Direct Confirm Calendar, aturan prompt, uji (event uji sementara), publish.
+2. Pengingat Desember di Weekly Review belum dipasang.
+3. Tidak ada aturan baru di prompt PA; perilaku bergantung pada deskripsi tool (teruji harness).
+4. Docker Desktop (laptop) masih menyala dari uji sebelumnya.
+5. Untuk sesi v0.3.13: akun "Sopai" tidak dikenal membuat Log Cashflow menulis akun "Umum".

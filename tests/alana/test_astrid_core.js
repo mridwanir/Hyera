@@ -375,4 +375,148 @@ t('estimasi di luar 1-480 atau bukan angka diabaikan; string JSON diterima; regi
   assert.strictEqual(r4.priorities[0].est, null);
 });
 
+
+// ---------- tahap D: F-ALANA-83 (kapasitas per tanggal + libur), F-ALANA-82 (blok HYERA), F-ALANA-81 (override agenda) ----------
+const evx = (id, summary, s, e, extra) => Object.assign({ id: id, summary: summary, start: { dateTime: s }, end: { dateTime: e } }, extra || {});
+const FRI = '2026-12-18T12:40:00+07:00';
+
+t('F-ALANA-83: rentang 23-25 Des dihitung per tanggal; 24 dan 25 libur (Natal), tanpa kapasitas', () => {
+  const r = buildPlan(base({ tanggal: '', dari: '2026-12-23', sampai: '2026-12-25' }));
+  assert.strictEqual(r.mode, 'range');
+  assert.strictEqual(r.range.days.length, 3);
+  assert.strictEqual(r.range.days[0].is_workday, true);
+  assert.strictEqual(r.range.days[0].usable_min, 240);
+  assert.strictEqual(r.range.days[1].is_workday, false);
+  assert.ok(r.range.days[1].holiday.indexOf('Natal') >= 0);
+  assert.strictEqual(r.range.days[1].usable_min, 0);
+  assert.strictEqual(r.range.days[2].usable_min, 0);
+  has(r, 'Rabu, 23 Des: kapasitas fokus 4 j');
+  has(r, 'Kamis, 24 Des: libur: Cuti bersama Natal; tidak ada kapasitas kerja');
+  has(r, 'Jumat, 25 Des: libur: Natal');
+});
+t('F-ALANA-83: satu tanggal lewat parameter tanggal; agenda memengaruhi kapasitas', () => {
+  const r = buildPlan(base({ tanggal: '2026-12-17', calendar: ok([evx('e1', 'Rapat', '2026-12-17T09:00:00+07:00', '2026-12-17T12:00:00+07:00')]) }));
+  assert.strictEqual(r.range.days.length, 1);
+  assert.strictEqual(r.range.days[0].events[0].id, 'e1');
+  assert.ok(r.range.days[0].usable_min < 240);
+  has(r, 'Agenda: 09:00 Rapat');
+});
+t('F-ALANA-83: rentang >14 hari, tanggal lampau, atau format salah ditolak tanpa mengarang kapasitas', () => {
+  const a = buildPlan(base({ dari: '2026-12-17', sampai: '2027-01-10' }));
+  assert.strictEqual(a.range.status, 'invalid');
+  has(a, 'TIDAK dihitung');
+  hasNot(a, 'kapasitas fokus');
+  const b = buildPlan(base({ tanggal: '2026-12-10' }));
+  assert.strictEqual(b.range.status, 'invalid');
+  const c = buildPlan(base({ tanggal: '23-12-2026' }));
+  assert.strictEqual(c.range.status, 'invalid');
+});
+t('F-ALANA-83: kerja_tetap membuat tanggal libur dihitung sebagai hari kerja', () => {
+  const r = buildPlan(base({ dari: '2026-12-24', sampai: '2026-12-24', kerja_tetap: '2026-12-24' }));
+  assert.strictEqual(r.range.days[0].is_workday, true);
+  assert.strictEqual(r.range.days[0].usable_min, 240);
+});
+t('F-ALANA-83: hari ini libur nasional -> bukan hari kerja, catatan hari_libur, blok tidak disarankan', () => {
+  const r = buildPlan(base({ now: '2026-12-25T08:00:00+07:00', blocks: true, tasks: ok([task('h1', 'A', '2026-12-25')]) }));
+  assert.strictEqual(r.is_workday, false);
+  assert.strictEqual(r.capacity_note, 'hari_libur');
+  assert.strictEqual(r.holiday_today, 'Natal');
+  has(r, 'Hari ini libur (Natal)');
+});
+t('F-ALANA-83: next_days melewati tanggal libur (24, 25 Des)', () => {
+  const r = buildPlan(base({ now: '2026-12-23T10:00:00+07:00', blocks: true, tasks: ok([task('n1', 'A', null), task('n2', 'B', null), task('n3', 'C', null), task('n4', 'D', null), task('n5', 'E', null)]), calendar: ok([evx('b', 'Penuh', '2026-12-23T09:00:00+07:00', '2026-12-23T17:00:00+07:00')]) }));
+  const dates = r.next_days.work_days.map((d) => d.date);
+  assert.ok(dates.length > 0);
+  assert.ok(dates.indexOf('2026-12-24') < 0 && dates.indexOf('2026-12-25') < 0);
+  assert.strictEqual(dates[0], '2026-12-28');
+});
+t('F-ALANA-83: daftar libur 2026-2027 memuat tanggal kunci (SKB)', () => {
+  const { holidayName, HOLIDAYS } = require('./astrid_core.js');
+  assert.strictEqual(Object.keys(HOLIDAYS).length, 25 + 26);
+  ['2026-12-24', '2026-12-25', '2027-01-01', '2027-03-10', '2027-12-24'].forEach((d) => assert.ok(holidayName({}, d, []), d));
+  assert.strictEqual(holidayName({}, '2026-12-23', []), '');
+  assert.strictEqual(holidayName({ holidays: { '2026-12-23': 'Libur uji' } }, '2026-12-23', []), 'Libur uji');
+  assert.strictEqual(holidayName({}, '2026-12-24', ['2026-12-24']), '');
+});
+t('F-ALANA-83: tanggal setelah cakupan libur diberi catatan', () => {
+  const r = buildPlan(base({ now: '2027-12-20T08:00:00+07:00', tanggal: '2028-01-03' }));
+  has(r, 'daftar libur nasional hanya mencakup sampai');
+});
+
+const bimtek = () => evx('bt1', 'Bimtek Pengelolaan Keamanan Informasi', '2026-12-18T08:00:00+07:00', '2026-12-18T16:00:00+07:00');
+const tasks4 = () => ok([task('a1', 'Tugas A', '2026-12-18'), task('a2', 'Tugas B', '2026-12-18'), task('a3', 'Tugas C', null), task('a4', 'Tugas D', null)]);
+t('F-ALANA-82: blok tugas HYERA (extendedProperties atau awal deskripsi) tidak dihitung sibuk dan bisa ditata ulang', () => {
+  const blk1 = evx('bk1', 'Blok: Tugas A', '2026-12-18T19:00:00+07:00', '2026-12-18T20:00:00+07:00', { extendedProperties: { private: { hyera_block: '1' } } });
+  const blk2 = evx('bk2', 'Blok: Tugas B', '2026-12-18T20:10:00+07:00', '2026-12-18T20:40:00+07:00', { description: '[HYERA-BLOK] Tugas B' });
+  const r = buildPlan(base({ now: FRI, blocks: true, tasks: tasks4(), calendar: ok([bimtek(), blk1, blk2]) }));
+  assert.strictEqual(r.allocated_blocks.length, 2);
+  assert.ok(r.evening_blocks && r.evening_blocks.length > 0, 'malam harus tersedia lagi');
+  hasNot(r, 'terisi agenda');
+  has(r, 'blok tugas HYERA, bisa ditata ulang');
+  const d = r.events_detail.find((x) => x.id === 'bk1');
+  assert.strictEqual(d.hyera_block, true);
+  assert.strictEqual(d.can_delete, true);
+  const b = r.events_detail.find((x) => x.id === 'bt1');
+  assert.strictEqual(b.hyera_block, false);
+  assert.strictEqual(b.can_delete, false);
+  assert.strictEqual(b.can_modify, true);
+});
+t('F-ALANA-82: event malam tanpa penanda tetap dihitung sibuk ("terisi agenda")', () => {
+  const blk = evx('x1', 'Uji APK', '2026-12-18T19:00:00+07:00', '2026-12-18T21:00:00+07:00');
+  const r = buildPlan(base({ now: FRI, blocks: true, tasks: tasks4(), calendar: ok([bimtek(), blk]) }));
+  has(r, 'terisi agenda');
+});
+t('F-ALANA-82: abaikan_event (id) memperlakukan event lama tanpa penanda sebagai bisa ditata ulang', () => {
+  const blk = evx('x1', 'Blok lama', '2026-12-18T19:00:00+07:00', '2026-12-18T21:00:00+07:00');
+  const r = buildPlan(base({ now: FRI, blocks: true, tasks: tasks4(), calendar: ok([bimtek(), blk]), abaikan_event: 'x1' }));
+  hasNot(r, 'terisi agenda');
+  has(r, 'diabaikan atas permintaan owner');
+});
+t('F-ALANA-81: Bimtek selesai 14:00 (override) -> kapasitas bertambah dan teks menyebut kalender belum diubah', () => {
+  const sebelum = buildPlan(base({ now: FRI, tasks: tasks4(), calendar: ok([bimtek()]) }));
+  assert.strictEqual(sebelum.capacity.usable_min, 45);
+  const r = buildPlan(base({ now: FRI, tasks: tasks4(), calendar: ok([bimtek()]), override: { ref: 'bimtek', selesai: '14:00' } }));
+  assert.strictEqual(r.override.status, 'applied');
+  assert.strictEqual(r.override.applied[0].to, '08:00-14:00');
+  assert.strictEqual(r.capacity.usable_min, 135);
+  has(r, 'perubahan agenda dari owner (kalender belum diubah)');
+  has(r, 'jadi 08:00-14:00 (semula 08:00-16:00)');
+});
+t('F-ALANA-81: batal = event dianggap tidak ada; mulai saja menggeser dengan durasi tetap', () => {
+  const c = buildPlan(base({ now: FRI, tasks: tasks4(), calendar: ok([bimtek()]), override: { ref: 'bt1', batal: 'true' } }));
+  assert.strictEqual(c.override.applied[0].to, 'batal');
+  assert.strictEqual(c.capacity.usable_min, 180);
+  const m = buildPlan(base({ now: FRI, tasks: tasks4(), calendar: ok([bimtek()]), override: { ref: 'bimtek', mulai: '13:00' } }));
+  assert.strictEqual(m.override.applied[0].to, '13:00-21:00');
+});
+t('F-ALANA-81: ref tidak ditemukan, ambigu, atau jam tidak valid -> tidak dipakai dan dikatakan jujur', () => {
+  const a = buildPlan(base({ now: FRI, tasks: tasks4(), calendar: ok([bimtek()]), override: { ref: 'workshop', selesai: '14:00' } }));
+  assert.strictEqual(a.override.status, 'not_found');
+  has(a, 'TIDAK dipakai');
+  assert.strictEqual(a.capacity.usable_min, 45);
+  const e2 = evx('bt2', 'Bimtek sesi 2', '2026-12-18T16:30:00+07:00', '2026-12-18T17:00:00+07:00');
+  const b = buildPlan(base({ now: FRI, tasks: tasks4(), calendar: ok([bimtek(), e2]), override: { ref: 'bimtek', selesai: '14:00' } }));
+  assert.strictEqual(b.override.status, 'ambiguous');
+  const c = buildPlan(base({ now: FRI, tasks: tasks4(), calendar: ok([bimtek()]), override: { ref: 'bimtek', selesai: '07:00' } }));
+  assert.strictEqual(c.override.status, 'invalid_time');
+  const d = buildPlan(base({ now: FRI, tasks: tasks4(), calendar: ok([bimtek(), e2]), override: { ref: 'bt1', selesai: '14:00' } }));
+  assert.strictEqual(d.override.status, 'applied');
+});
+t('F-ALANA-81: event dengan peserta lain atau penyelenggara bukan owner ditandai tidak boleh diubah', () => {
+  const sh = evx('sh1', 'Rapat bersama', '2026-12-18T14:00:00+07:00', '2026-12-18T15:00:00+07:00', { attendees: [{ self: true, email: 'a' }, { email: 'b' }] });
+  const org = evx('sh2', 'Undangan', '2026-12-18T15:00:00+07:00', '2026-12-18T16:00:00+07:00', { organizer: { self: false } });
+  const own = evx('sh3', 'Sendiri', '2026-12-18T16:00:00+07:00', '2026-12-18T17:00:00+07:00', { attendees: [{ self: true }] });
+  const r = buildPlan(base({ now: FRI, calendar: ok([sh, org, own]) }));
+  const by = (id) => r.events_detail.find((x) => x.id === id);
+  assert.strictEqual(by('sh1').can_modify, false);
+  assert.strictEqual(by('sh2').can_modify, false);
+  assert.strictEqual(by('sh3').can_modify, true);
+});
+t('F-ALANA-81: override juga berlaku untuk tanggal lain lewat ov.date dan rentang', () => {
+  const besok = evx('f1', 'Rapat besok', '2026-12-19T09:00:00+07:00', '2026-12-19T12:00:00+07:00');
+  const r = buildPlan(base({ now: FRI, tanggal: '2026-12-19', calendar: ok([besok]), override: { ref: 'rapat besok', selesai: '10:00', date: '2026-12-19' } }));
+  assert.strictEqual(r.override.status, 'applied');
+  has(r, 'jadi 09:00-10:00');
+});
+
 console.log(n + '/' + n + ' lulus');
