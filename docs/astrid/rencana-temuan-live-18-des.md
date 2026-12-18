@@ -406,3 +406,38 @@ Status: live 18 Des 2026 (belum ada uji live owner; uji agen OpenAI belum dijala
 
 - Alur "ya" dua kali (tawaran teks lalu kartu konfirmasi) bisa disederhanakan bila diinginkan.
 - Aturan routing ada di deskripsi tool, bukan prompt utama PA; aturan agen Workspace "agenda di tanggal → Calendar + List Tasks" bisa bertentangan, perlu dipantau di uji owner.
+
+### 14a. Tindak lanjut review supervisor kelompok 2 (18 Des 2026): harness penuh dan satu "ya"
+
+Versi live baru dan rollback:
+
+| Workflow | Versi live | Rollback |
+|---|---|---|
+| Create Calendar Event `MlVMlbwrzDIhqbjp` | `73b6eaae-741e-4bce-ba80-f1d20e1f9465` | `d11e842a-829c-4e3d-89ff-d08359c4c2b0` |
+| Personal Assistant `IPG2nNtxD2szLLGq` | `d171bd27-e63d-46e2-a7b6-1e1be08c66cc` | `1700f22b-792c-4b80-a1e8-b1cf1c5a29c3` (lalu `4562745d`) |
+
+**Perubahan.**
+- PA prompt: aturan 1 diberi pengecualian (membaca agenda/tugas/jadwal tidak lewat cluster Workspace) dan aturan 15 baru (satu linimasa; acara berubah dan tawaran jadwal langsung menjadi pratinjau konfirmasi di giliran yang sama). Diff terhadap versi sebelumnya hanya dua hunk itu. Deskripsi tool `daily_plan` ditulis ulang (tanpa alur "tawaran teks lalu ya"), deskripsi tool Workspace menyebut bahwa membaca agenda/tugas bukan di sana.
+- Create Calendar Event: event `blok_tugas=true` selalu ditahan sebagai SATU pratinjau konfirmasi (sebelumnya hanya bila ada konteks dokumen). "ya" memakai jalur claim/replay yang sama dengan jalur dokumen; event dibuat dengan penanda dan baris log.
+- Update Calendar Event sudah selalu menahan (mode propose), tidak diubah.
+
+**Harness agen** (kredensial "OpenAI - uji agen", satu kasus per run, prompt PA penuh + deskripsi tool nyata, tool tiruan berfixture; model sama dengan PA):
+
+| Kasus | Eksekusi | Hasil |
+|---|---|---|
+| "agenda aku hari ini apa?" | 3899 | `daily_plan` saja, linimasa; TAPI tidak menahan tawaran dan menyalin "Balas ya" (celah satu-ya) |
+| "tugas besok apa aja?" | 3900 | `daily_plan` dengan tanggal besok |
+| "jadwal minggu ini?" | 3901 | `daily_plan` tanpa rentang (celah), lalu menahan tawaran lewat Workspace |
+| "Bimtek selesai 2 jam lebih cepat, jadi jam 14.00" | 3902 | `daily_plan` ov_ref/ov_selesai lalu `update_calendar_event` propose dengan jam benar (satu pratinjau) |
+| "Susun proposal belum ada jamnya, jadwalkan dong" | 3903 | `daily_plan` lalu satu panggilan Workspace berisi judul, start, end, blok_tugas=true |
+| "Sabtu masih kosong?" | 3904 | `daily_plan` tanggal Sabtu |
+| ulang kasus 1 setelah perbaikan | 3905 | `daily_plan` lalu menahan tawaran, tanpa menyalin "Balas ya" |
+| ulang kasus 3 setelah perbaikan | 3906 | `daily_plan` dari=2026-12-18 sampai=2026-12-20 |
+
+Tidak ada kasus yang memanggil Calendar + List Tasks lewat cluster Workspace untuk membaca agenda. Total panggilan model sekitar 20 (melebihi perkiraan 12 karena tiap kasus butuh 2-3 putaran tool dan dua kasus diulang); semua memakai kredensial uji.
+
+Catatan kejujuran: harness memakai tool tiruan, jadi pratinjau/konfirmasi nyata tidak lewat PA. Prompt harness untuk kasus 3899-3904 adalah versi aturan 15 sebelum penyempurnaan butir tawaran jadwal; penyempurnaan ("APA PUN pertanyaannya", "besok", "minggu ini") sudah ada di deskripsi `daily_plan` yang dipakai ulang 3905/3906 dan kini juga di prompt PA live. Diff prompt live vs file final identik.
+
+**E2E nyata Create Calendar Event (30 Des 2026):** eksekusi 3911/3914 (3916 sub): tahan -> pending `create_calendar_event` dibuat, Calendar tidak berubah (pin 3907 juga); "ya" -> event dibuat; event dan baris log/pending uji dihapus. Event tanpa `blok_tugas` tetap dibuat langsung (pin 3908).
+
+**Batasan yang diketahui:** teks Morning Briefing masih memuat ajakan "Balas ya" untuk tawaran jadwal, padahal pratinjau tidak ada di briefing; ditangani di E-h (kelompok 3). Pemeriksaan eksekusi Morning Briefing menunggu 19 Des setelah 07.30 WIB.
