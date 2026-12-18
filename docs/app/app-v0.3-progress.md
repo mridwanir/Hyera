@@ -341,3 +341,24 @@ Pengganti: `apps/hyera_app/build/uji/hyera-v0.3.2-uji-fase4b.apk`
 - Bukan mock: `libapp.so` memuat base URL non-localhost (enam string `https://`
   selain localhost/contoh, termasuk domain tailnet); bukan hanya `mockBaseUrl`.
   URL tidak ditulis di sini.
+
+### Temuan F-APP-30 (P2) — mic tidak kembali setelah Back (18 Des 2026)
+Uji owner: keyboard muncul → Back → keyboard turun, kolom tetap fokus, tombol
+kanan tetap Kirim. Penyebab: Back Android hanya menyembunyikan IME dan aturan
+W4 memakai fokus.
+- Perbaikan: tombol kanan = Kirim bila keyboard terlihat **atau** teks tidak
+  kosong **atau** baki berisi; selain itu mic. Keyboard terlihat dibaca dari
+  `View.viewInsets.bottom > 0` lewat `didChangeMetrics` (bukan `MediaQuery`,
+  karena Scaffold menghabiskan inset untuk body). Saat inset kembali 0 fokus
+  kolom dilepas (Back, gestur, ketuk di luar). Ikon kamera tetap mengikuti
+  teks kosong.
+- Test baru (`voice_ui_test`): inset naik lalu turun dengan fokus → mic dan
+  fokus lepas; dengan teks → tetap Kirim; dengan baki berisi → tetap Kirim.
+  Test W4 lama disesuaikan: "fokus" kini disimulasikan dengan inset keyboard.
+- `flutter analyze` bersih; `flutter test` 857 lulus. Tidak ada golden berubah.
+- APK uji: `apps/hyera_app/build/uji/hyera-v0.3.2-uji-fase4c.apk`
+  (pola fase4b: rilis arm64, `.env.device` + kunci rilis disalin sementara dan
+  dihapus, tanpa dibaca; `0.3.2+12`). 37.390.155 B; SHA-1
+  `9f0c68d50a6087d3f5c99cf1c2834852ecd1f6a5`; sertifikat SHA-256 sama dengan
+  v0.3.1 build 11 (`fbcf02fa…02ad22ea`); `libapp.so` memuat base URL
+  non-localhost (bukan mode mock); URL tidak ditulis.
