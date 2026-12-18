@@ -313,3 +313,45 @@ Update Calendar Event adalah workflow baru yang belum dipanggil siapa pun; rollb
 3. Tidak ada aturan baru di prompt PA; perilaku bergantung pada deskripsi tool (teruji harness).
 4. Docker Desktop (laptop) masih menyala dari uji sebelumnya.
 5. Untuk sesi v0.3.13: akun "Sopai" tidak dikenal membuat Log Cashflow menulis akun "Umum".
+
+## 12. Tahap D bagian 81b — selesai — 18 Desember 2026
+
+Migrasi `core_v0.4.0_003` dijalankan owner; bagian 81b diselesaikan dan live.
+
+### 12.1 Versi live dan rollback
+
+| Workflow | Sebelum (rollback) | Sesudah (live) |
+|---|---|---|
+| Personal Assistant | `164d1130-0ba1-4424-a78c-3acf410a06ce` | `4562745d-429d-456c-8f9f-acc6cae399b0` |
+| Weekly Review | `f1ad5912-77ef-4aad-88bc-c2d7b10db7b9` | `020d1957-676d-4d2d-bf9e-ee318976f4be` |
+| Update Calendar Event | (baru; rollback = lepas tool dari PA / arsipkan) | `b6269be4-7980-488b-bb2d-c5194e9deb73` |
+
+Rollback total tahap D tetap memakai versi "sebelum" di bagian 11.1 (PA `0248b2b4` dan seterusnya); migrasi `core_v0.4.0_003_rollback.sql` hanya dijalankan sesudah PA dikembalikan.
+
+### 12.2 Perubahan
+
+- PA: tool `update_calendar_event` (mode propose/confirm; aksi `move` dan `delete`), `Plan Direct Confirm` mengenali `update_calendar_event` (cluster `calendar`, langsung bila terikat reply atau satu-satunya konfirmasi aktif), cabang `Direct Calendar?` → `Direct Confirm Calendar Event` → `Map Registry Reply`. Aturan keputusan supervisor ada di deskripsi tool (prompt PA tidak diubah): ubah jam event milik owner hanya dengan konfirmasi; hapus hanya blok bertanda HYERA; event dengan peserta lain atau diselenggarakan orang lain ditolak, owner diminta mengubahnya sendiri dan rencana memakai penyesuaian sementara.
+- Update Calendar Event: konfirmasi digabung (beberapa perubahan dalam satu ya/batal), cek ulang event sebelum menulis (jam berubah, peserta, penanda), `sendUpdates=none`.
+- Weekly Review: tiap Desember menambahkan pengingat memperbarui daftar libur (daftar kini mencakup sampai 2027). Diuji dengan pin data (eksekusi `3874`, tanpa mengirim Telegram).
+
+### 12.3 Uji (event uji nyata di 30 Des 2026, semua dihapus sesudahnya)
+
+- E2E `3858`: buat blok HYERA, event biasa, event ber-peserta (peserta fiktif, `sendUpdates=none`); lalu: ubah jam blok + ya → `updated`; hapus blok HYERA + ya → `updated`; ubah jam event biasa + ya → `updated`; hapus event biasa → `blocked_not_hyera`; ubah jam event ber-peserta → `blocked_shared`. Eksekusi `3838` dan `3848` gagal lebih awal karena kesalahan skrip uji (nilai pengikat pesan palsu) dan tidak mengubah Calendar.
+- Harness (2 kasus, 4 panggilan model): `3868` "geser blok malam ke 20.00" → `move` dengan ISO +07:00 benar, balasan memuat pratinjau; `3871` "geser rapat bersama" (ber-peserta) → ditolak, agen menyarankan owner mengubah sendiri dan menawarkan penyesuaian sementara. Total harness tahap D: 6 kasus, 12 panggilan.
+- Belum diuji: jalur "ya" lewat Telegram/App sungguhan (pengikatan pesan oleh `Bind Confirmation Message` dan `Direct Confirm Calendar Event`); diuji owner live.
+
+### 12.4 Daftar uji live owner
+
+1. "Bimtek hari ini selesai jam 14.00, jadwalkan ulang" → rencana memakai 14.00; tawaran mengubah event Calendar hanya sebagai opsi.
+2. Setujui ubah jam event milik sendiri → pratinjau, balas ya → event berubah (tanpa undangan).
+3. "Hapus blok tugas malam" untuk blok bertanda HYERA → pratinjau → ya → terhapus; event lain tidak bisa dihapus.
+4. Event dengan peserta lain → ditolak dengan saran mengubah sendiri.
+5. "Kapasitas Rabu–Jumat 23–25 Des" → Kamis dan Jumat libur.
+
+### 12.5 Hasil Check-in 17.00 WIB (eksekusi `3878`, 18 Des 2026)
+
+Check-in berjalan sukses (pesan Telegram terkirim, state tercatat), tetapi langkah **Proyeksikan ke App gagal**: `ExpressionError: 'chat_id' expects a string but we got a number` — parameter `convertFieldsToString` pada pemanggilan Project Proactive Message bernilai false sehingga chat_id numerik dari Telegram ditolak. Akibatnya pesan Check-in 17.00 tidak muncul di riwayat App. Pesan itu tidak diproyeksikan ulang (tidak ada duplikat).
+
+Perbaikan: `convertFieldsToString=true` pada node "Proyeksikan ke App" di Check-in (rollback `e8dd7bcc-b1e7-4ff9-9ed3-ea4e9962dbe4`); Morning Briefing sudah benar (versi `1783505e` tidak berubah); Weekly Review dan PA tidak terdampak (Weekly Review memakai konversi string). Status publish perbaikan Check-in dicatat di laporan.
+
+Catatan: pengujian Tahap C memakai pemanggilan langsung sehingga tidak menangkap tipe chat_id dari Telegram sungguhan; pelajaran: uji proyeksi dengan item Telegram nyata.
