@@ -345,4 +345,34 @@ t('masukan string JSON diterima', () => {
   assert.strictEqual(r.capacity.usable_min, 100);
 });
 
+
+// ---------- F-ALANA-79: estimasi per task Google (hyera_task_estimates) ----------
+t('estimasi task Google dari tabel dipakai di prioritas dan kapasitas', () => {
+  const r = buildPlan(base({
+    tasks: ok([task('g1', 'Siapkan materi', '2026-12-16'), task('g2', 'Review proposal', null)]),
+    estimates: { g1: 90, g2: 30 }
+  }));
+  const p1 = r.priorities.find((p) => p.task_id === 'g1');
+  assert.strictEqual(p1.est, 90);
+  hasNot(r, 'estimasi belum ada');
+});
+t('estimasi dari registry menang atas tabel', () => {
+  const r = buildPlan(base({
+    tasks: ok([task('g1', 'Susun draf', '2026-12-16')]),
+    registry: { status: 'ok', projects: [proj(PA, 'Alfa', 1)], items: [item(1, PA, 'next_action', 'Susun draf', { task_ref: 'g1', est: 60 })] },
+    estimates: { g1: 120 }
+  }));
+  assert.strictEqual(r.priorities[0].est, 60);
+});
+t('estimasi di luar 1-480 atau bukan angka diabaikan; string JSON diterima; registry error tetap membaca tabel', () => {
+  const r = buildPlan(base({ tasks: ok([task('g1', 'A', '2026-12-16'), task('g2', 'B', '2026-12-16'), task('g3', 'C', '2026-12-16')]), estimates: { g1: 0, g2: 999, g3: 'x' } }));
+  r.priorities.forEach((p) => assert.strictEqual(p.est, null));
+  const r2 = buildPlan(base({ tasks: ok([task('g1', 'A', '2026-12-16')]), estimates: JSON.stringify({ g1: 45 }) }));
+  assert.strictEqual(r2.priorities[0].est, 45);
+  const r3 = buildPlan(base({ tasks: ok([task('g1', 'A', '2026-12-16')]), registry: { status: 'error' }, estimates: { g1: 45 } }));
+  assert.strictEqual(r3.priorities[0].est, 45);
+  const r4 = buildPlan(base({ tasks: ok([task('g1', 'A', '2026-12-16')]), estimates: [5] }));
+  assert.strictEqual(r4.priorities[0].est, null);
+});
+
 console.log(n + '/' + n + ' lulus');

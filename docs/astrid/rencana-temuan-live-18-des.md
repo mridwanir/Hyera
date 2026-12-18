@@ -192,3 +192,48 @@ docker run --rm -it --network host -v "$PWD/db/migrations:/m:ro" -e SUPABASE_DB_
 
 ### 8.4 Langkah sesudah owner mengonfirmasi (tahap C)
 Sub-workflow proyeksi + Morning Briefing/Check-in/Weekly Review, `estimate_write` + Astrid Plan membaca `hyera_task_estimates`, dua node PA (binding balasan App), uji, publish. Pesan uji manual tidak diproyeksikan ke riwayat App.
+
+## 9. Tahap C — implementasi F-ALANA-72 (App) dan F-ALANA-79 — 18 Desember 2026
+
+Migrasi `core_v0.4.0_002` sudah dijalankan owner. Semua versi live dicek sama dengan catatan sebelum publish.
+
+### 9.1 Versi live dan rollback
+
+| Workflow | Live baru | Rollback |
+|---|---|---|
+| Hyera Tool - Project Proactive Message `Z0EDL0DTcVaGRv3n` (baru) | `4be9f430-3714-4684-94d7-f93a2fdd59e4` | arsipkan/unpublish (belum dipakai siapa pun sebelum ini) |
+| Hyera Tool - Estimate Write `SkTsZyhT5EW7LJHb` (baru) | `193d6fb2-973e-413d-b910-44b8fd60c489` | arsipkan/unpublish |
+| Hyera Tool - Astrid Plan `luJ0vCTpIoqXiFbC` | `7b88d30a-b4f5-409b-815c-082cba40b513` | `06608197-92f6-4c98-b88c-e60904116bf3` |
+| HYERA Morning Briefing `hyera-morning-briefing` | `1783505e-2288-4620-868e-9de541a2347f` | `db1b3b4c-9a16-4da2-b938-b55ca5ed52a2` |
+| Hyera Check-in `OABy2x0flwNxIoBs` | `e8dd7bcc-b1e7-4ff9-9ed3-ea4e9962dbe4` | `a036bab1-a1d1-47fc-8e56-23056e54b8fe` |
+| Hyera Weekly Review `K5wY2cWnWvUpX9oD` | `f1ad5912-77ef-4aad-88bc-c2d7b10db7b9` | `398d2b10-127f-45db-8fdc-a2ae2e364be8` |
+| Hyera Personal Assistant `IPG2nNtxD2szLLGq` | `0248b2b4-d32b-4f15-8073-4f28eebfabeb` | `6b660397-5410-45ce-bd21-c30330e1faa8` |
+
+Urutan rollback bila perlu: PA, lalu Briefing/Check-in/Weekly Review, lalu Astrid Plan; migrasi `core_v0.4.0_002_rollback.sql` hanya sesudah semuanya dikembalikan.
+
+### 9.2 Perubahan
+- **Proyeksi (F-ALANA-72).** Sub-workflow `Project Proactive Message`: satu SQL (message_id = `md5('proactive:' || chat || ':' || telegram_message_id)::uuid`, `ON CONFLICT DO NOTHING`) menyisipkan pesan asisten ke `hyera_messages` (`personal-default`, `job_id` NULL, teks bersih tanpa blok konteks internal) lalu mengisi `hyera_checkin_state.app_message_ref`. Kegagalan (percakapan tidak ada, teks kosong, error DB) mengirim alert `degraded` dan tidak menghentikan briefing. Morning Briefing, Check-in, dan Weekly Review memanggilnya lewat node `Proyeksikan ke App` setelah node `Record ... State` (tanpa menunggu, `onError` lanjut). Eksekusi uji (manual) tidak memproyeksikan karena node `Siapkan Simpan` / `Ambil Potongan Terakhir` sudah mengembalikan kosong pada mode uji.
+- **Ikatan balasan App.** Hanya node `Resolve Reply Context` di PA yang berubah: parameter ke-5 `app_reply_ref` dan CTE `ra` (`app_message_ref = ref` pada chat yang sama → binding `reply`). `Attach Reply Context` TIDAK perlu diubah: kodenya sudah memakai `checkinForTurn` yang hanya mengosongkan binding `recent` pada reply App, sehingga binding `reply` dari `ra` langsung menghasilkan blok `[Konteks balasan]` dengan `T1..Tn` dan id task.
+- **estimate_write (F-ALANA-79).** Sub-workflow tanpa LLM: Google Tasks aktif → `planEstimate` (kode yang sama dengan `tests/alana/estimate_core.js`) → satu SQL upsert/cancel → hasil. Tulis langsung + gema + "batal estimasi"; satu angka untuk beberapa tugas tanpa mode → `needs_clarification`, tidak menyimpan; `total` dibagi kelipatan 5 dengan sisa ke tugas terakhir; id harus ada di daftar tugas aktif. Batal = perubahan terakhir dalam 2 jam (hapus baris baru atau kembalikan `prev_minutes`); batal berulang tidak membatalkan batch lama kecuali baris terbaru masih punya `write_ref`.
+- **Astrid Plan membaca estimasi.** Query `Load Registry` menambah kolom `estimates` (`hyera_task_estimates`); kode `estOf(task_id)` dipakai bila item registry tidak punya estimasi (registry menang). Berlaku juga bila registry gagal dimuat tetapi tabel terbaca.
+- **PA:** node tool `estimate_write` (deskripsi memuat aturan; prompt sistem tidak diubah) dan perubahan `Resolve Reply Context` di atas.
+
+### 9.3 Uji
+- Offline: `test_estimate_core` 11/11 (baru), `test_astrid_core` 46/46 (+3 kasus estimasi), `test_astrid_blocks` 31/31, `test_astrid_registry_core` 26/26, `test_astrid_status_core` 24/24, `test_reply_context_core` 30/30.
+- Proyeksi, tabel nyata, baris berlabel UJI (eksekusi `3770`): dua panggilan berurutan menghasilkan 1 baris (idempoten), role assistant, conv `personal-default`, `job_id` NULL, teks identik (koma, kutip, markdown, emoji), `app_message_ref` = `app:` + id deterministik; baris uji dihapus (sisa pesan UJI 0 dan sisa baris state uji 0, dipastikan di eksekusi `3786`).
+- estimate_write, tabel dan Google Tasks nyata (eksekusi `3775`; dua tugas aktif sungguhan, estimasi dibersihkan sesudahnya, sisa baris 0): dua tugas tanpa mode → `needs_clarification`, tabel tetap 0; `total 90` → 45+45; satu tugas 60 menimpa 45 dengan `prev_minutes=45`; batal → kembali 45; batal lagi → "tidak ada yang bisa dibatalkan"; `Load Registry` asli mengembalikan `estimates` berisi dua task.
+- Ikatan balasan (eksekusi `3786`, SQL persis `Resolve Reply Context`): ref App cocok → `reply` + `task_references`; app tanpa reply → `recent`; ref App tak dikenal → `recent` (dikosongkan oleh Attach); reply Telegram → `reply`; chat lain → kosong.
+- Astrid Plan pin data (eksekusi `3774`): estimasi dari tabel dipakai (kapasitas, blok), tanpa "estimasi belum ada"; Astrid Plan live setelah publish (eksekusi `3798`, kalender dan task nyata, read-only): berjalan, 7 hari ke depan terbaca, tanpa kesalahan.
+- Agen ("OpenAI - uji agen", fixture `planEstimate` stateless, prompt PA ringkas memuat aturan 13 asli dan `registry_write` sebagai pengecoh), satu kasus per run: (1) `3787` "tugas 1 dan 2 estimasinya 90 menit" → satu panggilan dengan id benar, mode kosong, jawaban menanyakan masing-masing atau total; (2) `3789` "masing-masing 90 menit" → agen memanggil dua kali per tugas (hasil benar tetapi batal hanya mencabut yang terakhir) → deskripsi diperketat ("SEKALI untuk semua tugas") dan diulang `3792`: satu panggilan, `mode=each`; (3) `3794` "nomor 3 sekitar 1 jam" → `id-rev`, 60 menit, mode kosong; (4) `3796` "batal estimasi" → `action=cancel`. `registry_write` tidak pernah dipilih. Catatan: harness memakai prompt ringkas, bukan prompt PA penuh, dan balasan App sungguhan (`app_reply_ref` dari gateway) tidak diuji dari App.
+- Panggilan model tahap C: 10 (5 run agen × 2). Total tersisa dari anggaran ≤ 18: 8.
+
+### 9.4 Yang belum terbukti (butuh uji live owner)
+1. Briefing 07.30 muncul di App (node `Proyeksikan ke App` hanya jalan pada produksi; tidak bisa dijalankan dari uji manual).
+2. Balasan dari App ke briefing ("nomor 1 selesai") terikat ke task nomor 1.
+3. Estimasi lewat chat Telegram/App nyata lalu saran blok memakainya.
+
+### 9.5 Uji live owner
+1. **Besok 07.30:** Morning Briefing tiba di Telegram dan muncul sebagai pesan HYERA di riwayat App (teks bersih, tanpa blok konteks internal).
+2. **Balas briefing itu dari App** (swipe/reply pada pesan briefing) dengan "nomor 1 selesai": Hyera harus merujuk task nomor 1 briefing (dan meminta/menjalankan konfirmasi sesuai alur update task biasa), bukan menebak task lain.
+3. **Beri estimasi:** "estimasi nomor 1 dan 2 sekitar 90 menit": Hyera harus bertanya "masing-masing atau total?" tanpa menyimpan; jawab "masing-masing"; Hyera menggemakan daftar dan cara batal. Lalu "bagaimana membagi waktu hari ini?": blok memakai estimasi itu (tanpa "estimasi belum ada" untuk dua tugas tadi). Coba juga "batal estimasi".
+4. Check-in 12.00/17.00 dan Weekly Review Minggu 22.00 juga muncul di App (opsional, otomatis).

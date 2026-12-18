@@ -353,12 +353,15 @@ function buildPlan(i) {
     return '';
   };
 
+  // F-ALANA-79: estimasi per task Google (hyera_task_estimates). Registry (item.est) menang bila keduanya ada.
+  const estMap = asJson(i.estimates, {});
+  const estOf = (id) => { const v = estMap && typeof estMap === 'object' && !Array.isArray(estMap) ? Number(estMap[id]) : 0; return v >= 1 && v <= 480 ? v : null; };
   const cands = [];
   if (tSt !== 'error') {
     openTasks.forEach((t) => {
       const it = linked[t.id] || null;
       const proj = it ? pById[it.project_id] : null;
-      cands.push({ title: t.title, due: t.due || (it && isIsoDate(str(it.due_date)) ? it.due_date : ''), task_id: t.id, item: it, proj: proj, est: it && it.est ? Number(it.est) : null, google: true });
+      cands.push({ title: t.title, due: t.due || (it && isIsoDate(str(it.due_date)) ? it.due_date : ''), task_id: t.id, item: it, proj: proj, est: it && it.est ? Number(it.est) : estOf(t.id), google: true });
     });
     items.forEach((it) => {
       if (it.kind !== 'next_action' || !liveStatus(it.status) || it.task_ref) return;
