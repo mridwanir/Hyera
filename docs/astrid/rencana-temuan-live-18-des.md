@@ -139,3 +139,56 @@ Perubahan: Astrid Plan (kode `Build Plan` dari `astrid_core.js`; node `Get Today
 1. Pada hari penuh (agenda berjam panjang), kirim "bagaimana membagi waktu hari ini?": harus memuat agenda, blok jam kerja, sisa tugas, opsi (a) slot 19.00–21.00 berlabel "opsional, di luar jam kerja", dan opsi (b) hari berikutnya + Sabtu.
 2. Pada hari biasa dengan banyak ruang: tidak ada opsi (a)/(b).
 3. Morning Briefing 07.30 tetap sama seperti sebelumnya (tidak membaca 7 hari).
+
+## 8. Tahap B — migrasi gabungan (siap dijalankan owner) — 18 Desember 2026
+
+Branch disinkronkan dengan `main` (merge bersih, tanpa konflik). Tes offline: `test_astrid_status_core` 24/24 (Q8 hijau; Q9 saya perbaiki karena masih mengunci tanggal `app-v0.3.0`, sekarang memakai tag App terbaru), `test_astrid_blocks` 31/31, `test_astrid_core` 43/43, `test_astrid_registry_core` 26/26, dan tes lain yang berjalan hijau. Dua tes gagal hanya karena fixture biner tidak ada di checkout ini (`test_alana_core`, `test_sheet_core`; dibuat oleh `make_*_fixtures.py`), bukan karena perubahan ini.
+
+Berkas: `db/migrations/core_v0.4.0_002_task_estimates_app_ref.sql` dan `db/migrations/core_v0.4.0_002_rollback.sql`.
+
+### 8.1 Isi
+- Tabel `hyera_task_estimates` (`task_ref` PK = id Google Task; `estimated_minutes` 1–480; `prev_minutes` dan `write_ref` untuk "batal estimasi"; `source`; `created_at`/`updated_at` dengan trigger `hyera_touch_updated_at`). RLS aktif tanpa policy, `REVOKE` dari `anon`/`authenticated`, tanpa hak untuk gateway.
+- Kolom `hyera_checkin_state.app_message_ref` (format `app:<uuid>` dicek constraint, unik per `(chat_id, app_message_ref)` bila terisi).
+- Aditif, idempoten (`IF NOT EXISTS` / DO-blok), satu transaksi. Tidak mengubah baris yang ada; Google Tasks tidak tersentuh.
+
+### 8.2 Uji lokal (postgres:16-alpine sementara, container dihapus sesudahnya)
+Prasyarat `v0.2.5_001` dijalankan dulu. Hasil: jalan 1x lalu 2x (idempoten, hanya NOTICE "skipping"); RLS `t`; 3 indeks ada; 0 hak untuk `anon`/`authenticated`; trigger `updated_at` bekerja; menolak `task_ref` kosong, menit 0 dan 481, format `app_message_ref` salah, dan ref duplikat; rollback menghapus tabel + kolom tanpa menyentuh baris `hyera_checkin_state` lain; rollback dua kali dan migrasi ulang sesudah rollback tetap berjalan.
+
+### 8.3 Perintah untuk owner (di server, format sama dengan migrasi lain)
+
+```bash
+cd /home/hyera-serv/hyera
+set -a; source .env; set +a
+docker run --rm -it --network host -v "$PWD/db/migrations:/m:ro" -e SUPABASE_DB_URL postgres:17-alpine \
+  sh -c 'psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -f /m/core_v0.4.0_002_task_estimates_app_ref.sql && psql "$SUPABASE_DB_URL"'
+```
+
+Di prompt `psql`:
+
+```sql
+-- 1 baris, rls = t:
+SELECT relname, relrowsecurity AS rls FROM pg_class WHERE relname = 'hyera_task_estimates';
+-- 0:
+SELECT count(*) FROM public.hyera_task_estimates;
+-- 1 baris: app_message_ref | text
+SELECT column_name, data_type FROM information_schema.columns
+ WHERE table_name = 'hyera_checkin_state' AND column_name = 'app_message_ref';
+-- 0:
+SELECT count(*) FROM public.hyera_checkin_state WHERE app_message_ref IS NOT NULL;
+-- 3 baris:
+SELECT indexname FROM pg_indexes WHERE indexname IN
+ ('hyera_checkin_state_app_ref_uq','hyera_task_estimates_write_idx','hyera_task_estimates_updated_idx');
+-- harus 0 baris:
+SELECT grantee, privilege_type FROM information_schema.role_table_grants
+ WHERE table_name = 'hyera_task_estimates' AND grantee IN ('anon', 'authenticated');
+```
+
+Rollback (hanya sesudah workflow yang memakainya dikembalikan; menghapus data estimasi):
+
+```bash
+docker run --rm -it --network host -v "$PWD/db/migrations:/m:ro" -e SUPABASE_DB_URL postgres:17-alpine \
+  psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -f /m/core_v0.4.0_002_rollback.sql
+```
+
+### 8.4 Langkah sesudah owner mengonfirmasi (tahap C)
+Sub-workflow proyeksi + Morning Briefing/Check-in/Weekly Review, `estimate_write` + Astrid Plan membaca `hyera_task_estimates`, dua node PA (binding balasan App), uji, publish. Pesan uji manual tidak diproyeksikan ke riwayat App.

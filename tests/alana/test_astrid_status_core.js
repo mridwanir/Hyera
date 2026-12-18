@@ -161,10 +161,11 @@ if (haveGit && fs.existsSync(mdFile) && git('tag').length) {
     const c = row.split('|').map((x) => x.replace(/[`]/g, '').trim());
     assert.ok(text(r, 'matrix').indexOf(tag + ' (build ' + c[2] + ') dengan ' + c[3] + ' dan Core ' + c[4]) >= 0, text(r, 'matrix'));
   });
-  t('Q9 tanggal app-v0.3.0', () => {
-    const row = rowStarting('| `app-v0.3.0` | Aurora');
+  t('Q9 tanggal App terbaru', () => {
+    const tag = lastOf(/^app-v/);
+    const row = lines.filter((l) => l.indexOf('| `' + tag + '` | ') === 0 && l.split('|')[3].indexOf('gateway-v') < 0)[0];
     const date = row.match(/[0-9]{4}-[0-9]{2}-[0-9]{2}/)[0];
-    assert.ok(text(r, 'matrix').indexOf('Tanggal app-v0.3.0: ' + date) >= 0 || text(r, 'app').indexOf(date) >= 0);
+    assert.ok(text(r, 'matrix').indexOf('Tanggal ' + tag + ': ' + date) >= 0 || text(r, 'app').indexOf(date) >= 0, tag + ' ' + date);
   });
   t('Q10 ketidaksesuaian: data nyata selaras; salinan sintetis yang diubah terdeteksi', () => {
     assert.deepStrictEqual(r.ketidaksesuaian, []);
