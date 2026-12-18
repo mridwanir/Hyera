@@ -28,6 +28,27 @@ const COPY = {
   tanpa_tugas: 'Tidak ada tugas siap untuk dijadwalkan sebagai blok waktu.'
 };
 
+// F-ALANA-83: libur nasional dan cuti bersama (SKB 3 Menteri). 2026: SKB 1497/2/5 Tahun 2025 (ditetapkan 19 Sep 2025).
+// 2027: SKB Menag 1205, Menaker 3, MenPANRB 2 Tahun 2026 (ditandatangani 15 Sep 2026). Sumber: setneg.go.id dan kemenkopmk.go.id.
+// Diperbarui manual setiap tahun (pengingat di Weekly Review Desember). Pengaturan Astrid boleh menambah/mengganti lewat settings.holidays.
+const HOLIDAY_COVER_END = '2027-12-31';
+const HOLIDAYS = {
+  '2026-01-01': 'Tahun Baru 2026 Masehi', '2026-01-16': 'Isra Mikraj', '2026-02-16': 'Cuti bersama Imlek', '2026-02-17': 'Tahun Baru Imlek',
+  '2026-03-18': 'Cuti bersama Nyepi', '2026-03-19': 'Hari Suci Nyepi', '2026-03-20': 'Cuti bersama Idulfitri', '2026-03-21': 'Idulfitri', '2026-03-22': 'Idulfitri',
+  '2026-03-23': 'Cuti bersama Idulfitri', '2026-03-24': 'Cuti bersama Idulfitri', '2026-04-03': 'Wafat Yesus Kristus', '2026-04-05': 'Paskah',
+  '2026-05-01': 'Hari Buruh', '2026-05-14': 'Kenaikan Yesus Kristus', '2026-05-15': 'Cuti bersama Kenaikan Yesus Kristus', '2026-05-27': 'Iduladha',
+  '2026-05-28': 'Cuti bersama Iduladha', '2026-05-31': 'Waisak', '2026-06-01': 'Hari Lahir Pancasila', '2026-06-16': 'Tahun Baru Islam',
+  '2026-08-17': 'Hari Kemerdekaan', '2026-08-25': 'Maulid Nabi', '2026-12-24': 'Cuti bersama Natal', '2026-12-25': 'Natal',
+  '2027-01-01': 'Tahun Baru 2027 Masehi', '2027-01-05': 'Isra Mikraj', '2027-02-05': 'Cuti bersama Imlek', '2027-02-06': 'Tahun Baru Imlek',
+  '2027-03-08': 'Hari Suci Nyepi', '2027-03-09': 'Cuti bersama Idulfitri', '2027-03-10': 'Idulfitri', '2027-03-11': 'Idulfitri', '2027-03-12': 'Cuti bersama Idulfitri',
+  '2027-03-15': 'Cuti bersama Idulfitri', '2027-03-25': 'Cuti bersama Wafat Yesus Kristus', '2027-03-26': 'Wafat Yesus Kristus', '2027-03-28': 'Paskah',
+  '2027-05-01': 'Hari Buruh', '2027-05-06': 'Kenaikan Yesus Kristus', '2027-05-17': 'Iduladha', '2027-05-18': 'Cuti bersama Iduladha',
+  '2027-05-19': 'Cuti bersama Waisak', '2027-05-20': 'Waisak', '2027-06-01': 'Hari Lahir Pancasila', '2027-06-06': 'Tahun Baru Islam',
+  '2027-08-15': 'Maulid Nabi', '2027-08-17': 'Hari Kemerdekaan', '2027-12-24': 'Cuti bersama Natal', '2027-12-25': 'Natal', '2027-12-26': 'Isra Mikraj'
+};
+const MAX_RANGE_DAYS = 14;
+const MAX_AHEAD_DAYS = 366;
+
 const asJson = (v, d) => {
   if (typeof v === 'string') { try { return JSON.parse(v); } catch (e) { return d; } }
   return v === null || v === undefined ? d : v;
@@ -60,6 +81,157 @@ const dur = (min) => {
 };
 const liveStatus = (s) => s === 'open' || s === 'blocked';
 const srcStatus = (s) => (s && (s.status === 'ok' || s.status === 'partial') ? s.status : 'error');
+
+// F-ALANA-83: nama libur pada tanggal ISO ('' bila hari biasa). workDates = tanggal yang owner nyatakan tetap kerja.
+function holidayName(cfg, date, workDates) {
+  if (workDates && workDates.indexOf(date) >= 0) return '';
+  const extra = cfg && cfg.holidays && typeof cfg.holidays === 'object' && !Array.isArray(cfg.holidays) ? cfg.holidays : {};
+  return extra[date] || HOLIDAYS[date] || '';
+}
+const evStart = (e) => (e && e.start && e.start.dateTime ? Date.parse(e.start.dateTime) : NaN);
+const evEnd = (e) => (e && e.end && e.end.dateTime ? Date.parse(e.end.dateTime) : NaN);
+const isoWib = (ms) => new Date(ms + WIB_MS).toISOString().slice(0, 19) + '+07:00';
+const clockOf = (ms) => { const p = wib(ms); return pad2(Math.floor(p.min / 60)) + ':' + pad2(p.min % 60); };
+// F-ALANA-82: blok tugas buatan HYERA dikenali dari penanda (extendedProperties atau awal deskripsi).
+function isHyeraBlock(e) {
+  const ep = e && e.extendedProperties && e.extendedProperties.private ? e.extendedProperties.private : null;
+  if (ep && String(ep.hyera_block) === '1') return true;
+  return str(e && e.description).indexOf('[HYERA-BLOK]') === 0;
+}
+// Event milik owner saja: ada peserta lain atau penyelenggara bukan owner = tidak boleh diubah/dihapus oleh HYERA.
+function isSharedEvent(e) {
+  const att = e && Array.isArray(e.attendees) ? e.attendees : [];
+  if (att.some((a) => a && !a.self && !a.resource)) return true;
+  return !!(e && e.organizer && e.organizer.self === false);
+}
+const listOf = (v) => (Array.isArray(v) ? v : str(v).split(',')).map((x) => str(x).trim()).filter((x) => x);
+// F-ALANA-81 + 82: penyesuaian agenda sementara (tidak menulis kalender) dan event yang boleh ditata ulang.
+// ov = { ref, mulai, selesai, batal, date }; ignore = daftar id atau judul persis yang dianggap bukan agenda sibuk.
+function adjustEvents(rawList, ov, ignore, today) {
+  const info = { status: '', applied: [], matches: [], note: '' };
+  const ig = (ignore || []).map((x) => x.toLowerCase());
+  const list = rawList.filter((e) => e && e.summary && e.status !== 'cancelled').map((e) => {
+    const c = Object.assign({}, e);
+    c.__hyera = isHyeraBlock(e);
+    c.__ignored = ig.length > 0 && (ig.indexOf(str(e.id).toLowerCase()) >= 0 || ig.indexOf(str(e.summary).trim().toLowerCase()) >= 0);
+    c.__shared = isSharedEvent(e);
+    return c;
+  });
+  if (!ov || !str(ov.ref).trim()) return { list: list, info: info };
+  const ref = str(ov.ref).trim().toLowerCase();
+  const date = isIsoDate(str(ov.date)) ? str(ov.date) : today;
+  const d0 = Date.parse(date + 'T00:00:00+07:00');
+  const hit = list.filter((e) => {
+    const s = evStart(e);
+    const en = evEnd(e);
+    if (isNaN(s) || isNaN(en) || en <= d0 || s >= d0 + DAY_MS) return false;
+    return str(e.id).toLowerCase() === ref || str(e.summary).toLowerCase().indexOf(ref) >= 0;
+  });
+  info.matches = hit.map((e) => str(e.summary));
+  const mm = (v) => { const m = /^([0-9]{1,2}):([0-9]{2})$/.exec(str(v).trim()); return m && Number(m[1]) < 24 && Number(m[2]) < 60 ? Number(m[1]) * 60 + Number(m[2]) : -1; };
+  const batal = str(ov.batal) === 'true';
+  const mulai = str(ov.mulai).trim() ? mm(ov.mulai) : null;
+  const selesai = str(ov.selesai).trim() ? mm(ov.selesai) : null;
+  if (!hit.length) { info.status = 'not_found'; return { list: list, info: info }; }
+  const exact = hit.filter((e) => str(e.id).toLowerCase() === ref);
+  if (hit.length > 1 && exact.length !== 1) { info.status = 'ambiguous'; return { list: list, info: info }; }
+  const target = exact.length === 1 ? exact[0] : hit[0];
+  if (!batal && mulai === null && selesai === null) { info.status = 'no_change'; return { list: list, info: info }; }
+  if (mulai === -1 || selesai === -1) { info.status = 'invalid_time'; return { list: list, info: info }; }
+  const s0 = evStart(target);
+  const e0 = evEnd(target);
+  const from = clockOf(s0) + '-' + clockOf(e0);
+  if (batal) {
+    target.status = 'cancelled';
+    info.status = 'applied';
+    info.applied.push({ summary: str(target.summary), from: from, to: 'batal' });
+  } else {
+    const ns = mulai !== null ? d0 + mulai * 60000 : s0;
+    const ne = selesai !== null ? d0 + selesai * 60000 : (mulai !== null ? ns + (e0 - s0) : e0);
+    if (ne <= ns) { info.status = 'invalid_time'; return { list: list, info: info }; }
+    target.start = { dateTime: isoWib(ns) };
+    target.end = { dateTime: isoWib(ne) };
+    info.status = 'applied';
+    info.applied.push({ summary: str(target.summary), from: from, to: clockOf(ns) + '-' + clockOf(ne) });
+  }
+  return { list: list.filter((e) => e.status !== 'cancelled'), info: info };
+}
+function overrideText(info, ov) {
+  if (!info || !info.status) return '';
+  if (info.status === 'applied') {
+    const a = info.applied[0];
+    return 'Rencana ini memakai perubahan agenda dari owner (kalender belum diubah): ' + a.summary + ' ' + (a.to === 'batal' ? 'dianggap batal (semula ' + a.from + ')' : 'jadi ' + a.to + ' (semula ' + a.from + ')') + '.';
+  }
+  if (info.status === 'not_found') return 'Event "' + str(ov.ref) + '" tidak ditemukan pada tanggal itu, jadi perubahan agenda TIDAK dipakai; rencana memakai kalender apa adanya.';
+  if (info.status === 'ambiguous') return 'Ada beberapa event yang cocok dengan "' + str(ov.ref) + '" (' + info.matches.join('; ') + '), jadi perubahan agenda TIDAK dipakai. Tanyakan event yang dimaksud.';
+  if (info.status === 'invalid_time') return 'Jam perubahan agenda tidak valid (format HH:MM, selesai harus setelah mulai), jadi perubahan TIDAK dipakai.';
+  return 'Perubahan agenda tidak lengkap (sebutkan jam mulai/selesai baru atau batal), jadi tidak dipakai.';
+}
+// F-ALANA-83: tanggal yang diminta. Maks 14 hari, tidak boleh lampau.
+function parseRange(i, today) {
+  const one = str(i.tanggal).trim();
+  const from = one || str(i.dari).trim();
+  const to = one || str(i.sampai).trim() || from;
+  if (!from) return null;
+  if (!isIsoDate(from) || !isIsoDate(to)) return { status: 'invalid', message: 'Format tanggal harus YYYY-MM-DD.' };
+  if (to < from) return { status: 'invalid', message: 'Tanggal akhir lebih awal dari tanggal awal.' };
+  if (from < today) return { status: 'invalid', message: 'Tanggal yang diminta sudah lewat; kapasitas hanya dihitung untuk hari ini dan seterusnya.' };
+  const n = daysBetween(to, from) + 1;
+  if (n > MAX_RANGE_DAYS) return { status: 'invalid', message: 'Rentang maksimal ' + MAX_RANGE_DAYS + ' hari; kamu meminta ' + n + ' hari.' };
+  if (daysBetween(to, today) > MAX_AHEAD_DAYS) return { status: 'invalid', message: 'Tanggal terlalu jauh ke depan.' };
+  const dates = [];
+  for (let k = 0; k < n; k += 1) dates.push(new Date(Date.parse(from) + k * DAY_MS).toISOString().slice(0, 10));
+  return { status: 'ok', dates: dates };
+}
+// Kapasitas per tanggal untuk rentang yang diminta. Event reallocatable (blok HYERA / diabaikan) tidak dihitung sibuk.
+function rangeCapacity(cfg, np, today, list, dates, workDates, calOk) {
+  return dates.map((date) => {
+    const d0 = Date.parse(date + 'T00:00:00+07:00');
+    const dow = wib(d0 + 3600000).dow;
+    const hol = holidayName(cfg, date, workDates);
+    const isWork = cfg.work_days.indexOf(dow) >= 0 && !hol;
+    const row = { date: date, label: DAY_ID[dow] + ', ' + tgl(date), is_workday: isWork, holiday: hol, reason: '', usable_min: 0, free_min: 0, busy_min: 0, agenda: [], events: [], allocated_blocks: [] };
+    const busy = [];
+    if (calOk) {
+      list.forEach((e) => {
+        const s = evStart(e);
+        const en = evEnd(e);
+        if (isNaN(s) || isNaN(en) || en <= d0 || s >= d0 + DAY_MS) return;
+        const re = !!(e.__hyera || e.__ignored);
+        const tr = e.transparency === 'transparent';
+        row.events.push({ id: str(e.id), summary: str(e.summary), start: clockOf(Math.max(s, d0)), end: en >= d0 + DAY_MS ? '24:00' : clockOf(en), hyera_block: !!e.__hyera, ignored: !!e.__ignored, shared: !!e.__shared, can_modify: !e.__shared, can_delete: !!e.__hyera && !e.__shared });
+        if (e.__hyera) row.allocated_blocks.push({ id: str(e.id), summary: str(e.summary), start: clockOf(Math.max(s, d0)), end: en >= d0 + DAY_MS ? '24:00' : clockOf(en) });
+        row.agenda.push(clockOf(Math.max(s, d0)) + ' ' + str(e.summary) + (e.__hyera ? ' (blok tugas HYERA, bisa ditata ulang)' : '') + (e.__ignored && !e.__hyera ? ' (diabaikan atas permintaan owner)' : ''));
+        if (!re && !tr) busy.push([Math.round((Math.max(s, d0) - d0) / 60000), Math.round((Math.min(en, d0 + DAY_MS) - d0) / 60000)]);
+      });
+    }
+    if (!isWork) {
+      row.reason = hol ? 'libur: ' + hol : 'akhir pekan (bukan hari kerja)';
+      return row;
+    }
+    if (!calOk) { row.reason = 'kalender_gagal'; row.usable_min = null; return row; }
+    const cap = computeCapacity(cfg, date === today ? np.min : 0, busy);
+    row.usable_min = cap.usable_min;
+    row.free_min = cap.free_min;
+    row.busy_min = cap.busy_min;
+    if (date === today) row.reason = 'sisa hari ini (dihitung dari jam sekarang)';
+    return row;
+  });
+}
+function rangeText(rows, cfg, rng) {
+  const lines = ['**Kapasitas kerja per tanggal** (dihitung dari kalender dan jam kerja; belum ada yang dijadwalkan atau ditulis ke kalender)'];
+  rows.forEach((r) => {
+    let l = '- ' + r.label + ': ';
+    if (r.reason === 'kalender_gagal') l += 'kalender belum berhasil dimuat, kapasitas tidak bisa dihitung';
+    else if (!r.is_workday) l += r.reason + '; tidak ada kapasitas kerja';
+    else l += 'kapasitas fokus ' + dur(r.usable_min) + (r.reason ? ' (' + r.reason + ')' : '');
+    if (r.agenda.length) l += '. Agenda: ' + r.agenda.join('; ');
+    lines.push(l);
+  });
+  if (rows.some((r) => r.holiday)) lines.push('Tanggal libur dihitung tanpa kapasitas kerja kecuali owner menyatakan tetap bekerja.');
+  if (rows.some((r) => r.date > HOLIDAY_COVER_END)) lines.push('Catatan: daftar libur nasional hanya mencakup sampai ' + tgl(HOLIDAY_COVER_END) + ' 2027; tanggal sesudahnya dihitung sebagai hari kerja biasa.');
+  return lines.join(NL);
+}
 
 function mergeIntervals(list) {
   const sorted = list.filter((x) => x[1] > x[0]).sort((a, b) => a[0] - b[0]);
@@ -197,7 +369,7 @@ function suggestEvening(rest, cfg, busyIv, nowMin) {
 }
 
 // F-ALANA-80 (b): hari berikutnya (maks lookahead_days) yang punya kapasitas. Hari kerja dulu, Sabtu opsi tambahan.
-function nextCapacityDays(cfg, np, futureEvents) {
+function nextCapacityDays(cfg, np, futureEvents, workDates) {
   const look = Math.min(14, Math.max(1, Number(cfg.lookahead_days) || 7));
   const workDays = [];
   let saturday = null;
@@ -209,6 +381,7 @@ function nextCapacityDays(cfg, np, futureEvents) {
       if (e.e <= d0 || e.s >= d0 + DAY_MS) return;
       busy.push([Math.round((e.s - d0) / 60000), Math.round((e.e - d0) / 60000)]);
     });
+    if (holidayName(cfg, dp.date, workDates)) continue;
     const cap = computeCapacity(cfg, 0, busy);
     if (cap.usable_min < MIN_NEXT_DAY) continue;
     const isWork = cfg.work_days.indexOf(dp.dow) >= 0;
@@ -297,9 +470,14 @@ function buildPlan(i) {
   const events = [];
   const busyIv = [];
   const futureEv = [];
+  const eventsDetail = [];
+  const allocatedBlocks = [];
+  const workDates = listOf(i.kerja_tetap);
+  const ov = i.override || null;
+  const adj = adjustEvents(cSt === 'error' ? [] : asJson(i.calendar.list, []), ov, listOf(i.abaikan_event), today);
   if (cSt !== 'error') {
-    asJson(i.calendar.list, []).forEach((e) => {
-      if (!e || !e.summary || e.status === 'cancelled') return;
+    adj.list.forEach((e) => {
+      const re = !!(e.__hyera || e.__ignored);
       const st = e.start || {};
       const en = e.end || {};
       let label = 'Seharian';
@@ -308,20 +486,23 @@ function buildPlan(i) {
         if (isNaN(s)) return;
         const eMs = en.dateTime ? Date.parse(en.dateTime) : s;
         if (s >= np.day0 + DAY_MS) {
-          if (e.transparency !== 'transparent' && !isNaN(eMs) && eMs > s) futureEv.push({ s: s, e: eMs });
+          if (e.transparency !== 'transparent' && !re && !isNaN(eMs) && eMs > s) futureEv.push({ s: s, e: eMs });
           return;
         }
         if (eMs <= np.day0 && eMs > s) return;
         const sp = wib(s);
         label = pad2(Math.floor(sp.min / 60)) + ':' + pad2(sp.min % 60);
-        if (e.transparency !== 'transparent' && !isNaN(eMs)) {
+        if (e.transparency !== 'transparent' && !re && !isNaN(eMs)) {
           busyIv.push([Math.round((s - np.day0) / 60000), Math.round((eMs - np.day0) / 60000)]);
           if (eMs > np.day0 + DAY_MS) futureEv.push({ s: s, e: eMs });
         }
+        const endLbl = isNaN(eMs) ? '' : (eMs >= np.day0 + DAY_MS ? '24:00' : clockOf(eMs));
+        eventsDetail.push({ id: str(e.id), summary: str(e.summary), start: label, end: endLbl, hyera_block: !!e.__hyera, ignored: !!e.__ignored, shared: !!e.__shared, can_modify: !e.__shared, can_delete: !!e.__hyera && !e.__shared });
+        if (e.__hyera) allocatedBlocks.push({ id: str(e.id), summary: str(e.summary), start: label, end: endLbl });
       } else if (st.date && (dateOnly(st.date) > today || (en.date && dateOnly(en.date) <= today))) {
         return;
       }
-      events.push({ summary: str(e.summary), time: label, location: e.location ? str(e.location) : '' });
+      events.push({ summary: str(e.summary) + (e.__hyera ? ' (blok tugas HYERA, bisa ditata ulang)' : (e.__ignored ? ' (diabaikan atas permintaan owner)' : '')), time: label, location: e.location ? str(e.location) : '' });
     });
     events.sort((a, b) => a.time.localeCompare(b.time));
   }
@@ -353,12 +534,15 @@ function buildPlan(i) {
     return '';
   };
 
+  // F-ALANA-79: estimasi per task Google (hyera_task_estimates). Registry (item.est) menang bila keduanya ada.
+  const estMap = asJson(i.estimates, {});
+  const estOf = (id) => { const v = estMap && typeof estMap === 'object' && !Array.isArray(estMap) ? Number(estMap[id]) : 0; return v >= 1 && v <= 480 ? v : null; };
   const cands = [];
   if (tSt !== 'error') {
     openTasks.forEach((t) => {
       const it = linked[t.id] || null;
       const proj = it ? pById[it.project_id] : null;
-      cands.push({ title: t.title, due: t.due || (it && isIsoDate(str(it.due_date)) ? it.due_date : ''), task_id: t.id, item: it, proj: proj, est: it && it.est ? Number(it.est) : null, google: true });
+      cands.push({ title: t.title, due: t.due || (it && isIsoDate(str(it.due_date)) ? it.due_date : ''), task_id: t.id, item: it, proj: proj, est: it && it.est ? Number(it.est) : estOf(t.id), google: true });
     });
     items.forEach((it) => {
       if (it.kind !== 'next_action' || !liveStatus(it.status) || it.task_ref) return;
@@ -395,10 +579,12 @@ function buildPlan(i) {
   const todayTasks = openTasks.filter((t) => t.due === today);
 
   // ---- kapasitas ----
-  const isWorkday = settings.work_days.indexOf(np.dow) >= 0;
+  const holToday = holidayName(settings, today, workDates);
+  const isWorkday = settings.work_days.indexOf(np.dow) >= 0 && !holToday;
   let capacity = null;
   let capacityNote = '';
-  if (!isWorkday) capacityNote = 'bukan_hari_kerja';
+  if (holToday) capacityNote = 'hari_libur';
+  else if (!isWorkday) capacityNote = 'bukan_hari_kerja';
   else if (cSt === 'error') capacityNote = 'kalender_gagal';
   else capacity = computeCapacity(settings, np.min, busyIv);
 
@@ -423,14 +609,14 @@ function buildPlan(i) {
   let nextDays = null;
   let remText = '';
   if (i.blocks) {
-    if (!isWorkday) { blocksNote = 'bukan_hari_kerja'; blocksBlock = COPY.hari_libur; }
+    if (!isWorkday) { blocksNote = holToday ? 'hari_libur' : 'bukan_hari_kerja'; blocksBlock = holToday ? 'Hari ini libur (' + holToday + '), jadi saya tidak menyarankan blok waktu.' : COPY.hari_libur; }
     else if (!capacity) blocksNote = 'kalender_gagal';
     else if (!ready.length) { blocksNote = 'tanpa_tugas'; blocksBlock = COPY.tanpa_tugas; }
     else {
       timeBlocks = suggestBlocks(ready, capacity, settings, busyIv);
       if (timeBlocks.rest.length) {
         eveningRes = suggestEvening(timeBlocks.rest, settings, busyIv, np.min);
-        nextDays = nextCapacityDays(settings, np, futureEv);
+        nextDays = nextCapacityDays(settings, np, futureEv, workDates);
         remText = remainderText(timeBlocks, eveningRes, nextDays, capacity.usable_min, np.min, settings);
       }
       if (!timeBlocks.blocks.length) { blocksNote = 'tanpa_celah'; blocksBlock = COPY.tanpa_celah + (remText ? NL + remText : ''); }
@@ -443,6 +629,8 @@ function buildPlan(i) {
   const blocks = [];
   const failures = [];
   if (manual) blocks.push(String.fromCodePoint(0x1F9EA) + ' UJI tampilan (bukan briefing sungguhan)');
+  const ovText = overrideText(adj.info, ov);
+  if (ovText) blocks.push(ovText);
   const allFail = tSt === 'error' && cSt === 'error' && rSt === 'error';
   const empty = !allFail && tSt !== 'error' && cSt !== 'error' && rSt !== 'error' && !events.length && !openTasks.length && !cands.length;
   if (allFail) {
@@ -499,8 +687,27 @@ function buildPlan(i) {
     if (tasksPartial) failures.push(COPY.sebagian);
     failures.forEach((f) => blocks.push(f));
   }
+  const rng = parseRange(i, today);
+  let rangeOut = null;
+  let finalText = blocks.join(NL + NL);
+  if (rng) {
+    if (rng.status !== 'ok') {
+      rangeOut = { status: 'invalid', message: rng.message, days: [] };
+      finalText = 'Kapasitas per tanggal TIDAK dihitung: ' + rng.message + ' Jangan menyebut kapasitas untuk tanggal itu.';
+    } else {
+      const rows = rangeCapacity(settings, np, today, adj.list, rng.dates, workDates, cSt !== 'error');
+      rangeOut = { status: 'ok', days: rows };
+      finalText = (ovText ? ovText + NL + NL : '') + rangeText(rows, settings, rng);
+    }
+  }
   return {
     ok: true,
+    mode: rng ? 'range' : 'day',
+    range: rangeOut,
+    override: ov ? { status: adj.info.status || 'none', applied: adj.info.applied, matches: adj.info.matches } : null,
+    events_detail: eventsDetail,
+    allocated_blocks: allocatedBlocks,
+    holiday_today: holToday,
     today: today,
     day_name: DAY_ID[np.dow],
     day_label: dayLabel,
@@ -515,9 +722,9 @@ function buildPlan(i) {
     evening_blocks: eveningRes ? eveningRes.blocks : null,
     next_days: nextDays,
     counts: { events: events.length, open_tasks: openTasks.length, overdue: overdueTasks.length, today: todayTasks.length, blocked: blocked.length, ready: ready.length },
-    text: blocks.join(NL + NL)
+    text: finalText
   };
 }
 // <<< NODE-END
 
-if (typeof module !== 'undefined') module.exports = { buildPlan: buildPlan, suggestBlocks: suggestBlocks, suggestEvening: suggestEvening, nextCapacityDays: nextCapacityDays, computeCapacity: computeCapacity, COPY: COPY };
+if (typeof module !== 'undefined') module.exports = { buildPlan: buildPlan, holidayName: holidayName, HOLIDAYS: HOLIDAYS, adjustEvents: adjustEvents, suggestBlocks: suggestBlocks, suggestEvening: suggestEvening, nextCapacityDays: nextCapacityDays, computeCapacity: computeCapacity, COPY: COPY };

@@ -192,3 +192,124 @@ docker run --rm -it --network host -v "$PWD/db/migrations:/m:ro" -e SUPABASE_DB_
 
 ### 8.4 Langkah sesudah owner mengonfirmasi (tahap C)
 Sub-workflow proyeksi + Morning Briefing/Check-in/Weekly Review, `estimate_write` + Astrid Plan membaca `hyera_task_estimates`, dua node PA (binding balasan App), uji, publish. Pesan uji manual tidak diproyeksikan ke riwayat App.
+
+## 9. Tahap C — implementasi F-ALANA-72 (App) dan F-ALANA-79 — 18 Desember 2026
+
+Migrasi `core_v0.4.0_002` sudah dijalankan owner. Semua versi live dicek sama dengan catatan sebelum publish.
+
+### 9.1 Versi live dan rollback
+
+| Workflow | Live baru | Rollback |
+|---|---|---|
+| Hyera Tool - Project Proactive Message `Z0EDL0DTcVaGRv3n` (baru) | `4be9f430-3714-4684-94d7-f93a2fdd59e4` | arsipkan/unpublish (belum dipakai siapa pun sebelum ini) |
+| Hyera Tool - Estimate Write `SkTsZyhT5EW7LJHb` (baru) | `193d6fb2-973e-413d-b910-44b8fd60c489` | arsipkan/unpublish |
+| Hyera Tool - Astrid Plan `luJ0vCTpIoqXiFbC` | `7b88d30a-b4f5-409b-815c-082cba40b513` | `06608197-92f6-4c98-b88c-e60904116bf3` |
+| HYERA Morning Briefing `hyera-morning-briefing` | `1783505e-2288-4620-868e-9de541a2347f` | `db1b3b4c-9a16-4da2-b938-b55ca5ed52a2` |
+| Hyera Check-in `OABy2x0flwNxIoBs` | `e8dd7bcc-b1e7-4ff9-9ed3-ea4e9962dbe4` | `a036bab1-a1d1-47fc-8e56-23056e54b8fe` |
+| Hyera Weekly Review `K5wY2cWnWvUpX9oD` | `f1ad5912-77ef-4aad-88bc-c2d7b10db7b9` | `398d2b10-127f-45db-8fdc-a2ae2e364be8` |
+| Hyera Personal Assistant `IPG2nNtxD2szLLGq` | `0248b2b4-d32b-4f15-8073-4f28eebfabeb` | `6b660397-5410-45ce-bd21-c30330e1faa8` |
+
+Urutan rollback bila perlu: PA, lalu Briefing/Check-in/Weekly Review, lalu Astrid Plan; migrasi `core_v0.4.0_002_rollback.sql` hanya sesudah semuanya dikembalikan.
+
+### 9.2 Perubahan
+- **Proyeksi (F-ALANA-72).** Sub-workflow `Project Proactive Message`: satu SQL (message_id = `md5('proactive:' || chat || ':' || telegram_message_id)::uuid`, `ON CONFLICT DO NOTHING`) menyisipkan pesan asisten ke `hyera_messages` (`personal-default`, `job_id` NULL, teks bersih tanpa blok konteks internal) lalu mengisi `hyera_checkin_state.app_message_ref`. Kegagalan (percakapan tidak ada, teks kosong, error DB) mengirim alert `degraded` dan tidak menghentikan briefing. Morning Briefing, Check-in, dan Weekly Review memanggilnya lewat node `Proyeksikan ke App` setelah node `Record ... State` (tanpa menunggu, `onError` lanjut). Eksekusi uji (manual) tidak memproyeksikan karena node `Siapkan Simpan` / `Ambil Potongan Terakhir` sudah mengembalikan kosong pada mode uji.
+- **Ikatan balasan App.** Hanya node `Resolve Reply Context` di PA yang berubah: parameter ke-5 `app_reply_ref` dan CTE `ra` (`app_message_ref = ref` pada chat yang sama → binding `reply`). `Attach Reply Context` TIDAK perlu diubah: kodenya sudah memakai `checkinForTurn` yang hanya mengosongkan binding `recent` pada reply App, sehingga binding `reply` dari `ra` langsung menghasilkan blok `[Konteks balasan]` dengan `T1..Tn` dan id task.
+- **estimate_write (F-ALANA-79).** Sub-workflow tanpa LLM: Google Tasks aktif → `planEstimate` (kode yang sama dengan `tests/alana/estimate_core.js`) → satu SQL upsert/cancel → hasil. Tulis langsung + gema + "batal estimasi"; satu angka untuk beberapa tugas tanpa mode → `needs_clarification`, tidak menyimpan; `total` dibagi kelipatan 5 dengan sisa ke tugas terakhir; id harus ada di daftar tugas aktif. Batal = perubahan terakhir dalam 2 jam (hapus baris baru atau kembalikan `prev_minutes`); batal berulang tidak membatalkan batch lama kecuali baris terbaru masih punya `write_ref`.
+- **Astrid Plan membaca estimasi.** Query `Load Registry` menambah kolom `estimates` (`hyera_task_estimates`); kode `estOf(task_id)` dipakai bila item registry tidak punya estimasi (registry menang). Berlaku juga bila registry gagal dimuat tetapi tabel terbaca.
+- **PA:** node tool `estimate_write` (deskripsi memuat aturan; prompt sistem tidak diubah) dan perubahan `Resolve Reply Context` di atas.
+
+### 9.3 Uji
+- Offline: `test_estimate_core` 11/11 (baru), `test_astrid_core` 46/46 (+3 kasus estimasi), `test_astrid_blocks` 31/31, `test_astrid_registry_core` 26/26, `test_astrid_status_core` 24/24, `test_reply_context_core` 30/30.
+- Proyeksi, tabel nyata, baris berlabel UJI (eksekusi `3770`): dua panggilan berurutan menghasilkan 1 baris (idempoten), role assistant, conv `personal-default`, `job_id` NULL, teks identik (koma, kutip, markdown, emoji), `app_message_ref` = `app:` + id deterministik; baris uji dihapus (sisa pesan UJI 0 dan sisa baris state uji 0, dipastikan di eksekusi `3786`).
+- estimate_write, tabel dan Google Tasks nyata (eksekusi `3775`; dua tugas aktif sungguhan, estimasi dibersihkan sesudahnya, sisa baris 0): dua tugas tanpa mode → `needs_clarification`, tabel tetap 0; `total 90` → 45+45; satu tugas 60 menimpa 45 dengan `prev_minutes=45`; batal → kembali 45; batal lagi → "tidak ada yang bisa dibatalkan"; `Load Registry` asli mengembalikan `estimates` berisi dua task.
+- Ikatan balasan (eksekusi `3786`, SQL persis `Resolve Reply Context`): ref App cocok → `reply` + `task_references`; app tanpa reply → `recent`; ref App tak dikenal → `recent` (dikosongkan oleh Attach); reply Telegram → `reply`; chat lain → kosong.
+- Astrid Plan pin data (eksekusi `3774`): estimasi dari tabel dipakai (kapasitas, blok), tanpa "estimasi belum ada"; Astrid Plan live setelah publish (eksekusi `3798`, kalender dan task nyata, read-only): berjalan, 7 hari ke depan terbaca, tanpa kesalahan.
+- Agen ("OpenAI - uji agen", fixture `planEstimate` stateless, prompt PA ringkas memuat aturan 13 asli dan `registry_write` sebagai pengecoh), satu kasus per run: (1) `3787` "tugas 1 dan 2 estimasinya 90 menit" → satu panggilan dengan id benar, mode kosong, jawaban menanyakan masing-masing atau total; (2) `3789` "masing-masing 90 menit" → agen memanggil dua kali per tugas (hasil benar tetapi batal hanya mencabut yang terakhir) → deskripsi diperketat ("SEKALI untuk semua tugas") dan diulang `3792`: satu panggilan, `mode=each`; (3) `3794` "nomor 3 sekitar 1 jam" → `id-rev`, 60 menit, mode kosong; (4) `3796` "batal estimasi" → `action=cancel`. `registry_write` tidak pernah dipilih. Catatan: harness memakai prompt ringkas, bukan prompt PA penuh, dan balasan App sungguhan (`app_reply_ref` dari gateway) tidak diuji dari App.
+- Panggilan model tahap C: 10 (5 run agen × 2). Total tersisa dari anggaran ≤ 18: 8.
+
+### 9.4 Yang belum terbukti (butuh uji live owner)
+1. Briefing 07.30 muncul di App (node `Proyeksikan ke App` hanya jalan pada produksi; tidak bisa dijalankan dari uji manual).
+2. Balasan dari App ke briefing ("nomor 1 selesai") terikat ke task nomor 1.
+3. Estimasi lewat chat Telegram/App nyata lalu saran blok memakainya.
+
+### 9.5 Uji live owner
+1. **Besok 07.30:** Morning Briefing tiba di Telegram dan muncul sebagai pesan HYERA di riwayat App (teks bersih, tanpa blok konteks internal).
+2. **Balas briefing itu dari App** (swipe/reply pada pesan briefing) dengan "nomor 1 selesai": Hyera harus merujuk task nomor 1 briefing (dan meminta/menjalankan konfirmasi sesuai alur update task biasa), bukan menebak task lain.
+3. **Beri estimasi:** "estimasi nomor 1 dan 2 sekitar 90 menit": Hyera harus bertanya "masing-masing atau total?" tanpa menyimpan; jawab "masing-masing"; Hyera menggemakan daftar dan cara batal. Lalu "bagaimana membagi waktu hari ini?": blok memakai estimasi itu (tanpa "estimasi belum ada" untuk dua tugas tadi). Coba juga "batal estimasi".
+4. Check-in 12.00/17.00 dan Weekly Review Minggu 22.00 juga muncul di App (opsional, otomatis).
+
+## 10. Tahap D — rencana (belum dikerjakan; menunggu review supervisor) — 18 Desember 2026
+
+Temuan live owner 12.00–12.14 WIB: F-ALANA-81 (P1), F-ALANA-82 (P2), F-ALANA-83 (P2). Fakta yang saya cek di kode: `daily_plan` (Build Plan) hanya menerima `manual`, `now_override`, `catatan`, `blok`; kalender dibaca apa adanya; `next_days` memakai `lookahead_days` (default 7, maksimum 14) dan `work_days`; tidak ada daftar libur. Satu-satunya tool tulis Calendar di PA adalah `create_calendar_event` (membuat saja; tidak ada update/hapus event).
+
+### 10.1 Rancangan per temuan
+**F-ALANA-83 (paling mandiri, dikerjakan pertama).**
+- `daily_plan` menerima `tanggal` (satu tanggal) atau `dari`..`sampai` (maksimum 14 hari). Kapasitas dihitung per hari memakai fungsi yang sama dengan `next_days`; hasilnya daftar per tanggal (kapasitas fokus, agenda, alasan bila nol).
+- Daftar libur nasional statis di pengaturan Astrid (kunci `holidays`: tanggal ISO + nama; isi awal 25 Des, 1 Jan, plus libur 2027 yang saya pastikan dulu). Hari libur = kapasitas 0 kecuali `catatan` owner menyatakan tetap kerja (parameter `kerja_tetap`).
+- Aturan PA: dilarang menyebut kapasitas tanpa hasil tool; bila tanggal di luar rentang, bilang tidak dihitung, bukan "tidak tersedia".
+
+**F-ALANA-82.**
+- Event blok buatan HYERA diberi penanda `extendedProperties.private.hyera_block=1` plus baris awal deskripsi `[HYERA-BLOK]` (cadangan bila properti tidak terbaca). `create_calendar_event` mendapat parameter `blok_tugas` yang menambahkan penanda; nilai lain tidak berubah.
+- Build Plan memisahkan event bertanda: tidak dihitung sibuk, dikembalikan sebagai `allocated_blocks` (judul, jam, task terkait). Penataan ulang menghitung dari nol tanpa blok lama.
+- Memindah/menghapus blok lama butuh tool baru `update_calendar_event` (lihat 10.2), selalu ber-konfirmasi dan hanya untuk event bertanda HYERA. Event lama yang dibuat sebelum penanda ada (dua event uji owner tadi) dikenali lewat kecocokan judul dengan task dan konfirmasi owner.
+
+**F-ALANA-81 (P1).**
+- `daily_plan` menerima override sementara: `free_from` (HH:MM, agenda hari ini dianggap selesai pada jam itu; bagian setelahnya bebas) dan `cancel_events` (judul/id yang dianggap batal), keduanya hanya untuk perhitungan, tidak menulis kalender. Hasil menandai "memakai perubahan dari owner, kalender belum diubah".
+- Aturan PA: bila owner menyebut agenda selesai lebih cepat/batal/mundur, panggil `daily_plan` dengan override agar rencana langsung benar, lalu tawarkan mengubah event di Calendar lewat `update_calendar_event` (ber-konfirmasi). Tanpa konfirmasi, kalender tidak disentuh.
+
+### 10.2 Hal yang perlu keputusan supervisor
+1. **Tool baru `update_calendar_event`** (ubah jam/hapus event; ber-konfirmasi memakai pola konfirmasi `create_calendar_event`, bukan lewat `Google Calendar` langsung). Ini perluasan tulis Calendar; saya usulkan boleh dengan konfirmasi untuk event bertanda HYERA dan event lain milik owner hanya ubah jam akhir/mulai. Setuju atau dibatasi hanya event bertanda?
+2. Libur nasional: cukup daftar statis 2026–2027 di pengaturan, diperbarui manual tiap tahun?
+3. Perubahan terhadap prompt PA diperlukan (aturan 15 dan 16, dan penyesuaian deskripsi `daily_plan`/`create_calendar_event`). Dikoordinasikan sesuai aturan "tidak ada perubahan PA tanpa koordinasi".
+
+### 10.3 Urutan, uji, dan batasan
+Urutan: 83 → 82 → 81 (dependensi: 82 dan 81 memakai tool update). Tiap tahap: tes offline (tambahan di `test_astrid_core.js`), uji pin data Astrid Plan, lalu harness "OpenAI - uji agen" satu kasus per run (kasus: kalimat 81 asli; "atur ulang agar empat tugas dapat alokasi" dengan blok bertanda; "kapasitas Rabu–Jumat 23–25 Des"; satu kasus penolakan mengarang kapasitas). Perkiraan ≤ 14 panggilan model. Event uji di Calendar hanya sementara dan dihapus. Publish sesudah lulus, dengan versi live dicatat dan rollback. Tidak ada migrasi baru (daftar libur dan penanda memakai pengaturan/extendedProperties yang sudah ada); bila pengaturan Astrid ternyata butuh kolom, saya berhenti dan minta migrasi.
+
+## 11. Tahap D — bukti dan status — 18 Desember 2026
+
+Urutan sesuai persetujuan supervisor: 83 → 82 → 81. Bagian 83 dan 82 live; bagian 81 live **sebagian** (penyesuaian agenda sementara). Ubah/hapus event Calendar **tertahan menunggu migrasi `core_v0.4.0_003`** (owner yang menjalankan).
+
+### 11.1 Versi live dan rollback
+
+| Workflow | Sebelum (rollback) | Sesudah (live) | Bagian |
+|---|---|---|---|
+| Astrid Plan | `7b88d30a-b4f5-409b-815c-082cba40b513` | `06c7c8b6-72e3-4bcb-998d-fc6ecfc69359` | 83 (+82, +81a input override) |
+| Personal Assistant | `0248b2b4-d32b-4f15-8073-4f28eebfabeb` | 83 `bc874ebf-da6e-4c6b-a862-bc62264c5aaf` → 82 `e09102d0-d61b-4f0b-ae9b-e0ab41219474` → 81a `164d1130-0ba1-4424-a78c-3acf410a06ce` | 83/82/81a |
+| Create Calendar Event | `d322f1ba-f218-4455-b4fd-8ae81e182df7` | `19a9d280-8935-46fc-b206-a25f8abee473` | 82 (input `blok_tugas`) |
+| Cluster Workspace & Notes | `c4fd1deb-6373-43e0-b1b7-599a7565acbc` | `f902baab-64bd-445b-a4a4-d4f422fc7ba9` | 82 (input tool `blok_tugas`) |
+| Project Proactive Message | `4be9f430-…` (isi sama) | `4be9f430-3714-4684-94d7-f93a2fdd59e4` | `errorWorkflow` diset (draft dipublikasi) |
+| Estimate Write | `193d6fb2-…` (isi sama) | `193d6fb2-973e-413d-b910-44b8fd60c489` | `errorWorkflow` diset |
+| Update Calendar Event (BARU, belum disambung ke PA) | — | `b6269be4-7980-488b-bb2d-c5194e9deb73` | 81 (tertahan) |
+
+Update Calendar Event adalah workflow baru yang belum dipanggil siapa pun; rollback = arsipkan.
+
+### 11.2 Isi perubahan
+
+- **F-ALANA-83**: daftar libur statis 2026–2027 (libur nasional + cuti bersama) di `tests/alana/astrid_core.js`; `daily_plan` menerima `tanggal` atau `dari`/`sampai` (maks 14 hari, tidak boleh lampau), kapasitas per tanggal dari Calendar + jam kerja; libur nasional/cuti bersama berkapasitas nol kecuali `kerja_tetap`; deskripsi tool melarang PA menyebut kapasitas tanpa hasil tool. Rencana mengikuti libur (hari ini libur → tanpa blok waktu; saran hari berikut melewati libur).
+- **F-ALANA-82**: blok tugas buatan HYERA diberi `extendedProperties.private.hyera_block=1` dan awalan deskripsi `[HYERA-BLOK]` (input `blok_tugas` pada Create Calendar Event). Astrid memperlakukannya bisa ditata ulang (bukan agenda sibuk); event lama tanpa penanda tetap dihitung sibuk kecuali owner mengonfirmasi (`abaikan_event`).
+- **F-ALANA-81 (bagian a, live)**: `daily_plan` menerima penyesuaian agenda sementara (`ov_ref`, `ov_mulai`, `ov_selesai`, `ov_batal`, `ov_date`); kapasitas dan blok waktu dihitung ulang dari jam yang disebut owner tanpa mengubah Calendar.
+- **F-ALANA-81 (bagian b, tertahan)**: workflow "Hyera Tool - Update Calendar Event" sudah dibuat dan dipublikasi tetapi **belum disambung ke PA**. Aturan: ubah jam hanya untuk event milik owner (selalu dengan konfirmasi ya/batal); hapus hanya blok bertanda HYERA; event dengan peserta lain atau yang diselenggarakan orang lain tidak pernah diubah (`sendUpdates=none`, owner diminta mengubah sendiri, rencana tetap memakai penyesuaian sementara). Uji nyata berhenti karena CHECK `hyera_pending_confirmations_action_type_check` belum memuat `update_calendar_event`. Migrasi siap: `db/migrations/core_v0.4.0_003_calendar_update.sql` (+ `_003_rollback.sql`).
+
+### 11.3 Sumber daftar libur (disimpan sebagai catatan, tanpa ID mentah)
+
+- 2026: SKB Nomor 1497 Tahun 2025, Nomor 2 Tahun 2025, Nomor 5 Tahun 2025 (Menag, Menaker, MenPANRB; ditetapkan 19 September 2025): 17 libur nasional + 8 cuti bersama. Sumber terbaca: setneg.go.id (satu sumber; PDF SKB belum dibaca).
+- 2027: SKB Menag Nomor 1205, Menaker Nomor 3, MenPANRB Nomor 2 Tahun 2026 (ditandatangani 15 September 2026): 18 libur nasional + 8 cuti bersama; isi sama di setneg.go.id dan kemenkopmk.go.id.
+- Perlu konfirmasi supervisor: Isra Mikraj tercantum dua kali di 2027 (5 Jan 1448 H dan 26 Des 1449 H) — masuk akal secara kalender Hijriah tetapi tolong dipastikan. Tanggal yang belum terkonfirmasi lain: tidak ada yang ditebak.
+- Pengingat memperbarui daftar tiap Desember di Weekly Review **belum dipasang** (lihat 11.5).
+
+### 11.4 Uji
+
+- Offline: `test_astrid_core` 62/62 (16 tes baru untuk 83/82/81), `test_astrid_blocks` 31/31.
+- Pin data (draft): eksekusi `3807` (Bimtek 08–16, override selesai 14:00, dua blok HYERA malam): override diterapkan, kapasitas 135 menit (sebelumnya 45), blok 14:00–15:00/15:10–15:55/16:05–16:35, blok malam tersedia.
+- Data nyata (read-only, setelah publish): `3812` rentang 23–25 Des → Rabu 4 j, Kamis libur Cuti bersama Natal, Jumat libur Natal; `3836` override Bimtek selesai 14:00 pada Jumat 12:40 → kapasitas 2 j 15 mnt, blok 14:00–15:00 dan 15:10–16:10.
+- Uji penanda nyata: `3815` buat blok (Create Calendar Event dengan `blok_tugas`) → Calendar mengembalikan `hyera_block=true`, `can_delete=true`; blok dihapus kembali dan terverifikasi hilang.
+- Harness "OpenAI - uji agen" (satu kasus per run): `3808` rentang 23–25 Des → memanggil `daily_plan` dengan `dari=2026-12-23`, `sampai=2026-12-25`, menjawab sesuai hasil tool (tanpa karangan); `3810` rentang 4–25 Jan 2027 (>14 hari) → tool menolak, agen menyampaikan penolakan; `3819` "tata ulang blok malam 30 Des" → `blok=true`, `tanggal=2026-12-30`; `3834` "Bimtek selesai jam 14.00, jadwalkan ulang" → `blok=true`, `ov_ref=Bimtek`, `ov_selesai=14:00`. Total 4 kasus, 8 panggilan model (batas 14).
+- Update Calendar Event: eksekusi `3821`/`3825` gagal pada penahanan karena CHECK constraint (lihat 11.2); event uji yang sempat terbuat dihapus dan terverifikasi hilang. Jalur konfirmasi/ubah/hapus belum teruji end-to-end.
+
+### 11.5 Belum selesai / catatan jujur
+
+1. Bagian 81(b): menunggu migrasi `core_v0.4.0_003`; sesudahnya tersisa: sambung tool ke PA, cabang Direct Confirm Calendar, aturan prompt, uji (event uji sementara), publish.
+2. Pengingat Desember di Weekly Review belum dipasang.
+3. Tidak ada aturan baru di prompt PA; perilaku bergantung pada deskripsi tool (teruji harness).
+4. Docker Desktop (laptop) masih menyala dari uji sebelumnya.
+5. Untuk sesi v0.3.13: akun "Sopai" tidak dikenal membuat Log Cashflow menulis akun "Umum".
