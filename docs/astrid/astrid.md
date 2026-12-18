@@ -5,7 +5,7 @@
 | Status | **Rancangan supervisor (15 Desember 2026), keputusan AS1–AS5 disetujui owner 15 Des 2026.** Detail teknis dipastikan di Fase 0 agen workflow ([brief](agent-prompt-v0.4.0.md)) |
 | Masukan desain | `HYERA-COLLAB-017` (ChatGPT Design Lab, 15 Des 2026), diterapkan di §10 |
 | Dasar | [ADR-ROADMAP-001](../roadmap/ADR-ROADMAP-001-percepatan-dan-capability-mapping.md) (D1, D4), roadmap [era-0.md §6.4](../roadmap/era-0.md), keputusan owner D1–D5 (12 Des 2026) |
-| Rilis | `v0.4.0` "Executive Morning" (lihat §2 pemetaan micro-goal) |
+| Rilis | `v0.4.0` "Executive Morning" (lihat §2 pemetaan micro-goal), **diperluas 18 Des 2026 menjadi "Astrid Sekretaris" (§12)**: tag menunggu tahap E + pengamatan 7 hari |
 
 ## 1. Tujuan
 
@@ -128,3 +128,22 @@ Acuan teks untuk briefing dan jawaban Telegram (App nanti memakai teks yang sama
 | Reply kedaluwarsa | Rujukan ini tidak lagi dapat dipastikan. Sebutkan tugas yang dimaksud agar saya bisa memeriksanya kembali. |
 
 "Kosong" hanya bila sumber terkait berhasil dibaca; kegagalan tidak pernah ditampilkan sebagai nol. Teks fallback tidak pernah memicu tulis.
+
+## 12. Perluasan "Astrid Sekretaris" (keputusan owner 18 Desember 2026)
+
+Pemakaian nyata 16–18 Des menunjukkan model "kapasitas fokus N menit" dan jawaban yang memisahkan task dari kalender tidak terasa seperti asisten. Owner memutuskan HYERA bertindak **seperti sekretaris**, dan `v0.4.0` diperluas (bukan ditunda ke `v0.4.1`) karena sebagian besar bahan bakunya sudah live (override agenda, ubah event ber-konfirmasi, blok bertanda HYERA, estimasi per task, kapasitas per tanggal + libur). Aturan di §12 **menggantikan** aturan §5, §10, dan §11 yang bertentangan.
+
+| Hal | Aturan baru |
+| :--- | :--- |
+| Jam kantor | **08.00–16.00 WIB**, Senin–Jumat, kecuali libur nasional/cuti bersama (menggantikan 09.00–17.00) |
+| Linimasa tunggal | "Agenda", "tugas", dan "jadwal" berarti hal yang sama bagi owner. Jawaban selalu satu linimasa berurutan jam: event Calendar + blok tugas HYERA + jam kosong, lalu "Belum dijadwalkan: …" untuk task tanpa jam. Format inti: "ada agenda X jam A–B". Google Tasks tetap otoritas status task |
+| Bahasa | Bicara dalam **jam kosong nyata** ("kamu kosong 14.00–16.00"), bukan "kapasitas fokus N menit". Batas 4 jam hanya peringatan "hari ini sudah padat", bukan larangan |
+| Jeda | 10–15 menit antar kegiatan (menggantikan buffer 25% abstrak); istirahat siang tetap 12.00–13.00 |
+| Acara bergeser | Owner melapor acara selesai lebih cepat/mundur/batal → HYERA langsung menyusun ulang sisa hari dengan jam baru (jam kosong baru, blok yang tertabrak), lalu **menawarkan** mengubah event di Calendar; diubah hanya setelah "ya". Event dengan peserta lain tidak diubah HYERA (owner ubah sendiri; rencana tetap memakai jam baru) |
+| Tabrakan sesudah pergeseran | Blok tugas HYERA yang tertabrak ditawarkan untuk digeser ke jam kosong berikutnya (konfirmasi); meeting lain yang tertabrak → peringatan, tidak digeser |
+| Tawaran jadwal | Task tanpa jam → "mau aku jadwalkan jam xx.xx–xx.xx?"; "ya" membuat blok HYERA bertanda. Durasi bawaan **60 menit** bila estimasi belum ada; koreksi owner ("cukup 30 menit") disimpan sebagai estimasi |
+| Malam dan akhir pekan | Malam (19.00–21.00) hanya ditawarkan bila jam kantor penuh, berlabel di luar jam kerja. Sabtu = opsi tambahan dengan perhitungan yang sama di semua jalur; Minggu tidak ditawarkan kecuali diminta |
+| Blok usang | Blok HYERA yang task-nya sudah selesai tidak dihitung sibuk; saat task ditandai selesai dan masih punya blok mendatang, tawarkan hapus. Blok lama buatan HYERA tanpa penanda dikenali dari log aksi |
+| Tetap berlaku | Peringkat prioritas deterministik (§5), maks 3 prioritas di briefing, item terblokir tidak dijadwalkan, kalender gagal → tidak menyimpulkan jam kosong, semua tulis lewat konfirmasi deterministik |
+
+Brief pelaksanaan: [agent-prompt-v0.4.0-tahap-E.md](agent-prompt-v0.4.0-tahap-E.md). Acceptance §8 tetap, dengan kalimat "kapasitas" dibaca sebagai "jam kosong dan peringatan padat".
