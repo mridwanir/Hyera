@@ -31,7 +31,7 @@ Seluruh perubahan tercatat mengikuti **HYERA Custom Versioning & Namespace Conve
 
 ---
 
-## [app-v0.3.2] — 2026-12-18 · App — Voice note dan penyegaran Chat (belum di-tag)
+## [app-v0.3.2] — 2026-12-18 · App — Voice note dan penyegaran Chat
 
 - **Voice note (V1–V5):** ikon mic di kotak tulis (hanya bila server `voice_notes: true`). Ketuk mulai, ketuk berhenti; indikator merekam selalu terlihat, tanpa rekaman latar. Batas 2:00 (peringatan "10 detik lagi" di 1:50), < 1 dtk dibuang, terputus/ke belakang → disimpan + "Rekaman terhenti". **Dengar ulang** sebelum kirim (putar/jeda/hapus). Dikirim lewat jalur lampiran v0.3.1 (`type: voice`, m4a mono 64 kb/s, `X-Audio-Duration-Ms`); bubble "Voice note · m:ss" + transkrip dan Salin. Suara tidak bisa menjawab kartu konfirmasi; berkas rekaman dihapus setelah terkirim/dihapus/App dimulai; log tanpa audio atau transkrip. Dependensi baru: `record 6.2.1`, `just_audio 0.10.6`; izin `RECORD_AUDIO` (mikrofon opsional).
 - **Chat (W1–W4):** jam `HH.mm` di tiap bubble (W1), pemisah hari/tanggal (W2), tombol "ke pesan terbaru" dengan badge menggantikan pill (W3), kotak tulis gaya WhatsApp: lampiran + kamera di dalam kolom, satu tombol bulat di luar (mic ↔ Kirim; Kirim bila keyboard terlihat, ada teks, atau baki terisi) (W4). Ikon status di samping jam; baris teks status hanya untuk keadaan butuh perhatian.
