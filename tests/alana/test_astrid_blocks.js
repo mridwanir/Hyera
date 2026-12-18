@@ -29,7 +29,7 @@ function invariants(r, input) {
   if (!r.time_blocks) return;
   const w0 = 540;
   const w1 = 1020;
-  const evs = (input.calendar.list || []).filter((e) => e.transparency !== 'transparent' && e.status !== 'cancelled' && e.start.dateTime)
+  const evs = (input.calendar.list || []).filter((e) => e.transparency !== 'transparent' && e.status !== 'cancelled' && e.start.dateTime && e.start.dateTime.slice(0, 10) === '2026-12-16')
     .map((e) => [mins(e.start.dateTime.slice(11, 16)), mins(e.end.dateTime.slice(11, 16))]);
   evs.push([720, 780]);
   let sum = 0;
@@ -212,6 +212,160 @@ t('acak 400 skenario: semua invarian terjaga', () => {
     });
     const r = buildPlan(i);
     invariants(r, i);
+  }
+});
+
+// ---- F-ALANA-80: gambaran utuh saat hari penuh ----
+const evOn = (date, summary, s, e, extra) => Object.assign({ summary: summary, start: { dateTime: date + 'T' + s + ':00+07:00' }, end: { dateTime: date + 'T' + e + ':00+07:00' } }, extra || {});
+const fullDay = (o) => base(Object.assign({
+  calendar: ok([ev('Bimtek Keamanan Informasi', '08:00', '16:00')]),
+  tasks: ok([task('a', 'Tugas A', '2026-12-17'), task('b', 'Tugas B', '2026-12-18'), task('c', 'Tugas C', null)]),
+  registry: reg([item(1, PA, 'next_action', 'Tugas A', { task_ref: 'a', est: 60 }), item(2, PA, 'next_action', 'Tugas B', { task_ref: 'b', est: 90 }), item(3, PA, 'next_action', 'Tugas C', { task_ref: 'c', est: 45 })])
+}, o || {}));
+function eveningInvariants(r, input) {
+  const evs = (input.calendar.list || []).filter((e) => e.transparency !== 'transparent' && e.status !== 'cancelled' && e.start.dateTime && e.start.dateTime.slice(0, 10) === '2026-12-16')
+    .map((e) => [mins(e.start.dateTime.slice(11, 16)), mins(e.end.dateTime.slice(11, 16))]);
+  let sum = 0;
+  (r.evening_blocks || []).forEach((b) => {
+    const s0 = mins(b.start);
+    const e0 = mins(b.end);
+    assert.ok(s0 >= 1140 && e0 <= 1260, 'slot malam di dalam 19:00-21:00 ' + b.start + '-' + b.end);
+    assert.ok(e0 - s0 >= 30);
+    evs.forEach((x) => assert.ok(e0 <= x[0] || s0 >= x[1], 'slot malam tidak menabrak agenda'));
+    sum += e0 - s0;
+  });
+  assert.ok(sum <= 120, 'slot malam maks 2 jam');
+}
+t('hari penuh: agenda, blok jam kerja, lalu opsi (a) malam dan (b) hari berikutnya', () => {
+  const i = fullDay();
+  const r = buildPlan(i);
+  invariants(r, i);
+  eveningInvariants(r, i);
+  assert.strictEqual(r.capacity.usable_min, 45, 'kapasitas resmi tidak berubah');
+  assert.strictEqual(r.time_blocks.reduce((a, b) => a + b.minutes, 0), 45);
+  has(r, '**Agenda');
+  has(r, '**Saran blok waktu (saran, bukan jadwal)**');
+  has(r, '(a) Opsional, di luar jam kerja');
+  has(r, '(opsional, di luar jam kerja)');
+  has(r, '(b) Geser ke hari berikutnya');
+  has(r, 'Kamis, 17 Des');
+  has(r, 'Sabtu, 19 Des: kapasitas fokus 4 j (opsi tambahan, di luar hari kerja resmi)');
+  has(r, 'Mau pilih (a) atau (b)? Belum ada yang ditulis ke kalender.');
+  assert.ok(r.evening_blocks.length >= 1);
+  assert.ok(r.text.indexOf('(a)') > r.text.indexOf('Saran blok waktu'));
+  assert.ok(r.text.indexOf('(b)') > r.text.indexOf('(a)'));
+});
+t('slot malam tidak menabrak agenda malam', () => {
+  const i = fullDay({ calendar: ok([ev('Bimtek', '08:00', '16:00'), ev('Acara malam', '19:30', '20:30')]) });
+  const r = buildPlan(i);
+  eveningInvariants(r, i);
+  assert.ok(r.evening_blocks.every((b) => b.end <= '19:30' || b.start >= '20:30'));
+});
+t('agenda menutup seluruh jendela malam: tidak ada slot, hanya opsi (b)', () => {
+  const i = fullDay({ calendar: ok([ev('Bimtek', '08:00', '16:00'), ev('Acara malam', '18:50', '21:30')]) });
+  const r = buildPlan(i);
+  assert.deepStrictEqual(r.evening_blocks, []);
+  has(r, '(a) Slot malam tidak tersedia');
+  has(r, '(b) Geser ke hari berikutnya');
+});
+t('slot malam maksimal 2 jam walau tugas banyak', () => {
+  const i = fullDay({ tasks: ok([task('a', 'A', null), task('b', 'B', null), task('c', 'C', null), task('d', 'D', null)]), registry: reg([item(1, PA, 'next_action', 'A', { task_ref: 'a', est: 90 }), item(2, PA, 'next_action', 'B', { task_ref: 'b', est: 90 }), item(3, PA, 'next_action', 'C', { task_ref: 'c', est: 90 }), item(4, PA, 'next_action', 'D', { task_ref: 'd', est: 90 })]) });
+  const r = buildPlan(i);
+  eveningInvariants(r, i);
+  assert.ok(r.evening_blocks.reduce((a, b) => a + b.minutes, 0) <= 120);
+});
+t('tanpa sisa tugas: tidak ada opsi (a)/(b) dan teks blok seperti sebelumnya', () => {
+  const r = buildPlan(withEst());
+  assert.strictEqual(r.evening_blocks, null);
+  hasNot(r, '(a) Opsional');
+  hasNot(r, '(b) Geser');
+});
+t('hari berikutnya penuh: lompat ke hari kerja berikutnya; Sabtu tetap opsi tambahan', () => {
+  const i = fullDay({ calendar: ok([ev('Bimtek', '08:00', '16:00'), evOn('2026-12-17', 'Pelatihan', '08:00', '17:30')]) });
+  const r = buildPlan(i);
+  hasNot(r, 'Kamis, 17 Des');
+  has(r, 'Jumat, 18 Des');
+  has(r, 'Sabtu, 19 Des');
+  assert.strictEqual(r.next_days.work_days[0].date, '2026-12-18');
+  assert.strictEqual(r.next_days.saturday.date, '2026-12-19');
+});
+t('tidak ada hari dengan kapasitas dalam 7 hari: pesan jujur', () => {
+  const evs = [ev('Bimtek', '08:00', '16:00')];
+  for (let d = 17; d <= 23; d += 1) evs.push(evOn('2026-12-' + d, 'Penuh', '00:00', '23:59'));
+  const r = buildPlan(fullDay({ calendar: ok(evs) }));
+  has(r, '(b) Belum ada hari dengan kapasitas dalam 7 hari ke depan.');
+});
+t('peringatan tenggat bila lebih awal dari hari yang ditawarkan', () => {
+  const i = fullDay({ calendar: ok([ev('Bimtek', '08:00', '16:00'), evOn('2026-12-17', 'Pelatihan', '08:00', '17:30')]), tasks: ok([task('a', 'Tugas A', '2026-12-16'), task('b', 'Tugas B', '2026-12-17')]), registry: reg([item(1, PA, 'next_action', 'Tugas A', { task_ref: 'a', est: 90 }), item(2, PA, 'next_action', 'Tugas B', { task_ref: 'b', est: 90 })]) });
+  const r = buildPlan(i);
+  has(r, 'Perhatian: tenggat 16 Des lebih awal dari hari yang ditawarkan.');
+});
+t('sudah lewat 21:00: jendela malam lewat; mulai 20:07 dibulatkan 20:15', () => {
+  const late = fullDay({ now: '2026-12-16T21:30:00+07:00' });
+  const r1 = buildPlan(late);
+  assert.deepStrictEqual(r1.evening_blocks, []);
+  has(r1, 'jendela 19:00-21:00 sudah lewat');
+  const mid = fullDay({ now: '2026-12-16T20:07:00+07:00' });
+  const r2 = buildPlan(mid);
+  assert.strictEqual(r2.evening_blocks[0].start, '20:15');
+  eveningInvariants(r2, mid);
+});
+t('di luar jam kerja (17:30) dengan tugas: tanpa blok kerja tetapi slot malam ditawarkan', () => {
+  const i = withEst();
+  i.now = '2026-12-16T17:30:00+07:00';
+  const r = buildPlan(i);
+  assert.deepStrictEqual(r.time_blocks, []);
+  has(r, 'Tidak ada celah kosong yang cukup');
+  has(r, '(a) Opsional, di luar jam kerja');
+  eveningInvariants(r, i);
+});
+t('agenda hanya hari ini: acara hari lain tidak muncul di Agenda', () => {
+  const i = fullDay({ calendar: ok([ev('Bimtek', '08:00', '16:00'), evOn('2026-12-17', 'Acara besok', '10:00', '11:00'), { summary: 'Libur besok', start: { date: '2026-12-17' }, end: { date: '2026-12-18' } }]) });
+  const r = buildPlan(i);
+  hasNot(r, 'Acara besok');
+  hasNot(r, 'Libur besok');
+  assert.strictEqual(r.counts.events, 1);
+});
+t('tanpa blok: hasil identik walau kalender memuat 7 hari', () => {
+  const a = buildPlan(fullDay({ blocks: false }));
+  const b = buildPlan(fullDay({ blocks: false, calendar: ok([ev('Bimtek Keamanan Informasi', '08:00', '16:00'), evOn('2026-12-18', 'X', '09:00', '10:00')]) }));
+  assert.deepStrictEqual(a, b);
+});
+t('kalender gagal: tanpa opsi (a)/(b) dan tanpa menebak', () => {
+  const i = fullDay({ calendar: { status: 'error', list: [] } });
+  const r = buildPlan(i);
+  hasNot(r, '(a) Opsional');
+  hasNot(r, '(b) Geser');
+});
+t('acak 300 skenario: invarian slot malam dan hari berikutnya', () => {
+  let seed = 777;
+  const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+  const pick = (a, b) => a + Math.floor(rnd() * (b - a + 1));
+  const fmt = (m) => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+  for (let k = 0; k < 300; k += 1) {
+    const evs = [];
+    for (let e = 0; e < pick(0, 5); e += 1) {
+      const st = pick(6 * 4, 22 * 4) * 15;
+      const en = Math.min(st + pick(1, 12) * 15, 23 * 60 + 59);
+      evs.push(evOn('2026-12-' + (rnd() < 0.7 ? '16' : String(pick(17, 24))), 'E' + e, fmt(st), fmt(en), rnd() < 0.1 ? { transparency: 'transparent' } : {}));
+    }
+    const tasks = [];
+    const items = [];
+    for (let q = 0; q < pick(1, 7); q += 1) {
+      tasks.push(task('t' + q, 'T' + q, rnd() < 0.5 ? '2026-12-' + pick(10, 22) : null));
+      if (rnd() < 0.8) items.push(item(q + 1, PA, 'next_action', 'T' + q, { task_ref: 't' + q, est: pick(1, 14) * 15 }));
+    }
+    const nowMin = pick(7 * 4, 22 * 4) * 15;
+    const i = base({ now: '2026-12-16T' + fmt(nowMin) + ':00+07:00', tasks: ok(tasks), calendar: ok(evs), registry: reg(items) });
+    const r = buildPlan(i);
+    invariants(r, i);
+    eveningInvariants(r, i);
+    if (r.next_days) {
+      assert.ok(r.next_days.work_days.length <= 2);
+      r.next_days.work_days.forEach((d) => assert.ok(d.date > '2026-12-16' && d.usable_min >= 60 && d.usable_min <= 240));
+      if (r.next_days.saturday) assert.strictEqual(r.next_days.saturday.label.indexOf('Sabtu'), 0);
+    }
+    if (r.capacity) assert.ok(r.capacity.usable_min <= 240, 'kapasitas resmi tidak berubah');
   }
 });
 

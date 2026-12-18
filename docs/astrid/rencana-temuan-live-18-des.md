@@ -107,3 +107,35 @@ Perkiraan total panggilan model: ≤ 20 (dari anggaran 225; terpakai ±66 untuk 
 ## 6. Di luar cakupan (dicatat untuk sesi v0.3.13)
 
 Akun "Sopai" tak dikenal: `Log Cashflow` menulis dengan akun "Umum" tanpa bertanya. Tidak dikerjakan di sini.
+
+## 7. Bukti tahap A (F-ALANA-80) — 18 Desember 2026
+
+Keputusan supervisor: estimasi ditulis langsung + gema + opsi batal; PA boleh diubah sekarang (v0.3.13 mulai dari versi ini); Sabtu opsi tambahan setelah hari kerja; slot malam 19.00–21.00 maks 2 jam, terpisah dari kapasitas 4 jam, hanya bila ada tugas tanpa alokasi, selalu berlabel "opsional, di luar jam kerja".
+
+### 7.1 Versi live dan rollback
+
+| Workflow | Live baru | Rollback |
+|---|---|---|
+| Hyera Tool - Astrid Plan `luJ0vCTpIoqXiFbC` | `06608197-92f6-4c98-b88c-e60904116bf3` | `1ba1a2e5-c9a6-47ff-b9d4-b75c989b9529` |
+| Hyera Personal Assistant `IPG2nNtxD2szLLGq` | `6b660397-5410-45ce-bd21-c30330e1faa8` | `654f5492-f6df-45e1-93aa-05d2275053b0` |
+
+Perubahan: Astrid Plan (kode `Build Plan` dari `astrid_core.js`; node `Get Today Events` membaca sampai 7 hari ke depan HANYA bila `blok=true`, jadi Morning Briefing tidak berubah) dan satu parameter PA (deskripsi tool `daily_plan`: sampaikan pilihan (a)/(b) lengkap). Prompt PA tidak berubah.
+
+### 7.2 Rancangan akhir
+- `suggestBlocks` dipecah menjadi `gapsOf` + `packGaps` (logika blok jam kerja identik; semua uji lama tetap hijau) dan mengembalikan sisa antrean (`rest`, termasuk sisa tugas yang baru sebagian teralokasi).
+- `suggestEvening`: jendela `evening_start`–`evening_end` (19:00–21:00), maks `evening_max_min` (120), tidak menabrak agenda, dibulatkan 15 menit bila sekarang sudah lewat 19:00, tidak ditawarkan bila tidak ada sisa tugas.
+- `nextCapacityDays`: sampai `lookahead_days` (7) hari; maksimal 2 hari kerja dengan kapasitas ≥ 60 menit, lalu Sabtu terdekat sebagai opsi tambahan. Peringatan bila tenggat sisa tugas lebih awal dari hari yang ditawarkan.
+- Kapasitas resmi tidak berubah (`usable_min` sama); tidak ada tulis kalender; kegagalan kalender tidak menampilkan opsi (a)/(b).
+- Agenda hanya menampilkan acara hari ini walau kalender memuat 7 hari.
+
+### 7.3 Uji
+- Offline `tests/alana/test_astrid_blocks.js`: 31/31 lulus (14 kasus baru + 300 skenario acak untuk invarian slot malam dan hari berikutnya); `test_astrid_core.js` 43/43; `test_astrid_registry_core.js` 26/26. `test_astrid_status_core.js` gagal pada Q8 ("Matriks kompatibilitas tidak memuat baris untuk app-v0.3.2 (status.md)"): tidak terkait perubahan ini (isi `docs/status.md`), dilaporkan ke supervisor.
+- Pin data pada draft Astrid Plan: `3738` (Kamis 17 Des, Bimtek 08–16, kapasitas 45 mnt): blok 16:00–16:45, (a) 19:00–20:00 dan 20:10–21:00, (b) Jumat 18 Des 1 j 30 mnt, Senin 21 Des 4 j, Sabtu 19 Des 4 j. (`3737` memakai versi lama karena parameter node salah jalur; diperbaiki lalu diulang.)
+- Kalender nyata, ekspresi 7 hari (read-only): `3739` node `Cal 7 Hari` mengembalikan acara 18 Des.
+- Harness agen ("OpenAI - uji agen", satu kasus): `3739` agen memanggil `daily_plan` dengan `blok=true` sekali dan menyampaikan agenda, blok, opsi (a) dan (b) dengan pertanyaan pilihan; tidak menulis kalender. Catatan jujur: harness memakai prompt PA ringkas (identitas + aturan keamanan + format) dan fixture `daily_plan` berisi teks `3738`; yang diuji adalah deskripsi tool baru.
+- Panggilan model tahap A: 2 (total hotfix + temuan 18 Des: ±68 dari 225).
+
+### 7.4 Uji live owner (setelah publish)
+1. Pada hari penuh (agenda berjam panjang), kirim "bagaimana membagi waktu hari ini?": harus memuat agenda, blok jam kerja, sisa tugas, opsi (a) slot 19.00–21.00 berlabel "opsional, di luar jam kerja", dan opsi (b) hari berikutnya + Sabtu.
+2. Pada hari biasa dengan banyak ruang: tidak ada opsi (a)/(b).
+3. Morning Briefing 07.30 tetap sama seperti sebelumnya (tidak membaca 7 hari).

@@ -9,7 +9,7 @@ const WIB_MS = 7 * 3600000;
 const DAY_MS = 86400000;
 const NL = String.fromCharCode(10);
 const DASH = String.fromCharCode(0x2014);
-const DEFAULT_CAP = { work_start: '09:00', work_end: '17:00', work_days: [1, 2, 3, 4, 5], max_focus_min: 240, buffer_pct: 25, break_start: '12:00', break_end: '13:00', block_min: 60, block_max: 90, transition_min: 10 };
+const DEFAULT_CAP = { work_start: '09:00', work_end: '17:00', work_days: [1, 2, 3, 4, 5], max_focus_min: 240, buffer_pct: 25, break_start: '12:00', break_end: '13:00', block_min: 60, block_max: 90, transition_min: 10, evening_start: '19:00', evening_end: '21:00', evening_max_min: 120, lookahead_days: 7 };
 const MAX_PRIORITIES = 3;
 const MAX_BLOCKED_SHOWN = 5;
 const MILESTONE_DAYS = 7;
@@ -87,41 +87,26 @@ function computeCapacity(cap, nowMin, dayEvents) {
 }
 
 const MIN_BLOCK = 30;
+const MIN_NEXT_DAY = 60;
 const ceil15 = (m) => Math.ceil(m / 15) * 15;
 const clock = (m) => pad2(Math.floor(m / 60)) + ':' + pad2(m % 60);
 
 // Bagian C: saran blok waktu. Murni, tanpa efek samping, tidak menulis kalender, tidak menyimpan apa pun.
 // Hanya tugas siap (tidak terblokir) yang masuk antrean; blok hanya di celah kosong dalam jendela kerja.
-function suggestBlocks(ready, capacity, cfg, busyIv) {
-  const ws = hm(cfg.work_start, 540);
-  const we = hm(cfg.work_end, 1020);
-  const bmin = Number(cfg.block_min) || 60;
-  const bmax = Math.max(bmin, Number(cfg.block_max) || 90);
-  const tr = Number(cfg.transition_min);
-  const trans = isNaN(tr) ? 10 : tr;
-  const from = Math.max(ws, ceil15(capacity.from_min));
-  const busyRaw = busyIv.map((e) => [Math.max(e[0], from), Math.min(e[1], we)]);
-  busyRaw.push([Math.max(hm(cfg.break_start, 720), from), Math.min(hm(cfg.break_end, 780), we)]);
-  const busy = mergeIntervals(busyRaw);
+function gapsOf(from, to, busy) {
   const gaps = [];
   let cur = from;
   busy.forEach((b) => {
-    if (b[0] > cur) gaps.push([cur, b[0]]);
+    if (b[0] > cur) gaps.push([cur, Math.min(b[0], to)]);
     cur = Math.max(cur, b[1]);
   });
-  if (cur < we) gaps.push([cur, we]);
-  const queue = [];
-  ready.forEach((r) => {
-    const est = r.est ? Number(r.est) : 0;
-    if (est > bmax) {
-      const n = Math.ceil(est / bmax);
-      const part = Math.round(est / n);
-      for (let k = 1; k <= n; k += 1) queue.push({ r: r, title: r.title + ' (bagian ' + k + '/' + n + ')', est: k < n ? part : est - part * (n - 1), known: true, key: r.title });
-    } else {
-      queue.push({ r: r, title: r.title, est: est, known: est > 0, key: r.title });
-    }
-  });
-  let remaining = capacity.usable_min;
+  if (cur < to) gaps.push([cur, to]);
+  return gaps.filter((g) => g[1] > g[0]);
+}
+
+// Mengisi celah dengan antrean tugas (dipakai jam kerja dan slot malam). Mengubah queue (sisa tertinggal di sana).
+function packGaps(queue, gaps, remaining0, bmin, bmax, trans) {
+  let remaining = remaining0;
   const out = [];
   const touched = {};
   gaps.forEach((g) => {
@@ -150,6 +135,35 @@ function suggestBlocks(ready, capacity, cfg, busyIv) {
       c += len + trans;
     }
   });
+  return { out: out, touched: touched };
+}
+
+function suggestBlocks(ready, capacity, cfg, busyIv) {
+  const ws = hm(cfg.work_start, 540);
+  const we = hm(cfg.work_end, 1020);
+  const bmin = Number(cfg.block_min) || 60;
+  const bmax = Math.max(bmin, Number(cfg.block_max) || 90);
+  const tr = Number(cfg.transition_min);
+  const trans = isNaN(tr) ? 10 : tr;
+  const from = Math.max(ws, ceil15(capacity.from_min));
+  const busyRaw = busyIv.map((e) => [Math.max(e[0], from), Math.min(e[1], we)]);
+  busyRaw.push([Math.max(hm(cfg.break_start, 720), from), Math.min(hm(cfg.break_end, 780), we)]);
+  const busy = mergeIntervals(busyRaw);
+  const gaps = gapsOf(from, we, busy);
+  const queue = [];
+  ready.forEach((r) => {
+    const est = r.est ? Number(r.est) : 0;
+    if (est > bmax) {
+      const n = Math.ceil(est / bmax);
+      const part = Math.round(est / n);
+      for (let k = 1; k <= n; k += 1) queue.push({ r: r, title: r.title + ' (bagian ' + k + '/' + n + ')', est: k < n ? part : est - part * (n - 1), known: true, key: r.title });
+    } else {
+      queue.push({ r: r, title: r.title, est: est, known: est > 0, key: r.title });
+    }
+  });
+  const packed = packGaps(queue, gaps, capacity.usable_min, bmin, bmax, trans);
+  const out = packed.out;
+  const touched = packed.touched;
   const left = [];
   const partial = [];
   const seen = {};
@@ -160,18 +174,95 @@ function suggestBlocks(ready, capacity, cfg, busyIv) {
     else left.push({ title: q.key, due: q.r.due });
   });
   const total = out.reduce((a, b) => a + b.minutes, 0);
-  return { blocks: out, total_min: total, unallocated: left, partial: partial, gaps: gaps.length };
+  return { blocks: out, total_min: total, unallocated: left, partial: partial, gaps: gaps.length, rest: queue };
 }
 
-function blocksText(res, usable) {
+// F-ALANA-80 (a): slot opsional di luar jam kerja (jendela evening_*), tidak menabrak acara, di luar kapasitas resmi.
+function suggestEvening(rest, cfg, busyIv, nowMin) {
+  const es = hm(cfg.evening_start, 1140);
+  const ee = hm(cfg.evening_end, 1260);
+  const cap = Number(cfg.evening_max_min);
+  const maxMin = isNaN(cap) ? 120 : Math.max(0, cap);
+  const bmin = Number(cfg.block_min) || 60;
+  const bmax = Math.max(bmin, Number(cfg.block_max) || 90);
+  const tr = Number(cfg.transition_min);
+  const trans = isNaN(tr) ? 10 : tr;
+  if (nowMin >= ee) return { blocks: [], note: 'lewat' };
+  const from = Math.max(es, ceil15(nowMin));
+  const busy = mergeIntervals(busyIv.map((e) => [Math.max(e[0], from), Math.min(e[1], ee)]));
+  const gaps = gapsOf(from, ee, busy);
+  const queue = rest.map((q) => ({ r: q.r, title: q.title, est: q.est, known: q.known, key: q.key }));
+  const packed = packGaps(queue, gaps, maxMin, bmin, bmax, trans);
+  return { blocks: packed.out, note: packed.out.length ? '' : 'penuh' };
+}
+
+// F-ALANA-80 (b): hari berikutnya (maks lookahead_days) yang punya kapasitas. Hari kerja dulu, Sabtu opsi tambahan.
+function nextCapacityDays(cfg, np, futureEvents) {
+  const look = Math.min(14, Math.max(1, Number(cfg.lookahead_days) || 7));
+  const workDays = [];
+  let saturday = null;
+  for (let k = 1; k <= look; k += 1) {
+    const d0 = np.day0 + k * DAY_MS;
+    const dp = wib(d0 + 3600000);
+    const busy = [];
+    futureEvents.forEach((e) => {
+      if (e.e <= d0 || e.s >= d0 + DAY_MS) return;
+      busy.push([Math.round((e.s - d0) / 60000), Math.round((e.e - d0) / 60000)]);
+    });
+    const cap = computeCapacity(cfg, 0, busy);
+    if (cap.usable_min < MIN_NEXT_DAY) continue;
+    const isWork = cfg.work_days.indexOf(dp.dow) >= 0;
+    const row = { date: dp.date, label: DAY_ID[dp.dow] + ', ' + tgl(dp.date), usable_min: cap.usable_min, saturday: !isWork && dp.dow === 6 };
+    if (isWork) { if (workDays.length < 2) workDays.push(row); }
+    else if (row.saturday && !saturday) saturday = row;
+  }
+  return { work_days: workDays, saturday: saturday };
+}
+
+function remainderText(res, evening, nextDays, usable, nowMin, cfg) {
+  const seen = {};
+  const left = [];
+  res.rest.forEach((q) => {
+    if (seen[q.key]) return;
+    seen[q.key] = true;
+    left.push({ title: q.key, due: q.r.due });
+  });
+  if (!left.length) return '';
+  const dues = left.map((x) => x.due).filter((d) => d).sort();
+  const lines = [];
+  lines.push('Sisa ' + left.length + ' tugas belum mendapat alokasi di jam kerja: ' + left.map((x) => x.title).join(', ') + (dues.length ? '; tenggat terdekat ' + tgl(dues[0]) : '') + '.');
+  lines.push('Pilihan untuk sisa tugas:');
+  const es = cfg.evening_start || '19:00';
+  const ee = cfg.evening_end || '21:00';
+  if (evening.blocks.length) {
+    lines.push('(a) Opsional, di luar jam kerja (jendela ' + es + '-' + ee + ', di luar kapasitas ' + dur(usable) + '):');
+    evening.blocks.forEach((b) => lines.push('- ' + b.start + '-' + b.end + ' ' + b.items.map((x) => x.title).join(' + ') + ' (opsional, di luar jam kerja)' + (b.unknown_estimate ? ' (estimasi belum ada)' : '')));
+  } else if (evening.note === 'lewat') {
+    lines.push('(a) Slot malam tidak tersedia: jendela ' + es + '-' + ee + ' sudah lewat.');
+  } else {
+    lines.push('(a) Slot malam tidak tersedia: jendela ' + es + '-' + ee + ' terisi agenda.');
+  }
+  const dayLines = nextDays.work_days.map((d) => '- ' + d.label + ': kapasitas fokus ' + dur(d.usable_min));
+  if (nextDays.saturday) dayLines.push('- ' + nextDays.saturday.label + ': kapasitas fokus ' + dur(nextDays.saturday.usable_min) + ' (opsi tambahan, di luar hari kerja resmi)');
+  if (dayLines.length) {
+    lines.push('(b) Geser ke hari berikutnya yang punya kapasitas:');
+    dayLines.forEach((l) => lines.push(l));
+    const first = nextDays.work_days.length ? nextDays.work_days[0].date : (nextDays.saturday ? nextDays.saturday.date : '');
+    const early = dues.length && first && dues[0] < first;
+    if (early) lines.push('Perhatian: tenggat ' + tgl(dues[0]) + ' lebih awal dari hari yang ditawarkan.');
+  } else {
+    lines.push('(b) Belum ada hari dengan kapasitas dalam ' + (Number(cfg.lookahead_days) || 7) + ' hari ke depan.');
+  }
+  lines.push('Mau pilih (a) atau (b)? Belum ada yang ditulis ke kalender.');
+  return lines.join(NL);
+}
+
+function blocksText(res, usable, rem) {
   const lines = res.blocks.map((b) => '- ' + b.start + '-' + b.end + ' ' + b.items.map((x) => x.title).join(' + ') + (b.unknown_estimate ? ' (estimasi belum ada)' : ''));
   const parts = [lines.join(NL), 'Total saran: ' + dur(res.total_min) + ' dari kapasitas ' + dur(usable) + '. Ini saran, bukan jadwal; belum ditulis ke kalender.'];
   if (res.blocks.some((b) => b.unknown_estimate)) parts.push('Blok berlabel "estimasi belum ada" hanya ruang kerja yang disisihkan, bukan perkiraan durasi.');
-  if (res.unallocated.length) {
-    const dues = res.unallocated.map((x) => x.due).filter((d) => d).sort();
-    parts.push(res.unallocated.length + ' tugas belum mendapat alokasi' + (dues.length ? '; tenggatnya ' + tgl(dues[0]) : '') + '. Mau tinjau ulang rencana?');
-  }
   if (res.partial.length) parts.push(res.partial.length + ' tugas baru sebagian teralokasi: ' + res.partial.map((x) => x.title).join(', ') + '.');
+  if (rem) parts.push(rem);
   return '**Saran blok waktu (saran, bukan jadwal)**' + NL + parts.join(NL);
 }
 
@@ -205,6 +296,7 @@ function buildPlan(i) {
   // ---- kalender ----
   const events = [];
   const busyIv = [];
+  const futureEv = [];
   if (cSt !== 'error') {
     asJson(i.calendar.list, []).forEach((e) => {
       if (!e || !e.summary || e.status === 'cancelled') return;
@@ -214,10 +306,20 @@ function buildPlan(i) {
       if (st.dateTime) {
         const s = Date.parse(st.dateTime);
         if (isNaN(s)) return;
+        const eMs = en.dateTime ? Date.parse(en.dateTime) : s;
+        if (s >= np.day0 + DAY_MS) {
+          if (e.transparency !== 'transparent' && !isNaN(eMs) && eMs > s) futureEv.push({ s: s, e: eMs });
+          return;
+        }
+        if (eMs <= np.day0 && eMs > s) return;
         const sp = wib(s);
         label = pad2(Math.floor(sp.min / 60)) + ':' + pad2(sp.min % 60);
-        const eMs = en.dateTime ? Date.parse(en.dateTime) : s;
-        if (e.transparency !== 'transparent' && !isNaN(eMs)) busyIv.push([Math.round((s - np.day0) / 60000), Math.round((eMs - np.day0) / 60000)]);
+        if (e.transparency !== 'transparent' && !isNaN(eMs)) {
+          busyIv.push([Math.round((s - np.day0) / 60000), Math.round((eMs - np.day0) / 60000)]);
+          if (eMs > np.day0 + DAY_MS) futureEv.push({ s: s, e: eMs });
+        }
+      } else if (st.date && (dateOnly(st.date) > today || (en.date && dateOnly(en.date) <= today))) {
+        return;
       }
       events.push({ summary: str(e.summary), time: label, location: e.location ? str(e.location) : '' });
     });
@@ -317,14 +419,22 @@ function buildPlan(i) {
   let timeBlocks = null;
   let blocksNote = '';
   let blocksBlock = '';
+  let eveningRes = null;
+  let nextDays = null;
+  let remText = '';
   if (i.blocks) {
     if (!isWorkday) { blocksNote = 'bukan_hari_kerja'; blocksBlock = COPY.hari_libur; }
     else if (!capacity) blocksNote = 'kalender_gagal';
     else if (!ready.length) { blocksNote = 'tanpa_tugas'; blocksBlock = COPY.tanpa_tugas; }
     else {
       timeBlocks = suggestBlocks(ready, capacity, settings, busyIv);
-      if (!timeBlocks.blocks.length) { blocksNote = 'tanpa_celah'; blocksBlock = COPY.tanpa_celah; }
-      else blocksBlock = blocksText(timeBlocks, capacity.usable_min);
+      if (timeBlocks.rest.length) {
+        eveningRes = suggestEvening(timeBlocks.rest, settings, busyIv, np.min);
+        nextDays = nextCapacityDays(settings, np, futureEv);
+        remText = remainderText(timeBlocks, eveningRes, nextDays, capacity.usable_min, np.min, settings);
+      }
+      if (!timeBlocks.blocks.length) { blocksNote = 'tanpa_celah'; blocksBlock = COPY.tanpa_celah + (remText ? NL + remText : ''); }
+      else blocksBlock = blocksText(timeBlocks, capacity.usable_min, remText);
     }
   }
 
@@ -402,10 +512,12 @@ function buildPlan(i) {
     blocked: blocked.map((b) => ({ title: b.title, reason: b.reason })),
     time_blocks: timeBlocks ? timeBlocks.blocks : null,
     blocks_note: blocksNote,
+    evening_blocks: eveningRes ? eveningRes.blocks : null,
+    next_days: nextDays,
     counts: { events: events.length, open_tasks: openTasks.length, overdue: overdueTasks.length, today: todayTasks.length, blocked: blocked.length, ready: ready.length },
     text: blocks.join(NL + NL)
   };
 }
 // <<< NODE-END
 
-if (typeof module !== 'undefined') module.exports = { buildPlan: buildPlan, suggestBlocks: suggestBlocks, computeCapacity: computeCapacity, COPY: COPY };
+if (typeof module !== 'undefined') module.exports = { buildPlan: buildPlan, suggestBlocks: suggestBlocks, suggestEvening: suggestEvening, nextCapacityDays: nextCapacityDays, computeCapacity: computeCapacity, COPY: COPY };
