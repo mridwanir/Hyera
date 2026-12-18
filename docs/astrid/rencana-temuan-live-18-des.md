@@ -441,3 +441,32 @@ Catatan kejujuran: harness memakai tool tiruan, jadi pratinjau/konfirmasi nyata 
 **E2E nyata Create Calendar Event (30 Des 2026):** eksekusi 3911/3914 (3916 sub): tahan -> pending `create_calendar_event` dibuat, Calendar tidak berubah (pin 3907 juga); "ya" -> event dibuat; event dan baris log/pending uji dihapus. Event tanpa `blok_tugas` tetap dibuat langsung (pin 3908).
 
 **Batasan yang diketahui:** teks Morning Briefing masih memuat ajakan "Balas ya" untuk tawaran jadwal, padahal pratinjau tidak ada di briefing; ditangani di E-h (kelompok 3). Pemeriksaan eksekusi Morning Briefing menunggu 19 Des setelah 07.30 WIB.
+
+## 15. Tahap E kelompok 3 (E-g, E-h): proyeksi App bersih dan briefing tanpa "Balas ya"
+
+Status: DRAF siap dan teruji; BELUM dipublish karena pemeriksaan Morning Briefing 19 Des (07.30 WIB) harus melihat versi kelompok 1-2 apa adanya (briefing `3a8e48ba`, proyeksi `4be9f430`). Publish dilakukan sesudah pemeriksaan itu.
+
+Temuan: Morning Briefing sudah menyimpan teks `plain` (hasil Format Telegram) ke App, jadi `**` mentah di App berasal dari jalur proaktif lain (check-in dan weekly review) yang meneruskan teks mentah. Karena itu pembersih dipasang di Project Proactive Message supaya semua pemanggil tercakup.
+
+| Workflow | Draf | Rollback |
+|---|---|---|
+| Project Proactive Message `Z0EDL0DTcVaGRv3n` | draf E-g | `4be9f430-3714-4684-94d7-f93a2fdd59e4` |
+| Morning Briefing `hyera-morning-briefing` | draf E-h | `3a8e48ba-484b-435f-9a31-e00a55ce0aba` |
+
+- **E-g:** node `Siapkan Proyeksi` memuat fungsi `formatTelegram` yang SAMA (salinan kode Format Telegram di PA/briefing, mode plain), lalu menyimpan hasilnya. Aman diulang: teks yang sudah bersih tidak berubah (bullet `•`, tautan menjadi `label (url)`). Cadangan bila pembersih gagal: hapus `**`. Uji: eksekusi 3917 (`**tebal**`, `*miring*`, `__tebal__`, `` `kode` ``, `# judul`, tautan, daftar `-` menjadi bersih).
+- **E-h:** node `Prepare Morning Briefing` mengganti kalimat "Balas ya ..." dari teks rencana dengan "Bilang saja jamnya, nanti kubuatkan." (briefing tidak membuat pratinjau). Linimasa, maks 3 prioritas, dan tanpa "kapasitas fokus" sudah berasal dari Astrid Plan kelompok 1. Uji: eksekusi 3918.
+- Catatan: eksekusi uji 3918 ikut mengirim satu pesan Telegram berlabel "UJI tampilan" (node Telegram tidak ikut ter-pin pada test_workflow); label uji memang dirancang untuk eksekusi manual, tidak disimpan ke memori/App (`Siapkan Simpan` kosong pada mode uji).
+- Tidak ada panggilan model baru pada kelompok 3 (OpenAI Chat di-pin). Balasan owner "jam 10 untuk X" ke briefing diproses PA seperti permintaan membuat event biasa; belum diuji dengan model (masuk daftar uji owner).
+
+### Daftar uji live owner final tahap E
+
+1. "agenda aku hari ini apa?": linimasa 08.00-16.00 sesuai Calendar (acara, blok, jam kosong), tanpa kata "kapasitas fokus".
+2. "tugas besok apa aja?": linimasa besok dengan prioritas maks 3, bukan daftar Google Tasks saja.
+3. "Bimtek selesai 2 jam lebih cepat": linimasa baru + "Dampak perubahan" + SATU pratinjau; balas "ya" sekali, Calendar berubah.
+4. "acara X mundur 1 jam" yang menabrak blok tugas: blok diusulkan geser dalam satu pratinjau; "ya" sekali.
+5. Task tanpa jam: pratinjau jadwal 60 menit; "ya" sekali membuat blok berjudul sama dengan task (penanda tidak terlihat); cek di Calendar.
+6. Task lebih dari 120 menit: terpecah "(bagian k/n)" dalam satu pratinjau.
+7. "Sabtu masih kosong?": konsisten dengan opsi hari berikutnya di "Belum dijadwalkan".
+8. Blok lama tanpa penanda (19.00-20.00 dan 20.10-21.00 tgl 18 Des): tawaran hapus menyebut judul dan jam; "ya" menghapus.
+9. Briefing 07.30 di Telegram dan App: linimasa, tanpa `**` di App, ajakan "Bilang saja jamnya"; balas "jam 10 untuk <task>" lalu pastikan pratinjau/blok terbentuk.
+10. Check-in dan weekly review di App tanpa `**` mentah.
