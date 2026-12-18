@@ -31,6 +31,17 @@ Seluruh perubahan tercatat mengikuti **HYERA Custom Versioning & Namespace Conve
 
 ---
 
+## [app-v0.3.2] — 2026-12-18 · App — Voice note dan penyegaran Chat (belum di-tag)
+
+- **Voice note (V1–V5):** ikon mic di kotak tulis (hanya bila server `voice_notes: true`). Ketuk mulai, ketuk berhenti; indikator merekam selalu terlihat, tanpa rekaman latar. Batas 2:00 (peringatan "10 detik lagi" di 1:50), < 1 dtk dibuang, terputus/ke belakang → disimpan + "Rekaman terhenti". **Dengar ulang** sebelum kirim (putar/jeda/hapus). Dikirim lewat jalur lampiran v0.3.1 (`type: voice`, m4a mono 64 kb/s, `X-Audio-Duration-Ms`); bubble "Voice note · m:ss" + transkrip dan Salin. Suara tidak bisa menjawab kartu konfirmasi; berkas rekaman dihapus setelah terkirim/dihapus/App dimulai; log tanpa audio atau transkrip. Dependensi baru: `record 6.2.1`, `just_audio 0.10.6`; izin `RECORD_AUDIO` (mikrofon opsional).
+- **Chat (W1–W4):** jam `HH.mm` di tiap bubble (W1), pemisah hari/tanggal (W2), tombol "ke pesan terbaru" dengan badge menggantikan pill (W3), kotak tulis gaya WhatsApp: lampiran + kamera di dalam kolom, satu tombol bulat di luar (mic ↔ Kirim; Kirim bila keyboard terlihat, ada teks, atau baki terisi) (W4). Ikon status di samping jam; baris teks status hanya untuk keadaan butuh perhatian.
+- **Kotlin:** `openAppSettings` di `MainActivity.kt` (halaman izin App) pada channel yang sudah ada; tanpa izin manifest baru.
+- **Bukti:** `flutter analyze` bersih, **857 test lulus** (796 lama tanpa dilemahkan; test lampiran/D4 disesuaikan ke W4/W3); uji HP owner Fase 4 lulus: voice note + transkrip asli (menutup bukti F-ALANA-69 dari App), W1–W4, tombol ke terbaru, lampiran dan Bagikan, F-APP-30.
+- **Belum diuji di perangkat (risiko diterima owner, 18 Desember 2026):** izin mikrofon ditolak/ditolak permanen + "Buka Pengaturan HP", batas 1:50/2:00, telepon masuk saat merekam. Dicakup test otomatis dengan perekam tiruan saja.
+- **Temuan proses:** F-APP-29 (APK uji tanpa konfigurasi server → mode mock), F-APP-30 (mic tidak kembali setelah Back; diperbaiki).
+
+---
+
 ## [app-v0.3.1] — 2026-12-16 · App — Lampiran dan Bagikan (`tag: app-v0.3.1`)
 
 - **Lampiran di Chat (D8):** tombol + (hanya bila server `attachments: true`) → Kamera, Galeri, Berkas. Satu pesan: 1 dokumen, atau 1–5 foto, atau 1 audio (angka dari `me.limits`); jenis diendus dari isi, bukan nama/MIME pengirim. Baki di atas kotak tulis, unggah berurutan dengan progres byte nyata, Batal saat unggah, Kirim ulang hanya sebelum `202` dengan key sama, lampiran kedaluwarsa (`410`) → "Pilih lagi", polling job berlampiran sampai 420 dtk, label riwayat tidak ganda. Lampiran tidak pernah menjawab konfirmasi.

@@ -362,3 +362,23 @@ W4 memakai fokus.
   `9f0c68d50a6087d3f5c99cf1c2834852ecd1f6a5`; sertifikat SHA-256 sama dengan
   v0.3.1 build 11 (`fbcf02fa…02ad22ea`); `libapp.so` memuat base URL
   non-localhost (bukan mode mock); URL tidak ditulis.
+
+## app-v0.3.2 — Fase 5 selesai (18 Des 2026)
+- Versi `0.3.2+12` (`pubspec.yaml`), `AppConfig.appVersion` `app-v0.3.2` (dijaga
+  test F-APP-22), CHANGELOG `[app-v0.3.2]` (belum di-tag), status brief diperbarui.
+- `flutter analyze` bersih; `flutter test` **857 lulus** (796 lama tidak dilemahkan).
+- APK rilis: `apps/hyera_app/build/uji/hyera-app-v0.3.2-build12.apk` (rilis
+  arm64, `.env.device` + kunci rilis disalin sementara dan dihapus, tanpa dibaca).
+  **37.390.155 B (35,7 MB)** vs v0.3.1 36.304.273 B: **+1.085.882 B (+3,0%)**
+  (`record` + `just_audio` + kode voice). SHA-1 berkas
+  `a88790851747d52e5c64177452bccaa5d57789ca`. versionCode 12, versionName 0.3.2.
+- Sertifikat SHA-256 sama dengan `hyera-app-v0.3.1-build11.apk`
+  (`fbcf02fa…02ad22ea`); `libapp.so` memuat base URL non-localhost (bukan mock;
+  URL tidak ditulis).
+- **Belum diuji di perangkat (risiko diterima owner, 18 Des 2026):** izin
+  mikrofon ditolak/ditolak permanen + "Buka Pengaturan HP", batas 1:50/2:00,
+  telepon masuk saat merekam. Hanya tercakup test otomatis (perekam tiruan);
+  bukan lulus.
+- Lulus di HP owner (Fase 4): voice note + transkrip asli (F-ALANA-69 dari App),
+  W1–W4, tombol ke terbaru, lampiran dan Bagikan, F-APP-30.
+- Tidak di-push/merge/tag. Menunggu rilis supervisor.
