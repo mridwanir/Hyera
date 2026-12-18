@@ -31,6 +31,24 @@ Seluruh perubahan tercatat mengikuti **HYERA Custom Versioning & Namespace Conve
 
 ---
 
+## [app-v0.3.2] — 2026-12-18 · App — Voice note dan penyegaran Chat
+
+- **Voice note (V1–V5):** ikon mic di kotak tulis (hanya bila server `voice_notes: true`). Ketuk mulai, ketuk berhenti; indikator merekam selalu terlihat, tanpa rekaman latar. Batas 2:00 (peringatan "10 detik lagi" di 1:50), < 1 dtk dibuang, terputus/ke belakang → disimpan + "Rekaman terhenti". **Dengar ulang** sebelum kirim (putar/jeda/hapus). Dikirim lewat jalur lampiran v0.3.1 (`type: voice`, m4a mono 64 kb/s, `X-Audio-Duration-Ms`); bubble "Voice note · m:ss" + transkrip dan Salin. Suara tidak bisa menjawab kartu konfirmasi; berkas rekaman dihapus setelah terkirim/dihapus/App dimulai; log tanpa audio atau transkrip. Dependensi baru: `record 6.2.1`, `just_audio 0.10.6`; izin `RECORD_AUDIO` (mikrofon opsional).
+- **Chat (W1–W4):** jam `HH.mm` di tiap bubble (W1), pemisah hari/tanggal (W2), tombol "ke pesan terbaru" dengan badge menggantikan pill (W3), kotak tulis gaya WhatsApp: lampiran + kamera di dalam kolom, satu tombol bulat di luar (mic ↔ Kirim; Kirim bila keyboard terlihat, ada teks, atau baki terisi) (W4). Ikon status di samping jam; baris teks status hanya untuk keadaan butuh perhatian.
+- **Kotlin:** `openAppSettings` di `MainActivity.kt` (halaman izin App) pada channel yang sudah ada; tanpa izin manifest baru.
+- **Bukti:** `flutter analyze` bersih, **857 test lulus** (796 lama tanpa dilemahkan; test lampiran/D4 disesuaikan ke W4/W3); uji HP owner Fase 4 lulus: voice note + transkrip asli (menutup bukti F-ALANA-69 dari App), W1–W4, tombol ke terbaru, lampiran dan Bagikan, F-APP-30.
+- **Belum diuji di perangkat (risiko diterima owner, 18 Desember 2026):** izin mikrofon ditolak/ditolak permanen + "Buka Pengaturan HP", batas 1:50/2:00, telepon masuk saat merekam. Dicakup test otomatis dengan perekam tiruan saja.
+- **Temuan proses:** F-APP-29 (APK uji tanpa konfigurasi server → mode mock), F-APP-30 (mic tidak kembali setelah Back; diperbaiki).
+
+---
+
+## [app-v0.3.1] — 2026-12-16 · App — Lampiran dan Bagikan (`tag: app-v0.3.1`)
+
+- **Lampiran di Chat (D8):** tombol + (hanya bila server `attachments: true`) → Kamera, Galeri, Berkas. Satu pesan: 1 dokumen, atau 1–5 foto, atau 1 audio (angka dari `me.limits`); jenis diendus dari isi, bukan nama/MIME pengirim. Baki di atas kotak tulis, unggah berurutan dengan progres byte nyata, Batal saat unggah, Kirim ulang hanya sebelum `202` dengan key sama, lampiran kedaluwarsa (`410`) → "Pilih lagi", polling job berlampiran sampai 420 dtk, label riwayat tidak ganda. Lampiran tidak pernah menjawab konfirmasi.
+- **Bagikan ke HYERA (D10):** menu Bagikan Android untuk teks/tautan, foto, PDF, XLSX/XLS/CSV, audio. Kode native kecil di `MainActivity.kt` (satu MethodChannel, salin streaming ≤ 20 MB, tanpa izin penyimpanan); `receive_sharing_intent` dibatalkan karena tidak kompatibel dengan Gradle/AGP proyek. Belum pairing → ditolak tanpa menyimpan; isi hanya disiapkan di kotak tulis/baki, **tidak pernah terkirim otomatis**.
+- **Kebersihan cache:** semua salinan lokal dibuang saat terkirim, dibatalkan, ditolak, sesi berakhir, dan App dimulai.
+- **Bukti:** `flutter analyze` bersih, **796/796 test** (671 lama tanpa diubah + 125 baru, 4 golden baru); uji HP owner Fase 4 lulus (PDF, foto kamera/galeri, album, XLSX, audio, batal, mode pesawat + Kirim ulang, Bagikan teks/foto/PDF; eksekusi n8n sukses). Belum diuji: unggah ~19 MB (dijadwalkan dengan APK rilis) dan dua instance saat Bagikan (`singleTop` dipertahankan). Versi `0.3.1+11`; kontrak `/api/v1` tidak berubah. Dependensi baru: `image_picker` 1.2.4, `file_selector` 1.1.0. Rincian: [docs/app/app-v0.3-progress.md](docs/app/app-v0.3-progress.md).
+
 ## [gateway-v0.3.0] — 2026-12-15 · Gateway — Titipan berkas dan voice note dari App (`tag: gateway-v0.3.0`)
 
 - **Unggah titipan:** `POST`/`DELETE /api/v1/uploads` (streaming, pengendus jenis berkas, kuota 10 titipan per perangkat, laju 20/menit dan 200/hari, idempotency), maks 20 MB per berkas; `POST /messages` menerima `attachments` (1 dokumen, 1–5 gambar, atau 1 audio) dan boleh bersama `reply_to_message_id`. Kontrak: [gateway-v0.3-design §4–§4.4c](docs/app/gateway-v0.3-design.md) (Revisi 1–3).

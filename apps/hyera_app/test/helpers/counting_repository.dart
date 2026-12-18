@@ -33,4 +33,22 @@ class CountingRepository implements HyeraRepository {
   @override
   Future<MessagePage> listMessages({int limit = 30, String? before}) =>
       _log('listMessages', _inner.listMessages(limit: limit, before: before));
+  @override
+  Future<UploadedFile> uploadFile({
+    required String idempotencyKey,
+    required UploadSource source,
+    void Function(int sent, int total)? onProgress,
+    UploadCancelToken? cancel,
+  }) => _log(
+    'uploadFile',
+    _inner.uploadFile(
+      idempotencyKey: idempotencyKey,
+      source: source,
+      onProgress: onProgress,
+      cancel: cancel,
+    ),
+  );
+  @override
+  Future<void> deleteUpload(String uploadId) =>
+      _log('deleteUpload', _inner.deleteUpload(uploadId));
 }

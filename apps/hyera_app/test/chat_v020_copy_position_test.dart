@@ -243,6 +243,10 @@ void main() {
       maxAttempts: 20,
     );
 
+    ScrollToLatestButton latest(WidgetTester tester) =>
+        tester.widget<ScrollToLatestButton>(find.byType(ScrollToLatestButton));
+    final latestKey = find.byKey(const ValueKey('scroll-to-latest'));
+
     Future<void> scrollUp(WidgetTester tester) async {
       await tester.drag(find.byType(ListView), const Offset(0, 500));
       await tester.pump();
@@ -260,7 +264,7 @@ void main() {
       await scrollUp(tester);
       final before = _pos(tester).pixels;
       expect(_pos(tester).maxScrollExtent - before, greaterThan(160));
-      expect(find.text(NewMessagesCopy.label), findsNothing);
+      expect(latest(tester).unseen, 0);
 
       await tester.pump(const Duration(seconds: 4));
       await tester.pumpAndSettle();
@@ -270,16 +274,19 @@ void main() {
       expect(container.read(chatControllerProvider).last.replyText, isNotNull);
       // Jawaban sudah datang tetapi posisi baca tidak bergeser.
       expect(_pos(tester).pixels, before);
-      expect(find.text(NewMessagesCopy.label), findsOneWidget);
+      // W3: tombol memuat badge jumlah jawaban baru.
+      expect(latest(tester).visible, isTrue);
+      expect(latest(tester).unseen, 1);
 
-      await tester.tap(find.text(NewMessagesCopy.label));
+      await tester.tap(latestKey);
       await tester.pumpAndSettle();
       expect(_pos(tester).pixels, _pos(tester).maxScrollExtent);
-      expect(find.text(NewMessagesCopy.label), findsNothing);
+      expect(latest(tester).visible, isFalse);
+      expect(latest(tester).unseen, 0);
       expect(find.textContaining('balasan demo'), findsOneWidget);
     });
 
-    testWidgets('pill hilang saat pengguna sendiri menggulir ke dasar', (
+    testWidgets('badge hilang saat pengguna sendiri menggulir ke dasar', (
       tester,
     ) async {
       await _open(tester, history: MockScenario.longHistory, policy: slowPoll);
@@ -288,11 +295,12 @@ void main() {
       await scrollUp(tester);
       await tester.pump(const Duration(seconds: 4));
       await tester.pumpAndSettle();
-      expect(find.text(NewMessagesCopy.label), findsOneWidget);
+      expect(latest(tester).unseen, 1);
 
       await tester.drag(find.byType(ListView), const Offset(0, -2000));
       await tester.pumpAndSettle();
-      expect(find.text(NewMessagesCopy.label), findsNothing);
+      expect(latest(tester).visible, isFalse);
+      expect(latest(tester).unseen, 0);
     });
 
     testWidgets(
@@ -308,7 +316,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.textContaining('balasan demo'), findsOneWidget);
         expect(_pos(tester).pixels, _pos(tester).maxScrollExtent);
-        expect(find.text(NewMessagesCopy.label), findsNothing);
+        expect(latest(tester).unseen, 0);
       },
     );
 
@@ -324,7 +332,7 @@ void main() {
       await _send(tester, 'Halo');
       await tester.pumpAndSettle();
       expect(_pos(tester).pixels, _pos(tester).maxScrollExtent);
-      expect(find.text(NewMessagesCopy.label), findsNothing);
+      expect(latest(tester).unseen, 0);
     });
 
     testWidgets('memuat riwayat lama tidak memunculkan pill', (tester) async {
@@ -333,41 +341,48 @@ void main() {
       for (var i = 0; i < 12 && oldest.evaluate().isEmpty; i++) {
         await tester.drag(find.byType(ListView), const Offset(0, 800));
         await tester.pumpAndSettle();
-        expect(find.text(NewMessagesCopy.label), findsNothing);
+        expect(latest(tester).unseen, 0);
       }
       expect(oldest, findsOneWidget);
-      expect(find.text(NewMessagesCopy.label), findsNothing);
+      expect(latest(tester).unseen, 0);
     });
 
-    testWidgets('pill: target sentuh 48 dp dan diumumkan sebagai live region', (
-      tester,
-    ) async {
-      final handle = tester.ensureSemantics();
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.light(),
-          home: Scaffold(
-            body: Center(child: NewMessagesPill(visible: true, onTap: () {})),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(
-        tester.getSize(find.byType(NewMessagesPill)).height,
-        greaterThanOrEqualTo(48),
-      );
-      final data = tester
-          .getSemantics(
-            find.descendant(
-              of: find.byType(NewMessagesPill),
-              matching: find.byKey(const ValueKey('new-messages-pill')),
+    testWidgets(
+      'tombol W3: target sentuh 48 dp dan diumumkan sebagai live region',
+      (tester) async {
+        final handle = tester.ensureSemantics();
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.light(),
+            home: Scaffold(
+              body: Center(
+                child: ScrollToLatestButton(
+                  visible: true,
+                  unseen: 2,
+                  onTap: () {},
+                ),
+              ),
             ),
-          )
-          .getSemanticsData();
-      expect(data.label, NewMessagesCopy.announce);
-      expect(data.flagsCollection.isLiveRegion, isTrue);
-      expect(data.flagsCollection.isButton, isTrue);
-      handle.dispose();
-    });
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          tester.getSize(find.byType(ScrollToLatestButton)).height,
+          greaterThanOrEqualTo(48),
+        );
+        final data = tester
+            .getSemantics(
+              find.descendant(
+                of: find.byType(ScrollToLatestButton),
+                matching: find.byKey(const ValueKey('scroll-to-latest')),
+              ),
+            )
+            .getSemanticsData();
+        expect(data.label, NewMessagesCopy.semantics(2));
+        expect(data.flagsCollection.isLiveRegion, isTrue);
+        expect(data.flagsCollection.isButton, isTrue);
+        handle.dispose();
+      },
+    );
   });
 }

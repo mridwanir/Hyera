@@ -118,7 +118,7 @@ Sumber utama: [alya/v0.2.5-baseline-inventory.md §9](alya/v0.2.5-baseline-inven
 | F-ALANA-67 | Kategori cashflow dari model mengalahkan alias kamus ("bensin" tercatat "Perawatan Kendaraan", padahal alias "Transportasi") | — (rendah) | open | v0.3.11 uji owner | — | [v0.3.11-design §12.1](alana/v0.3.11-design.md) (eks `3069`, `3091`) |
 | F-ALANA-66 | Konfirmasi kategori baru cashflow yang dibuka ulang tidak bisa dijawab "ya" karena kategori sudah terbuat (gagal tertutup) | — (rendah) | open | v0.3.11 | — | [v0.3.11-design §13](alana/v0.3.11-design.md) |
 | F-ALANA-68 | Berkas App akan diarsipkan ke `Hyera/telegram` tanpa perubahan `Archive To Drive` | — | resolved | v0.3.12 | v0.3.12 | [v0.3.12-design §2.1](alana/v0.3.12-design.md) |
-| F-ALANA-69 | Audio uji buatan TTS tertranskripsi ngawur (eks `3205`, `3222`, `3242`); voice note suara asli di Telegram benar (eks `3289`, 15 Des 2026). Voice note dari App belum diuji | — | open (uji di `app-v0.3.2`) | v0.3.12 | — | [v0.3.12-design §8](alana/v0.3.12-design.md) |
+| F-ALANA-69 | Audio uji buatan TTS tertranskripsi ngawur (eks `3205`, `3222`, `3242`); voice note suara asli di Telegram benar (eks `3289`, 15 Des 2026). Voice note suara asli dari App benar (uji owner 17 Des 2026) | — | resolved (audio TTS tetap tidak dipakai sebagai bukti) | v0.3.12 | app-v0.3.2 | [v0.3.12-design §8](alana/v0.3.12-design.md) |
 | F-ALANA-70 | Pesan ekstraktor menyebut "Telegram" untuk berkas App; sudah diganti di PA, tetapi `error_message` di log masih menyebut Telegram | — (rendah) | open | v0.3.12 | — | [v0.3.12-design §8](alana/v0.3.12-design.md) |
 | F-ALANA-71 | `Save Transcript` memakai peran Postgres n8n; tanpa hak, transkrip tidak tersimpan tanpa error. Dicek saat deploy 15 Des 2026: `bisa = true`, `bypass_rls = true` (eks `3306`) | — | resolved | v0.3.12 | v0.3.12 | [v0.3.12-design §8](alana/v0.3.12-design.md), [gateway-v0.3-deploy §2](app/gateway-v0.3-deploy.md) |
 | F-ALANA-72 | Pesan proaktif (Morning Briefing, Check-in, Weekly Review) tersimpan ke memori chat dan Telegram tetapi tidak ke riwayat App (`hyera_messages`); balasan App tidak terikat task-ref. Dibuka lagi bagian App (briefing eks `3708`, 18 Des 2026) | sedang | open (rencana) | v0.4.0 | — | [rencana-temuan-live-18-des §1](astrid/rencana-temuan-live-18-des.md) |
@@ -177,16 +177,18 @@ Sumber utama: [app/app-v0.1-progress.md](app/app-v0.1-progress.md) (bagian Temua
 | F-APP-25 | Proses: agen App melewati titik STOP Fase 0 (rencana tidak ditinjau sebelum kode diubah) | P3 | resolved (hasil ditinjau supervisor sebelum merge; brief berikutnya menegaskan STOP Fase 0) | app-v0.2.0 | app-v0.2.0 | laporan supervisor 9 Des 2026 |
 | F-APP-26 | `AnimatedSize` kartu status Beranda melempar assertion saat reduced motion (durasi 0; mode debug/test) | P3 | resolved | app-v0.2.1 | app-v0.2.2 | [app-v0.2-progress](app/app-v0.2-progress.md) |
 | F-APP-27 | Item riwayat tidak membawa `source_status`: setelah App dibuka ulang, catatan `partial` hilang dan jawaban `error`/`empty_source` ikut diurai | P3 | open (butuh perubahan kontrak) | app-v0.2.2 | — | [app-v0.2-progress](app/app-v0.2-progress.md) |
+| F-APP-29 | Proses: APK uji Fase 4 dibangun tanpa `.env.device` sehingga App jalan dalam mode contoh (mock); owner diminta pairing ulang dan kode asli ditolak | P2 | resolved (build ulang fase4b; checklist build: `.env.device` wajib untuk APK owner) | app-v0.3.2 | app-v0.3.2 | [app-v0.3-progress](app/app-v0.3-progress.md) |
+| F-APP-30 | Setelah keyboard ditutup dengan Back, tombol kanan tetap Kirim (mic tidak kembali) karena kolom tetap fokus | P2 | resolved | app-v0.3.2 | app-v0.3.2 | [app-v0.3-progress](app/app-v0.3-progress.md) |
 
 ---
 
-## Ringkasan per 15 Desember 2026
+## Ringkasan per 18 Desember 2026
 
 | Komponen | open | resolved | resolved (menunggu tag) | deferred | perlu verifikasi |
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | Alya | 1 | 14 | 0 | 1 | 2 |
-| Alana | 29 | 39 | 3 | 0 | 2 |
+| Alana | 28 | 40 | 3 | 0 | 2 |
 | Gateway | 0 | 7 | 0 | 0 | 1 |
-| App | 6 | 20 | 0 | 1 | 0 |
+| App | 6 | 22 | 0 | 1 | 0 |
 
-Catatan penomoran: lanjutkan dari `F-ALANA-72`, `F-GW-10`, `F-APP-29` (`F-APP-28` hanya kandidat, didaftarkan sebagai `F-ALANA-64`). Bila sebuah temuan lintas komponen, pakai ID komponen yang memperbaikinya dan sebut ID terkait.
+Catatan penomoran: lanjutkan dari `F-ALANA-72`, `F-GW-10`, `F-APP-31` (`F-APP-28` hanya kandidat, didaftarkan sebagai `F-ALANA-64`). Bila sebuah temuan lintas komponen, pakai ID komponen yang memperbaikinya dan sebut ID terkait.

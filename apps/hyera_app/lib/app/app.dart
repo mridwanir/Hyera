@@ -7,6 +7,7 @@ import '../core/diagnostics/frame_stats.dart';
 import '../core/theme/app_theme.dart';
 import '../core/theme/theme_mode_provider.dart';
 import '../core/widgets/state_views.dart';
+import '../features/share/share_intake.dart';
 import 'router.dart';
 
 /// Teks bawaan Flutter (label semantik, menu teks) berbahasa Indonesia.
@@ -51,9 +52,27 @@ class HyeraApp extends ConsumerWidget {
       darkTheme: AppTheme.dark(),
       themeMode: themeMode,
       routerConfig: ref.watch(routerProvider),
-      builder: frameStatsEnabled
-          ? (context, child) => FrameStatsOverlay(child: child!)
-          : null,
+      builder: (context, child) {
+        final app = ShareHost(child: child!);
+        return frameStatsEnabled ? FrameStatsOverlay(child: app) : app;
+      },
     );
+  }
+}
+
+/// Menjaga penerima Bagikan tetap hidup dan membuka Chat saat ada isi baru
+/// (D10). Menyiapkan isinya adalah tugas Chat; tidak ada yang dikirim di sini.
+class ShareHost extends ConsumerWidget {
+  const ShareHost({required this.child, super.key});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref.listen(shareIntakeProvider, (_, next) {
+      if (next != null) ref.read(routerProvider).go(AppRoutes.chat);
+    });
+    ref.watch(shareIntakeProvider.select((_) => null));
+    return child;
   }
 }

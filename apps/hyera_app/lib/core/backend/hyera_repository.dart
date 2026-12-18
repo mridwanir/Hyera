@@ -33,4 +33,21 @@ abstract interface class HyeraRepository {
   /// Ber-auth. Riwayat `personal-default`, terbaru dulu. [before] adalah
   /// kursor opak dari [MessagePage.nextCursor].
   Future<MessagePage> listMessages({int limit = 30, String? before});
+
+  /// Ber-auth. Menitipkan satu berkas (byte mentah, §4.1). [idempotencyKey]
+  /// memenuhi `^[A-Za-z0-9_-]{8,64}$`; mengulang dengan key dan isi sama
+  /// menjawab `upload_id` yang sama. Memilih ulang berkas yang titipannya
+  /// hilang wajib memakai key **baru** (R15). [onProgress] menerima byte
+  /// terkirim dan total. Mengakhiri dengan `ApiFailure(cancelled)` bila
+  /// [cancel] dibatalkan.
+  Future<UploadedFile> uploadFile({
+    required String idempotencyKey,
+    required UploadSource source,
+    void Function(int sent, int total)? onProgress,
+    UploadCancelToken? cancel,
+  });
+
+  /// Ber-auth. Membuang titipan yang belum terikat ke pesan (R3). Idempoten;
+  /// `409 upload_attached` bila sudah terikat.
+  Future<void> deleteUpload(String uploadId);
 }

@@ -24,17 +24,46 @@ class Capabilities {
     required this.textChat,
     required this.attachments,
     required this.pushNotifications,
+    this.voiceNotes = false,
   });
 
   factory Capabilities._fromReader(JsonReader r) => Capabilities(
     textChat: r.boolean('text_chat'),
     attachments: r.boolean('attachments'),
     pushNotifications: r.boolean('push_notifications'),
+    // Server lama (sebelum gateway-v0.3.0) tidak mengirim field ini.
+    voiceNotes: r.optionalBool('voice_notes') ?? false,
   );
 
   final bool textChat;
   final bool attachments;
   final bool pushNotifications;
+  final bool voiceNotes;
+}
+
+/// Batas unggah dari `me.limits` (gateway-v0.3-design.md §4.4). Angka dari
+/// server; [fallback] hanya cadangan bila server lama tidak mengirimnya.
+class UploadLimits {
+  const UploadLimits({
+    required this.maxUploadBytes,
+    required this.maxImagesPerMessage,
+  });
+
+  factory UploadLimits._fromReader(JsonReader r) {
+    final bytes = r.integer('max_upload_bytes');
+    final images = r.integer('max_images_per_message');
+    if (bytes < 1 || images < 1) throw ApiFailure.invalidResponse();
+    return UploadLimits(maxUploadBytes: bytes, maxImagesPerMessage: images);
+  }
+
+  /// 20 MB per berkas, 5 foto per pesan (GW22).
+  static const fallback = UploadLimits(
+    maxUploadBytes: 20 * 1024 * 1024,
+    maxImagesPerMessage: 5,
+  );
+
+  final int maxUploadBytes;
+  final int maxImagesPerMessage;
 }
 
 /// Perangkat yang sedang login (dari `me`).
@@ -66,6 +95,7 @@ class Me {
     required this.displayName,
     required this.device,
     required this.capabilities,
+    this.limits = UploadLimits.fallback,
   });
 
   factory Me.fromJson(Map<String, Object?> json) {
@@ -75,6 +105,10 @@ class Me {
       displayName: r.object('user').string('display_name'),
       device: DeviceInfo._fromReader(r.object('device')),
       capabilities: Capabilities._fromReader(r.object('capabilities')),
+      limits: switch (r.optionalObject('limits')) {
+        final l? => UploadLimits._fromReader(l),
+        null => UploadLimits.fallback,
+      },
     );
   }
 
@@ -82,6 +116,7 @@ class Me {
   final String displayName;
   final DeviceInfo device;
   final Capabilities capabilities;
+  final UploadLimits limits;
 }
 
 /// Body `POST /api/v1/auth/enroll`. Tidak memuat identitas pengguna.
@@ -153,6 +188,153 @@ class LogoutResult {
   final String apiContractVersion;
 }
 
+/// Jenis lampiran menurut server (gateway-v0.3-design.md §4.1). Nilai tak
+/// dikenal dipetakan ke [other], tidak membuat crash.
+enum AttachmentKind {
+  pdf('pdf'),
+  image('image'),
+  spreadsheet('spreadsheet'),
+  audio('audio'),
+  other('other');
+
+  const AttachmentKind(this.wire);
+
+  final String wire;
+
+  static AttachmentKind parse(String value) => AttachmentKind.values.firstWhere(
+    (k) => k.wire == value,
+    orElse: () => AttachmentKind.other,
+  );
+}
+
+/// Metadata lampiran di riwayat dan job (§4.3, R13). Hanya metadata: berkas
+/// sudah terhapus di server; App tidak bisa membuka atau mengunduhnya.
+class Attachment {
+  const Attachment({
+    required this.kind,
+    required this.name,
+    required this.size,
+    required this.mime,
+    this.durationMs,
+    this.transcript,
+  });
+
+  factory Attachment._fromReader(JsonReader r) => Attachment(
+    kind: AttachmentKind.parse(r.string('kind')),
+    name: r.string('name'),
+    size: r.integer('size'),
+    mime: r.string('mime'),
+    durationMs: r.optionalInt('duration_ms'),
+    transcript: r.optionalString('transcript'),
+  );
+
+  /// Daftar `attachments` opsional; tidak ada = kosong.
+  static List<Attachment> listFrom(JsonReader r) {
+    final raw = r.json['attachments'];
+    if (raw == null) return const [];
+    if (raw is! List<Object?>) throw ApiFailure.invalidResponse();
+    return List.unmodifiable([
+      for (final e in raw)
+        if (e is Map<String, Object?>)
+          Attachment._fromReader(JsonReader(e))
+        else
+          throw ApiFailure.invalidResponse(),
+    ]);
+  }
+
+  final AttachmentKind kind;
+  final String name;
+  final int size;
+  final String mime;
+
+  /// Hanya untuk audio (R1).
+  final int? durationMs;
+
+  /// Transkrip voice note bila Core mengembalikannya.
+  final String? transcript;
+}
+
+/// Respons `POST /api/v1/uploads` (`201`, atau `200` untuk pengulangan).
+class UploadedFile {
+  const UploadedFile({
+    required this.uploadId,
+    required this.kind,
+    required this.mime,
+    required this.name,
+    required this.size,
+    required this.sha256,
+    required this.expiresAt,
+  });
+
+  factory UploadedFile.fromJson(Map<String, Object?> json) {
+    final r = JsonReader(json);
+    r.contractVersion();
+    return UploadedFile(
+      uploadId: r.string('upload_id'),
+      kind: AttachmentKind.parse(r.string('kind')),
+      mime: r.string('mime'),
+      name: r.string('name'),
+      size: r.integer('size'),
+      sha256: r.string('sha256'),
+      expiresAt: r.dateTime('expires_at'),
+    );
+  }
+
+  final String uploadId;
+  final AttachmentKind kind;
+  final String mime;
+  final String name;
+  final int size;
+  final String sha256;
+  final DateTime expiresAt;
+}
+
+/// Berkas yang akan diunggah. Byte dibaca lewat [open] (aliran baru tiap
+/// panggilan, agar Kirim ulang bisa membaca ulang); tidak pernah dimuat utuh
+/// ke memori. [name] dan [mime] dari App, bukan dari pengirim.
+class UploadSource {
+  const UploadSource({
+    required this.name,
+    required this.mime,
+    required this.size,
+    required this.open,
+    this.durationMs,
+  });
+
+  final String name;
+  final String mime;
+  final int size;
+  final Stream<List<int>> Function() open;
+
+  /// Hanya audio (`X-Audio-Duration-Ms`, 1–120000).
+  final int? durationMs;
+}
+
+/// Pembatalan unggah yang sedang berjalan. Tidak bergantung pada dio.
+class UploadCancelToken {
+  bool _cancelled = false;
+  final _listeners = <void Function()>[];
+
+  bool get isCancelled => _cancelled;
+
+  void cancel() {
+    if (_cancelled) return;
+    _cancelled = true;
+    for (final l in List.of(_listeners)) {
+      l();
+    }
+  }
+
+  /// Memanggil [listener] saat dibatalkan (langsung bila sudah).
+  void onCancel(void Function() listener) {
+    if (_cancelled) {
+      listener();
+    } else {
+      _listeners.add(listener);
+    }
+  }
+}
+
 /// Body `POST /api/v1/messages`. Identitas, channel, dan session key
 /// **tidak** dikirim client; server yang mengisinya (ADR-APP-003).
 class SubmitMessageRequest {
@@ -161,6 +343,8 @@ class SubmitMessageRequest {
     required this.text,
     this.conversationId = 'personal-default',
     this.replyToMessageId,
+    this.attachmentIds = const [],
+    this.voice = false,
   });
 
   final String clientMessageId;
@@ -168,12 +352,29 @@ class SubmitMessageRequest {
   final String text;
   final String? replyToMessageId;
 
+  /// `upload_id` hasil `POST /uploads`. Kosong = pesan teks biasa.
+  final List<String> attachmentIds;
+
+  /// Tepat 1 audio rekaman tombol mic App (D9, §4.4b R8).
+  final bool voice;
+
+  /// `text` bila tanpa lampiran; `voice` untuk rekaman mic App (tepat 1
+  /// lampiran); selain itu `attachment` (§4.4b R8).
+  String get type => attachmentIds.isEmpty
+      ? 'text'
+      : voice && attachmentIds.length == 1
+      ? 'voice'
+      : 'attachment';
+
+  /// `attachments` hanya ada bila ada lampiran, jadi badan pesan teks tidak
+  /// berubah (R9).
   Map<String, Object?> toJson() => {
     'client_message_id': clientMessageId,
     'conversation_id': conversationId,
-    'type': 'text',
+    'type': type,
     'text': text,
     'reply_to_message_id': replyToMessageId,
+    if (attachmentIds.isNotEmpty) 'attachments': attachmentIds,
   };
 }
 
@@ -307,6 +508,7 @@ class Job {
     this.confirmation,
     this.outcomeUnknown = false,
     this.retryAfterMs,
+    this.attachments = const [],
   });
 
   factory Job.fromJson(Map<String, Object?> json) {
@@ -336,6 +538,7 @@ class Job {
       status: status,
       retryAfterMs: r.optionalInt('retry_after_ms'),
       outcomeUnknown: unknownFlag == true,
+      attachments: Attachment.listFrom(r),
       result: result == null
           ? null
           : JobResult(
@@ -386,6 +589,9 @@ class Job {
   /// tulis mungkin sudah terjadi (§4.2).
   final bool outcomeUnknown;
   final int? retryAfterMs;
+
+  /// Metadata lampiran pesan owner (R13); kosong untuk job teks.
+  final List<Attachment> attachments;
 }
 
 /// Respons `POST /api/v1/jobs/{id}/cancel` (§4.7).
@@ -430,6 +636,7 @@ class HistoryMessage {
     this.jobId,
     this.replyToMessageId,
     this.confirmation,
+    this.attachments = const [],
   });
 
   factory HistoryMessage._fromReader(JsonReader r) {
@@ -453,6 +660,7 @@ class HistoryMessage {
       confirmation: confirmation == null
           ? null
           : Confirmation._fromReader(confirmation),
+      attachments: Attachment.listFrom(r),
     );
   }
 
@@ -463,6 +671,10 @@ class HistoryMessage {
   final String? jobId;
   final String? replyToMessageId;
   final Confirmation? confirmation;
+
+  /// Metadata saja (§4.3). `text` bisa berisi label pengganti R5 bila pesan
+  /// berlampiran tanpa teks; lihat [Attachment].
+  final List<Attachment> attachments;
 }
 
 /// Respons `GET /api/v1/conversations/personal-default/messages`.
