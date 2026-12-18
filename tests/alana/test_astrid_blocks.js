@@ -139,10 +139,10 @@ t('F-ALANA-84: Sabtu libur nasional tetap nol; Minggu hanya muncul bila diminta'
 const FRI = '2026-12-18T12:40:00+07:00';
 const old1 = () => evd('2026-12-18', 'Uji APK HYERA v0.3.2: voice note', '20:10', '21:00', { id: 'logblok20260001' });
 t('F-ALANA-85: blok lama tanpa penanda dikenali dari log aksi (hyera_refs) dan bisa dihapus', () => {
-  const without = buildPlan(base({ now: FRI, calendar: ok([old1()]), tasks: ok([task('x', 'Uji APK HYERA v0.3.2: voice note', null)]) }));
+  const without = buildPlan(base({ now: FRI, calendar: ok([old1()]), tasks: ok([task('x', 'Tugas lain sama sekali', null)]) }));
   assert.strictEqual(without.events_detail[0].hyera_block, false);
   assert.strictEqual(without.events_detail[0].can_delete, false);
-  const withLog = buildPlan(base({ now: FRI, calendar: ok([old1()]), tasks: ok([task('x', 'Uji APK HYERA v0.3.2: voice note', null)]), hyera_refs: ['logblok20260001'] }));
+  const withLog = buildPlan(base({ now: FRI, calendar: ok([old1()]), tasks: ok([task('x', 'Tugas lain sama sekali', null)]), hyera_refs: ['logblok20260001'] }));
   assert.strictEqual(withLog.events_detail[0].hyera_block, true);
   assert.strictEqual(withLog.events_detail[0].can_delete, true);
   has(withLog, '(blok tugas)');
@@ -234,6 +234,89 @@ t('acak 400 skenario: tawaran tidak menabrak acara, istirahat, satu sama lain, d
     const tl = r.timeline;
     if (tl) assert.strictEqual(tl.free.reduce((s, f) => s + f.minutes, 0) <= tl.free_min + 0, true);
   }
+});
+
+// ---- E-c (keputusan supervisor 18 Des): blok lama tanpa penanda dikenali bila judul event SAMA PERSIS dengan judul task ----
+t('kandidat: judul event sama persis dengan task terbuka dikenali sebagai blok (diduga) dan bisa dihapus/digeser', () => {
+  const r = buildPlan(base({ now: FRI, calendar: ok([old1()]), tasks: ok([task('x', 'Uji APK HYERA v0.3.2: voice note', null)]) }));
+  const d = r.events_detail[0];
+  assert.strictEqual(d.hyera_block, true);
+  assert.strictEqual(d.candidate, true);
+  assert.strictEqual(d.can_delete, true);
+  has(r, '(diduga blok tugas)');
+  assert.strictEqual(r.allocated_blocks.length, 1);
+});
+t('kandidat: awalan "Blok tugas:" TIDAK dipakai; judul harus sama persis', () => {
+  const r = buildPlan(base({ now: FRI, calendar: ok([evd('2026-12-18', 'Blok tugas: Laporan', '20:10', '21:00', { id: 'kand00000001' })]), tasks: ok([task('x', 'Laporan', null)]) }));
+  assert.strictEqual(r.events_detail[0].hyera_block, false);
+  const r2 = buildPlan(base({ now: FRI, calendar: ok([evd('2026-12-18', 'laporan  ', '20:10', '21:00', { id: 'kand00000002' })]), tasks: ok([task('x', 'Laporan', null)]) }));
+  assert.strictEqual(r2.events_detail[0].candidate, true);
+});
+t('kandidat: sufiks (bagian k/n) boleh; event bersama peserta lain dan event seharian tidak pernah kandidat', () => {
+  const r = buildPlan(base({ now: FRI, calendar: ok([evd('2026-12-18', 'Susun proposal (bagian 2/3)', '19:00', '20:00', { id: 'kand00000003' })]), tasks: ok([task('x', 'Susun proposal', null)]) }));
+  assert.strictEqual(r.events_detail[0].candidate, true);
+  const sh = evd('2026-12-18', 'Susun proposal', '19:00', '20:00', { id: 'kand00000004' });
+  sh.attendees = [{ email: 'orang@contoh.test' }];
+  assert.strictEqual(buildPlan(base({ now: FRI, calendar: ok([sh]), tasks: ok([task('x', 'Susun proposal', null)]) })).events_detail[0].hyera_block, false);
+  const ad = { id: 'kand00000005', summary: 'Susun proposal', start: { date: '2026-12-18' }, end: { date: '2026-12-19' } };
+  assert.strictEqual(buildPlan(base({ now: FRI, calendar: ok([ad]), tasks: ok([task('x', 'Susun proposal', null)]) })).events_detail.length, 0);
+});
+t('kandidat: task selesai -> tawaran hapus menyebut judul + jam event dan menyatakan kemungkinan blok lama', () => {
+  const r = buildPlan(base({ now: FRI, calendar: ok([old1()]), tasks: ok([task('x', 'Uji APK HYERA v0.3.2: voice note', null, 'completed')]) }));
+  assert.strictEqual(r.stale_blocks.length, 1);
+  assert.strictEqual(r.stale_blocks[0].candidate, true);
+  has(r, 'Event "Uji APK HYERA v0.3.2: voice note" (18 Des 20.10');
+  has(r, 'kemungkinan blok lama. Mau dihapus dari kalender?');
+});
+// ---- E-e: tawaran jadwal memuat ISO + judul event yang dipakai Create Calendar Event ----
+t('tawaran memuat start_iso, end_iso, event_title (bagian k/n untuk task yang dipecah)', () => {
+  const r = buildPlan(base({ now: '2026-12-29T08:00:00+07:00', calendar: ok([]), tasks: ok([task('t1', 'Susun proposal', '2026-12-29'), task('t2', 'Rapikan arsip', null)]), estimates: { t1: 200 } }));
+  const u = r.unscheduled.find((x) => x.title === 'Susun proposal');
+  assert.strictEqual(u.offers.length, 3);
+  assert.strictEqual(u.offers[0].event_title, 'Susun proposal (bagian 1/3)');
+  assert.ok(/^2026-12-29T[0-9]{2}:[0-9]{2}:00[+]07:00$/.test(u.offers[0].start_iso));
+  const a = r.unscheduled.find((x) => x.title === 'Rapikan arsip');
+  assert.strictEqual(a.offers[0].event_title, 'Rapikan arsip');
+  has(r, 'Susun proposal (bagian 1/3)');
+});
+// ---- E-d: acara bergeser -> rearrange dulu, tawarkan ubah event sesudahnya ----
+t('acara mundur menabrak blok HYERA: dampak memuat blok tertabrak + usul geser + tawaran ubah event (belum diubah)', () => {
+  const bimtek = evd('2026-12-29', 'Bimtek', '08:00', '12:00', { id: 'bimtek000001' });
+  const blok = evd('2026-12-29', 'Susun proposal', '13:00', '14:00', { id: 'blokhyera001', extendedProperties: { private: { hyera_block: '1' } } });
+  const r = buildPlan(base({ now: '2026-12-29T08:30:00+07:00', calendar: ok([bimtek, blok]), tasks: ok([task('t1', 'Susun proposal', '2026-12-29')]), override: { ref: 'Bimtek', mulai: '', selesai: '14:00', batal: '', date: '' } }));
+  assert.ok(r.impact);
+  assert.strictEqual(r.impact.blocks.length, 1);
+  assert.strictEqual(r.impact.blocks[0].id, 'blokhyera001');
+  assert.ok(r.impact.blocks[0].proposal);
+  assert.ok(r.impact.blocks[0].proposal.start_iso > '2026-12-29T14:00');
+  assert.strictEqual(r.impact.actions[0].event_id, 'bimtek000001');
+  assert.strictEqual(r.impact.actions[0].end_iso, '2026-12-29T14:00:00+07:00');
+  assert.strictEqual(r.impact.actions.length, 2);
+  has(r, 'Dampak perubahan');
+  has(r, 'Blok "Susun proposal" (13.00–14.00) bertabrakan; usul geser ke');
+  has(r, 'Mau aku ubah juga event "Bimtek" di Calendar jadi 08.00–14.00 dan geser blok di atas? Balas ya. Belum ada yang diubah di Calendar.');
+});
+t('acara selesai lebih cepat: tidak ada tabrakan, tetap menawarkan ubah event; meeting lain tertabrak jadi peringatan', () => {
+  const bimtek = evd('2026-12-29', 'Bimtek', '08:00', '16:00', { id: 'bimtek000002' });
+  const r = buildPlan(base({ now: '2026-12-29T08:30:00+07:00', calendar: ok([bimtek]), tasks: ok([]), override: { ref: 'Bimtek', mulai: '', selesai: '14:00', batal: '', date: '' } }));
+  has(r, 'Tidak ada blok tugas atau acara lain yang bertabrakan.');
+  has(r, 'Mau aku ubah juga event "Bimtek" di Calendar jadi 08.00–14.00?');
+  assert.strictEqual(r.impact.actions.length, 1);
+  const rapat = evd('2026-12-29', 'Rapat vendor', '15:00', '16:00', { id: 'rapat0000001' });
+  const r2 = buildPlan(base({ now: '2026-12-29T08:30:00+07:00', calendar: ok([evd('2026-12-29', 'Bimtek', '08:00', '14:00', { id: 'bimtek000003' }), rapat]), tasks: ok([]), override: { ref: 'Bimtek', mulai: '', selesai: '15:30', batal: '', date: '' } }));
+  assert.strictEqual(r2.impact.conflicts.length, 1);
+  has(r2, 'Bertabrakan dengan acara lain: Rapat vendor (15.00–16.00). Periksa dulu.');
+});
+t('acara bersama peserta lain yang bergeser: tidak ditawarkan ubah Calendar, hanya rencana disesuaikan', () => {
+  const sh = evd('2026-12-29', 'Rapat bersama', '09:00', '10:00', { id: 'shared000001' });
+  sh.attendees = [{ email: 'orang@contoh.test' }];
+  const r = buildPlan(base({ now: '2026-12-29T08:30:00+07:00', calendar: ok([sh]), tasks: ok([]), override: { ref: 'Rapat bersama', mulai: '10:00', selesai: '11:00', batal: '', date: '' } }));
+  assert.strictEqual(r.impact.actions.length, 0);
+  has(r, 'punya peserta lain, jadi tidak kuubah di Calendar');
+});
+t('acara dibatalkan: tidak ada impact (Calendar tidak punya aksi batal untuk event biasa)', () => {
+  const r = buildPlan(base({ now: '2026-12-29T08:30:00+07:00', calendar: ok([evd('2026-12-29', 'Bimtek', '08:00', '14:00', { id: 'bimtek000004' })]), tasks: ok([]), override: { ref: 'Bimtek', mulai: '', selesai: '', batal: 'true', date: '' } }));
+  assert.strictEqual(r.impact, null);
 });
 
 console.log(n + '/' + n + ' lulus');

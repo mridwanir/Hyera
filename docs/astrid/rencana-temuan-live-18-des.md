@@ -374,3 +374,35 @@ Kapasitas/buffer 25% diganti jam kosong nyata (astrid.md 12, E4); jendela kerja 
 
 ### 13.4 Temuan baru
 `hyera_action_log` tidak memuat satu pun aksi pembuatan event Kalender (tipe yang ada: create_category, create_email_draft, create_task, delete_cashflow, log_cashflow, quick_brain_dump, registry_write, save_drive_file, update_cashflow, update_task). Jadi `hyera_refs` kosong dan blok HYERA lama tanpa penanda belum bisa dikenali dari log. Blok yang sudah bertanda dan blok task-selesai berfungsi. Usulan kelompok 2 (E-d..f): Create Calendar Event mencatat event id ke log; blok lama dikenali lewat penanda baru + pencocokan judul "Blok tugas:" bila owner setuju.
+
+## 14. Tahap E kelompok 2 (E-d, E-e, E-f): acara bergeser, tawaran jadwal, satu linimasa
+
+Status: live 18 Des 2026 (belum ada uji live owner; uji agen OpenAI belum dijalankan, lihat catatan).
+
+### Versi live dan rollback
+
+| Workflow | Versi live baru | Rollback |
+|---|---|---|
+| Create Calendar Event `MlVMlbwrzDIhqbjp` | `d11e842a-829c-4e3d-89ff-d08359c4c2b0` | `19a9d280-8935-46fc-b206-a25f8abee473` |
+| Update Calendar Event `21zTStOCBWFoSEgi` | `f7417f7d-8c1f-4c2c-a755-5298447e2059` | `b6269be4-7980-488b-bb2d-c5194e9deb73` |
+| Astrid Plan `luJ0vCTpIoqXiFbC` | `7038a8f7-a8a9-43b9-be4d-e196e7207aba` | `ab722d33-a696-43a7-96f0-66efbe4bbbbf` |
+| Workspace cluster `PiCWVw3z5MIp16I4` | `8253b4ed-d8d6-4084-aa9a-aa6a2e462dd8` | `f902baab-64bd-445b-a4a4-d4f422fc7ba9` |
+| Personal Assistant `IPG2nNtxD2szLLGq` | `1700f22b-792c-4b80-a1e8-b1cf1c5a29c3` | `4562745d-429d-456c-8f9f-acc6cae399b0` |
+
+### Perubahan
+
+- **F-ALANA-85 keputusan supervisor:** Create Calendar Event kini mencatat event id ke `hyera_action_log` (`action_type=create_event`, `payload.blok=true`) dan memberi penanda `hyera_block`; tanpa DDL. Blok lama tanpa penanda dikenali sebagai kandidat bila judul event sama persis dengan judul task Google (open atau completed, abaikan akhiran `(bagian k/n)`); awalan "Blok tugas:" tidak dipakai. Kandidat hanya untuk event berjam dan tanpa peserta lain; ditawarkan hapus dengan judul + jam. Update Calendar Event memeriksa ulang di sisi server lewat Google Tasks.
+- **E-d:** parameter `ov_*` memunculkan bagian `Dampak perubahan` (blok HYERA yang tertabrak + usul geser, acara lain tertabrak = peringatan, event berpeserta tidak diubah) dan `impact.actions` (move event + move tiap blok) untuk satu konfirmasi.
+- **E-e:** `unscheduled[].offers[]` memuat `start_iso`, `end_iso`, `event_title`; judul blok = judul task (`(bagian k/n)` untuk task dipecah).
+- **E-f:** deskripsi tool `daily_plan` dan `update_calendar_event` memuat aturan satu linimasa (agenda/tugas/jadwal wajib `daily_plan`), larangan menyebut jam kosong tanpa hasil alat, tanpa istilah "kapasitas fokus". Prompt utama PA (24 KB) tidak diubah.
+
+### Uji
+
+- Offline: `test_astrid_core.js` 64/64, `test_astrid_blocks.js` 32/32 (satu ekspektasi F-ALANA-85 diubah karena judul sama persis kini kandidat, tes kandidat ditambah).
+- n8n pin data: Update Calendar Event 3891 (kandidat → ditahan), 3892 (judul lain → `blocked_not_hyera`); Astrid Plan 3893 (kandidat, blok bertanda, acara bergeser + dampak); Create Calendar Event 3894.
+- E2E nyata 30 Des 2026 (eksekusi 3895): event dibuat, baris log `create_event` tercatat, linimasa mengenalinya sebagai blok, event dan baris log dihapus.
+
+### Catatan untuk supervisor
+
+- Alur "ya" dua kali (tawaran teks lalu kartu konfirmasi) bisa disederhanakan bila diinginkan.
+- Aturan routing ada di deskripsi tool, bukan prompt utama PA; aturan agen Workspace "agenda di tanggal → Calendar + List Tasks" bisa bertentangan, perlu dipantau di uji owner.

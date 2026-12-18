@@ -118,7 +118,10 @@ function adjustEvents(rawList, ov, ignore, today, ctx) {
   const openK = cx.open || {};
   const list = rawList.filter((e) => e && e.summary && e.status !== 'cancelled').map((e) => {
     const c = Object.assign({}, e);
-    c.__hyera = isHyeraBlock(e) || (refs.length > 0 && !isSharedEvent(e) && refHit(refs, e.id));
+    const marked = isHyeraBlock(e) || (refs.length > 0 && !isSharedEvent(e) && refHit(refs, e.id));
+    const cand = !marked && !isSharedEvent(e) && !!(e.start && e.start.dateTime) && !!cx.titles && !!cx.titles[exactKey(e.summary)];
+    c.__hyera = marked || cand;
+    c.__cand = cand;
     c.__stale = c.__hyera && !!doneK[blockKey(e.summary)] && !openK[blockKey(e.summary)];
     c.__ignored = ig.length > 0 && (ig.indexOf(str(e.id).toLowerCase()) >= 0 || ig.indexOf(str(e.summary).trim().toLowerCase()) >= 0);
     c.__shared = isSharedEvent(e);
@@ -151,6 +154,8 @@ function adjustEvents(rawList, ov, ignore, today, ctx) {
   if (batal) {
     target.status = 'cancelled';
     info.status = 'applied';
+    info.kind = 'batal';
+    info.target = { id: str(target.id), summary: str(target.summary), shared: isSharedEvent(target), date: date, old_s: Math.round((s0 - d0) / 60000), old_e: Math.round((e0 - d0) / 60000) };
     info.applied.push({ summary: str(target.summary), from: from, to: 'batal' });
   } else {
     const ns = mulai !== null ? d0 + mulai * 60000 : s0;
@@ -159,6 +164,8 @@ function adjustEvents(rawList, ov, ignore, today, ctx) {
     target.start = { dateTime: isoWib(ns) };
     target.end = { dateTime: isoWib(ne) };
     info.status = 'applied';
+    info.kind = 'move';
+    info.target = { id: str(target.id), summary: str(target.summary), shared: isSharedEvent(target), date: date, old_s: Math.round((s0 - d0) / 60000), old_e: Math.round((e0 - d0) / 60000), new_s: Math.round((ns - d0) / 60000), new_e: Math.round((ne - d0) / 60000) };
     info.applied.push({ summary: str(target.summary), from: from, to: clockOf(ns) + '-' + clockOf(ne) });
   }
   return { list: list.filter((e) => e.status !== 'cancelled'), info: info };
@@ -198,6 +205,7 @@ const MAX_OFFERS = 5;
 const ceil5 = (m) => Math.ceil(m / 5) * 5;
 const ceil15 = (m) => Math.ceil(m / 15) * 15;
 const clock = (m) => pad2(Math.floor(m / 60)) + ':' + pad2(m % 60);
+const isoAt = (date, m) => date + 'T' + clock(m) + ':00+07:00';
 const tm = (m) => pad2(Math.floor(m / 60)) + '.' + pad2(m % 60);
 const span = (a, b) => tm(a) + EN_DASH + tm(b);
 
@@ -231,6 +239,12 @@ function blockKey(t) {
   return s.split(' ').filter((x) => x).join(' ');
 }
 // F-ALANA-85: id event hasil create_calendar_event di log aksi (referensi bisa memuat id).
+function exactKey(t) {
+  let s = str(t).toLowerCase().trim();
+  const m = / [(]bagian [0-9]+[/][0-9]+[)]$/.exec(s);
+  if (m) s = s.slice(0, m.index);
+  return s.split(' ').filter((x) => x).join(' ');
+}
 function refHit(refs, id) {
   const x = str(id);
   if (!x || x.length < 8) return false;
@@ -244,7 +258,7 @@ function dayEvents(list, date) {
   list.forEach((e) => {
     const st = e.start || {};
     const en = e.end || {};
-    const base = { id: str(e.id), summary: str(e.summary), location: e.location ? str(e.location) : '', hyera: !!e.__hyera, stale: !!e.__stale, ignored: !!e.__ignored, shared: !!e.__shared, transparent: e.transparency === 'transparent' };
+    const base = { id: str(e.id), summary: str(e.summary), location: e.location ? str(e.location) : '', hyera: !!e.__hyera, cand: !!e.__cand, stale: !!e.__stale, ignored: !!e.__ignored, shared: !!e.__shared, transparent: e.transparency === 'transparent' };
     if (st.dateTime) {
       const s = Date.parse(st.dateTime);
       const eMs = en.dateTime ? Date.parse(en.dateTime) : s;
@@ -314,7 +328,7 @@ function dayTimeline(cfg, nowMin, evs, queue, opts) {
   evs.forEach((e) => {
     if (e.allday) { items.push({ type: 'seharian', id: e.id, label: e.summary, s: -1, start: '', end: '' }); return; }
     const type = e.hyera ? (e.stale ? 'blok_selesai' : 'blok') : 'event';
-    items.push({ type: type, id: e.id, label: e.summary, location: e.location, s: e.s, start: clock(e.s), end: e.e >= 1440 ? '24:00' : clock(e.e), ignored: e.ignored, shared: e.shared, hyera_block: e.hyera, can_modify: !e.shared, can_delete: e.hyera && !e.shared });
+    items.push({ type: type, id: e.id, label: e.summary, location: e.location, s: e.s, start: clock(e.s), end: e.e >= 1440 ? '24:00' : clock(e.e), ignored: e.ignored, shared: e.shared, hyera_block: e.hyera, candidate: e.cand, can_modify: !e.shared, can_delete: e.hyera && !e.shared });
     if (e.stale || e.ignored || e.transparent) return;
     sched.push([Math.max(e.s, ws), Math.min(e.e, we)]);
     evBusy.push([Math.max(e.s, from), Math.min(e.e, we)]);
@@ -394,13 +408,62 @@ function tlLines(tl) {
     if (it.type === 'seharian') return '- Seharian: ' + it.label;
     const t = tm(hm(it.start, 0)) + EN_DASH + (it.end === '24:00' ? '24.00' : tm(hm(it.end, 0)));
     if (it.type === 'kosong') return '- ' + t + ' kosong';
-    if (it.type === 'blok') return '- ' + t + ' ' + it.label + ' (blok tugas)';
-    if (it.type === 'blok_selesai') return '- ' + t + ' ' + it.label + ' (blok tugas, tugasnya sudah selesai)';
+    if (it.type === 'blok') return '- ' + t + ' ' + it.label + (it.candidate ? ' (diduga blok tugas)' : ' (blok tugas)');
+    if (it.type === 'blok_selesai') return '- ' + t + ' ' + it.label + (it.candidate ? ' (diduga blok tugas, tugasnya sudah selesai)' : ' (blok tugas, tugasnya sudah selesai)');
     return '- ' + t + ' ' + it.label + (it.location ? ' (' + it.location + ')' : '') + (it.ignored ? ' (diabaikan atas permintaan owner)' : '');
   });
 }
 
 // Kerangka hari untuk rentang: libur = nol; Sabtu/Minggu = hanya bila diminta, dengan perhitungan yang sama.
+function impactOf(info, adjList, cfg, np, today, workDates) {
+  const t = info && info.target;
+  if (!t || info.kind !== 'move') return null;
+  const evs = dayEvents(adjList, t.date);
+  const live = (e) => !e.allday && !e.stale && !e.ignored && !e.transparent && e.id !== t.id;
+  const hit = evs.filter((e) => live(e) && e.s < t.new_e && e.e > t.new_s);
+  const hitBlocks = hit.filter((e) => e.hyera);
+  const others = hit.filter((e) => !e.hyera);
+  const q = hitBlocks.map((e) => ({ title: e.summary, task_id: '', item_id: '', due: '', urgent: false, est: e.e - e.s, known: true, n: 1, sessions: [{ m: e.e - e.s, k: 1 }] }));
+  const rest = evs.filter((e) => hitBlocks.indexOf(e) < 0);
+  const nowMin = t.date === today ? np.min : 0;
+  const tl = dayTimeline(cfg, nowMin, rest, q, {});
+  const where = {};
+  tl.offers.forEach((p) => { where[p.q.title + '#' + p.k] = Object.assign({}, p, { date: t.date, label: DAY_ID[wib(Date.parse(t.date + 'T12:00:00+07:00')).dow] + ' ' + tgl(t.date) }); });
+  let later = { offers: [], unplaced: [] };
+  if (tl.left.length) {
+    const base = wib(Date.parse(t.date + 'T00:00:00+07:00') + 3600000);
+    later = placeAcrossDays(tl.left, cfg, base, (d) => dayEvents(adjList, d), workDates);
+    later.offers.forEach((p) => { where[p.q.title + '#' + p.k] = p; });
+  }
+  const blocks = hitBlocks.map((e) => {
+    const w = where[e.summary + '#1'] || null;
+    return { id: e.id, summary: e.summary, start: clock(e.s), end: clock(e.e), candidate: !!e.cand, proposal: w ? { date: w.date, label: w.label, start: tm(w.start), end: tm(w.end), start_iso: isoAt(w.date, w.start), end_iso: isoAt(w.date, w.end) } : null };
+  });
+  const actions = [];
+  if (!t.shared) actions.push({ action: 'move', event_id: t.id, summary: t.summary, start_iso: isoAt(t.date, t.new_s), end_iso: isoAt(t.date, t.new_e) });
+  blocks.forEach((b) => { if (b.proposal) actions.push({ action: 'move', event_id: b.id, summary: b.summary, start_iso: b.proposal.start_iso, end_iso: b.proposal.end_iso }); });
+  return {
+    date: t.date,
+    event: { id: t.id, summary: t.summary, from: span(t.old_s, t.old_e), to: span(t.new_s, t.new_e), shared: t.shared },
+    blocks: blocks,
+    conflicts: others.map((e) => ({ id: e.id, summary: e.summary, start: clock(e.s), end: clock(e.e), shared: e.shared })),
+    actions: actions
+  };
+}
+function impactText(im, today) {
+  const lines = [H0('Dampak perubahan')];
+  const day = im.date === today ? '' : tgl(im.date) + ' ';
+  if (!im.blocks.length && !im.conflicts.length) lines.push('Tidak ada blok tugas atau acara lain yang bertabrakan.');
+  im.blocks.forEach((b) => {
+    const when = b.proposal ? 'usul geser ke ' + (b.proposal.date === im.date ? '' : b.proposal.label + ' ') + span(hm(b.proposal.start.replace('.', ':'), 0), hm(b.proposal.end.replace('.', ':'), 0)) : 'belum ada jam kosong dalam beberapa hari ke depan';
+    lines.push('- Blok "' + b.summary + '" (' + day + span(hm(b.start, 0), hm(b.end, 0)) + ') bertabrakan; ' + when + '.');
+  });
+  im.conflicts.forEach((c) => { lines.push('- Bertabrakan dengan acara lain: ' + c.summary + ' (' + day + span(hm(c.start, 0), hm(c.end, 0)) + ')' + (c.shared ? ', punya peserta lain' : '') + '. Periksa dulu.'); });
+  if (im.event.shared) lines.push('Event "' + im.event.summary + '" punya peserta lain, jadi tidak kuubah di Calendar; hanya rencana yang disesuaikan.');
+  else lines.push('Mau aku ubah juga event "' + im.event.summary + '" di Calendar jadi ' + im.event.to + (im.actions.length > 1 ? ' dan geser blok di atas' : '') + '? Balas ya. Belum ada yang diubah di Calendar.');
+  return lines.join(NL);
+}
+const H0 = (s) => '**' + s + '**';
 function rangeRows(cfg, np, today, list, dates, workDates, calOk) {
   return dates.map((date) => {
     const d0 = Date.parse(date + 'T00:00:00+07:00');
@@ -420,7 +483,7 @@ function rangeRows(cfg, np, today, list, dates, workDates, calOk) {
     evs.forEach((e) => {
       if (e.allday) return;
       const en = e.e >= 1440 ? '24:00' : clock(e.e);
-      row.events.push({ id: e.id, summary: e.summary, start: clock(e.s), end: en, hyera_block: e.hyera, stale: e.stale, ignored: e.ignored, shared: e.shared, can_modify: !e.shared, can_delete: e.hyera && !e.shared });
+      row.events.push({ id: e.id, summary: e.summary, start: clock(e.s), end: en, hyera_block: e.hyera, candidate: e.cand, stale: e.stale, ignored: e.ignored, shared: e.shared, can_modify: !e.shared, can_delete: e.hyera && !e.shared });
       if (e.hyera && !e.stale) row.allocated_blocks.push({ id: e.id, summary: e.summary, start: clock(e.s), end: en });
       if (e.hyera && e.stale) row.stale_blocks.push({ id: e.id, summary: e.summary, start: clock(e.s), end: en });
     });
@@ -480,12 +543,14 @@ function buildPlan(i) {
   const refs = listOf(i.hyera_refs);
   const doneK = {};
   const openK = {};
+  const titleK = {};
   (tSt === 'error' ? [] : asJson(i.tasks.list, [])).forEach((t) => {
     if (!t || !t.title) return;
+    titleK[exactKey(t.title)] = true;
     if (t.status === 'completed') doneK[blockKey(t.title)] = true;
     else if (t.status === 'needsAction') openK[blockKey(t.title)] = true;
   });
-  const adj = adjustEvents(cSt === 'error' ? [] : asJson(i.calendar.list, []), ov, listOf(i.abaikan_event), today, { refs: refs, done: doneK, open: openK });
+  const adj = adjustEvents(cSt === 'error' ? [] : asJson(i.calendar.list, []), ov, listOf(i.abaikan_event), today, { refs: refs, done: doneK, open: openK, titles: titleK });
   const evOn = (date) => dayEvents(adj.list, date);
   const calOk = cSt !== 'error';
   const evsToday = calOk ? evOn(today) : [];
@@ -494,13 +559,13 @@ function buildPlan(i) {
   evsToday.forEach((e) => {
     if (e.allday) return;
     const endLbl = e.e >= 1440 ? '24:00' : clock(e.e);
-    eventsDetail.push({ id: e.id, summary: e.summary, start: clock(e.s), end: endLbl, hyera_block: e.hyera, stale: e.stale, ignored: e.ignored, shared: e.shared, can_modify: !e.shared, can_delete: e.hyera && !e.shared });
+    eventsDetail.push({ id: e.id, summary: e.summary, start: clock(e.s), end: endLbl, hyera_block: e.hyera, candidate: e.cand, stale: e.stale, ignored: e.ignored, shared: e.shared, can_modify: !e.shared, can_delete: e.hyera && !e.shared });
     if (e.hyera && !e.stale) allocatedBlocks.push({ id: e.id, summary: e.summary, start: clock(e.s), end: endLbl });
   });
   const staleBlocks = [];
   adj.list.forEach((e) => {
     if (!e.__stale || !(evEnd(e) > nowMs)) return;
-    staleBlocks.push({ id: str(e.id), summary: str(e.summary), date: wib(evStart(e)).date, start: clockOf(evStart(e)), end: clockOf(evEnd(e)) });
+    staleBlocks.push({ id: str(e.id), summary: str(e.summary), date: wib(evStart(e)).date, start: clockOf(evStart(e)), end: clockOf(evEnd(e)), candidate: !!e.__cand });
   });
 
   // ---- registry ----
@@ -593,15 +658,16 @@ function buildPlan(i) {
       satOpt = saturdayOption(settings, np, evOn, workDates);
     }
   }
+  const impact = calOk ? impactOf(adj.info, adj.list, settings, np, today, workDates) : null;
   const capacity = tl ? { window: tl.window, from_min: tl.from, busy_min: tl.scheduled_min, free_min: tl.free_min, usable_min: tl.free_min, padat: tl.padat, past_window: tl.past_window } : null;
   const capacityNote = holToday ? 'hari_libur' : (!isWorkday ? 'bukan_hari_kerja' : (!calOk ? 'kalender_gagal' : ''));
-  const toBlock = (p) => ({ start: clock(p.start), end: clock(p.end), minutes: p.minutes, unknown_estimate: !p.q.known, items: [{ title: p.q.title + (p.n > 1 ? ' (sesi ' + p.k + '/' + p.n + ')' : ''), task_id: p.q.task_id, item_id: p.q.item_id }] });
+  const toBlock = (p) => ({ start: clock(p.start), end: clock(p.end), minutes: p.minutes, unknown_estimate: !p.q.known, items: [{ title: p.q.title + (p.n > 1 ? ' (bagian ' + p.k + '/' + p.n + ')' : ''), task_id: p.q.task_id, item_id: p.q.item_id }] });
   const offersToday = tl ? tl.offers : [];
   const timeBlocks = offersToday.filter((p) => !p.evening).map(toBlock);
   const eveningBlocks = offersToday.filter((p) => p.evening).map(toBlock);
   const allOffers = offersToday.map((p) => Object.assign({ date: today, label: 'hari ini' }, p)).concat(across.offers);
   const unscheduledOut = unsched.slice(0, 20).map((r) => {
-    const mine = allOffers.filter((p) => p.q.title === r.title).map((p) => ({ date: p.date, label: p.label, start: tm(p.start), end: tm(p.end), minutes: p.minutes, session: p.n > 1 ? p.k + '/' + p.n : '', evening: !!p.evening }));
+    const mine = allOffers.filter((p) => p.q.title === r.title).map((p) => ({ date: p.date, label: p.label, start: tm(p.start), end: tm(p.end), start_iso: isoAt(p.date, p.start), end_iso: isoAt(p.date, p.end), event_title: p.q.title + (p.n > 1 ? ' (bagian ' + p.k + '/' + p.n + ')' : ''), minutes: p.minutes, session: p.n > 1 ? p.k + '/' + p.n : '', evening: !!p.evening }));
     return { title: r.title, task_id: r.task_id, item_id: r.item_id, est: r.est, est_known: !!r.est, offers: mine };
   });
 
@@ -629,6 +695,7 @@ function buildPlan(i) {
       if (!lines.length && dayType !== 'kerja') lines.push('Tidak ada acara.');
       if (tl.padat && dayType === 'kerja') lines.push('Hari ini sudah padat (' + dur(tl.scheduled_min) + ' terjadwal).');
       blocks.push(head.concat(lines).join(NL));
+      if (impact) blocks.push(impactText(impact, today));
     }
     if (tSt !== 'error') {
       if (overdueTasks.length) blocks.push(H('Terlambat') + NL + overdueTasks.map((t) => '- ' + t.title + ' (tenggat ' + tgl(t.due) + ')').join(NL));
@@ -657,7 +724,7 @@ function buildPlan(i) {
       if (calOk && unsched.length) {
         const offerLine = (p) => {
           const when = p.date === today ? 'hari ini' : (p.days_ahead === 1 ? 'besok (' + p.label + ')' : p.label);
-          return '- ' + p.q.title + (p.n > 1 ? ' (sesi ' + p.k + '/' + p.n + ')' : '') + ': ' + when + ' ' + span(p.start, p.end) + (p.evening ? ' (di luar jam kerja)' : '') + (!p.q.known ? ' (estimasi belum ada, dipakai ' + p.minutes + ' menit)' : '');
+          return '- ' + p.q.title + (p.n > 1 ? ' (bagian ' + p.k + '/' + p.n + ')' : '') + ': ' + when + ' ' + span(p.start, p.end) + (p.evening ? ' (di luar jam kerja)' : '') + (!p.q.known ? ' (estimasi belum ada, dipakai ' + p.minutes + ' menit)' : '');
         };
         const ol = allOffers.map(offerLine);
         across.unplaced.forEach((q) => { ol.push('- ' + q.title + ': belum ada jam kosong dalam ' + (Number(settings.lookahead_days) || 7) + ' hari ke depan'); });
@@ -667,7 +734,11 @@ function buildPlan(i) {
         blocks.push(H('Belum dijadwalkan') + NL + ol.concat(tail).join(NL));
       }
       if (staleBlocks.length) {
-        blocks.push(staleBlocks.slice(0, 3).map((b) => 'Blok "' + b.summary + '" (' + tgl(b.date) + ' ' + tm(hm(b.start, 0)) + ') tugasnya sudah selesai. Mau dihapus dari kalender?').join(NL));
+        blocks.push(staleBlocks.slice(0, 3).map((b) => {
+          const w = tgl(b.date) + ' ' + span(hm(b.start, 0), hm(b.end, 0));
+          if (b.candidate) return 'Event "' + b.summary + '" (' + w + ') judulnya sama dengan tugas yang sudah selesai, kemungkinan blok lama. Mau dihapus dari kalender?';
+          return 'Blok "' + b.summary + '" (' + w + ') tugasnya sudah selesai. Mau dihapus dari kalender?';
+        }).join(NL));
       }
       blocks.push('Ringkasan: ' + openTasks.length + ' tugas terbuka, ' + overdueTasks.length + ' terlambat, ' + blocked.length + ' terblokir.');
     }
@@ -708,6 +779,7 @@ function buildPlan(i) {
     statuses: statuses,
     timeline: tl ? { items: tl.items, free: tl.free, free_min: tl.free_min, scheduled_min: tl.scheduled_min, padat: tl.padat, window: tl.window } : null,
     unscheduled: unscheduledOut,
+    impact: impact,
     saturday_option: satOpt,
     capacity: capacity,
     capacity_note: capacityNote,
@@ -723,4 +795,4 @@ function buildPlan(i) {
 }
 // <<< NODE-END
 
-if (typeof module !== 'undefined') module.exports = { buildPlan: buildPlan, holidayName: holidayName, HOLIDAYS: HOLIDAYS, adjustEvents: adjustEvents, dayTimeline: dayTimeline, dayEvents: dayEvents, buildQueue: buildQueue, placeAcrossDays: placeAcrossDays, blockKey: blockKey, COPY: COPY };
+if (typeof module !== 'undefined') module.exports = { buildPlan: buildPlan, holidayName: holidayName, HOLIDAYS: HOLIDAYS, adjustEvents: adjustEvents, dayTimeline: dayTimeline, dayEvents: dayEvents, buildQueue: buildQueue, placeAcrossDays: placeAcrossDays, blockKey: blockKey, exactKey: exactKey, impactOf: impactOf, COPY: COPY };
