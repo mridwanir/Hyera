@@ -9,7 +9,8 @@ const WIB_MS = 7 * 3600000;
 const DAY_MS = 86400000;
 const NL = String.fromCharCode(10);
 const DASH = String.fromCharCode(0x2014);
-const DEFAULT_CAP = { work_start: '09:00', work_end: '17:00', work_days: [1, 2, 3, 4, 5], max_focus_min: 240, buffer_pct: 25, break_start: '12:00', break_end: '13:00', block_min: 60, block_max: 90, transition_min: 10, evening_start: '19:00', evening_end: '21:00', evening_max_min: 120, lookahead_days: 7 };
+// Tahap E (18 Des 2026): jam kantor 08.00-16.00, jeda 10 menit, blok bawaan 60 menit, estimasi > split_over_min dipecah jadi sesi <= block_max, 240 menit terjadwal = peringatan padat (bukan larangan).
+const DEFAULT_CAP = { work_start: '08:00', work_end: '16:00', work_days: [1, 2, 3, 4, 5], max_focus_min: 240, break_start: '12:00', break_end: '13:00', block_min: 60, block_max: 90, split_over_min: 120, transition_min: 10, evening_start: '19:00', evening_end: '21:00', evening_max_min: 120, lookahead_days: 7 };
 const MAX_PRIORITIES = 3;
 const MAX_BLOCKED_SHOWN = 5;
 const MILESTONE_DAYS = 7;
@@ -107,12 +108,18 @@ function isSharedEvent(e) {
 const listOf = (v) => (Array.isArray(v) ? v : str(v).split(',')).map((x) => str(x).trim()).filter((x) => x);
 // F-ALANA-81 + 82: penyesuaian agenda sementara (tidak menulis kalender) dan event yang boleh ditata ulang.
 // ov = { ref, mulai, selesai, batal, date }; ignore = daftar id atau judul persis yang dianggap bukan agenda sibuk.
-function adjustEvents(rawList, ov, ignore, today) {
+// ctx (opsional, F-ALANA-85): { refs: id event dari log aksi, done: kunci judul task selesai, open: kunci judul task terbuka }.
+function adjustEvents(rawList, ov, ignore, today, ctx) {
   const info = { status: '', applied: [], matches: [], note: '' };
   const ig = (ignore || []).map((x) => x.toLowerCase());
+  const cx = ctx || {};
+  const refs = cx.refs || [];
+  const doneK = cx.done || {};
+  const openK = cx.open || {};
   const list = rawList.filter((e) => e && e.summary && e.status !== 'cancelled').map((e) => {
     const c = Object.assign({}, e);
-    c.__hyera = isHyeraBlock(e);
+    c.__hyera = isHyeraBlock(e) || (refs.length > 0 && !isSharedEvent(e) && refHit(refs, e.id));
+    c.__stale = c.__hyera && !!doneK[blockKey(e.summary)] && !openK[blockKey(e.summary)];
     c.__ignored = ig.length > 0 && (ig.indexOf(str(e.id).toLowerCase()) >= 0 || ig.indexOf(str(e.summary).trim().toLowerCase()) >= 0);
     c.__shared = isSharedEvent(e);
     return c;
@@ -183,55 +190,16 @@ function parseRange(i, today) {
   for (let k = 0; k < n; k += 1) dates.push(new Date(Date.parse(from) + k * DAY_MS).toISOString().slice(0, 10));
   return { status: 'ok', dates: dates };
 }
-// Kapasitas per tanggal untuk rentang yang diminta. Event reallocatable (blok HYERA / diabaikan) tidak dihitung sibuk.
-function rangeCapacity(cfg, np, today, list, dates, workDates, calOk) {
-  return dates.map((date) => {
-    const d0 = Date.parse(date + 'T00:00:00+07:00');
-    const dow = wib(d0 + 3600000).dow;
-    const hol = holidayName(cfg, date, workDates);
-    const isWork = cfg.work_days.indexOf(dow) >= 0 && !hol;
-    const row = { date: date, label: DAY_ID[dow] + ', ' + tgl(date), is_workday: isWork, holiday: hol, reason: '', usable_min: 0, free_min: 0, busy_min: 0, agenda: [], events: [], allocated_blocks: [] };
-    const busy = [];
-    if (calOk) {
-      list.forEach((e) => {
-        const s = evStart(e);
-        const en = evEnd(e);
-        if (isNaN(s) || isNaN(en) || en <= d0 || s >= d0 + DAY_MS) return;
-        const re = !!(e.__hyera || e.__ignored);
-        const tr = e.transparency === 'transparent';
-        row.events.push({ id: str(e.id), summary: str(e.summary), start: clockOf(Math.max(s, d0)), end: en >= d0 + DAY_MS ? '24:00' : clockOf(en), hyera_block: !!e.__hyera, ignored: !!e.__ignored, shared: !!e.__shared, can_modify: !e.__shared, can_delete: !!e.__hyera && !e.__shared });
-        if (e.__hyera) row.allocated_blocks.push({ id: str(e.id), summary: str(e.summary), start: clockOf(Math.max(s, d0)), end: en >= d0 + DAY_MS ? '24:00' : clockOf(en) });
-        row.agenda.push(clockOf(Math.max(s, d0)) + ' ' + str(e.summary) + (e.__hyera ? ' (blok tugas HYERA, bisa ditata ulang)' : '') + (e.__ignored && !e.__hyera ? ' (diabaikan atas permintaan owner)' : ''));
-        if (!re && !tr) busy.push([Math.round((Math.max(s, d0) - d0) / 60000), Math.round((Math.min(en, d0 + DAY_MS) - d0) / 60000)]);
-      });
-    }
-    if (!isWork) {
-      row.reason = hol ? 'libur: ' + hol : 'akhir pekan (bukan hari kerja)';
-      return row;
-    }
-    if (!calOk) { row.reason = 'kalender_gagal'; row.usable_min = null; return row; }
-    const cap = computeCapacity(cfg, date === today ? np.min : 0, busy);
-    row.usable_min = cap.usable_min;
-    row.free_min = cap.free_min;
-    row.busy_min = cap.busy_min;
-    if (date === today) row.reason = 'sisa hari ini (dihitung dari jam sekarang)';
-    return row;
-  });
-}
-function rangeText(rows, cfg, rng) {
-  const lines = ['**Kapasitas kerja per tanggal** (dihitung dari kalender dan jam kerja; belum ada yang dijadwalkan atau ditulis ke kalender)'];
-  rows.forEach((r) => {
-    let l = '- ' + r.label + ': ';
-    if (r.reason === 'kalender_gagal') l += 'kalender belum berhasil dimuat, kapasitas tidak bisa dihitung';
-    else if (!r.is_workday) l += r.reason + '; tidak ada kapasitas kerja';
-    else l += 'kapasitas fokus ' + dur(r.usable_min) + (r.reason ? ' (' + r.reason + ')' : '');
-    if (r.agenda.length) l += '. Agenda: ' + r.agenda.join('; ');
-    lines.push(l);
-  });
-  if (rows.some((r) => r.holiday)) lines.push('Tanggal libur dihitung tanpa kapasitas kerja kecuali owner menyatakan tetap bekerja.');
-  if (rows.some((r) => r.date > HOLIDAY_COVER_END)) lines.push('Catatan: daftar libur nasional hanya mencakup sampai ' + tgl(HOLIDAY_COVER_END) + ' 2027; tanggal sesudahnya dihitung sebagai hari kerja biasa.');
-  return lines.join(NL);
-}
+// ===== Tahap E: linimasa tunggal (astrid.md 12). Satu fungsi hitung untuk hari ini, rentang, hari berikutnya, Sabtu. =====
+const EN_DASH = String.fromCharCode(0x2013);
+const MIN_FREE = 15;
+const MIN_PLACE = 15;
+const MAX_OFFERS = 5;
+const ceil5 = (m) => Math.ceil(m / 5) * 5;
+const ceil15 = (m) => Math.ceil(m / 15) * 15;
+const clock = (m) => pad2(Math.floor(m / 60)) + ':' + pad2(m % 60);
+const tm = (m) => pad2(Math.floor(m / 60)) + '.' + pad2(m % 60);
+const span = (a, b) => tm(a) + EN_DASH + tm(b);
 
 function mergeIntervals(list) {
   const sorted = list.filter((x) => x[1] > x[0]).sort((a, b) => a[0] - b[0]);
@@ -243,28 +211,6 @@ function mergeIntervals(list) {
   });
   return out;
 }
-
-// Kapasitas fokus (astrid.md 7): jendela kerja dikurangi gabungan acara berjam + istirahat, lalu buffer dan batas harian.
-function computeCapacity(cap, nowMin, dayEvents) {
-  const ws = hm(cap.work_start, 540);
-  const we = hm(cap.work_end, 1020);
-  const from = Math.min(Math.max(ws, nowMin), we);
-  const busyRaw = dayEvents.map((e) => [Math.max(e[0], from), Math.min(e[1], we)]);
-  busyRaw.push([Math.max(hm(cap.break_start, 720), from), Math.min(hm(cap.break_end, 780), we)]);
-  const busy = mergeIntervals(busyRaw);
-  const busyMin = busy.reduce((a, x) => a + (x[1] - x[0]), 0);
-  const freeMin = Math.max(0, we - from - busyMin);
-  const usable = Math.min(Number(cap.max_focus_min) || 240, Math.floor(freeMin * (1 - (Number(cap.buffer_pct) || 0) / 100)));
-  return { window: cap.work_start + '-' + cap.work_end, from_min: from, busy_min: busyMin, free_min: freeMin, usable_min: usable, buffer_pct: Number(cap.buffer_pct) || 0, past_window: nowMin >= we };
-}
-
-const MIN_BLOCK = 30;
-const MIN_NEXT_DAY = 60;
-const ceil15 = (m) => Math.ceil(m / 15) * 15;
-const clock = (m) => pad2(Math.floor(m / 60)) + ':' + pad2(m % 60);
-
-// Bagian C: saran blok waktu. Murni, tanpa efek samping, tidak menulis kalender, tidak menyimpan apa pun.
-// Hanya tugas siap (tidak terblokir) yang masuk antrean; blok hanya di celah kosong dalam jendela kerja.
 function gapsOf(from, to, busy) {
   const gaps = [];
   let cur = from;
@@ -276,168 +222,230 @@ function gapsOf(from, to, busy) {
   return gaps.filter((g) => g[1] > g[0]);
 }
 
-// Mengisi celah dengan antrean tugas (dipakai jam kerja dan slot malam). Mengubah queue (sisa tertinggal di sana).
-function packGaps(queue, gaps, remaining0, bmin, bmax, trans) {
-  let remaining = remaining0;
-  const out = [];
-  const touched = {};
-  gaps.forEach((g) => {
-    let c = g[0];
-    while (queue.length && remaining >= MIN_BLOCK && c + MIN_BLOCK <= g[1]) {
-      const first = queue.shift();
-      const items = [first];
-      let need = first.known ? first.est : bmin;
-      if (first.known && need < bmin) {
-        while (queue.length && queue[0].known && queue[0].est < bmin && need < bmin && need + queue[0].est <= bmax) {
-          const nx = queue.shift();
-          items.push(nx);
-          need += nx.est;
-        }
-      }
-      need = Math.max(need, MIN_BLOCK);
-      const len = Math.min(need, remaining, g[1] - c);
-      if (len < MIN_BLOCK) { queue.unshift.apply(queue, items); break; }
-      const unknown = items.some((x) => !x.known);
-      out.push({ start: clock(c), end: clock(c + len), minutes: len, unknown_estimate: unknown, items: items.map((x) => ({ title: x.title, task_id: x.r.task_id, item_id: x.r.item_id })) });
-      items.forEach((x) => { touched[x.key] = true; });
-      if (len < need && items.length === 1 && first.known) {
-        queue.unshift({ r: first.r, title: first.title, est: need - len, known: true, key: first.key });
-      }
-      remaining -= len;
-      c += len + trans;
-    }
-  });
-  return { out: out, touched: touched };
+// Kunci judul untuk mencocokkan blok HYERA dengan task (awalan "Blok:" dan akhiran "(bagian k/n)" dibuang).
+function blockKey(t) {
+  let s = str(t).toLowerCase().trim();
+  ['[hyera-blok]', 'blok tugas:', 'blok:'].forEach((p) => { if (s.indexOf(p) === 0) s = s.slice(p.length).trim(); });
+  const m = / [(]bagian [0-9]+[/][0-9]+[)]$/.exec(s);
+  if (m) s = s.slice(0, m.index);
+  return s.split(' ').filter((x) => x).join(' ');
+}
+// F-ALANA-85: id event hasil create_calendar_event di log aksi (referensi bisa memuat id).
+function refHit(refs, id) {
+  const x = str(id);
+  if (!x || x.length < 8) return false;
+  return refs.some((r) => r === x || r.indexOf(x) >= 0);
 }
 
-function suggestBlocks(ready, capacity, cfg, busyIv) {
-  const ws = hm(cfg.work_start, 540);
-  const we = hm(cfg.work_end, 1020);
+// Event satu tanggal -> menit sejak 00.00 WIB. Event seharian ikut sebagai item tanpa jam.
+function dayEvents(list, date) {
+  const d0 = Date.parse(date + 'T00:00:00+07:00');
+  const out = [];
+  list.forEach((e) => {
+    const st = e.start || {};
+    const en = e.end || {};
+    const base = { id: str(e.id), summary: str(e.summary), location: e.location ? str(e.location) : '', hyera: !!e.__hyera, stale: !!e.__stale, ignored: !!e.__ignored, shared: !!e.__shared, transparent: e.transparency === 'transparent' };
+    if (st.dateTime) {
+      const s = Date.parse(st.dateTime);
+      const eMs = en.dateTime ? Date.parse(en.dateTime) : s;
+      if (isNaN(s) || isNaN(eMs) || eMs <= s || eMs <= d0 || s >= d0 + DAY_MS) return;
+      out.push(Object.assign({}, base, { allday: false, s: Math.round((Math.max(s, d0) - d0) / 60000), e: Math.round((Math.min(eMs, d0 + DAY_MS) - d0) / 60000) }));
+    } else if (st.date) {
+      const sd = dateOnly(st.date);
+      const ed = en.date ? dateOnly(en.date) : '';
+      if (sd <= date && (ed ? ed > date : sd === date)) out.push(Object.assign({}, base, { allday: true, s: -1, e: -1 }));
+    }
+  });
+  return out.sort((a, b) => a.s - b.s);
+}
+
+// Satu task = satu blok. Durasi = estimasi, atau block_min bila belum ada; estimasi > split_over_min dipecah jadi sesi <= block_max.
+function buildQueue(ready, cfg, today) {
   const bmin = Number(cfg.block_min) || 60;
   const bmax = Math.max(bmin, Number(cfg.block_max) || 90);
-  const tr = Number(cfg.transition_min);
-  const trans = isNaN(tr) ? 10 : tr;
-  const from = Math.max(ws, ceil15(capacity.from_min));
-  const busyRaw = busyIv.map((e) => [Math.max(e[0], from), Math.min(e[1], we)]);
-  busyRaw.push([Math.max(hm(cfg.break_start, 720), from), Math.min(hm(cfg.break_end, 780), we)]);
-  const busy = mergeIntervals(busyRaw);
-  const gaps = gapsOf(from, we, busy);
-  const queue = [];
-  ready.forEach((r) => {
+  const split = Number(cfg.split_over_min) || 120;
+  return ready.map((r) => {
     const est = r.est ? Number(r.est) : 0;
-    if (est > bmax) {
+    const known = est > 0;
+    let parts = [];
+    if (!known) parts = [bmin];
+    else if (est > split) {
       const n = Math.ceil(est / bmax);
       const part = Math.round(est / n);
-      for (let k = 1; k <= n; k += 1) queue.push({ r: r, title: r.title + ' (bagian ' + k + '/' + n + ')', est: k < n ? part : est - part * (n - 1), known: true, key: r.title });
-    } else {
-      queue.push({ r: r, title: r.title, est: est, known: est > 0, key: r.title });
-    }
+      for (let k = 1; k <= n; k += 1) parts.push(k < n ? part : est - part * (n - 1));
+    } else parts = [Math.max(est, MIN_PLACE)];
+    return { title: r.title, task_id: r.task_id, item_id: r.item_id, due: r.due, urgent: !!r.due && r.due <= today, est: known ? est : 0, known: known, sessions: parts.map((m, k) => ({ m: m, k: k + 1 })), n: parts.length };
   });
-  const packed = packGaps(queue, gaps, capacity.usable_min, bmin, bmax, trans);
-  const out = packed.out;
-  const touched = packed.touched;
-  const left = [];
-  const partial = [];
-  const seen = {};
-  queue.forEach((q) => {
-    if (seen[q.key]) return;
-    seen[q.key] = true;
-    if (touched[q.key]) partial.push({ title: q.key, due: q.r.due });
-    else left.push({ title: q.key, due: q.r.due });
-  });
-  const total = out.reduce((a, b) => a + b.minutes, 0);
-  return { blocks: out, total_min: total, unallocated: left, partial: partial, gaps: gaps.length, rest: queue };
 }
 
-// F-ALANA-80 (a): slot opsional di luar jam kerja (jendela evening_*), tidak menabrak acara, di luar kapasitas resmi.
-function suggestEvening(rest, cfg, busyIv, nowMin) {
-  const es = hm(cfg.evening_start, 1140);
-  const ee = hm(cfg.evening_end, 1260);
-  const cap = Number(cfg.evening_max_min);
-  const maxMin = isNaN(cap) ? 120 : Math.max(0, cap);
-  const bmin = Number(cfg.block_min) || 60;
-  const bmax = Math.max(bmin, Number(cfg.block_max) || 90);
+// Menaruh antrean ke celah. slots = [{a, b}] (menit), diubah di tempat. Mengembalikan penempatan dan sisa.
+function placeQueue(queue, slots, trans) {
+  const placed = [];
+  const left = [];
+  queue.forEach((q) => {
+    const rest = [];
+    q.sessions.forEach((ss) => {
+      const slot = slots.find((sl) => ceil5(sl.a) + ss.m <= sl.b);
+      if (!slot) { rest.push(ss); return; }
+      const st = ceil5(slot.a);
+      placed.push({ q: q, start: st, end: st + ss.m, minutes: ss.m, k: ss.k, n: q.n });
+      slot.a = st + ss.m + trans;
+    });
+    if (rest.length) left.push(Object.assign({}, q, { sessions: rest }));
+  });
+  placed.sort((a, b) => a.start - b.start);
+  return { placed: placed, left: left };
+}
+
+// Linimasa satu hari. nowMin = 0 untuk hari mendatang. opts: nofree (libur/Minggu), evening (malam hanya untuk sisa yang tenggatnya hari ini/terlambat).
+function dayTimeline(cfg, nowMin, evs, queue, opts) {
+  const o = opts || {};
+  const ws = hm(cfg.work_start, 480);
+  const we = hm(cfg.work_end, 960);
+  const bs = hm(cfg.break_start, 720);
+  const be = hm(cfg.break_end, 780);
   const tr = Number(cfg.transition_min);
   const trans = isNaN(tr) ? 10 : tr;
-  if (nowMin >= ee) return { blocks: [], note: 'lewat' };
-  const from = Math.max(es, ceil15(nowMin));
-  const busy = mergeIntervals(busyIv.map((e) => [Math.max(e[0], from), Math.min(e[1], ee)]));
-  const gaps = gapsOf(from, ee, busy);
-  const queue = rest.map((q) => ({ r: q.r, title: q.title, est: q.est, known: q.known, key: q.key }));
-  const packed = packGaps(queue, gaps, maxMin, bmin, bmax, trans);
-  return { blocks: packed.out, note: packed.out.length ? '' : 'penuh' };
-}
-
-// F-ALANA-80 (b): hari berikutnya (maks lookahead_days) yang punya kapasitas. Hari kerja dulu, Sabtu opsi tambahan.
-function nextCapacityDays(cfg, np, futureEvents, workDates) {
-  const look = Math.min(14, Math.max(1, Number(cfg.lookahead_days) || 7));
-  const workDays = [];
-  let saturday = null;
-  for (let k = 1; k <= look; k += 1) {
-    const d0 = np.day0 + k * DAY_MS;
-    const dp = wib(d0 + 3600000);
-    const busy = [];
-    futureEvents.forEach((e) => {
-      if (e.e <= d0 || e.s >= d0 + DAY_MS) return;
-      busy.push([Math.round((e.s - d0) / 60000), Math.round((e.e - d0) / 60000)]);
-    });
-    if (holidayName(cfg, dp.date, workDates)) continue;
-    const cap = computeCapacity(cfg, 0, busy);
-    if (cap.usable_min < MIN_NEXT_DAY) continue;
-    const isWork = cfg.work_days.indexOf(dp.dow) >= 0;
-    const row = { date: dp.date, label: DAY_ID[dp.dow] + ', ' + tgl(dp.date), usable_min: cap.usable_min, saturday: !isWork && dp.dow === 6 };
-    if (isWork) { if (workDays.length < 2) workDays.push(row); }
-    else if (row.saturday && !saturday) saturday = row;
-  }
-  return { work_days: workDays, saturday: saturday };
-}
-
-function remainderText(res, evening, nextDays, usable, nowMin, cfg) {
-  const seen = {};
-  const left = [];
-  res.rest.forEach((q) => {
-    if (seen[q.key]) return;
-    seen[q.key] = true;
-    left.push({ title: q.key, due: q.r.due });
+  const padatMin = Number(cfg.max_focus_min) || 240;
+  const from = nowMin > ws ? Math.min(ceil15(nowMin), we) : ws;
+  const items = [];
+  const evBusy = [];
+  const sched = [];
+  evs.forEach((e) => {
+    if (e.allday) { items.push({ type: 'seharian', id: e.id, label: e.summary, s: -1, start: '', end: '' }); return; }
+    const type = e.hyera ? (e.stale ? 'blok_selesai' : 'blok') : 'event';
+    items.push({ type: type, id: e.id, label: e.summary, location: e.location, s: e.s, start: clock(e.s), end: e.e >= 1440 ? '24:00' : clock(e.e), ignored: e.ignored, shared: e.shared, hyera_block: e.hyera, can_modify: !e.shared, can_delete: e.hyera && !e.shared });
+    if (e.stale || e.ignored || e.transparent) return;
+    sched.push([Math.max(e.s, ws), Math.min(e.e, we)]);
+    evBusy.push([Math.max(e.s, from), Math.min(e.e, we)]);
   });
-  if (!left.length) return '';
-  const dues = left.map((x) => x.due).filter((d) => d).sort();
+  const evMerged = mergeIntervals(evBusy);
+  const allBusy = evMerged.slice();
+  if (Math.min(be, we) > Math.max(bs, from)) allBusy.push([Math.max(bs, from), Math.min(be, we)]);
+  const merged = mergeIntervals(allBusy);
+  const gaps = gapsOf(from, we, merged);
+  const schedMin = mergeIntervals(sched).reduce((a, x) => a + (x[1] - x[0]), 0);
+  const free = o.nofree ? [] : gaps.filter((g) => g[1] - g[0] >= MIN_FREE).map((g) => ({ s: g[0], start: clock(g[0]), end: clock(g[1]), minutes: g[1] - g[0] }));
+  free.forEach((f) => { items.push({ type: 'kosong', id: '', label: 'kosong', s: f.s, start: f.start, end: f.end }); });
+  items.sort((a, b) => a.s - b.s);
+  let offers = [];
+  let left = queue.slice();
+  if (!o.nofree && queue.length) {
+    const slots = gaps.map((g) => ({ a: g[0] + (evMerged.some((b) => b[1] === g[0]) ? trans : 0), b: g[1] - (evMerged.some((b) => b[0] === g[1]) ? trans : 0) }));
+    const res = placeQueue(queue, slots, trans);
+    offers = res.placed;
+    left = res.left;
+    if (o.evening && left.length) {
+      const es = hm(cfg.evening_start, 1140);
+      const ee = hm(cfg.evening_end, 1260);
+      const cap = Number(cfg.evening_max_min);
+      const maxMin = isNaN(cap) ? 120 : Math.max(0, cap);
+      if (nowMin < ee) {
+        const efrom = Math.max(es, ceil15(nowMin));
+        const eb = mergeIntervals(evs.filter((e) => !e.allday && !e.stale && !e.ignored && !e.transparent).map((e) => [Math.max(e.s, efrom), Math.min(e.e, ee)]));
+        const eg = gapsOf(efrom, ee, eb).map((g) => ({ a: g[0] + (eb.some((b) => b[1] === g[0]) ? trans : 0), b: g[1] - (eb.some((b) => b[0] === g[1]) ? trans : 0) }));
+        const er = placeQueue(left.filter((q) => q.urgent), eg, trans);
+        let used = 0;
+        const keep = [];
+        er.placed.forEach((p) => { if (used + p.minutes <= maxMin) { used += p.minutes; keep.push(Object.assign({}, p, { evening: true })); } });
+        offers = offers.concat(keep);
+        if (keep.length) {
+          const doneK = {};
+          keep.forEach((p) => { doneK[p.q.title + '#' + p.k] = true; });
+          left = left.map((q) => Object.assign({}, q, { sessions: q.sessions.filter((ss) => !doneK[q.title + '#' + ss.k]) })).filter((q) => q.sessions.length);
+        }
+      }
+    }
+  }
+  const freeMin = gaps.reduce((a, g) => a + (g[1] - g[0]), 0);
+  return { window: cfg.work_start + '-' + cfg.work_end, ws: ws, we: we, from: from, items: items, free: free, free_min: o.nofree ? 0 : freeMin, scheduled_min: schedMin, padat: schedMin >= padatMin, past_window: nowMin >= we, offers: offers, left: left };
+}
+
+// Sisa antrean ke hari kerja berikutnya (maks lookahead_days), tiap hari memakai dayTimeline yang sama.
+function placeAcrossDays(queue, cfg, np, evOn, workDates) {
+  const look = Math.min(14, Math.max(1, Number(cfg.lookahead_days) || 7));
+  const out = [];
+  let pending = queue.slice();
+  for (let k = 1; k <= look && pending.length; k += 1) {
+    const dp = wib(np.day0 + k * DAY_MS + 3600000);
+    if (holidayName(cfg, dp.date, workDates) || cfg.work_days.indexOf(dp.dow) < 0) continue;
+    const tl = dayTimeline(cfg, 0, evOn(dp.date), pending, {});
+    tl.offers.forEach((p) => { out.push(Object.assign({}, p, { date: dp.date, label: DAY_ID[dp.dow] + ' ' + tgl(dp.date), days_ahead: k })); });
+    pending = tl.left;
+  }
+  return { offers: out, unplaced: pending };
+}
+// F-ALANA-84: Sabtu terdekat sebagai opsi tambahan, dihitung dengan dayTimeline yang sama.
+function saturdayOption(cfg, np, evOn, workDates) {
+  const look = Math.min(14, Math.max(1, Number(cfg.lookahead_days) || 7));
+  for (let k = 0; k <= look; k += 1) {
+    const dp = wib(np.day0 + k * DAY_MS + 3600000);
+    if (dp.dow !== 6 || holidayName(cfg, dp.date, workDates)) continue;
+    if (k === 0) return null;
+    const tl = dayTimeline(cfg, 0, evOn(dp.date), [], {});
+    return { date: dp.date, label: DAY_ID[6] + ' ' + tgl(dp.date), free: tl.free, free_min: tl.free_min };
+  }
+  return null;
+}
+
+// Baris teks linimasa (dipakai hari ini dan rentang).
+function tlLines(tl) {
+  return tl.items.map((it) => {
+    if (it.type === 'seharian') return '- Seharian: ' + it.label;
+    const t = tm(hm(it.start, 0)) + EN_DASH + (it.end === '24:00' ? '24.00' : tm(hm(it.end, 0)));
+    if (it.type === 'kosong') return '- ' + t + ' kosong';
+    if (it.type === 'blok') return '- ' + t + ' ' + it.label + ' (blok tugas)';
+    if (it.type === 'blok_selesai') return '- ' + t + ' ' + it.label + ' (blok tugas, tugasnya sudah selesai)';
+    return '- ' + t + ' ' + it.label + (it.location ? ' (' + it.location + ')' : '') + (it.ignored ? ' (diabaikan atas permintaan owner)' : '');
+  });
+}
+
+// Kerangka hari untuk rentang: libur = nol; Sabtu/Minggu = hanya bila diminta, dengan perhitungan yang sama.
+function rangeRows(cfg, np, today, list, dates, workDates, calOk) {
+  return dates.map((date) => {
+    const d0 = Date.parse(date + 'T00:00:00+07:00');
+    const dow = wib(d0 + 3600000).dow;
+    const hol = holidayName(cfg, date, workDates);
+    const isWork = cfg.work_days.indexOf(dow) >= 0 && !hol;
+    const row = { date: date, label: DAY_ID[dow] + ', ' + tgl(date), is_workday: isWork, holiday: hol, optional: !isWork && !hol, reason: '', usable_min: 0, free_min: 0, busy_min: 0, padat: false, items: [], free: [], agenda: [], events: [], allocated_blocks: [], stale_blocks: [] };
+    if (!calOk) { row.reason = 'kalender_gagal'; row.usable_min = null; row.free_min = null; return row; }
+    const evs = dayEvents(list, date);
+    const tl = dayTimeline(cfg, date === today ? np.min : 0, evs, [], { nofree: !!hol });
+    row.items = tl.items;
+    row.free = tl.free;
+    row.free_min = tl.free_min;
+    row.usable_min = tl.free_min;
+    row.busy_min = tl.scheduled_min;
+    row.padat = tl.padat;
+    evs.forEach((e) => {
+      if (e.allday) return;
+      const en = e.e >= 1440 ? '24:00' : clock(e.e);
+      row.events.push({ id: e.id, summary: e.summary, start: clock(e.s), end: en, hyera_block: e.hyera, stale: e.stale, ignored: e.ignored, shared: e.shared, can_modify: !e.shared, can_delete: e.hyera && !e.shared });
+      if (e.hyera && !e.stale) row.allocated_blocks.push({ id: e.id, summary: e.summary, start: clock(e.s), end: en });
+      if (e.hyera && e.stale) row.stale_blocks.push({ id: e.id, summary: e.summary, start: clock(e.s), end: en });
+    });
+    row.agenda = tlLines(tl);
+    if (hol) row.reason = 'libur: ' + hol;
+    else if (dow === 6) row.reason = 'Sabtu, di luar hari kerja (opsi tambahan)';
+    else if (dow === 0) row.reason = 'Minggu, di luar hari kerja (hanya karena diminta)';
+    else if (date === today) row.reason = 'sisa hari ini (dari jam sekarang)';
+    return row;
+  });
+}
+function rangeText(rows, cfg, rng) {
   const lines = [];
-  lines.push('Sisa ' + left.length + ' tugas belum mendapat alokasi di jam kerja: ' + left.map((x) => x.title).join(', ') + (dues.length ? '; tenggat terdekat ' + tgl(dues[0]) : '') + '.');
-  lines.push('Pilihan untuk sisa tugas:');
-  const es = cfg.evening_start || '19:00';
-  const ee = cfg.evening_end || '21:00';
-  if (evening.blocks.length) {
-    lines.push('(a) Opsional, di luar jam kerja (jendela ' + es + '-' + ee + ', di luar kapasitas ' + dur(usable) + '):');
-    evening.blocks.forEach((b) => lines.push('- ' + b.start + '-' + b.end + ' ' + b.items.map((x) => x.title).join(' + ') + ' (opsional, di luar jam kerja)' + (b.unknown_estimate ? ' (estimasi belum ada)' : '')));
-  } else if (evening.note === 'lewat') {
-    lines.push('(a) Slot malam tidak tersedia: jendela ' + es + '-' + ee + ' sudah lewat.');
-  } else {
-    lines.push('(a) Slot malam tidak tersedia: jendela ' + es + '-' + ee + ' terisi agenda.');
-  }
-  const dayLines = nextDays.work_days.map((d) => '- ' + d.label + ': kapasitas fokus ' + dur(d.usable_min));
-  if (nextDays.saturday) dayLines.push('- ' + nextDays.saturday.label + ': kapasitas fokus ' + dur(nextDays.saturday.usable_min) + ' (opsi tambahan, di luar hari kerja resmi)');
-  if (dayLines.length) {
-    lines.push('(b) Geser ke hari berikutnya yang punya kapasitas:');
-    dayLines.forEach((l) => lines.push(l));
-    const first = nextDays.work_days.length ? nextDays.work_days[0].date : (nextDays.saturday ? nextDays.saturday.date : '');
-    const early = dues.length && first && dues[0] < first;
-    if (early) lines.push('Perhatian: tenggat ' + tgl(dues[0]) + ' lebih awal dari hari yang ditawarkan.');
-  } else {
-    lines.push('(b) Belum ada hari dengan kapasitas dalam ' + (Number(cfg.lookahead_days) || 7) + ' hari ke depan.');
-  }
-  lines.push('Mau pilih (a) atau (b)? Belum ada yang ditulis ke kalender.');
+  rows.forEach((r) => {
+    lines.push('**' + r.label + '**' + (r.reason && r.reason !== 'kalender_gagal' ? ' (' + r.reason + ')' : ''));
+    if (r.reason === 'kalender_gagal') { lines.push('Kalender belum berhasil dimuat, jam kosong tidak bisa dihitung.'); return; }
+    if (r.holiday) { if (r.agenda.length) r.agenda.forEach((l) => lines.push(l)); else lines.push('Libur, tidak ada jam kerja.'); return; }
+    if (!r.agenda.length) { lines.push('- ' + tm(hm(cfg.work_start, 480)) + EN_DASH + tm(hm(cfg.work_end, 960)) + ' kosong'); } else r.agenda.forEach((l) => lines.push(l));
+    if (r.padat) lines.push('Hari ini sudah padat.');
+  });
+  lines.push('Belum ada yang dijadwalkan atau ditulis ke kalender.');
+  if (rows.some((r) => r.date > HOLIDAY_COVER_END)) lines.push('Catatan: daftar libur nasional hanya mencakup sampai ' + tgl(HOLIDAY_COVER_END) + ' 2027; tanggal sesudahnya dihitung sebagai hari kerja biasa.');
   return lines.join(NL);
 }
 
-function blocksText(res, usable, rem) {
-  const lines = res.blocks.map((b) => '- ' + b.start + '-' + b.end + ' ' + b.items.map((x) => x.title).join(' + ') + (b.unknown_estimate ? ' (estimasi belum ada)' : ''));
-  const parts = [lines.join(NL), 'Total saran: ' + dur(res.total_min) + ' dari kapasitas ' + dur(usable) + '. Ini saran, bukan jadwal; belum ditulis ke kalender.'];
-  if (res.blocks.some((b) => b.unknown_estimate)) parts.push('Blok berlabel "estimasi belum ada" hanya ruang kerja yang disisihkan, bukan perkiraan durasi.');
-  if (res.partial.length) parts.push(res.partial.length + ' tugas baru sebagian teralokasi: ' + res.partial.map((x) => x.title).join(', ') + '.');
-  if (rem) parts.push(rem);
-  return '**Saran blok waktu (saran, bukan jadwal)**' + NL + parts.join(NL);
-}
 
 function buildPlan(i) {
   const nowMs = Date.parse(i.now);
@@ -467,45 +475,33 @@ function buildPlan(i) {
   const tasksPartial = tSt === 'partial' || (tSt === 'ok' && asJson(i.tasks.list, []).length >= TASK_CAP);
 
   // ---- kalender ----
-  const events = [];
-  const busyIv = [];
-  const futureEv = [];
-  const eventsDetail = [];
-  const allocatedBlocks = [];
   const workDates = listOf(i.kerja_tetap);
   const ov = i.override || null;
-  const adj = adjustEvents(cSt === 'error' ? [] : asJson(i.calendar.list, []), ov, listOf(i.abaikan_event), today);
-  if (cSt !== 'error') {
-    adj.list.forEach((e) => {
-      const re = !!(e.__hyera || e.__ignored);
-      const st = e.start || {};
-      const en = e.end || {};
-      let label = 'Seharian';
-      if (st.dateTime) {
-        const s = Date.parse(st.dateTime);
-        if (isNaN(s)) return;
-        const eMs = en.dateTime ? Date.parse(en.dateTime) : s;
-        if (s >= np.day0 + DAY_MS) {
-          if (e.transparency !== 'transparent' && !re && !isNaN(eMs) && eMs > s) futureEv.push({ s: s, e: eMs });
-          return;
-        }
-        if (eMs <= np.day0 && eMs > s) return;
-        const sp = wib(s);
-        label = pad2(Math.floor(sp.min / 60)) + ':' + pad2(sp.min % 60);
-        if (e.transparency !== 'transparent' && !re && !isNaN(eMs)) {
-          busyIv.push([Math.round((s - np.day0) / 60000), Math.round((eMs - np.day0) / 60000)]);
-          if (eMs > np.day0 + DAY_MS) futureEv.push({ s: s, e: eMs });
-        }
-        const endLbl = isNaN(eMs) ? '' : (eMs >= np.day0 + DAY_MS ? '24:00' : clockOf(eMs));
-        eventsDetail.push({ id: str(e.id), summary: str(e.summary), start: label, end: endLbl, hyera_block: !!e.__hyera, ignored: !!e.__ignored, shared: !!e.__shared, can_modify: !e.__shared, can_delete: !!e.__hyera && !e.__shared });
-        if (e.__hyera) allocatedBlocks.push({ id: str(e.id), summary: str(e.summary), start: label, end: endLbl });
-      } else if (st.date && (dateOnly(st.date) > today || (en.date && dateOnly(en.date) <= today))) {
-        return;
-      }
-      events.push({ summary: str(e.summary) + (e.__hyera ? ' (blok tugas HYERA, bisa ditata ulang)' : (e.__ignored ? ' (diabaikan atas permintaan owner)' : '')), time: label, location: e.location ? str(e.location) : '' });
-    });
-    events.sort((a, b) => a.time.localeCompare(b.time));
-  }
+  const refs = listOf(i.hyera_refs);
+  const doneK = {};
+  const openK = {};
+  (tSt === 'error' ? [] : asJson(i.tasks.list, [])).forEach((t) => {
+    if (!t || !t.title) return;
+    if (t.status === 'completed') doneK[blockKey(t.title)] = true;
+    else if (t.status === 'needsAction') openK[blockKey(t.title)] = true;
+  });
+  const adj = adjustEvents(cSt === 'error' ? [] : asJson(i.calendar.list, []), ov, listOf(i.abaikan_event), today, { refs: refs, done: doneK, open: openK });
+  const evOn = (date) => dayEvents(adj.list, date);
+  const calOk = cSt !== 'error';
+  const evsToday = calOk ? evOn(today) : [];
+  const eventsDetail = [];
+  const allocatedBlocks = [];
+  evsToday.forEach((e) => {
+    if (e.allday) return;
+    const endLbl = e.e >= 1440 ? '24:00' : clock(e.e);
+    eventsDetail.push({ id: e.id, summary: e.summary, start: clock(e.s), end: endLbl, hyera_block: e.hyera, stale: e.stale, ignored: e.ignored, shared: e.shared, can_modify: !e.shared, can_delete: e.hyera && !e.shared });
+    if (e.hyera && !e.stale) allocatedBlocks.push({ id: e.id, summary: e.summary, start: clock(e.s), end: endLbl });
+  });
+  const staleBlocks = [];
+  adj.list.forEach((e) => {
+    if (!e.__stale || !(evEnd(e) > nowMs)) return;
+    staleBlocks.push({ id: str(e.id), summary: str(e.summary), date: wib(evStart(e)).date, start: clockOf(evStart(e)), end: clockOf(evEnd(e)) });
+  });
 
   // ---- registry ----
   const projects = rSt === 'error' ? [] : asJson(i.registry.projects, []);
@@ -578,51 +574,36 @@ function buildPlan(i) {
   const overdueTasks = openTasks.filter((t) => t.due && t.due < today).sort(byDue);
   const todayTasks = openTasks.filter((t) => t.due === today);
 
-  // ---- kapasitas ----
+  // ---- linimasa (satu sumber hitung) ----
   const holToday = holidayName(settings, today, workDates);
   const isWorkday = settings.work_days.indexOf(np.dow) >= 0 && !holToday;
-  let capacity = null;
-  let capacityNote = '';
-  if (holToday) capacityNote = 'hari_libur';
-  else if (!isWorkday) capacityNote = 'bukan_hari_kerja';
-  else if (cSt === 'error') capacityNote = 'kalender_gagal';
-  else capacity = computeCapacity(settings, np.min, busyIv);
-
-  let allocated = 0;
-  const overflow = [];
-  let unknownEst = 0;
-  if (capacity) {
-    priorities.forEach((p) => {
-      if (!p.est) { unknownEst += 1; return; }
-      if (allocated + p.est <= capacity.usable_min) allocated += p.est;
-      else overflow.push(p);
-    });
-    capacity.focus_min = allocated;
-    capacity.unknown_estimate = unknownEst;
-    capacity.overflow = overflow.length;
-  }
-
-  let timeBlocks = null;
-  let blocksNote = '';
-  let blocksBlock = '';
-  let eveningRes = null;
-  let nextDays = null;
-  let remText = '';
-  if (i.blocks) {
-    if (!isWorkday) { blocksNote = holToday ? 'hari_libur' : 'bukan_hari_kerja'; blocksBlock = holToday ? 'Hari ini libur (' + holToday + '), jadi saya tidak menyarankan blok waktu.' : COPY.hari_libur; }
-    else if (!capacity) blocksNote = 'kalender_gagal';
-    else if (!ready.length) { blocksNote = 'tanpa_tugas'; blocksBlock = COPY.tanpa_tugas; }
-    else {
-      timeBlocks = suggestBlocks(ready, capacity, settings, busyIv);
-      if (timeBlocks.rest.length) {
-        eveningRes = suggestEvening(timeBlocks.rest, settings, busyIv, np.min);
-        nextDays = nextCapacityDays(settings, np, futureEv, workDates);
-        remText = remainderText(timeBlocks, eveningRes, nextDays, capacity.usable_min, np.min, settings);
-      }
-      if (!timeBlocks.blocks.length) { blocksNote = 'tanpa_celah'; blocksBlock = COPY.tanpa_celah + (remText ? NL + remText : ''); }
-      else blocksBlock = blocksText(timeBlocks, capacity.usable_min, remText);
+  const dayType = holToday ? 'libur' : (isWorkday ? 'kerja' : (np.dow === 6 ? 'sabtu' : 'akhir_pekan'));
+  const activeKeys = {};
+  adj.list.forEach((e) => { if (e.__hyera && !e.__stale && evEnd(e) > nowMs) activeKeys[blockKey(e.summary)] = true; });
+  const unsched = ready.filter((r) => !activeKeys[blockKey(r.title)]);
+  const offerQueue = buildQueue(unsched.slice(0, MAX_OFFERS), settings, today);
+  let tl = null;
+  let across = { offers: [], unplaced: [] };
+  let satOpt = null;
+  if (calOk) {
+    tl = dayTimeline(settings, (dayType === 'kerja' || dayType === 'sabtu') ? np.min : 0, evsToday, dayType === 'kerja' ? offerQueue : [], { nofree: dayType === 'libur' || dayType === 'akhir_pekan', evening: dayType === 'kerja' });
+    const rest = dayType === 'kerja' ? tl.left : offerQueue;
+    if (rest.length) {
+      across = placeAcrossDays(rest, settings, np, evOn, workDates);
+      satOpt = saturdayOption(settings, np, evOn, workDates);
     }
   }
+  const capacity = tl ? { window: tl.window, from_min: tl.from, busy_min: tl.scheduled_min, free_min: tl.free_min, usable_min: tl.free_min, padat: tl.padat, past_window: tl.past_window } : null;
+  const capacityNote = holToday ? 'hari_libur' : (!isWorkday ? 'bukan_hari_kerja' : (!calOk ? 'kalender_gagal' : ''));
+  const toBlock = (p) => ({ start: clock(p.start), end: clock(p.end), minutes: p.minutes, unknown_estimate: !p.q.known, items: [{ title: p.q.title + (p.n > 1 ? ' (sesi ' + p.k + '/' + p.n + ')' : ''), task_id: p.q.task_id, item_id: p.q.item_id }] });
+  const offersToday = tl ? tl.offers : [];
+  const timeBlocks = offersToday.filter((p) => !p.evening).map(toBlock);
+  const eveningBlocks = offersToday.filter((p) => p.evening).map(toBlock);
+  const allOffers = offersToday.map((p) => Object.assign({ date: today, label: 'hari ini' }, p)).concat(across.offers);
+  const unscheduledOut = unsched.slice(0, 20).map((r) => {
+    const mine = allOffers.filter((p) => p.q.title === r.title).map((p) => ({ date: p.date, label: p.label, start: tm(p.start), end: tm(p.end), minutes: p.minutes, session: p.n > 1 ? p.k + '/' + p.n : '', evening: !!p.evening }));
+    return { title: r.title, task_id: r.task_id, item_id: r.item_id, est: r.est, est_known: !!r.est, offers: mine };
+  });
 
   // ---- teks ----
   const H = (s) => '**' + s + '**';
@@ -632,52 +613,62 @@ function buildPlan(i) {
   const ovText = overrideText(adj.info, ov);
   if (ovText) blocks.push(ovText);
   const allFail = tSt === 'error' && cSt === 'error' && rSt === 'error';
-  const empty = !allFail && tSt !== 'error' && cSt !== 'error' && rSt !== 'error' && !events.length && !openTasks.length && !cands.length;
+  const empty = !allFail && tSt !== 'error' && cSt !== 'error' && rSt !== 'error' && !evsToday.length && !openTasks.length && !cands.length;
   if (allFail) {
     blocks.push(COPY.semua);
   } else if (empty) {
     blocks.push(COPY.kosong);
   } else {
-    if (cSt !== 'error') {
-      blocks.push(H('Agenda ' + dayLabel) + NL + (events.length ? events.map((e) => '- ' + e.time + ' ' + e.summary + (e.location ? ' (' + e.location + ')' : '')).join(NL) : 'Kalender hari ini kosong.'));
+    if (calOk) {
+      const head = [H(dayLabel)];
+      if (dayType === 'libur') head.push('Hari ini libur (' + holToday + ').');
+      else if (dayType === 'akhir_pekan') head.push('Akhir pekan, bukan hari kerja.');
+      else if (dayType === 'sabtu') head.push('Sabtu, di luar hari kerja (opsi tambahan).');
+      const lines = tlLines(tl);
+      if (tl.past_window && dayType === 'kerja') lines.push('Jam kantor hari ini sudah lewat.');
+      if (!lines.length && dayType !== 'kerja') lines.push('Tidak ada acara.');
+      if (tl.padat && dayType === 'kerja') lines.push('Hari ini sudah padat (' + dur(tl.scheduled_min) + ' terjadwal).');
+      blocks.push(head.concat(lines).join(NL));
     }
     if (tSt !== 'error') {
       if (overdueTasks.length) blocks.push(H('Terlambat') + NL + overdueTasks.map((t) => '- ' + t.title + ' (tenggat ' + tgl(t.due) + ')').join(NL));
       if (todayTasks.length) blocks.push(H('Jatuh tempo hari ini') + NL + todayTasks.map((t) => '- ' + t.title).join(NL));
       if (priorities.length) {
-        const lines = priorities.map((p, k) => (k + 1) + '. ' + p.title + ' ' + DASH + ' ' + p.reason + (capacity && !p.est ? '; estimasi belum ada' : ''));
-        const extra = [];
-        if (capacity) {
-          if (overflow.length) {
-            const dues = overflow.map((p) => p.due).filter((d) => d).sort();
-            extra.push('Saran fokus: ' + dur(allocated) + ' dari kapasitas ' + dur(capacity.usable_min) + '. ' + overflow.length + ' tugas belum mendapat alokasi' + (dues.length ? '; tenggatnya ' + tgl(dues[0]) : '') + '. Mau tinjau ulang rencana?');
-          } else if (allocated > 0) {
-            extra.push('Saran fokus: ' + dur(allocated) + ' dari kapasitas ' + dur(capacity.usable_min) + '.');
-          } else {
-            extra.push('Kapasitas fokus hari ini: ' + dur(capacity.usable_min) + (capacity.usable_min === 0 ? ' (jadwal penuh atau jam kerja sudah lewat).' : '.'));
-          }
-          if (unknownEst) extra.push(COPY.durasi);
-        }
+        const lines = priorities.map((p, k) => (k + 1) + '. ' + p.title + ' ' + DASH + ' ' + p.reason);
         priorities.forEach((p) => {
-          if (!p.unblock || extra.length > 4) return;
+          if (!p.unblock || lines.length > 4) return;
           blocked.filter((b) => b.reason === 'menunggu ' + p.title).slice(0, 1).forEach((b) => {
-            extra.push(b.title + ' masih menunggu ' + p.title + '. ' + p.title + ' bisa menjadi fokus berikutnya.');
+            lines.push(b.title + ' masih menunggu ' + p.title + '. ' + p.title + ' bisa menjadi fokus berikutnya.');
           });
         });
-        blocks.push(H('Saran fokus') + NL + lines.concat(extra).join(NL));
+        blocks.push(H('Prioritas') + NL + lines.join(NL));
       } else if (blocked.length) {
-        blocks.push(H('Saran fokus') + NL + blocked[0].title + ' ' + blocked[0].reason + '. Belum ada pekerjaan siap dikerjakan dari daftar ini.');
-      } else if (openTasks.length === 0 && !events.length) {
+        blocks.push(H('Prioritas') + NL + blocked[0].title + ' ' + blocked[0].reason + '. Belum ada pekerjaan siap dikerjakan dari daftar ini.');
+      } else if (openTasks.length === 0 && !evsToday.length) {
         blocks.push(COPY.kosong);
       } else {
-        blocks.push(H('Saran fokus') + NL + 'Tidak ada tugas terbuka yang perlu diprioritaskan hari ini.');
+        blocks.push(H('Prioritas') + NL + 'Tidak ada tugas terbuka yang perlu diprioritaskan hari ini.');
       }
       if (blocked.length) {
         const shown = blocked.slice(0, MAX_BLOCKED_SHOWN);
         const more = blocked.length - shown.length;
         blocks.push(H('Terblokir') + NL + shown.map((b) => '- ' + b.title + ': ' + b.reason).join(NL) + (more > 0 ? NL + '- dan ' + more + ' lainnya' : ''));
       }
-      if (blocksBlock) blocks.push(blocksBlock);
+      if (calOk && unsched.length) {
+        const offerLine = (p) => {
+          const when = p.date === today ? 'hari ini' : (p.days_ahead === 1 ? 'besok (' + p.label + ')' : p.label);
+          return '- ' + p.q.title + (p.n > 1 ? ' (sesi ' + p.k + '/' + p.n + ')' : '') + ': ' + when + ' ' + span(p.start, p.end) + (p.evening ? ' (di luar jam kerja)' : '') + (!p.q.known ? ' (estimasi belum ada, dipakai ' + p.minutes + ' menit)' : '');
+        };
+        const ol = allOffers.map(offerLine);
+        across.unplaced.forEach((q) => { ol.push('- ' + q.title + ': belum ada jam kosong dalam ' + (Number(settings.lookahead_days) || 7) + ' hari ke depan'); });
+        if (unsched.length > MAX_OFFERS) ol.push('- dan ' + (unsched.length - MAX_OFFERS) + ' task lain belum dijadwalkan');
+        const tail = ['Mau aku jadwalkan? Balas ya untuk semuanya, atau sebut yang mau dijadwalkan. Belum ada yang ditulis ke kalender.'];
+        if (satOpt) tail.unshift('Opsi tambahan: ' + satOpt.label + ' (di luar hari kerja)' + (satOpt.free.length ? ' kosong ' + satOpt.free.map((f) => span(hm(f.start, 0), hm(f.end, 0))).join(', ') : ' penuh') + '.');
+        blocks.push(H('Belum dijadwalkan') + NL + ol.concat(tail).join(NL));
+      }
+      if (staleBlocks.length) {
+        blocks.push(staleBlocks.slice(0, 3).map((b) => 'Blok "' + b.summary + '" (' + tgl(b.date) + ' ' + tm(hm(b.start, 0)) + ') tugasnya sudah selesai. Mau dihapus dari kalender?').join(NL));
+      }
       blocks.push('Ringkasan: ' + openTasks.length + ' tugas terbuka, ' + overdueTasks.length + ' terlambat, ' + blocked.length + ' terblokir.');
     }
     if (tSt === 'error') failures.push(COPY.tasks);
@@ -693,9 +684,9 @@ function buildPlan(i) {
   if (rng) {
     if (rng.status !== 'ok') {
       rangeOut = { status: 'invalid', message: rng.message, days: [] };
-      finalText = 'Kapasitas per tanggal TIDAK dihitung: ' + rng.message + ' Jangan menyebut kapasitas untuk tanggal itu.';
+      finalText = 'Jam kosong per tanggal TIDAK dihitung: ' + rng.message + ' Jangan menyebut jam kosong untuk tanggal itu.';
     } else {
-      const rows = rangeCapacity(settings, np, today, adj.list, rng.dates, workDates, cSt !== 'error');
+      const rows = rangeRows(settings, np, today, adj.list, rng.dates, workDates, calOk);
       rangeOut = { status: 'ok', days: rows };
       finalText = (ovText ? ovText + NL + NL : '') + rangeText(rows, settings, rng);
     }
@@ -707,24 +698,29 @@ function buildPlan(i) {
     override: ov ? { status: adj.info.status || 'none', applied: adj.info.applied, matches: adj.info.matches } : null,
     events_detail: eventsDetail,
     allocated_blocks: allocatedBlocks,
+    stale_blocks: staleBlocks,
     holiday_today: holToday,
     today: today,
     day_name: DAY_ID[np.dow],
     day_label: dayLabel,
     is_workday: isWorkday,
+    day_type: dayType,
     statuses: statuses,
+    timeline: tl ? { items: tl.items, free: tl.free, free_min: tl.free_min, scheduled_min: tl.scheduled_min, padat: tl.padat, window: tl.window } : null,
+    unscheduled: unscheduledOut,
+    saturday_option: satOpt,
     capacity: capacity,
     capacity_note: capacityNote,
     priorities: priorities,
     blocked: blocked.map((b) => ({ title: b.title, reason: b.reason })),
-    time_blocks: timeBlocks ? timeBlocks.blocks : null,
-    blocks_note: blocksNote,
-    evening_blocks: eveningRes ? eveningRes.blocks : null,
-    next_days: nextDays,
-    counts: { events: events.length, open_tasks: openTasks.length, overdue: overdueTasks.length, today: todayTasks.length, blocked: blocked.length, ready: ready.length },
+    time_blocks: calOk ? timeBlocks : null,
+    blocks_note: '',
+    evening_blocks: calOk ? eveningBlocks : null,
+    next_days: calOk ? { offers: across.offers.map((p) => ({ date: p.date, label: p.label, start: tm(p.start), end: tm(p.end), title: p.q.title })), saturday: satOpt } : null,
+    counts: { events: evsToday.length, open_tasks: openTasks.length, overdue: overdueTasks.length, today: todayTasks.length, blocked: blocked.length, ready: ready.length },
     text: finalText
   };
 }
 // <<< NODE-END
 
-if (typeof module !== 'undefined') module.exports = { buildPlan: buildPlan, holidayName: holidayName, HOLIDAYS: HOLIDAYS, adjustEvents: adjustEvents, suggestBlocks: suggestBlocks, suggestEvening: suggestEvening, nextCapacityDays: nextCapacityDays, computeCapacity: computeCapacity, COPY: COPY };
+if (typeof module !== 'undefined') module.exports = { buildPlan: buildPlan, holidayName: holidayName, HOLIDAYS: HOLIDAYS, adjustEvents: adjustEvents, dayTimeline: dayTimeline, dayEvents: dayEvents, buildQueue: buildQueue, placeAcrossDays: placeAcrossDays, blockKey: blockKey, COPY: COPY };

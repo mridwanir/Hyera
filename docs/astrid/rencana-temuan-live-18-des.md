@@ -355,3 +355,22 @@ Check-in berjalan sukses (pesan Telegram terkirim, state tercatat), tetapi langk
 Koreksi diagnosis: `convertFieldsToString` sudah true sejak awal; penyebab sebenarnya `attemptToConvertTypes=false` pada node "Proyeksikan ke App" (validasi tipe ketat menolak chat_id numerik). Perbaikan: `attemptToConvertTypes=true` di draft Check-in, Weekly Review, dan Morning Briefing (ketiganya memakai pola yang sama dan berisiko sama). Rollback = versi live sebelumnya (Check-in `e8dd7bcc`, Weekly Review `020d1957`, Morning Briefing `1783505e`). Status publish dicatat di laporan; sampai dipublish proyeksi ke App gagal untuk pesan proaktif baru (Telegram tetap terkirim).
 
 Catatan: pengujian Tahap C memakai pemanggilan langsung sehingga tidak menangkap tipe chat_id Telegram sungguhan; uji proyeksi dengan item Telegram nyata.
+
+
+## 13. Tahap E kelompok 1 (E-a, E-b, E-c): linimasa tunggal Astrid Plan
+
+Tanggal: 18 Des 2026. Cakupan: hanya workflow Astrid Plan `luJ0vCTpIoqXiFbC` dan data pengaturan; PA, Check-in, Weekly Review, Morning Briefing tidak diubah.
+
+### 13.1 Perubahan live
+- Pengaturan `hyera_astrid_settings` key `capacity` (UPDATE data, bukan DDL, via workflow TEMP yang sudah diarsipkan; eksekusi `3887`). Nilai lama: `work_start` 09:00, `work_end` 17:00. SQL: `UPDATE public.hyera_astrid_settings SET value = value || '{"work_start":"08:00","work_end":"16:00"}'::jsonb WHERE key = 'capacity'`. Rollback: sama dengan nilai lama `{"work_start":"09:00","work_end":"17:00"}`.
+- Astrid Plan: live `ab722d33-a696-43a7-96f0-66efbe4bbbbf` (sebelumnya `06c7c8b6-72e3-4bcb-998d-fc6ecfc69359` = rollback). Perubahan: `Get Active Tasks` showCompleted=true; `Load Registry` menambah kolom `hyera_refs`; `Build Plan` memakai inti `tests/alana/astrid_core.js` yang baru.
+- Perilaku: jam kantor 08.00-16.00; satu linimasa (acara, blok, jam kosong); satu task = satu blok (estimasi atau 60 menit; estimasi >120 dipecah sesi <=90 dengan jeda 10); bahasa jam kosong (bukan "kapasitas fokus"); malam 19.00-21.00 hanya untuk task jatuh tempo pada hari kerja yang jam kantornya penuh; Sabtu hanya "opsi tambahan" dan dihitung dengan fungsi yang sama dengan pertanyaan tanggal; peringatan "padat" di >=4 jam terjadwal (bukan larangan).
+
+### 13.2 Uji
+Offline: `test_astrid_core.js` 64/64, `test_astrid_blocks.js` 23/23. Live: `test_workflow` dengan pin data (eksekusi `3888`) pada 29 Des 2026: linimasa, estimasi 200 menit jadi 3 sesi, blok task selesai ditandai, tawaran besok, opsi Sabtu. Query `hyera_refs` diuji read-only di database (eksekusi `3889`).
+
+### 13.3 Alasan ekspektasi uji lama yang berubah
+Kapasitas/buffer 25% diganti jam kosong nyata (astrid.md 12, E4); jendela kerja 09-17 jadi 08-16 (E1); penggabungan beberapa task kecil dalam satu blok dihapus (keputusan supervisor: satu task = satu blok); pembulatan 15 menit dan opsi (a)/(b) malam diganti aturan malam hanya untuk task jatuh tempo; 75% kapasitas dihapus (E4). Uji F-ALANA-81/82/83 disesuaikan format teks, bukan logikanya.
+
+### 13.4 Temuan baru
+`hyera_action_log` tidak memuat satu pun aksi pembuatan event Kalender (tipe yang ada: create_category, create_email_draft, create_task, delete_cashflow, log_cashflow, quick_brain_dump, registry_write, save_drive_file, update_cashflow, update_task). Jadi `hyera_refs` kosong dan blok HYERA lama tanpa penanda belum bisa dikenali dari log. Blok yang sudah bertanda dan blok task-selesai berfungsi. Usulan kelompok 2 (E-d..f): Create Calendar Event mencatat event id ke log; blok lama dikenali lewat penanda baru + pencocokan judul "Blok tugas:" bila owner setuju.
