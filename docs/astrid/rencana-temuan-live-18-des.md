@@ -352,6 +352,6 @@ Rollback total tahap D tetap memakai versi "sebelum" di bagian 11.1 (PA `0248b2b
 
 Check-in berjalan sukses (pesan Telegram terkirim, state tercatat), tetapi langkah **Proyeksikan ke App gagal**: `ExpressionError: 'chat_id' expects a string but we got a number` — parameter `convertFieldsToString` pada pemanggilan Project Proactive Message bernilai false sehingga chat_id numerik dari Telegram ditolak. Akibatnya pesan Check-in 17.00 tidak muncul di riwayat App. Pesan itu tidak diproyeksikan ulang (tidak ada duplikat).
 
-Perbaikan: `convertFieldsToString=true` pada node "Proyeksikan ke App" di Check-in (rollback `e8dd7bcc-b1e7-4ff9-9ed3-ea4e9962dbe4`); Morning Briefing sudah benar (versi `1783505e` tidak berubah); Weekly Review dan PA tidak terdampak (Weekly Review memakai konversi string). Status publish perbaikan Check-in dicatat di laporan.
+Koreksi diagnosis: `convertFieldsToString` sudah true sejak awal; penyebab sebenarnya `attemptToConvertTypes=false` pada node "Proyeksikan ke App" (validasi tipe ketat menolak chat_id numerik). Perbaikan: `attemptToConvertTypes=true` di draft Check-in, Weekly Review, dan Morning Briefing (ketiganya memakai pola yang sama dan berisiko sama). Rollback = versi live sebelumnya (Check-in `e8dd7bcc`, Weekly Review `020d1957`, Morning Briefing `1783505e`). Status publish dicatat di laporan; sampai dipublish proyeksi ke App gagal untuk pesan proaktif baru (Telegram tetap terkirim).
 
-Catatan: pengujian Tahap C memakai pemanggilan langsung sehingga tidak menangkap tipe chat_id dari Telegram sungguhan; pelajaran: uji proyeksi dengan item Telegram nyata.
+Catatan: pengujian Tahap C memakai pemanggilan langsung sehingga tidak menangkap tipe chat_id Telegram sungguhan; uji proyeksi dengan item Telegram nyata.
