@@ -63,6 +63,13 @@ Future<void> _io(WidgetTester t) async {
   }
 }
 
+/// Menaikkan/menurunkan inset keyboard sistem (F-APP-30).
+Future<void> _keyboard(WidgetTester t, {required bool up}) async {
+  addTearDown(t.view.resetViewInsets);
+  t.view.viewInsets = FakeViewPadding(bottom: up ? 600 : 0);
+  await t.pumpAndSettle();
+}
+
 void main() {
   late FakeVoiceRecorder rec;
   late FakeSettingsOpener opener;
@@ -131,11 +138,11 @@ void main() {
       }
     });
 
-    testWidgets('fokus: mic → Kirim (nonaktif); teks: kamera hilang, '
-        'dikosongkan: kamera kembali', (t) async {
+    testWidgets('keyboard terlihat: mic → Kirim (nonaktif); teks: kamera '
+        'hilang, dikosongkan: kamera kembali', (t) async {
       await open(t);
       await t.tap(find.byType(TextField));
-      await t.pumpAndSettle();
+      await _keyboard(t, up: true);
       expect(_tip(VoiceCopy.record), findsNothing);
       expect(_btn('Kirim').onPressed, isNull);
       expect(_tip(AttachCopy.openCamera), findsOneWidget);
@@ -150,6 +157,52 @@ void main() {
       await t.pumpAndSettle();
       expect(_tip(AttachCopy.openCamera), findsOneWidget);
       expect(_btn('Kirim').onPressed, isNull);
+    });
+
+    testWidgets('F-APP-30: fokus tanpa keyboard (Back) → kembali mic, fokus '
+        'dilepas', (t) async {
+      await open(t);
+      await t.tap(find.byType(TextField));
+      await _keyboard(t, up: true);
+      expect(_tip(VoiceCopy.record), findsNothing);
+      expect(_btn('Kirim').onPressed, isNull);
+
+      // Back Android: keyboard turun.
+      await _keyboard(t, up: false);
+      expect(_tip(VoiceCopy.record), findsOneWidget);
+      expect(_tip('Kirim'), findsNothing);
+      expect(FocusManager.instance.primaryFocus?.hasPrimaryFocus, isTrue);
+      final field = t.widget<TextField>(find.byType(TextField));
+      expect(field.focusNode?.hasFocus, isFalse);
+    });
+
+    testWidgets('F-APP-30: keyboard turun tetapi ada teks → tetap Kirim', (
+      t,
+    ) async {
+      await open(t);
+      await t.tap(find.byType(TextField));
+      await _keyboard(t, up: true);
+      await t.enterText(find.byType(TextField), 'halo');
+      await t.pumpAndSettle();
+      await _keyboard(t, up: false);
+      expect(_tip(VoiceCopy.record), findsNothing);
+      expect(_btn('Kirim').onPressed, isNotNull);
+    });
+
+    testWidgets('F-APP-30: keyboard turun tetapi baki terisi → tetap Kirim', (
+      t,
+    ) async {
+      final env = await open(t);
+      await t.tap(find.byType(TextField));
+      await _keyboard(t, up: true);
+      env.picker.file = raw('a.pdf');
+      await t.tap(_tip(AttachCopy.attachFile));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Berkas'));
+      await t.pumpAndSettle();
+      await _keyboard(t, up: false);
+      expect(_tip(VoiceCopy.record), findsNothing);
+      expect(_btn('Kirim').onPressed, isNotNull);
     });
 
     testWidgets('tanpa fokus tetapi ada teks: Kirim, bukan mic', (t) async {

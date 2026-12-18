@@ -110,6 +110,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
     _scroll.addListener(_onScroll);
     _inputFocus.addListener(_onFocusChanged);
     _voice = ref.read(voiceControllerProvider.notifier);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _keyboardVisible = _readKeyboardVisible();
+    });
     // D10: isi Bagikan yang sudah menunggu saat Chat dibuka.
     WidgetsBinding.instance.addPostFrameCallback((_) => _consumeShare());
   }
@@ -132,6 +135,28 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
 
   /// W4: tombol kanan berganti mic ↔ Kirim mengikuti fokus kolom.
   void _onFocusChanged() => setState(() {});
+
+  /// F-APP-30: keyboard terlihat (inset sistem > 0). Back Android hanya
+  /// menyembunyikan IME dan kolom tetap fokus, jadi tombol kanan mengikuti
+  /// keyboard, bukan fokus. Dibaca dari `View` (bukan MediaQuery) karena
+  /// Scaffold menghabiskan inset untuk body-nya.
+  bool _keyboardVisible = false;
+
+  bool _readKeyboardVisible() {
+    final view = View.maybeOf(context);
+    return view != null && view.viewInsets.bottom > 0;
+  }
+
+  @override
+  void didChangeMetrics() {
+    final visible = _readKeyboardVisible();
+    if (visible == _keyboardVisible) return;
+    final closed = _keyboardVisible && !visible;
+    setState(() => _keyboardVisible = visible);
+    // Keyboard menutup (Back, gestur, ketuk di luar): lepaskan fokus agar
+    // kolom dan tombol kanan konsisten.
+    if (closed) _inputFocus.unfocus();
+  }
 
   @override
   void didChangeDependencies() {
@@ -1019,7 +1044,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                                 voiceEnabled &&
                                 tray.isEmpty &&
                                 _input.text.isEmpty &&
-                                !_inputFocus.hasFocus,
+                                !_keyboardVisible,
                             busy: busy,
                             canSend:
                                 !busy &&
