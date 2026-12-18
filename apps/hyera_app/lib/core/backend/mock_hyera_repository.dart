@@ -42,6 +42,7 @@ class MockHyeraRepository implements HyeraRepository {
     Random? random,
     this.textChat = true,
     this.attachments = false,
+    this.voiceNotes = false,
     this.limits = UploadLimits.fallback,
   }) : _tokenStore = tokenStore,
        _scenario = scenario ?? (() => MockScenario.normal),
@@ -69,6 +70,9 @@ class MockHyeraRepository implements HyeraRepository {
   /// Nilai `capabilities.attachments`. Bawaan `false` seperti produksi
   /// sebelum gateway-v0.3.0; test dan mode contoh menyalakannya.
   final bool attachments;
+
+  /// Nilai `capabilities.voice_notes` (mic di kotak tulis). Bawaan `false`.
+  final bool voiceNotes;
   final UploadLimits limits;
 
   final Map<String, _MockCode> _codes = {};
@@ -188,7 +192,7 @@ class MockHyeraRepository implements HyeraRepository {
       'capabilities': {
         'text_chat': textChat,
         'attachments': attachments,
-        'voice_notes': false,
+        'voice_notes': voiceNotes,
         'push_notifications': false,
       },
       'limits': {

@@ -1,4 +1,5 @@
-// app-v0.3.1 L2/L4: tombol +, sheet Kamera/Galeri/Berkas, baki, keputusan
+// app-v0.3.1 L2/L4 + app-v0.3.2 W4: ikon lampiran/kamera di dalam kolom,
+// sheet Galeri/Berkas, baki, keputusan
 // (terlalu banyak foto, campuran), bubble berlampiran, progres unggah, gagal.
 // Pemilih dan store tiruan: tanpa I/O berkas di test widget.
 
@@ -15,8 +16,15 @@ import 'package:hyera_app/features/chat/presentation/chat_widgets.dart';
 
 import 'helpers/attachment_helpers.dart';
 
+/// W4: Kamera = ikon sendiri di kolom (langsung kamera); Galeri/Berkas lewat
+/// sheet dari ikon lampiran.
 Future<void> _chooseSource(WidgetTester tester, String label) async {
-  await tester.tap(find.byTooltip(AttachCopy.add));
+  if (label == 'Kamera') {
+    await tester.tap(find.byTooltip(AttachCopy.openCamera));
+    await tester.pumpAndSettle();
+    return;
+  }
+  await tester.tap(find.byTooltip(AttachCopy.attachFile));
   await tester.pumpAndSettle();
   await tester.tap(find.text(label));
   await tester.pumpAndSettle();
@@ -67,28 +75,30 @@ void main() {
       'capability attachments=false: tidak ada tombol (bukan nonaktif)',
       (tester) async {
         await openAttachmentChat(tester, attachments: false);
-        expect(find.byTooltip(AttachCopy.add), findsNothing);
+        expect(find.byTooltip(AttachCopy.attachFile), findsNothing);
       },
     );
 
-    testWidgets('attachments=true: sheet Kamera · Galeri · Berkas + batas', (
-      tester,
-    ) async {
-      await openAttachmentChat(tester);
-      await tester.tap(find.byTooltip(AttachCopy.add));
-      await tester.pumpAndSettle();
-      expect(find.text('Kamera'), findsOneWidget);
-      expect(find.text('Galeri'), findsOneWidget);
-      expect(find.text('Berkas'), findsOneWidget);
-      // Angka dari me.limits (mock mengirim 20 MB / 5 foto).
-      expect(
-        find.text(
-          'Satu pesan: 1 dokumen, atau sampai 5 foto, atau 1 audio. Maks 20 '
-          'MB per berkas.',
-        ),
-        findsOneWidget,
-      );
-    });
+    testWidgets(
+      'attachments=true: sheet Galeri · Berkas + batas; kamera ikon sendiri',
+      (tester) async {
+        await openAttachmentChat(tester);
+        await tester.tap(find.byTooltip(AttachCopy.attachFile));
+        await tester.pumpAndSettle();
+        expect(find.text('Kamera'), findsNothing); // kini ikon di dalam kolom
+        expect(find.byTooltip(AttachCopy.openCamera), findsOneWidget);
+        expect(find.text('Galeri'), findsOneWidget);
+        expect(find.text('Berkas'), findsOneWidget);
+        // Angka dari me.limits (mock mengirim 20 MB / 5 foto).
+        expect(
+          find.text(
+            'Satu pesan: 1 dokumen, atau sampai 5 foto, atau 1 audio. Maks 20 '
+            'MB per berkas.',
+          ),
+          findsOneWidget,
+        );
+      },
+    );
 
     testWidgets('tombol + tetap aktif saat menunggu balasan; Kirim nonaktif', (
       tester,
@@ -99,7 +109,7 @@ void main() {
           _outgoing(text: 'Sedang berjalan', status: ChatEntryStatus.running),
         ]),
       );
-      expect(_iconButton('Tambah lampiran').onPressed, isNotNull);
+      expect(_iconButton(AttachCopy.attachFile).onPressed, isNotNull);
       expect(_iconButton('Kirim').onPressed, isNull);
     });
   });
@@ -146,7 +156,7 @@ void main() {
       final env = await openAttachmentChat(tester);
       env.picker.file = raw('a.pdf');
       await _chooseSource(tester, 'Berkas');
-      await tester.tap(find.byTooltip(AttachCopy.add));
+      await tester.tap(find.byTooltip(AttachCopy.attachFile));
       await tester.pumpAndSettle();
       expect(find.text(AttachCopy.full), findsOneWidget);
       expect(find.text('Kamera'), findsNothing);

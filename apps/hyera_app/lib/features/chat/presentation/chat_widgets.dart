@@ -13,6 +13,7 @@ import '../../../core/widgets/hyera_persona.dart';
 import '../domain/chat_entry.dart';
 import '../domain/source_parser.dart';
 import 'chat_links.dart';
+import 'chat_time.dart';
 import 'reply_widgets.dart';
 import 'source_chip_row.dart';
 
@@ -41,10 +42,20 @@ class UserBubble extends StatelessWidget {
     this.semanticsActions,
     this.quote,
     this.attachments,
+    this.time,
+    this.status,
   });
 
   final String text;
   final bool failed;
+
+  /// W1: jam kecil di pojok kanan bawah (waktu lokal HP). `null` = tanpa jam
+  /// (pesan yang masih `sending`).
+  final DateTime? time;
+
+  /// W1: ikon status D1 berdampingan dengan jam. Teks status tetap di bawah
+  /// bubble (sumber bagi pembaca layar).
+  final MessageDisplayStatus? status;
 
   /// D8: lampiran di atas teks (thumbnail/ikon, nama, ukuran, progres unggah).
   final Widget? attachments;
@@ -65,7 +76,11 @@ class UserBubble extends StatelessWidget {
             : 480.0;
         return Semantics(
           container: true,
-          label: userMessageSemantics,
+          label: [
+            userMessageSemantics,
+            if (time != null) clockSemantics(time!),
+            if (status != null) messageStatusLabel(status!),
+          ].join(', '),
           customSemanticsActions: semanticsActions,
           child: ConstrainedBox(
             constraints: BoxConstraints(maxWidth: maxWidth),
@@ -93,7 +108,7 @@ class UserBubble extends StatelessWidget {
                   horizontal: AppSpacing.md,
                   vertical: AppSpacing.sm,
                 ),
-                child: quote == null && attachments == null
+                child: quote == null && attachments == null && time == null
                     ? Text(
                         text,
                         style: TextStyle(color: scheme.onPrimaryContainer),
@@ -120,6 +135,30 @@ class UserBubble extends StatelessWidget {
                                   color: scheme.onPrimaryContainer,
                                 ),
                               ),
+                            if (time != null)
+                              Padding(
+                                padding: const EdgeInsets.only(
+                                  top: AppSpacing.xs,
+                                ),
+                                child: ExcludeSemantics(
+                                  child: Align(
+                                    alignment: Alignment.centerRight,
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        ClockLabel(
+                                          time: time!,
+                                          color: scheme.onPrimaryContainer,
+                                        ),
+                                        if (status != null) ...[
+                                          const SizedBox(width: 4),
+                                          _StatusGlyph(status: status!),
+                                        ],
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
                           ],
                         ),
                       ),
@@ -143,7 +182,11 @@ class AssistantMessage extends StatelessWidget {
     this.sourcesExpanded = false,
     this.onExpandSources,
     this.semanticsActions,
+    this.time,
   });
+
+  /// W1: jam jawaban (waktu lokal HP), pojok kanan bawah.
+  final DateTime? time;
 
   /// Teks asli jawaban. Chip D7 hanya presentasi: salin/pilih teks tetap
   /// memakai teks ini.
@@ -163,7 +206,9 @@ class AssistantMessage extends StatelessWidget {
     final parsed = parseSources(text, sourceStatus);
     return Semantics(
       container: true,
-      label: assistantMessageSemantics,
+      label: time == null
+          ? assistantMessageSemantics
+          : '$assistantMessageSemantics, ${clockSemantics(time!)}',
       customSemanticsActions: semanticsActions,
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 560),
@@ -193,6 +238,16 @@ class AssistantMessage extends StatelessWidget {
                     expanded: sourcesExpanded,
                     onExpand: onExpandSources,
                   ),
+                  if (time != null)
+                    ExcludeSemantics(
+                      child: Padding(
+                        padding: const EdgeInsets.only(top: AppSpacing.xs),
+                        child: Align(
+                          alignment: Alignment.centerRight,
+                          child: ClockLabel(time: time!),
+                        ),
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -254,6 +309,44 @@ bool _announces(MessageDisplayStatus s) =>
     s == MessageDisplayStatus.processFailed ||
     s == MessageDisplayStatus.uncertain;
 
+/// Ikon + warna status D1 (dipakai `MessageStatusLine` dan jam bubble W1).
+(HyeraIconData, Color) messageStatusIcon(
+  BuildContext context,
+  MessageDisplayStatus status,
+) {
+  final scheme = Theme.of(context).colorScheme;
+  final sanctuary = SanctuaryTheme.of(context);
+  return switch (status) {
+    MessageDisplayStatus.sending => (HyeraIcons.clock, scheme.onSurfaceVariant),
+    MessageDisplayStatus.accepted => (
+      HyeraIcons.check,
+      scheme.onSurfaceVariant,
+    ),
+    MessageDisplayStatus.running ||
+    MessageDisplayStatus.stopping => (HyeraIcons.spin, scheme.onSurfaceVariant),
+    MessageDisplayStatus.sendFailed ||
+    MessageDisplayStatus.processFailed => (HyeraIcons.alert, scheme.error),
+    MessageDisplayStatus.uncertain => (HyeraIcons.help, sanctuary.warning),
+    MessageDisplayStatus.cancelled => (
+      HyeraIcons.stopped,
+      scheme.onSurfaceVariant,
+    ),
+  };
+}
+
+/// Ikon status kecil di dalam bubble (dekoratif; label ada di bawah bubble).
+class _StatusGlyph extends StatelessWidget {
+  const _StatusGlyph({required this.status});
+
+  final MessageDisplayStatus status;
+
+  @override
+  Widget build(BuildContext context) {
+    final (icon, color) = messageStatusIcon(context, status);
+    return HyeraIcon(icon, size: 12, color: color);
+  }
+}
+
 /// `MessageStatusLine` (D1): ikon 16 + label 12/600 di bawah bubble user.
 /// Label selalu warna `text` (aman di atas gradient, VD-B14); warna semantik
 /// hanya untuk ikon. Tanpa persentase dan tanpa label "selesai" (R1).
@@ -265,29 +358,8 @@ class MessageStatusLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final sanctuary = SanctuaryTheme.of(context);
     final label = messageStatusLabel(status);
-    final (icon, iconColor) = switch (status) {
-      MessageDisplayStatus.sending => (
-        HyeraIcons.clock,
-        scheme.onSurfaceVariant,
-      ),
-      MessageDisplayStatus.accepted => (
-        HyeraIcons.check,
-        scheme.onSurfaceVariant,
-      ),
-      MessageDisplayStatus.running || MessageDisplayStatus.stopping => (
-        HyeraIcons.spin,
-        scheme.onSurfaceVariant,
-      ),
-      MessageDisplayStatus.sendFailed ||
-      MessageDisplayStatus.processFailed => (HyeraIcons.alert, scheme.error),
-      MessageDisplayStatus.uncertain => (HyeraIcons.help, sanctuary.warning),
-      MessageDisplayStatus.cancelled => (
-        HyeraIcons.stopped,
-        scheme.onSurfaceVariant,
-      ),
-    };
+    final (icon, iconColor) = messageStatusIcon(context, status);
     return Semantics(
       label: ChatCopy.statusSemantics(label),
       liveRegion: _announces(status),
@@ -312,6 +384,12 @@ class MessageStatusLine extends StatelessWidget {
     );
   }
 }
+
+/// Baris teks status di bawah bubble hanya untuk keadaan yang butuh tindakan
+/// atau perhatian (keputusan supervisor 17 Des 2026). Terkirim/diterima
+/// normal cukup ikon kecil di samping jam (W1).
+bool statusNeedsLine(MessageDisplayStatus status) =>
+    status != MessageDisplayStatus.accepted;
 
 /// Teks jujur di samping tombol Hentikan (§4.3).
 const cancelHonestyText =
@@ -830,24 +908,36 @@ class _ConfirmationCardState extends State<ConfirmationCard> {
   }
 }
 
-/// Copy D4.
+/// Copy D4 + W3.
 abstract final class NewMessagesCopy {
-  static const label = 'Pesan baru';
+  /// Label tombol (W3); tombol ini menggantikan pill "Pesan baru".
+  static const label = 'Ke pesan terbaru';
   static const announce = 'Pesan baru dari HYERA';
+  static String semantics(int unseen) => unseen <= 0
+      ? label
+      : unseen == 1
+      ? '$label, 1 pesan baru'
+      : '$label, $unseen pesan baru';
 }
 
-/// `NewMessagesPill` (D4): mengambang di atas kotak tulis saat jawaban baru
-/// datang dan pengguna sedang membaca ke atas. Tinggi 40 dalam area sentuh
-/// 48, `primary`/`onPrimary`. Muncul fade + geser naik 8 dp (180 ms; reduced
-/// motion langsung). Live region diumumkan sekali saat muncul.
-class NewMessagesPill extends StatelessWidget {
-  const NewMessagesPill({
+/// `ScrollToLatestButton` (W3, menggantikan `NewMessagesPill`): tombol bulat
+/// kecil panah bawah di kanan bawah daftar. Muncul saat posisi baca lebih
+/// dari satu tinggi layar dari dasar atau ada jawaban baru yang belum
+/// terlihat; badge memuat jumlah jawaban baru. Area sentuh 48 dp. Muncul
+/// fade + geser naik 8 dp (180 ms; reduced motion langsung). Live region
+/// diumumkan sekali saat ada jawaban baru.
+class ScrollToLatestButton extends StatelessWidget {
+  const ScrollToLatestButton({
     super.key,
     required this.visible,
+    required this.unseen,
     required this.onTap,
   });
 
   final bool visible;
+
+  /// Jumlah jawaban baru yang belum terlihat (0 = tanpa badge).
+  final int unseen;
   final VoidCallback onTap;
 
   @override
@@ -870,56 +960,137 @@ class NewMessagesPill extends StatelessWidget {
       child: !visible
           ? const SizedBox.shrink()
           : Semantics(
-              key: const ValueKey('new-messages-pill'),
+              key: const ValueKey('scroll-to-latest'),
               container: true,
-              liveRegion: true,
+              liveRegion: unseen > 0,
               button: true,
-              label: NewMessagesCopy.announce,
+              label: NewMessagesCopy.semantics(unseen),
               onTap: onTap,
               excludeSemantics: true,
-              child: SizedBox(
-                height: AppSizes.minTouchTarget,
-                child: Center(
-                  child: Material(
-                    color: scheme.primary,
-                    shape: const StadiumBorder(),
-                    elevation: 3,
-                    shadowColor: scheme.shadow,
-                    child: InkWell(
-                      customBorder: const StadiumBorder(),
-                      onTap: onTap,
-                      child: SizedBox(
-                        height: 40,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: SanctuarySpacing.md,
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                NewMessagesCopy.label,
-                                style: Theme.of(context).textTheme.labelLarge
-                                    ?.copyWith(
-                                      color: scheme.onPrimary,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                              ),
-                              const SizedBox(width: AppSpacing.xs),
-                              HyeraIcon(
-                                HyeraIcons.down,
-                                size: 18,
-                                color: scheme.onPrimary,
-                              ),
-                            ],
+              child: SizedBox.square(
+                dimension: AppSizes.minTouchTarget,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  alignment: Alignment.center,
+                  children: [
+                    Material(
+                      color: scheme.primary,
+                      shape: const CircleBorder(),
+                      elevation: 3,
+                      shadowColor: scheme.shadow,
+                      child: InkWell(
+                        customBorder: const CircleBorder(),
+                        onTap: onTap,
+                        child: SizedBox.square(
+                          dimension: 40,
+                          child: Center(
+                            child: HyeraIcon(
+                              HyeraIcons.down,
+                              size: 20,
+                              color: scheme.onPrimary,
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
+                    if (unseen > 0)
+                      Positioned(
+                        top: -2,
+                        right: -2,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: scheme.error,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(
+                              minWidth: 20,
+                              minHeight: 20,
+                            ),
+                            child: Center(
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 5,
+                                ),
+                                child: Text(
+                                  unseen > 99 ? '99+' : '$unseen',
+                                  style: Theme.of(context).textTheme.labelSmall
+                                      ?.copyWith(
+                                        color: scheme.onError,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
               ),
             ),
+    );
+  }
+}
+
+/// `DayDivider` (W2): chip kecil di tengah antara pesan beda hari. Tidak
+/// lengket. Semantik: judul agar pembaca layar bisa melompat antar-hari.
+class DayDivider extends StatelessWidget {
+  const DayDivider({super.key, required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: SanctuarySpacing.md),
+      child: Center(
+        child: Semantics(
+          header: true,
+          label: label,
+          excludeSemantics: true,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: scheme.surfaceContainerHigh,
+              borderRadius: BorderRadius.circular(SanctuaryRadius.small),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: SanctuarySpacing.sm,
+                vertical: SanctuarySpacing.xxs,
+              ),
+              child: Text(
+                label,
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: scheme.onSurface,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Jam kecil `HH.mm` (W1) untuk bubble dan jawaban HYERA.
+class ClockLabel extends StatelessWidget {
+  const ClockLabel({super.key, required this.time, this.color});
+
+  final DateTime time;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Text(
+      formatClock(time),
+      style: theme.textTheme.labelSmall?.copyWith(
+        fontSize: 11,
+        color: color ?? theme.colorScheme.onSurfaceVariant,
+      ),
     );
   }
 }

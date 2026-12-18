@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hyera_app/app/app.dart';
 import 'package:hyera_app/core/backend/models.dart';
@@ -110,10 +111,13 @@ Future<({FakeStore store, FakePicker picker, ProviderContainer container})>
 openAttachmentChat(
   WidgetTester tester, {
   bool attachments = true,
+  bool voiceNotes = false,
   ChatController Function()? chat,
+  List<Override> extraOverrides = const [],
 }) async {
   final backend = TestBackend(
     attachments: attachments,
+    voiceNotes: voiceNotes,
     now: () => DateTime.utc(2026, 12, 15, 10),
   );
   await tester.runAsync(backend.signIn);
@@ -126,6 +130,7 @@ openAttachmentChat(
         attachmentStoreProvider.overrideWithValue(store),
         attachmentPickerProvider.overrideWithValue(picker),
         if (chat != null) chatControllerProvider.overrideWith(chat),
+        ...extraOverrides,
       ],
       child: const HyeraApp(),
     ),

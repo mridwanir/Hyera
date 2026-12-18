@@ -3,6 +3,7 @@ package id.my.hyera.hyera_app
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.provider.Settings
 import android.provider.OpenableColumns
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -36,6 +37,8 @@ class MainActivity : FlutterActivity() {
                 dartReady = true
                 result.success(ArrayList(pending))
                 pending.clear()
+            } else if (call.method == "openAppSettings") {
+                result.success(openAppSettings())
             } else {
                 result.notImplemented()
             }
@@ -63,6 +66,21 @@ class MainActivity : FlutterActivity() {
     override fun onDestroy() {
         io.shutdown()
         super.onDestroy()
+    }
+
+    /**
+     * app-v0.3.2 V2: halaman izin App di Pengaturan HP (mikrofon ditolak
+     * permanen). Tanpa izin manifest baru; `false` bila gagal dan Dart
+     * menampilkan jalur manual.
+     */
+    private fun openAppSettings(): Boolean = try {
+        val i = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+            .setData(Uri.parse("package:$packageName"))
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        startActivity(i)
+        true
+    } catch (e: Exception) {
+        false
     }
 
     private fun isShare(i: Intent?): Boolean =

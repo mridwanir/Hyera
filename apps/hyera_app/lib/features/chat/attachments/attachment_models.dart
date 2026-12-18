@@ -11,6 +11,7 @@ class PickedAttachment {
     required this.kind,
     required this.path,
     this.durationMs,
+    this.isVoice = false,
   });
 
   /// ID lokal (kunci widget); bukan `upload_id`.
@@ -24,6 +25,10 @@ class PickedAttachment {
   /// dibuang, atau App ditutup (L6).
   final String path;
   final int? durationMs;
+
+  /// Rekaman tombol mic App (D9): dikirim sebagai `type: voice`. Audio dari
+  /// Berkas tetap `attachment`.
+  final bool isVoice;
 
   AttachmentGroup get group => groupOf(kind);
 
@@ -50,6 +55,7 @@ class ChatAttachment {
     this.uploadId,
     this.durationMs,
     this.transcript,
+    this.isVoice = false,
   });
 
   factory ChatAttachment.fromPicked(PickedAttachment p, String uploadKey) =>
@@ -61,6 +67,7 @@ class ChatAttachment {
         localPath: p.path,
         uploadKey: uploadKey,
         durationMs: p.durationMs,
+        isVoice: p.isVoice,
       );
 
   factory ChatAttachment.fromServer(Attachment a) => ChatAttachment(
@@ -87,6 +94,9 @@ class ChatAttachment {
   final int? durationMs;
   final String? transcript;
 
+  /// Rekaman mic App (hanya pesan lokal; riwayat server tidak membedakan).
+  final bool isVoice;
+
   ChatAttachment copyWith({
     String? uploadId,
     bool clearLocalPath = false,
@@ -101,6 +111,7 @@ class ChatAttachment {
     uploadId: clearUploadId ? null : uploadId ?? this.uploadId,
     durationMs: durationMs,
     transcript: transcript,
+    isVoice: isVoice,
   );
 }
 

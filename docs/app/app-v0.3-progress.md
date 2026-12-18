@@ -240,3 +240,145 @@ task yang sama; share dari app lain meluncur di task pengirim). Hanya
 - **Belum terbukti (uji HP):** duplikat hilang, dan Back dari Chat tetap ke asal.
   Back/"asal" sebenarnya dikendalikan go_router di dalam task, tapi `singleTask`
   bisa mengubah tujuan Back keluar App dari Bagikan; owner perlu memeriksanya.
+
+## app-v0.3.2 — Fase 1 selesai (17 Des 2026)
+
+Dilanjutkan dari checkpoint `8814a70` di `feat/app-v0.3.2`. Belum di-push/merge/tag.
+
+**Bukti:** `flutter analyze` bersih; `flutter test` **850 lulus** (baseline
+v0.3.1: 796). Build debug `record 6.2.1` + `just_audio 0.10.6` lolos
+(AGP 8.11.1, Kotlin 2.2.20). Golden Chat/drawer diperbarui di commit terpisah
+(`eeb8ff7`) + golden baru `voice_light/dark.png`.
+
+**Dikerjakan (V1–V5, W1–W4):**
+- V1 rekam (ketuk mulai/berhenti, 2:00 otomatis ke Dengar ulang, 1:50, <1 dtk
+  dibuang, terputus/ke belakang/tab lain → simpan + "Rekaman terhenti", m4a
+  mono 64 kb/s, gelombang hanya dari amplitudo nyata). V2 izin (penjelasan →
+  dialog → SnackBar / sheet). V3 Dengar ulang. V4 kirim lewat jalur v0.3.1,
+  `type: voice` hanya rekaman mic. V5 bubble + transkrip + Salin.
+- W1 jam `HH.mm` (user + jawaban, `replyAt` baru di `ChatEntry`), W2 pemisah
+  hari, W3 tombol ke pesan terbaru + badge (menggantikan `NewMessagesPill`),
+  W4 kotak tulis gaya WhatsApp (sheet lampiran kini Galeri · Berkas).
+
+**Keputusan teknis:**
+- API `record` tidak membedakan "ditolak" dari "ditolak permanen": heuristik
+  `hasPermission()` yang kembali `false` < 400 ms = dialog tidak muncul =
+  permanen.
+- Plugin mikrofon dibuat lazy (membuka Chat tidak menyentuh plugin).
+- Voice note tidak membawa kutipan balasan; draf teks, kutipan, dan baki tidak
+  disentuh saat Kirim voice.
+- Rekaman disimpan di folder lampiran App (`voice-<id>/`): ikut dihapus setelah
+  `202`, Hapus, keluar sesi, dan disapu `AttachmentStore.sweepAll()` saat App
+  dimulai.
+- Pemisah hari juga tampil di atas entri pertama yang punya waktu.
+- Jam bubble user berdampingan dengan ikon status kecil; baris status teks
+  di bawah bubble tidak diubah (sumber pembaca layar).
+- Audio dari riwayat server tampil sebagai "Voice note" (gateway tidak
+  membedakan jenis pesan, R14); audio dari Berkas lokal tetap baris berkas
+  sampai riwayat dimuat ulang.
+- Test lampiran/D4 lama disesuaikan ke W4/W3 (kamera = ikon sendiri; pill →
+  tombol W3); tidak ada yang dilemahkan.
+
+**Terbuka (perlu keputusan supervisor):** tombol "Buka Pengaturan HP" memanggil
+`MethodChannel('id.my.hyera/share')` metode `openAppSettings`, yang belum ada
+di `MainActivity.kt` (di luar Wewenang). Sementara sheet menampilkan jalur
+manual. Butuh ~6 baris Kotlin (`ACTION_APPLICATION_DETAILS_SETTINGS`).
+Di perangkat nyata baru terbukti di Fase 4: telepon masuk, perilaku audio
+focus, TalkBack, dan transkrip suara asli (`F-ALANA-69`).
+
+### Tindak lanjut review supervisor (17 Des 2026)
+- `openAppSettings` ditambahkan di `MainActivity.kt` pada channel
+  `id.my.hyera/share` (`ACTION_APPLICATION_DETAILS_SETTINGS`, uri
+  `package:<applicationId>`, `FLAG_ACTIVITY_NEW_TASK`; true/false ke Dart,
+  gagal → jalur manual tetap tampil). Tanpa izin manifest/dependensi baru.
+  Sisi Dart diuji dengan channel tiruan (`app_settings_opener_test.dart`).
+- Status ganda: ikon status di samping jam jadi penanda utama. Baris teks di
+  bawah bubble hanya untuk keadaan selain `accepted` (mengirim, berjalan,
+  berhenti, gagal + Coba lagi, antre/offline); `accepted` (202 diterima)
+  disembunyikan. Label semantik bubble kini memuat teks + jam + status.
+  Tidak ada golden yang berubah.
+- Bukti: `flutter analyze` bersih; `flutter test` 854 lulus.
+- Build debug APK lolos (`build/app/outputs/flutter-apk/app-debug.apk`,
+  ~208 MB, hanya untuk uji perangkat Fase 4, bukan rilis).
+
+### Fase 4 — STOP: uji di HP owner
+Pasang APK debug, lalu uji suara asli: rekam → Dengar ulang → kirim; izin
+ditolak/ditolak permanen → "Buka Pengaturan HP"; telepon masuk saat merekam;
+1:50 dan 2:00; transkrip benar (`F-ALANA-69`); TalkBack; tema gelap.
+
+### Fase 4 — APK uji bertanda tangan rilis (17 Des 2026)
+APK debug tidak bisa menimpa v0.3.1 (kunci beda), jadi dibuat
+`flutter build apk --release --build-name=0.3.2 --build-number=12` (versi
+`0.3.2+12` lewat flag; `pubspec.yaml` TIDAK diubah, tanpa CHANGELOG; versi
+resmi tetap di Fase 5). Kunci rilis dipakai tanpa dibaca isinya (disalin
+sementara ke worktree, dihapus setelah build).
+- Berkas: `apps/hyera_app/build/uji/hyera-v0.3.2-uji-fase4.apk` (di luar Git).
+- Ukuran 74.598.501 B (~71,1 MB); SHA-1 berkas `edb703ba0019bb366a6b097c6e31a30dfa5013f5`.
+- apksigner: sertifikat SHA-256 `fbcf02fa…02ad22ea` SAMA dengan
+  `hyera-app-v0.3.1-build11.apk` (SHA-1 sertifikat `237db79e…fc19c`).
+- Package `id.my.hyera.app`, versionCode 12, versionName 0.3.2: bisa
+  menimpa v0.3.1 build 11 tanpa uninstall/pairing ulang.
+
+### Temuan proses F-APP-29 — APK uji tanpa konfigurasi server (17 Des 2026)
+`hyera-v0.3.2-uji-fase4.apk` dibangun tanpa `--dart-define-from-file=.env.device`,
+jadi `AppConfig` jatuh ke `RepositoryMode.mock`: App meminta pairing ulang dan
+kode pairing asli ditolak. Ukuran 71 MB (universal) juga menyimpang dari pola
+v0.3.1. Berkas itu dihapus; **jangan dipakai**.
+
+Checklist build APK owner (ditambahkan): **`--dart-define-from-file=.env.device`
+wajib untuk APK owner** (tanpa itu = mode mock), rilis, `--target-platform
+android-arm64`, kunci rilis; `.env.device` dan `key.properties` disalin
+sementara dari checkout utama dan dihapus setelah build, tanpa dibaca/ditampilkan.
+
+Pengganti: `apps/hyera_app/build/uji/hyera-v0.3.2-uji-fase4b.apk`
+(`flutter build apk --release --target-platform android-arm64
+--dart-define-from-file=.env.device --build-name=0.3.2 --build-number=12`;
+`pubspec.yaml` tidak diubah, tanpa CHANGELOG).
+- Ukuran 37.390.155 B (~35,7 MB), arm64 (v0.3.1: 36.304.273 B).
+- SHA-1 berkas `de75eb6daf343e59f9083394161ad4c9a7bb3b64`.
+- apksigner: sertifikat SHA-256 sama dengan `hyera-app-v0.3.1-build11.apk`
+  (`fbcf02fa…02ad22ea`).
+- Bukan mock: `libapp.so` memuat base URL non-localhost (enam string `https://`
+  selain localhost/contoh, termasuk domain tailnet); bukan hanya `mockBaseUrl`.
+  URL tidak ditulis di sini.
+
+### Temuan F-APP-30 (P2) — mic tidak kembali setelah Back (18 Des 2026)
+Uji owner: keyboard muncul → Back → keyboard turun, kolom tetap fokus, tombol
+kanan tetap Kirim. Penyebab: Back Android hanya menyembunyikan IME dan aturan
+W4 memakai fokus.
+- Perbaikan: tombol kanan = Kirim bila keyboard terlihat **atau** teks tidak
+  kosong **atau** baki berisi; selain itu mic. Keyboard terlihat dibaca dari
+  `View.viewInsets.bottom > 0` lewat `didChangeMetrics` (bukan `MediaQuery`,
+  karena Scaffold menghabiskan inset untuk body). Saat inset kembali 0 fokus
+  kolom dilepas (Back, gestur, ketuk di luar). Ikon kamera tetap mengikuti
+  teks kosong.
+- Test baru (`voice_ui_test`): inset naik lalu turun dengan fokus → mic dan
+  fokus lepas; dengan teks → tetap Kirim; dengan baki berisi → tetap Kirim.
+  Test W4 lama disesuaikan: "fokus" kini disimulasikan dengan inset keyboard.
+- `flutter analyze` bersih; `flutter test` 857 lulus. Tidak ada golden berubah.
+- APK uji: `apps/hyera_app/build/uji/hyera-v0.3.2-uji-fase4c.apk`
+  (pola fase4b: rilis arm64, `.env.device` + kunci rilis disalin sementara dan
+  dihapus, tanpa dibaca; `0.3.2+12`). 37.390.155 B; SHA-1
+  `9f0c68d50a6087d3f5c99cf1c2834852ecd1f6a5`; sertifikat SHA-256 sama dengan
+  v0.3.1 build 11 (`fbcf02fa…02ad22ea`); `libapp.so` memuat base URL
+  non-localhost (bukan mode mock); URL tidak ditulis.
+
+## app-v0.3.2 — Fase 5 selesai (18 Des 2026)
+- Versi `0.3.2+12` (`pubspec.yaml`), `AppConfig.appVersion` `app-v0.3.2` (dijaga
+  test F-APP-22), CHANGELOG `[app-v0.3.2]` (belum di-tag), status brief diperbarui.
+- `flutter analyze` bersih; `flutter test` **857 lulus** (796 lama tidak dilemahkan).
+- APK rilis: `apps/hyera_app/build/uji/hyera-app-v0.3.2-build12.apk` (rilis
+  arm64, `.env.device` + kunci rilis disalin sementara dan dihapus, tanpa dibaca).
+  **37.390.155 B (35,7 MB)** vs v0.3.1 36.304.273 B: **+1.085.882 B (+3,0%)**
+  (`record` + `just_audio` + kode voice). SHA-1 berkas
+  `a88790851747d52e5c64177452bccaa5d57789ca`. versionCode 12, versionName 0.3.2.
+- Sertifikat SHA-256 sama dengan `hyera-app-v0.3.1-build11.apk`
+  (`fbcf02fa…02ad22ea`); `libapp.so` memuat base URL non-localhost (bukan mock;
+  URL tidak ditulis).
+- **Belum diuji di perangkat (risiko diterima owner, 18 Des 2026):** izin
+  mikrofon ditolak/ditolak permanen + "Buka Pengaturan HP", batas 1:50/2:00,
+  telepon masuk saat merekam. Hanya tercakup test otomatis (perekam tiruan);
+  bukan lulus.
+- Lulus di HP owner (Fase 4): voice note + transkrip asli (F-ALANA-69 dari App),
+  W1–W4, tombol ke terbaru, lampiran dan Bagikan, F-APP-30.
+- Tidak di-push/merge/tag. Menunggu rilis supervisor.
