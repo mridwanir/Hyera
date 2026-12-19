@@ -55,6 +55,12 @@ Dibuat Core, divalidasi Gateway, dan diteruskan apa adanya ke App.
 
 `ref` adalah ID internal transaksi (UUID di sheet), bukan nomor baris. Kursor = `revision` + offset. Bila `revision` berubah di antara halaman, server menjawab `409 stale_cursor`, lalu App memuat ulang dari awal.
 
+**Klarifikasi kontrak (CNO-016, 19 Des 2026):**
+- Core mengembalikan `payload.items[]` + `payload.next_offset` (int | null) dan selalu menghormati `limit`. Gateway mengganti `next_offset` menjadi `next_cursor`, dan `next_offset` tidak diteruskan ke App.
+- `revision` transaksi dihitung atas **seluruh** transaksi periode, bukan per halaman.
+- `ref` tidak ditemukan (HTTP 404 atau `status=empty`) → `404 not_found`.
+- Log gateway mencatat route dalam bentuk templat (`/transactions/{ref}`), jadi `ref` tidak masuk log.
+
 ### 4.1 `portfolio`
 
 ```text
