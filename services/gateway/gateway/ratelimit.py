@@ -23,6 +23,9 @@ MESSAGES_PER_DAY = (300, 24 * 60 * 60)
 UPLOADS_PER_MINUTE = (20, 60)
 UPLOADS_PER_DAY = (200, 24 * 60 * 60)
 
+# GET /finance/* per perangkat (gateway-v0.4, brief §2); bisa diatur lewat env.
+READS_PER_MINUTE = (30, 60)
+
 # Batas jumlah kunci yang dilacak agar memori tetap kecil.
 _MAX_KEYS = 4096
 
@@ -87,6 +90,7 @@ class RateLimiter:
         default_factory=lambda: SlidingWindow(*UPLOADS_PER_MINUTE)
     )
     uploads_day: SlidingWindow = field(default_factory=lambda: SlidingWindow(*UPLOADS_PER_DAY))
+    reads_minute: SlidingWindow = field(default_factory=lambda: SlidingWindow(*READS_PER_MINUTE))
     _lock_until: float = 0.0
 
     def check_enroll(self, client_ip: str, now: float) -> int:
@@ -117,6 +121,10 @@ class RateLimiter:
             return math.ceil(minute)
         day = self.uploads_day.hit(key, now)
         return math.ceil(day) if day else 0
+
+    def check_read(self, key: str, now: float) -> int:
+        """Setiap permintaan baca dihitung: cache hit dan bypass juga."""
+        return math.ceil(self.reads_minute.hit(key, now))
 
     def check_default(self, key: str, now: float) -> int:
         return math.ceil(self.default.hit(key, now))
