@@ -313,3 +313,223 @@ Update Calendar Event adalah workflow baru yang belum dipanggil siapa pun; rollb
 3. Tidak ada aturan baru di prompt PA; perilaku bergantung pada deskripsi tool (teruji harness).
 4. Docker Desktop (laptop) masih menyala dari uji sebelumnya.
 5. Untuk sesi v0.3.13: akun "Sopai" tidak dikenal membuat Log Cashflow menulis akun "Umum".
+
+## 12. Tahap D bagian 81b — selesai — 18 Desember 2026
+
+Migrasi `core_v0.4.0_003` dijalankan owner; bagian 81b diselesaikan dan live.
+
+### 12.1 Versi live dan rollback
+
+| Workflow | Sebelum (rollback) | Sesudah (live) |
+|---|---|---|
+| Personal Assistant | `164d1130-0ba1-4424-a78c-3acf410a06ce` | `4562745d-429d-456c-8f9f-acc6cae399b0` |
+| Weekly Review | `f1ad5912-77ef-4aad-88bc-c2d7b10db7b9` | `020d1957-676d-4d2d-bf9e-ee318976f4be` |
+| Update Calendar Event | (baru; rollback = lepas tool dari PA / arsipkan) | `b6269be4-7980-488b-bb2d-c5194e9deb73` |
+
+Rollback total tahap D tetap memakai versi "sebelum" di bagian 11.1 (PA `0248b2b4` dan seterusnya); migrasi `core_v0.4.0_003_rollback.sql` hanya dijalankan sesudah PA dikembalikan.
+
+### 12.2 Perubahan
+
+- PA: tool `update_calendar_event` (mode propose/confirm; aksi `move` dan `delete`), `Plan Direct Confirm` mengenali `update_calendar_event` (cluster `calendar`, langsung bila terikat reply atau satu-satunya konfirmasi aktif), cabang `Direct Calendar?` → `Direct Confirm Calendar Event` → `Map Registry Reply`. Aturan keputusan supervisor ada di deskripsi tool (prompt PA tidak diubah): ubah jam event milik owner hanya dengan konfirmasi; hapus hanya blok bertanda HYERA; event dengan peserta lain atau diselenggarakan orang lain ditolak, owner diminta mengubahnya sendiri dan rencana memakai penyesuaian sementara.
+- Update Calendar Event: konfirmasi digabung (beberapa perubahan dalam satu ya/batal), cek ulang event sebelum menulis (jam berubah, peserta, penanda), `sendUpdates=none`.
+- Weekly Review: tiap Desember menambahkan pengingat memperbarui daftar libur (daftar kini mencakup sampai 2027). Diuji dengan pin data (eksekusi `3874`, tanpa mengirim Telegram).
+
+### 12.3 Uji (event uji nyata di 30 Des 2026, semua dihapus sesudahnya)
+
+- E2E `3858`: buat blok HYERA, event biasa, event ber-peserta (peserta fiktif, `sendUpdates=none`); lalu: ubah jam blok + ya → `updated`; hapus blok HYERA + ya → `updated`; ubah jam event biasa + ya → `updated`; hapus event biasa → `blocked_not_hyera`; ubah jam event ber-peserta → `blocked_shared`. Eksekusi `3838` dan `3848` gagal lebih awal karena kesalahan skrip uji (nilai pengikat pesan palsu) dan tidak mengubah Calendar.
+- Harness (2 kasus, 4 panggilan model): `3868` "geser blok malam ke 20.00" → `move` dengan ISO +07:00 benar, balasan memuat pratinjau; `3871` "geser rapat bersama" (ber-peserta) → ditolak, agen menyarankan owner mengubah sendiri dan menawarkan penyesuaian sementara. Total harness tahap D: 6 kasus, 12 panggilan.
+- Belum diuji: jalur "ya" lewat Telegram/App sungguhan (pengikatan pesan oleh `Bind Confirmation Message` dan `Direct Confirm Calendar Event`); diuji owner live.
+
+### 12.4 Daftar uji live owner
+
+1. "Bimtek hari ini selesai jam 14.00, jadwalkan ulang" → rencana memakai 14.00; tawaran mengubah event Calendar hanya sebagai opsi.
+2. Setujui ubah jam event milik sendiri → pratinjau, balas ya → event berubah (tanpa undangan).
+3. "Hapus blok tugas malam" untuk blok bertanda HYERA → pratinjau → ya → terhapus; event lain tidak bisa dihapus.
+4. Event dengan peserta lain → ditolak dengan saran mengubah sendiri.
+5. "Kapasitas Rabu–Jumat 23–25 Des" → Kamis dan Jumat libur.
+
+### 12.5 Hasil Check-in 17.00 WIB (eksekusi `3878`, 18 Des 2026)
+
+Check-in berjalan sukses (pesan Telegram terkirim, state tercatat), tetapi langkah **Proyeksikan ke App gagal**: `ExpressionError: 'chat_id' expects a string but we got a number` — parameter `convertFieldsToString` pada pemanggilan Project Proactive Message bernilai false sehingga chat_id numerik dari Telegram ditolak. Akibatnya pesan Check-in 17.00 tidak muncul di riwayat App. Pesan itu tidak diproyeksikan ulang (tidak ada duplikat).
+
+Koreksi diagnosis: `convertFieldsToString` sudah true sejak awal; penyebab sebenarnya `attemptToConvertTypes=false` pada node "Proyeksikan ke App" (validasi tipe ketat menolak chat_id numerik). Perbaikan: `attemptToConvertTypes=true` di draft Check-in, Weekly Review, dan Morning Briefing (ketiganya memakai pola yang sama dan berisiko sama). Rollback = versi live sebelumnya (Check-in `e8dd7bcc`, Weekly Review `020d1957`, Morning Briefing `1783505e`). Status publish dicatat di laporan; sampai dipublish proyeksi ke App gagal untuk pesan proaktif baru (Telegram tetap terkirim).
+
+Catatan: pengujian Tahap C memakai pemanggilan langsung sehingga tidak menangkap tipe chat_id Telegram sungguhan; uji proyeksi dengan item Telegram nyata.
+
+
+## 13. Tahap E kelompok 1 (E-a, E-b, E-c): linimasa tunggal Astrid Plan
+
+Tanggal: 18 Des 2026. Cakupan: hanya workflow Astrid Plan `luJ0vCTpIoqXiFbC` dan data pengaturan; PA, Check-in, Weekly Review, Morning Briefing tidak diubah.
+
+### 13.1 Perubahan live
+- Pengaturan `hyera_astrid_settings` key `capacity` (UPDATE data, bukan DDL, via workflow TEMP yang sudah diarsipkan; eksekusi `3887`). Nilai lama: `work_start` 09:00, `work_end` 17:00. SQL: `UPDATE public.hyera_astrid_settings SET value = value || '{"work_start":"08:00","work_end":"16:00"}'::jsonb WHERE key = 'capacity'`. Rollback: sama dengan nilai lama `{"work_start":"09:00","work_end":"17:00"}`.
+- Astrid Plan: live `ab722d33-a696-43a7-96f0-66efbe4bbbbf` (sebelumnya `06c7c8b6-72e3-4bcb-998d-fc6ecfc69359` = rollback). Perubahan: `Get Active Tasks` showCompleted=true; `Load Registry` menambah kolom `hyera_refs`; `Build Plan` memakai inti `tests/alana/astrid_core.js` yang baru.
+- Perilaku: jam kantor 08.00-16.00; satu linimasa (acara, blok, jam kosong); satu task = satu blok (estimasi atau 60 menit; estimasi >120 dipecah sesi <=90 dengan jeda 10); bahasa jam kosong (bukan "kapasitas fokus"); malam 19.00-21.00 hanya untuk task jatuh tempo pada hari kerja yang jam kantornya penuh; Sabtu hanya "opsi tambahan" dan dihitung dengan fungsi yang sama dengan pertanyaan tanggal; peringatan "padat" di >=4 jam terjadwal (bukan larangan).
+
+### 13.2 Uji
+Offline: `test_astrid_core.js` 64/64, `test_astrid_blocks.js` 23/23. Live: `test_workflow` dengan pin data (eksekusi `3888`) pada 29 Des 2026: linimasa, estimasi 200 menit jadi 3 sesi, blok task selesai ditandai, tawaran besok, opsi Sabtu. Query `hyera_refs` diuji read-only di database (eksekusi `3889`).
+
+### 13.3 Alasan ekspektasi uji lama yang berubah
+Kapasitas/buffer 25% diganti jam kosong nyata (astrid.md 12, E4); jendela kerja 09-17 jadi 08-16 (E1); penggabungan beberapa task kecil dalam satu blok dihapus (keputusan supervisor: satu task = satu blok); pembulatan 15 menit dan opsi (a)/(b) malam diganti aturan malam hanya untuk task jatuh tempo; 75% kapasitas dihapus (E4). Uji F-ALANA-81/82/83 disesuaikan format teks, bukan logikanya.
+
+### 13.4 Temuan baru
+`hyera_action_log` tidak memuat satu pun aksi pembuatan event Kalender (tipe yang ada: create_category, create_email_draft, create_task, delete_cashflow, log_cashflow, quick_brain_dump, registry_write, save_drive_file, update_cashflow, update_task). Jadi `hyera_refs` kosong dan blok HYERA lama tanpa penanda belum bisa dikenali dari log. Blok yang sudah bertanda dan blok task-selesai berfungsi. Usulan kelompok 2 (E-d..f): Create Calendar Event mencatat event id ke log; blok lama dikenali lewat penanda baru + pencocokan judul "Blok tugas:" bila owner setuju.
+
+## 14. Tahap E kelompok 2 (E-d, E-e, E-f): acara bergeser, tawaran jadwal, satu linimasa
+
+Status: live 18 Des 2026 (belum ada uji live owner; uji agen OpenAI belum dijalankan, lihat catatan).
+
+### Versi live dan rollback
+
+| Workflow | Versi live baru | Rollback |
+|---|---|---|
+| Create Calendar Event `MlVMlbwrzDIhqbjp` | `d11e842a-829c-4e3d-89ff-d08359c4c2b0` | `19a9d280-8935-46fc-b206-a25f8abee473` |
+| Update Calendar Event `21zTStOCBWFoSEgi` | `f7417f7d-8c1f-4c2c-a755-5298447e2059` | `b6269be4-7980-488b-bb2d-c5194e9deb73` |
+| Astrid Plan `luJ0vCTpIoqXiFbC` | `7038a8f7-a8a9-43b9-be4d-e196e7207aba` | `ab722d33-a696-43a7-96f0-66efbe4bbbbf` |
+| Workspace cluster `PiCWVw3z5MIp16I4` | `8253b4ed-d8d6-4084-aa9a-aa6a2e462dd8` | `f902baab-64bd-445b-a4a4-d4f422fc7ba9` |
+| Personal Assistant `IPG2nNtxD2szLLGq` | `1700f22b-792c-4b80-a1e8-b1cf1c5a29c3` | `4562745d-429d-456c-8f9f-acc6cae399b0` |
+
+### Perubahan
+
+- **F-ALANA-85 keputusan supervisor:** Create Calendar Event kini mencatat event id ke `hyera_action_log` (`action_type=create_event`, `payload.blok=true`) dan memberi penanda `hyera_block`; tanpa DDL. Blok lama tanpa penanda dikenali sebagai kandidat bila judul event sama persis dengan judul task Google (open atau completed, abaikan akhiran `(bagian k/n)`); awalan "Blok tugas:" tidak dipakai. Kandidat hanya untuk event berjam dan tanpa peserta lain; ditawarkan hapus dengan judul + jam. Update Calendar Event memeriksa ulang di sisi server lewat Google Tasks.
+- **E-d:** parameter `ov_*` memunculkan bagian `Dampak perubahan` (blok HYERA yang tertabrak + usul geser, acara lain tertabrak = peringatan, event berpeserta tidak diubah) dan `impact.actions` (move event + move tiap blok) untuk satu konfirmasi.
+- **E-e:** `unscheduled[].offers[]` memuat `start_iso`, `end_iso`, `event_title`; judul blok = judul task (`(bagian k/n)` untuk task dipecah).
+- **E-f:** deskripsi tool `daily_plan` dan `update_calendar_event` memuat aturan satu linimasa (agenda/tugas/jadwal wajib `daily_plan`), larangan menyebut jam kosong tanpa hasil alat, tanpa istilah "kapasitas fokus". Prompt utama PA (24 KB) tidak diubah.
+
+### Uji
+
+- Offline: `test_astrid_core.js` 64/64, `test_astrid_blocks.js` 32/32 (satu ekspektasi F-ALANA-85 diubah karena judul sama persis kini kandidat, tes kandidat ditambah).
+- n8n pin data: Update Calendar Event 3891 (kandidat → ditahan), 3892 (judul lain → `blocked_not_hyera`); Astrid Plan 3893 (kandidat, blok bertanda, acara bergeser + dampak); Create Calendar Event 3894.
+- E2E nyata 30 Des 2026 (eksekusi 3895): event dibuat, baris log `create_event` tercatat, linimasa mengenalinya sebagai blok, event dan baris log dihapus.
+
+### Catatan untuk supervisor
+
+- Alur "ya" dua kali (tawaran teks lalu kartu konfirmasi) bisa disederhanakan bila diinginkan.
+- Aturan routing ada di deskripsi tool, bukan prompt utama PA; aturan agen Workspace "agenda di tanggal → Calendar + List Tasks" bisa bertentangan, perlu dipantau di uji owner.
+
+### 14a. Tindak lanjut review supervisor kelompok 2 (18 Des 2026): harness penuh dan satu "ya"
+
+Versi live baru dan rollback:
+
+| Workflow | Versi live | Rollback |
+|---|---|---|
+| Create Calendar Event `MlVMlbwrzDIhqbjp` | `73b6eaae-741e-4bce-ba80-f1d20e1f9465` | `d11e842a-829c-4e3d-89ff-d08359c4c2b0` |
+| Personal Assistant `IPG2nNtxD2szLLGq` | `d171bd27-e63d-46e2-a7b6-1e1be08c66cc` | `1700f22b-792c-4b80-a1e8-b1cf1c5a29c3` (lalu `4562745d`) |
+
+**Perubahan.**
+- PA prompt: aturan 1 diberi pengecualian (membaca agenda/tugas/jadwal tidak lewat cluster Workspace) dan aturan 15 baru (satu linimasa; acara berubah dan tawaran jadwal langsung menjadi pratinjau konfirmasi di giliran yang sama). Diff terhadap versi sebelumnya hanya dua hunk itu. Deskripsi tool `daily_plan` ditulis ulang (tanpa alur "tawaran teks lalu ya"), deskripsi tool Workspace menyebut bahwa membaca agenda/tugas bukan di sana.
+- Create Calendar Event: event `blok_tugas=true` selalu ditahan sebagai SATU pratinjau konfirmasi (sebelumnya hanya bila ada konteks dokumen). "ya" memakai jalur claim/replay yang sama dengan jalur dokumen; event dibuat dengan penanda dan baris log.
+- Update Calendar Event sudah selalu menahan (mode propose), tidak diubah.
+
+**Harness agen** (kredensial "OpenAI - uji agen", satu kasus per run, prompt PA penuh + deskripsi tool nyata, tool tiruan berfixture; model sama dengan PA):
+
+| Kasus | Eksekusi | Hasil |
+|---|---|---|
+| "agenda aku hari ini apa?" | 3899 | `daily_plan` saja, linimasa; TAPI tidak menahan tawaran dan menyalin "Balas ya" (celah satu-ya) |
+| "tugas besok apa aja?" | 3900 | `daily_plan` dengan tanggal besok |
+| "jadwal minggu ini?" | 3901 | `daily_plan` tanpa rentang (celah), lalu menahan tawaran lewat Workspace |
+| "Bimtek selesai 2 jam lebih cepat, jadi jam 14.00" | 3902 | `daily_plan` ov_ref/ov_selesai lalu `update_calendar_event` propose dengan jam benar (satu pratinjau) |
+| "Susun proposal belum ada jamnya, jadwalkan dong" | 3903 | `daily_plan` lalu satu panggilan Workspace berisi judul, start, end, blok_tugas=true |
+| "Sabtu masih kosong?" | 3904 | `daily_plan` tanggal Sabtu |
+| ulang kasus 1 setelah perbaikan | 3905 | `daily_plan` lalu menahan tawaran, tanpa menyalin "Balas ya" |
+| ulang kasus 3 setelah perbaikan | 3906 | `daily_plan` dari=2026-12-18 sampai=2026-12-20 |
+
+Tidak ada kasus yang memanggil Calendar + List Tasks lewat cluster Workspace untuk membaca agenda. Total panggilan model sekitar 20 (melebihi perkiraan 12 karena tiap kasus butuh 2-3 putaran tool dan dua kasus diulang); semua memakai kredensial uji.
+
+Catatan kejujuran: harness memakai tool tiruan, jadi pratinjau/konfirmasi nyata tidak lewat PA. Prompt harness untuk kasus 3899-3904 adalah versi aturan 15 sebelum penyempurnaan butir tawaran jadwal; penyempurnaan ("APA PUN pertanyaannya", "besok", "minggu ini") sudah ada di deskripsi `daily_plan` yang dipakai ulang 3905/3906 dan kini juga di prompt PA live. Diff prompt live vs file final identik.
+
+**E2E nyata Create Calendar Event (30 Des 2026):** eksekusi 3911/3914 (3916 sub): tahan -> pending `create_calendar_event` dibuat, Calendar tidak berubah (pin 3907 juga); "ya" -> event dibuat; event dan baris log/pending uji dihapus. Event tanpa `blok_tugas` tetap dibuat langsung (pin 3908).
+
+**Batasan yang diketahui:** teks Morning Briefing masih memuat ajakan "Balas ya" untuk tawaran jadwal, padahal pratinjau tidak ada di briefing; ditangani di E-h (kelompok 3). Pemeriksaan eksekusi Morning Briefing menunggu 19 Des setelah 07.30 WIB.
+
+## 15. Tahap E kelompok 3 (E-g, E-h): proyeksi App bersih dan briefing tanpa "Balas ya"
+
+Status: DIPUBLISH 19 Des sesudah pemeriksaan Morning Briefing 07.30 WIB (lihat §16 untuk versi dan rollback). E-h direvisi oleh F-ALANA-88: kode `Prepare Morning Briefing` dikembalikan ke asli (tanpa penggantian "Balas ya"), karena briefing kini memanggil rencana dengan `catatan=mode:briefing`.
+
+Temuan: Morning Briefing sudah menyimpan teks `plain` (hasil Format Telegram) ke App, jadi `**` mentah di App berasal dari jalur proaktif lain (check-in dan weekly review) yang meneruskan teks mentah. Karena itu pembersih dipasang di Project Proactive Message supaya semua pemanggil tercakup.
+
+| Workflow | Draf | Rollback |
+|---|---|---|
+| Project Proactive Message `Z0EDL0DTcVaGRv3n` | draf E-g | `4be9f430-3714-4684-94d7-f93a2fdd59e4` |
+| Morning Briefing `hyera-morning-briefing` | draf E-h | `3a8e48ba-484b-435f-9a31-e00a55ce0aba` |
+
+- **E-g:** node `Siapkan Proyeksi` memuat fungsi `formatTelegram` yang SAMA (salinan kode Format Telegram di PA/briefing, mode plain), lalu menyimpan hasilnya. Aman diulang: teks yang sudah bersih tidak berubah (bullet `•`, tautan menjadi `label (url)`). Cadangan bila pembersih gagal: hapus `**`. Uji: eksekusi 3917 (`**tebal**`, `*miring*`, `__tebal__`, `` `kode` ``, `# judul`, tautan, daftar `-` menjadi bersih).
+- **E-h:** node `Prepare Morning Briefing` mengganti kalimat "Balas ya ..." dari teks rencana dengan "Bilang saja jamnya, nanti kubuatkan." (briefing tidak membuat pratinjau). Linimasa, maks 3 prioritas, dan tanpa "kapasitas fokus" sudah berasal dari Astrid Plan kelompok 1. Uji: eksekusi 3918.
+- Catatan: eksekusi uji 3918 ikut mengirim satu pesan Telegram berlabel "UJI tampilan" (node Telegram tidak ikut ter-pin pada test_workflow); label uji memang dirancang untuk eksekusi manual, tidak disimpan ke memori/App (`Siapkan Simpan` kosong pada mode uji).
+- Tidak ada panggilan model baru pada kelompok 3 (OpenAI Chat di-pin). Balasan owner "jam 10 untuk X" ke briefing diproses PA seperti permintaan membuat event biasa; belum diuji dengan model (masuk daftar uji owner).
+
+### Daftar uji live owner final tahap E
+
+1. "agenda aku hari ini apa?": linimasa 08.00-16.00 sesuai Calendar (acara, blok, jam kosong), tanpa kata "kapasitas fokus".
+2. "tugas besok apa aja?": linimasa besok dengan prioritas maks 3, bukan daftar Google Tasks saja.
+3. "Bimtek selesai 2 jam lebih cepat": linimasa baru + "Dampak perubahan" + SATU pratinjau; balas "ya" sekali, Calendar berubah.
+4. "acara X mundur 1 jam" yang menabrak blok tugas: blok diusulkan geser dalam satu pratinjau; "ya" sekali.
+5. Task tanpa jam: pratinjau jadwal 60 menit; "ya" sekali membuat blok berjudul sama dengan task (penanda tidak terlihat); cek di Calendar.
+6. Task lebih dari 120 menit: terpecah "(bagian k/n)" dalam satu pratinjau.
+7. "Sabtu masih kosong?": konsisten dengan opsi hari berikutnya di "Belum dijadwalkan".
+8. Blok lama tanpa penanda (19.00-20.00 dan 20.10-21.00 tgl 18 Des): tawaran hapus menyebut judul dan jam; "ya" menghapus.
+9. Briefing 07.30 di Telegram dan App: linimasa, tanpa `**` di App, ajakan "Bilang saja jamnya"; balas "jam 10 untuk <task>" lalu pastikan pratinjau/blok terbentuk.
+10. Check-in dan weekly review di App tanpa `**` mentah.
+
+## 16. Koreksi owner 19 Des (F-ALANA-86/87/88) dan laporan akhir tahap E
+
+Bukti: chat App 05.54-08.10 WIB dan briefing 07.30 (briefing memuat "Belum dijadwalkan" + slot Senin + "Balas ya"). Aturan: `astrid.md` §12 baris "Inisiatif" dan "Perintah menjadwalkan".
+
+| Temuan | Perbaikan |
+|---|---|
+| F-ALANA-86 (P1) terlalu proaktif | `daily_plan` tanpa `blok`, `tanggal_jadwal`, atau `urutan` = linimasa saja (tanpa slot, tanpa pratinjau). Prompt PA aturan 15 "INISIATIF" melarang Workspace/pratinjau atas inisiatif sendiri. |
+| F-ALANA-87 (P1) tak bisa jadwal di hari pilihan | Input baru `tanggal_jadwal` (YYYY-MM-DD, hari ini atau sesudahnya, termasuk Sabtu/Minggu/libur bila diminta) dan `urutan` (judul dipisah titik koma). Slot sesuai urutan owner, 60 menit bawaan, jeda 10 menit, istirahat 12-13; yang tidak muat dilaporkan (`schedule_target.unplaced`) dan ditanyakan. Bila hari ini bukan hari kerja dan owner tidak menyebut hari: `ask_day` (tanya hari ini atau hari kerja berikutnya, tanpa slot). |
+| F-ALANA-88 (P2) briefing | Briefing memanggil rencana dengan `catatan=mode:briefing` dan tanpa `blok`: tidak ada "Belum dijadwalkan", slot, ajakan "Balas ya", maupun pertanyaan hapus blok lama. |
+
+Uji offline: `test_astrid_core.js` 64/64, `test_astrid_blocks.js` 43/43 (test lama memakai pembungkus `blocks:true`; dua test akhir pekan diperbarui ke aturan `ask_day`). Kode Build Plan di n8n identik byte-demi-byte dengan hasil uji, dan lolos uji pin di runtime n8n (eksekusi 3961, 3965).
+
+Harness model (kredensial uji `OpenAI - uji agen`, model gpt-6-luna, 4 kasus, sekitar 10 panggilan model karena satu kasus diulang): PERHATIAN, prompt harness adalah versi RINGKAS (aturan keamanan, 1, 5, 7, 14, 15 persis; aturan 2-4, 6, 8-13 dihilangkan), alat disimulasikan.
+1. "apa agenda aku hari ini?" lulus: `daily_plan` tanpa blok, tanpa Workspace/pratinjau.
+2. "jangan Senin, jadwalkan hari ini aja" + urutan 4 tugas lulus: `blok=true`, `tanggal_jadwal` hari ini, `urutan` sesuai owner, SATU panggilan Workspace berisi 4 event berurutan, satu pratinjau.
+3. "sarankan alokasi waktu" di Sabtu: percobaan pertama GAGAL (model langsung memakai slot Senin dari alat), akar masalah di alat, diperbaiki dengan `ask_day`; ulang lulus ("Mau alokasinya untuk hari ini atau hari lain?", tanpa pratinjau).
+Satu pesan Telegram "UJI tampilan" terkirim saat uji E-h (eksekusi 3918).
+
+Versi publish 19 Des (versi aktif baru / rollback):
+| Workflow | Baru | Rollback |
+|---|---|---|
+| Project Proactive Message (E-g) | `0485877a-3f56-4593-bdee-b9f9ecc421c5` | `4be9f430-3714-4684-94d7-f93a2fdd59e4` |
+| Astrid Plan | `cad4c693-cc46-4568-9f53-ec1ca334aa93` | `7038a8f7-a8a9-43b9-be4d-e196e7207aba` |
+| Morning Briefing (E-h revisi) | `0ff4ef66-f7c8-4b85-bfaa-af480c453d6e` | `3a8e48ba-484b-435f-9a31-e00a55ce0aba` |
+| Personal Assistant | `7120f08f-634d-4c04-9dc2-4fef3bb20760` | `d171bd27-e63d-46e2-a7b6-1e1be08c66cc` |
+
+Catatan perilaku: blok lama yang tugasnya selesai kini hanya disebut dengan pertanyaan; penghapusan terjadi setelah owner setuju, lalu muncul pratinjau (jadi dua kali "ya"). Briefing tidak menyebutnya sama sekali.
+
+Daftar uji live owner (tambahan pada §15): (a) tanya "apa agenda aku hari ini?" -> hanya linimasa, tanpa pesan menunggu konfirmasi; (b) Sabtu: "jadwalkan hari ini, urutannya A, B, C, D" -> slot Sabtu sesuai urutan dan satu pratinjau; (c) "sarankan alokasi waktu" di hari libur -> ditanya hari; (d) briefing 07.30 Senin tanpa "Belum dijadwalkan" dan tanpa `**` di App.
+
+## 17. Penyempurnaan sesudah uji live owner 19 Des (F-ALANA-89/90/91)
+
+Hasil uji live owner tahap E diterima; tiga penyempurnaan sebelum pengamatan 7 hari (mulai Senin 21 Des).
+
+| Temuan | Perbaikan |
+|---|---|
+| F-ALANA-89 (P2) pratinjau mentah | Node `Compose Preview Reply` (PA, dipakai Telegram dan App) kini menyusun: judul hari ("Aku jadwalkan hari ini (Sabtu, 19 Des):"), satu baris per item "• HH.mm–HH.mm judul" (urut jam), tanpa ISO/offset, penutup "Balas ya untuk memasukkan ke kalender, atau batal.". Perubahan jam/hapus event dan aksi tugas diformat serupa; jenis lain (cashflow dll.) tetap format lama. `Load Turn Previews` ikut mengirim `items`. Kode: `tests/alana/compose_preview.js`, uji `test_compose_preview.js` 7/7. |
+| F-ALANA-90 (P2) penanda di Calendar | `Create Calendar Event` menyaring `[ref:...]` dan `[HYERA-BLOK]` dari deskripsi; blok HYERA memakai deskripsi "Blok tugas dari HYERA", penanda `hyera_block=1` dan ref (bila ada) hanya di `extendedProperties.private`. Pengenalan blok (Astrid, Update Calendar Event) membaca `extendedProperties`; blok lama berawalan `[HYERA-BLOK]` tetap dikenali. Anti-dobel (judul + jam mulai) tidak berubah. |
+| F-ALANA-90 reminders | Pemeriksaan: kalender owner memakai pengingat bawaan popup 30 menit sebelum, dan blok dibuat dengan `useDefault=true`. Dugaan kuat penyebab empat notifikasi serentak: blok dibuat berurutan sesaat sebelum jamnya sehingga pengingat 30 menit yang sudah lewat langsung berbunyi bersamaan (tidak bisa dibuktikan dari data, sebab notifikasi ada di ponsel). Perbaikan: blok HYERA memakai `useDefault=false` + popup 10 menit sebelum; blok yang mulainya kurang dari 10 menit lagi dibuat tanpa pengingat agar tidak langsung berbunyi. |
+| F-ALANA-91 (P3) pengulangan | Kepala linimasa akhir pekan tidak lagi memuat "Sabtu, di luar hari kerja" / "Akhir pekan, bukan hari kerja"; ekor jadwal pilihan owner tanpa "bukan hari kerja"; hanya `ask_day` menyebutnya sekali. Prompt PA aturan 15 menambah larangan mengulang setelah owner memilih hari. Briefing hari libur memuat nama libur saja. |
+
+Uji: offline core 64/64, blocks 44/44, compose 7/7. Pin n8n Astrid Plan (eksekusi 4002, Sabtu, mode briefing) tanpa kalimat akhir pekan; pin `Validate Event` (eksekusi 4000) menghasilkan body blok bersih. Event uji nyata di 30 Des 2026 dibuat dengan body itu: deskripsi "Blok tugas dari HYERA", `extendedProperties.private` berisi `hyera_block` dan `hyera_ref`, reminders popup 10 menit; lalu dihapus (status cancelled terkonfirmasi). Harness (kredensial `OpenAI - uji agen`, 1 kasus, 3 panggilan model, prompt aturan 15 diringkas): "jadwalkan hari ini aja, urutannya Tugas A, Tugas B" lulus: `daily_plan(blok, tanggal_jadwal, urutan)`, satu panggilan Workspace berisi dua event, balasan tanpa "Sabtu/bukan hari kerja" dan tanpa ISO. Teks pratinjau sistem (F-89) diuji lewat unit test, bukan harness, karena disusun node PA.
+
+Versi publish 19 Des (aktif baru / rollback):
+| Workflow | Baru | Rollback |
+|---|---|---|
+| Create Calendar Event | `f3f2521e-7442-4599-928b-68b188d87d19` | `73b6eaae-741e-4bce-ba80-f1d20e1f9465` |
+| Astrid Plan | `49bb8706-4dac-4b47-85d9-36ef8984c878` | `cad4c693-cc46-4568-9f53-ec1ca334aa93` |
+| Personal Assistant | `be064096-5dc4-45eb-b7ef-cadac24b9b71` | `7120f08f-634d-4c04-9dc2-4fef3bb20760` |
+
+Morning Briefing (`0ff4ef66`) dan workflow lain tidak berubah.
+
+## 18. F-ALANA-92: Create Task tanpa `[ref:...]` di notes (19 Des)
+
+Koreksi supervisor atas F-ALANA-90: `[ref:<uuid>]` di Calendar berasal dari notes Google Task yang ditulis `Create Task` (`[ref:action_id]` di `body.notes`), dan notifikasi 09.00 serentak kemungkinan besar notifikasi tenggat Google Tasks yang tampil di app Calendar (bukan pengingat event; perbaikan popup 10 menit untuk blok tetap berlaku).
+
+Perubahan `Hyera Tool - Create Task` (`YpVred64ZojqxRpx`): node `Decide` tidak lagi menambahkan penanda ke notes (notes hanya isi dari owner, atau tidak dikirim bila kosong); `Find Ref Marker` merekonsiliasi tanpa penanda: (1) cari task dengan id yang tersimpan di `hyera_action_log.result_reference`; (2) fallback judul persis + tenggat + `updated` sejak klaim aksi (toleransi 60 detik). Id task tetap disimpan oleh `Mark Succeeded`. Tidak ada komponen lain (List Tasks, Astrid, Update Task Status) yang membaca penanda itu. Notes task yang sudah ada tidak diubah.
+
+Uji: pin (eksekusi 4004, jalur reconcile): dua kandidat berjudul sama, yang lama bernotes `[ref:...]` dan `updated` lama diabaikan, yang baru dipilih. Task uji nyata di list `Hyera Test` (eksekusi 4005 -> sub 4006): dibuat lewat Create Task aktif, dibaca ulang tanpa field `notes`, lalu dihapus (204). Tidak ada perubahan prompt, jadi tanpa harness.
+
+Versi: aktif baru `fe3daf53-530d-4b85-92f7-696a1936b8fc`; rollback `7640df1d-2eeb-4f42-a398-7dcff9b28272`. Satu baris uji tersisa di `hyera_action_log` (source_ref `test:f92-real`, status succeeded).
+
