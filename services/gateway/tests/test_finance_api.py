@@ -218,6 +218,20 @@ def test_invalid_envelope_is_503_read_unavailable(fin: Fin, mutate):
     assert "payload" not in r.text and "7391846520" not in r.text  # isi tidak bocor di error
 
 
+@pytest.mark.parametrize("status", [401, 403])
+def test_n8n_auth_rejection_is_503_not_401_and_logged_as_upstream_auth(fin: Fin, status, capsys):
+    """Bearer salah = 403, HMAC salah = 401 di n8n: salah konfigurasi gateway.
+    App tidak boleh menerima 401 (akan logout), dan token perangkat tetap sah."""
+    fin.fake.status_map["finance.summary"] = (status, {"message": "Forbidden"})
+    capsys.readouterr()
+    r = fin.get(SUMMARY)
+    assert r.status_code == 503 and r.json()["code"] == "read_unavailable"
+    assert "Forbidden" not in r.text
+    logged = [json.loads(x) for x in capsys.readouterr().out.splitlines() if "finance_read" in x]
+    assert [x["outcome"] for x in logged] == ["upstream_auth"]
+    assert fin.get("/api/v1/me").status_code == 200  # sesi perangkat tidak terpengaruh
+
+
 def test_timeout_is_504_read_timeout():
     f = Fin(settings=fin_settings(read_timeout_s=0.05))
     f.fake.delay = 1.0
@@ -459,6 +473,8 @@ def test_logs_never_contain_amounts_refs_names_or_messages(capsys):
     results.append(f.get(PORTFOLIO, headers=nocache))
     f.fake.override = lambda body: __import__("httpx").Response(200, text="bukan json " + MARK_AMOUNT)
     results.append(f.get(PORTFOLIO, headers=nocache))
+    f.fake.override = lambda body: __import__("httpx").Response(403, text=MARK_AMOUNT)
+    results.append(f.get(PORTFOLIO, headers=nocache))
     f.fake.override = None
     f.fake.delay = 1.0
     results.append(f.get(PORTFOLIO, headers=nocache))
@@ -472,7 +488,7 @@ def test_logs_never_contain_amounts_refs_names_or_messages(capsys):
     # Pastikan uji ini tidak kosong: log finance_read dan route bertemplat ada.
     lines = [json.loads(line) for line in out.splitlines() if line.startswith("{")]
     reads_log = [x for x in lines if x.get("event") == "finance_read"]
-    assert {x["outcome"] for x in reads_log} >= {"ok", "stale_cursor", "core_error", "envelope_invalid", "not_found", "upstream_error", "timeout"}
+    assert {x["outcome"] for x in reads_log} >= {"ok", "stale_cursor", "core_error", "envelope_invalid", "not_found", "upstream_error", "upstream_auth", "timeout"}
     assert {x["cache"] for x in reads_log if x["cache"]} == {"miss", "hit", "bypass"}
     assert all(set(x) == {"at", "event", "op", "outcome", "cache", "duration_ms", "request_id"} for x in reads_log)
     routes = {x["route"] for x in lines if "route" in x}

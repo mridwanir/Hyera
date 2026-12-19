@@ -48,7 +48,8 @@ def test_client_signs_request_like_dispatch():
     [
         (httpx.Response(404, json={}), "not_found"),
         (httpx.Response(500, json={}), "unavailable"),
-        (httpx.Response(401, json={}), "unavailable"),
+        (httpx.Response(401, json={}), "unauthorized"),
+        (httpx.Response(403, json={}), "unauthorized"),
         (httpx.Response(302, headers={"location": "http://evil.test/"}), "unavailable"),
         (httpx.Response(200, content=b"bukan json"), "invalid"),
         (httpx.Response(200, content=b"x" * (reads.MAX_RESPONSE_BYTES + 1)), "invalid"),
@@ -174,6 +175,44 @@ def test_validator_error_status_needs_safe_error():
         reads.validate_envelope(raw, op)
     raw["safe_error"] = {"code": "sheet_down", "message": "Sheet belum bisa dibaca."}
     assert reads.validate_envelope(raw, op) is raw
+
+
+# Amplop error persis seperti yang dikirim proyeksi Core (uji silang SUP, CNO-016-SUP-03):
+# revision "" dan payload null saat error.
+CORE_ERROR_ENVELOPE = {
+    "schema_version": "finance.summary/1",
+    "generated_at": "2026-12-19T10:00:00.000Z",
+    "source_as_of": {},
+    "freshness": "unknown",
+    "status": "error",
+    "partial_reasons": [],
+    "safe_error": {"code": "read_unavailable", "message": "Data keuangan belum bisa dibaca. Coba lagi nanti."},
+    "revision": "",
+    "payload": None,
+}
+
+
+def test_validator_accepts_core_error_envelope_with_empty_revision():
+    raw = copy.deepcopy(CORE_ERROR_ENVELOPE)
+    assert reads.validate_envelope(raw, "finance.summary") is raw
+
+
+@pytest.mark.parametrize("status", ["ok", "partial", "empty"])
+def test_validator_still_requires_revision_when_not_error(status):
+    raw, op = good()
+    raw.update(status=status, revision="")
+    with pytest.raises(reads.EnvelopeInvalid):
+        reads.validate_envelope(raw, op)
+
+
+def test_core_error_envelope_keeps_safe_message_through_service():
+    fake = FakeRead()
+    fake.status_map["finance.summary"] = (200, copy.deepcopy(CORE_ERROR_ENVELOPE))
+    service, _ = make(fake)
+    with pytest.raises(ReadError) as exc:
+        run(service.fetch("dev-1", "finance.summary", SUMMARY))
+    assert (exc.value.status, exc.value.reason) == (503, reads.R_CORE_ERROR)
+    assert exc.value.message == "Data keuangan belum bisa dibaca. Coba lagi nanti."
 
 
 def test_validator_empty_status_may_have_null_payload():
@@ -601,6 +640,12 @@ def expect(fake_setup, op="finance.summary", params=SUMMARY, timeout=2.0):
     with pytest.raises(ReadError) as exc:
         run(service.fetch("dev-1", op, params))
     return exc.value
+
+
+@pytest.mark.parametrize("status", [401, 403])
+def test_mapping_n8n_auth_rejection_is_503_upstream_auth(status):
+    e = expect(lambda f: f.status_map.update({"finance.summary": (status, {})}))
+    assert (e.status, e.code, e.reason) == (503, "read_unavailable", reads.R_UPSTREAM_AUTH)
 
 
 def test_mapping_timeout_is_504():

@@ -42,6 +42,7 @@ MAX_SAFE_MESSAGE = 200
 # Alasan (kosakata tertutup, aman dicatat) kenapa pembacaan tidak berhasil.
 R_TIMEOUT = "timeout"
 R_UPSTREAM = "upstream_error"
+R_UPSTREAM_AUTH = "upstream_auth"  # n8n menolak Bearer (403) atau HMAC (401): salah konfigurasi gateway
 R_ENVELOPE = "envelope_invalid"
 R_CORE_ERROR = "core_error"
 R_NOT_FOUND = "not_found"
@@ -93,7 +94,7 @@ class _Envelope(BaseModel):
     status: Literal["ok", "empty", "partial", "error"]
     partial_reasons: list[str]
     safe_error: _SafeError | None
-    revision: str = Field(min_length=1, max_length=256)
+    revision: str = Field(max_length=256)  # kosong hanya sah saat status=error
     payload: dict[str, Any] | None
 
 
@@ -148,9 +149,12 @@ def validate_envelope(raw: Any, op: str, limit: int | None = None) -> dict[str, 
     if any(v is not None and not _ts_ok(v) for v in env.source_as_of.values()):
         raise EnvelopeInvalid
     if env.status == "error":
+        # Core mengirim revision "" dan payload null saat error: itu sah.
         if env.safe_error is None:
             raise EnvelopeInvalid
         return raw
+    if not env.revision:
+        raise EnvelopeInvalid
     if env.status in ("ok", "partial") and env.payload is None:
         raise EnvelopeInvalid
     if env.payload is not None:
@@ -223,7 +227,7 @@ def to_app_envelope(op: str, env: dict[str, Any]) -> dict[str, Any]:
 
 @dataclass(frozen=True)
 class ReadReply:
-    kind: Literal["ok", "not_found", "timeout", "unavailable", "invalid"]
+    kind: Literal["ok", "not_found", "unauthorized", "timeout", "unavailable", "invalid"]
     body: Any = None
 
 
@@ -268,6 +272,8 @@ class ReadClient:
             return ReadReply("unavailable")
         if response.status_code == 404:
             return ReadReply("not_found")
+        if response.status_code in (401, 403):
+            return ReadReply("unauthorized")
         if not 200 <= response.status_code < 300:
             return ReadReply("unavailable")
         if len(response.content) > MAX_RESPONSE_BYTES:
@@ -420,6 +426,10 @@ class ReadService:
             raise ReadError(504, "read_timeout", R_TIMEOUT)
         if reply.kind == "not_found" and op == OP_TRANSACTION:
             raise ReadError(404, "not_found", R_NOT_FOUND)
+        if reply.kind == "unauthorized":
+            # Kredensial gateway ke n8n salah. Ke App tetap 503, BUKAN 401:
+            # 401 membuat App logout padahal perangkat pengguna sah.
+            raise ReadError(503, "read_unavailable", R_UPSTREAM_AUTH)
         if reply.kind in ("not_found", "unavailable"):
             raise ReadError(503, "read_unavailable", R_UPSTREAM)
         if reply.kind == "invalid":
