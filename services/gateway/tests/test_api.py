@@ -263,6 +263,7 @@ def test_me(env: Env):
             "attachments": False,
             "voice_notes": False,
             "push_notifications": False,
+            "finance_read": False,
         },
         "limits": {"max_upload_bytes": 20 * 1024 * 1024, "max_images_per_message": 5},
     }
