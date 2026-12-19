@@ -2,7 +2,7 @@
 
 | Atribut | Keterangan |
 | :--- | :--- |
-| Sumber | `APP-DESIGN-COLLAB-002` (ChatGPT Desain App, 19 Des 2026), menjawab `APP-DESIGN-COLLAB-001` |
+| Sumber | `APP-DESIGN-COLLAB-002` (ChatGPT Desain App, 19 Des 2026), menjawab `APP-DESIGN-COLLAB-001`; refinement `APP-DESIGN-COLLAB-004` (§12) |
 | Baseline | `app-design-v2.0` Aurora Hybrid / Pure Sanctuary (arah visual "Calm Financial Intelligence", turunan, bukan tema baru) |
 | Status | Desain disetujui owner (D1–D3). Validasi teknis supervisor: [§17](#17-validasi-teknis-supervisor) |
 | Menggantikan | Butir "Portofolio" di [screen-specifications.md S08](screen-specifications.md#s08-finance); keputusan VD-B34 (owner 19 Des: tangkapan layar **diizinkan**, tanpa `FLAG_SECURE`) |
@@ -15,7 +15,7 @@ Semua contoh di dokumen ini sintetis (ticker `DEMO-*`).
 | :--- | :--- | :--- |
 | D1 | Penyamaran diperluas | Selain nominal, yang ikut disamarkan: persen untung/rugi, lot, koin, harga rata-rata, harga pasar, kurs di kelompok finansial, nominal dan kuantitas dividen, jumlah penjualan, dan semua nilai finansial lain |
 | D2 | Cegah bocor tak langsung | Saat tersamar: tanpa tanda +/−, tanpa label Untung/Rugi sebagai status, warna netral, batang tanpa proporsi asli, label aksesibilitas tanpa angka, tanpa salin nilai asli |
-| D3 | Reset otomatis | Kembali tersembunyi saat App kembali dari background, pada sesi baru, dan setelah logout. Pindah S08 ↔ S08b dan ganti tab tidak mereset |
+| D3 | Reset otomatis | Kembali tersembunyi **saat App masuk background** (revisi 004), pada sesi baru, dan setelah logout. Saat App kembali aktif tetap tersembunyi. Pindah S08 ↔ S08b dan ganti tab tidak mereset |
 | VD-B34 | Tangkapan layar | **Diizinkan** (owner 19 Des). Tidak memakai `FLAG_SECURE` |
 
 ## 2. S08 Finance (revisi)
@@ -33,7 +33,7 @@ Urutan tetap: header → kontrol privasi → ringkasan (pemasukan, pengeluaran, 
 Layar anak Finance (bukan tujuan nav). Kembali mempertahankan status privasi dan, bila bisa, posisi gulir S08.
 
 - **Header:** Back, judul "Portofolio", kontrol privasi (komponen sama dengan S08), label "Mode contoh" hanya untuk data sintetis.
-- **Ringkasan:** nilai sekarang (headline); modal aktif, belum terealisasi, terealisasi, dividen, total hasil (disorot); metadata kurs USD/IDR dan waktu harga. Semua dari server; App tidak menafsirkan definisi.
+- **Ringkasan:** nilai sekarang (headline); modal aktif, belum terealisasi, terealisasi, dividen, total hasil (disorot); waktu harga. Kurs USD/IDR di tab Kripto (§12 A4). Semua dari server; App tidak menafsirkan definisi.
 - **Tab:** Saham | Kripto | Dividen | Terealisasi. Segmented control yang ada; dapat digulir pada layar sempit atau teks 200%; label tidak terpotong. Ganti tab tidak mengubah privasi.
 - **Saham:** ringkasan khusus saham bila server memberi (progressive disclosure bila padat). Baris posisi: ticker, sisa lot, nilai sekarang, rata-rata beli, harga sekarang, untung/rugi IDR dan %. Tanpa tombol beli/jual/ubah/hapus.
 - **Kripto:** ringkasan bila ada. Baris: ticker, sisa koin (sampai 8 desimal, presisi tidak dikurangi App), rata-rata dan harga sekarang (USD), nilai IDR, untung/rugi %. Harga pasar tidak ada → posisi tetap tampil: "Harga belum ada." + "Nilai dan hasil posisi belum tersedia."; field valid lain tetap tampil; tidak pernah Rp 0 / 0%.
@@ -83,7 +83,56 @@ Aturan: fixture disiapkan, tidak dihitung saat runtime, berlabel, terpisah dari 
 
 ## 10. Visual QA (FIN-QA-01..33)
 
-01 ringkasan S08 terbaca · 02 navigasi S08b · 03 empat tab · 04 semua nilai tersamar bawaan · 05 persen tersamar · 06 lot/koin tersamar · 07 harga/kurs tersamar · 08 tanpa bocor warna/tanda/proporsi · 09 privasi S08 = S08b · 10 ganti tab mempertahankan · 11 resume dari background tersembunyi sebelum nilai tampil · 12 logout/sesi baru tersembunyi · 13 TalkBack tidak membaca nilai saat tersamar · 14 semua rugi tetap tenang · 15 makna tanpa warna · 16 nol ≠ tidak tersedia · 17 harga kripto hilang tanpa nol palsu · 18 partial mempertahankan data valid · 19 agregat partial tidak diklaim lengkap · 20 error tanpa fixture/empty palsu · 21 kosong sesuai keadaan · 22 harga basi terlihat · 23 tanpa klaim realtime · 24 presisi 8 desimal · 25 nominal besar tanpa overflow · 26 teks 200% · 27 Dark Mode · 28 Kurangi efek · 29 tanpa aksi jual/beli/ubah/hapus · 30 handoff Chat sesuai policy · 31 fixture terisolasi · 32 tanpa kalkulasi di App · 33 regresi S08/S08a.
+01 ringkasan S08 terbaca · 02 navigasi S08b · 03 empat tab · 04 semua nilai tersamar bawaan · 05 persen tersamar · 06 lot/koin tersamar · 07 harga/kurs tersamar · 08 tanpa bocor warna/tanda/proporsi · 09 privasi S08 = S08b · 10 ganti tab mempertahankan · 11 masuk background → tersembunyi; kembali aktif tetap tersembunyi (revisi 004) · 12 logout/sesi baru tersembunyi · 13 TalkBack tidak membaca nilai saat tersamar · 14 semua rugi tetap tenang · 15 makna tanpa warna · 16 nol ≠ tidak tersedia · 17 harga kripto hilang tanpa nol palsu · 18 partial mempertahankan data valid · 19 agregat partial tidak diklaim lengkap · 20 error tanpa fixture/empty palsu · 21 kosong sesuai keadaan · 22 harga basi terlihat · 23 tanpa klaim realtime · 24 presisi 8 desimal · 25 nominal besar tanpa overflow · 26 teks 200% · 27 Dark Mode · 28 Kurangi efek · 29 tanpa aksi jual/beli/ubah/hapus · 30 handoff Chat sesuai policy · 31 fixture terisolasi · 32 tanpa kalkulasi di App · 33 regresi S08/S08a.
+
+## 12. Refinement APP-DESIGN-COLLAB-004
+
+Status desain: **selesai, tanpa blocker**. Arah kreatif tidak berubah dan tidak ada aset baru.
+
+**D3 lifecycle.** Sesi baru → hidden. Tampilkan/sembunyikan → sesuai pilihan. Navigasi S08↔S08b dan ganti tab → dipertahankan. Masuk background → reset ke hidden, sedini mungkin. Kembali aktif dan logout → hidden. Screenshot di foreground mengikuti status privasi saat itu. Karena `FLAG_SECURE` tidak dipakai, agen App **wajib menguji snapshot Recents di perangkat Android nyata** dan melaporkan bila nilai sempat terekam. `FLAG_SECURE` tidak boleh dipakai sebagai fallback tanpa keputusan owner.
+
+**A1 Coverage.**
+- Semua posisi ternilai: label "Nilai sekarang".
+- Sebagian ternilai: "Nilai terukur · n dari m posisi", dengan notice "Sebagian posisi belum dapat dinilai." dan penjelasan "Nilai yang ditampilkan hanya mencakup posisi yang dapat dinilai."
+- Tidak ada yang ternilai: "Nilai belum tersedia". Tidak ada posisi: empty state server.
+- n dan m diambil dari `coverage` server. Coverage total tidak dipakai untuk kelompok saham/kripto bila server tidak memberi rinciannya. Coverage yang tidak tersedia tidak boleh diasumsikan lengkap.
+- Coverage boleh terlihat saat tersamar (bukan nilai finansial).
+- Kegagalan bagian berbeda dari coverage: "Sebagian data belum tersedia." + "Data yang tersedia tetap ditampilkan." Hindari notice ganda.
+
+**A2 Tarik-untuk-muat-ulang (S08, S08b).** Indikator kecil dengan token primary/accent. Konten valid tetap tampil, tanpa loading layar penuh, tanpa modal, tanpa animasi persona. Hormati Kurangi efek. Privasi dan tab tidak berubah.
+
+| Keadaan | Teks |
+| :--- | :--- |
+| Tarik | Tarik untuk memperbarui |
+| Siap | Lepas untuk memperbarui |
+| Memuat | Memperbarui data… |
+| Berhasil (data baru) | Data telah diperbarui. |
+| Berhasil (cache, terkonfirmasi) | Data sudah tersedia. |
+| Berhasil (tidak bisa dibedakan) | Data berhasil dimuat. |
+| Rate limit | Coba lagi sebentar lagi. |
+| Gagal | Data belum dapat diperbarui. |
+
+Cache server (5 menit) berbeda dari kesegaran harga. Refresh yang berhasil tidak mengubah label harga basi. Status harga selalu mengikuti `freshness`/`price_as_of` server. Tanpa countdown fiktif dan tanpa retry otomatis tanpa batas.
+
+**A3 Paging transaksi (30/halaman).** Progressive loading dengan indikator kecil di akhir daftar (atau tombol "Muat lainnya" bila pola itu sudah ada).
+
+| Keadaan | Teks |
+| :--- | :--- |
+| Memuat halaman | Memuat transaksi lainnya… |
+| Gagal | Transaksi lainnya belum dapat dimuat. · Coba lagi |
+| Akhir | Semua transaksi telah ditampilkan. |
+| `409 stale_cursor` | Data transaksi berubah. → Memuat ulang daftar dari awal… |
+| Reload berhasil / gagal | Daftar transaksi telah diperbarui. / Daftar transaksi belum dapat diperbarui. |
+
+Saat `stale_cursor`: hentikan paging, jangan campur halaman lama dan baru, reload dari halaman pertama, scroll ke awal bagian Transaksi, pertahankan privasi dan bagian lain (Ringkasan, Per kategori, Portofolio), hindari loop reload.
+
+**A4 Kurs.** Dipindah ke tab Kripto: ringkasan kripto → "Kurs USD/IDR" ("Kurs yang digunakan dalam valuasi server.") → waktu kurs bila server memberikannya → daftar posisi. Bila tidak ada: "Kurs belum tersedia." Saat tersamar: `Rp ••••`. Waktu harga tidak dipakai sebagai waktu kurs.
+
+**Cakupan riwayat.** Dividen dan terealisasi diberi label "Seluruh riwayat", tidak pernah "Bulan ini". Total hasil tidak disajikan sebagai return periode.
+
+**Gagal per bagian.** "Data saham/kripto/dividen/hasil terealisasi belum dapat dimuat." Tab yang gagal tetap bisa dibuka, tidak disembunyikan dan bukan empty state. Retry memakai endpoint yang ada.
+
+**QA tambahan:** 34 background → hidden · 35 snapshot Recents diuji di perangkat nyata, kebocoran dilaporkan · 36 screenshot tetap diizinkan · 37 coverage partial "Nilai terukur" · 38 coverage penuh "Nilai sekarang" · 39 tanpa posisi ternilai tanpa nol palsu · 40 refresh tidak mengganti konten valid · 41 refresh tidak mengubah privasi · 42 rate limit tanpa countdown fiktif · 43 refresh gagal mempertahankan konten · 44 cache tidak mengklaim harga baru · 45 paging sesuai batas server · 46 snapshot lama dan baru tidak tercampur · 47 reload dari awal bagian Transaksi · 48 kurs hanya di tab Kripto · 49 label "Seluruh riwayat" · 50 gagal per bagian ≠ empty state.
 
 ## 11. Di luar cakupan
 
