@@ -37,7 +37,7 @@ services:
   # Hanya mendengar di loopback host; akses luar hanya lewat Tailscale Serve.
   hyera-gateway:
     build: ./services/gateway
-    image: hyera-gateway:0.3.0
+    image: hyera-gateway:0.4.0
     container_name: hyera-gateway
     restart: unless-stopped
     ports:
@@ -55,6 +55,14 @@ services:
       - GATEWAY_INTERNAL_TOKEN=${GATEWAY_INTERNAL_TOKEN:-}
       - GATEWAY_INTERNAL_PORT=8081
       - GATEWAY_ATTACHMENT_JOB_TIMEOUT_S=${GATEWAY_ATTACHMENT_JOB_TIMEOUT_S:-420}
+      # gateway-v0.4.0: Finance baca-saja (mati sampai diisi 1 di .env)
+      - GATEWAY_FINANCE_READ_ENABLED=${GATEWAY_FINANCE_READ_ENABLED:-0}
+      - GATEWAY_N8N_READ_URL=${GATEWAY_N8N_READ_URL:-http://hyera-n8n:5678/webhook/hyera-app-read}
+      - GATEWAY_READ_TIMEOUT_S=${GATEWAY_READ_TIMEOUT_S:-5}
+      - GATEWAY_READ_CACHE_TTL_S=${GATEWAY_READ_CACHE_TTL_S:-300}
+      - GATEWAY_READ_RATE_PER_MIN=${GATEWAY_READ_RATE_PER_MIN:-30}
+      - GATEWAY_READ_MAX_CONCURRENCY=${GATEWAY_READ_MAX_CONCURRENCY:-4}
+      - GATEWAY_READ_MAX_CONCURRENCY_PER_DEVICE=${GATEWAY_READ_MAX_CONCURRENCY_PER_DEVICE:-2}
       - TZ=Asia/Jakarta
     volumes:
       # Titipan sementara (maks 24 jam), tidak masuk backup. Port internal 8081 sengaja tidak dipublikasikan.
