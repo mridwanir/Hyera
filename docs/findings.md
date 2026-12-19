@@ -136,6 +136,9 @@ Sumber utama: [alya/v0.2.5-baseline-inventory.md §9](alya/v0.2.5-baseline-inven
 | F-ALANA-90 | Blok HYERA memuat [ref:uuid] di deskripsi Calendar dan pengingat bawaan berbunyi serentak | P2 | resolved (19 Des) | v0.4.0 | tahap-E | [rencana-temuan-live-18-des §17](astrid/rencana-temuan-live-18-des.md) |
 | F-ALANA-91 | PA dan briefing berulang menyebut Sabtu/di luar hari kerja | P3 | resolved (19 Des) | v0.4.0 | tahap-E | [rencana-temuan-live-18-des §17](astrid/rencana-temuan-live-18-des.md) |
 | F-ALANA-92 | Create Task menulis [ref:action_id] ke notes task (tampil di Calendar); notifikasi serentak kemungkinan tenggat Google Tasks | P2 | resolved (19 Des) | v0.4.0 | tahap-E | [rencana-temuan-live-18-des §18](astrid/rencana-temuan-live-18-des.md) |
+| F-ALANA-93 | Brief v0.3.13 menyebut daftar `action_type` pending sudah memuat `registry_write` saja; live juga memuat `update_calendar_event` (12 nilai) | P3 | open | v0.3.13 | fase-1 | [v0.3.13-design §2, §8](alana/v0.3.13-design.md) |
+| F-ALANA-94 | `Turn Gate` Cluster Finance tidak mencakup kata kerja jual/beli/dividen, sehingga pemblokiran panggilan tulis ganda di giliran yang sama tidak berlaku untuk investasi | P2 | open | v0.3.13 | fase-1 | [v0.3.13-design §2](alana/v0.3.13-design.md) |
+| F-ALANA-95 | Tool baca investasi lama (node Sheets mentah) tidak punya status sumber `ok/partial/error`; model membaca baris sendiri | P2 | open | v0.3.13 | fase-1 | [v0.3.13-design §2, §3](alana/v0.3.13-design.md) |
 | F-ALANA-76 | Tool Google Calendar (getAll) di cluster Workspace memakai `$fromAI('Fields')`; model mengisi nama field tak valid, Google 400 "Invalid field selection" berulang (eks `3643`/`3644`) | P1 | resolved (hotfix 17 Des 2026) | hotfix-76-78 | hotfix-76-78 | [hotfix-76-78](astrid/hotfix-76-78.md) |
 | F-ALANA-77 | Pertanyaan pengetahuan umum yang mirip judul agenda ("keamanan informasi itu apa?") memicu baca Calendar, bukan jawaban langsung | P2 | resolved (hotfix 17 Des 2026) | hotfix-76-78 | hotfix-76-78 | [hotfix-76-78](astrid/hotfix-76-78.md) |
 | F-ALANA-78 | Event multi-hari yang dipecah dua: hanya event pertama masuk konfirmasi, kedua hilang setelah "ya" | P2 | resolved (hotfix 17 Des 2026) | hotfix-76-78 | hotfix-76-78 | [hotfix-76-78](astrid/hotfix-76-78.md) |
@@ -199,8 +202,8 @@ Sumber utama: [app/app-v0.1-progress.md](app/app-v0.1-progress.md) (bagian Temua
 | Komponen | open | resolved | resolved (menunggu tag) | deferred | perlu verifikasi |
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | Alya | 1 | 14 | 0 | 1 | 2 |
-| Alana | 31 | 40 | 3 | 0 | 2 |
+| Alana | 34 | 40 | 3 | 0 | 2 |
 | Gateway | 0 | 7 | 0 | 0 | 1 |
 | App | 6 | 22 | 0 | 1 | 0 |
 
-Catatan penomoran: lanjutkan dari `F-ALANA-92`, `F-GW-10`, `F-APP-31` (`F-APP-28` hanya kandidat, didaftarkan sebagai `F-ALANA-64`). Bila sebuah temuan lintas komponen, pakai ID komponen yang memperbaikinya dan sebut ID terkait.
+Catatan penomoran: lanjutkan dari `F-ALANA-95`, `F-GW-10`, `F-APP-31` (`F-APP-28` hanya kandidat, didaftarkan sebagai `F-ALANA-64`). Bila sebuah temuan lintas komponen, pakai ID komponen yang memperbaikinya dan sebut ID terkait.
