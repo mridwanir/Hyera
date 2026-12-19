@@ -1,0 +1,710 @@
+{
+  "name": "Hyera App Read",
+  "nodes": [
+    {
+      "id": "a1b2c3d4-0000-4000-8000-000000000001",
+      "name": "App Read Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        300
+      ],
+      "webhookId": "c0a7e2b4-5d1f-4a9e-8f31-6b2d9c4e7a10",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "hyera-app-read",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {
+          "rawBody": true
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "1kUZcDaJUvpYBAPu",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "id": "a1b2c3d4-0000-4000-8000-000000000002",
+      "name": "Verify Request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Hyera App Read (CORE-APPREAD-01, CNO-015). Disusun dari tests/alana/app_read_core.js; JANGAN diedit tangan.\n// Lapis 1 (Header Auth Bearer) ditegakkan node webhook. Ini lapis 2: HMAC-SHA256 atas body mentah (timestamp + \".\" + raw_body, maks 300 detik),\n// lalu validasi {op, params, request_id}. Butuh env n8n NODE_FUNCTION_ALLOW_BUILTIN=crypto dan HYERA_APP_HMAC_SECRET (sama dengan GATEWAY_N8N_HMAC_SECRET).\nconst UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;\nconst OPS = ['finance.summary', 'finance.transactions', 'finance.transaction', 'finance.portfolio'];\nconst PERIODS = ['this_month', 'last_month'];\nconst MAX_SKEW_S = 300;\nconst MAX_BODY = 8192;\nconst SCHEMA = {\n  'finance.summary': 'finance.summary/1',\n  'finance.transactions': 'finance.transactions/1',\n  'finance.transaction': 'finance.transaction/1',\n  'finance.portfolio': 'finance.portfolio/1'\n};\n\nfunction isNum(v) { return typeof v === 'number' && isFinite(v); }\n// ---------- waktu ----------\nfunction wibToday(nowMs) {\n  return new Date(nowMs + 7 * 3600000).toISOString().slice(0, 10);\n}\nfunction periodRange(period, todayIso) {\n  const y = Number(todayIso.slice(0, 4));\n  const m = Number(todayIso.slice(5, 7));\n  let yy = y;\n  let mm = m;\n  if (period === 'last_month') { mm = m - 1; if (mm === 0) { mm = 12; yy = y - 1; } }\n  const pad = function (n) { return n < 10 ? '0' + n : String(n); };\n  const last = new Date(Date.UTC(yy, mm, 0)).getUTCDate();\n  return { from: yy + '-' + pad(mm) + '-01', to: yy + '-' + pad(mm) + '-' + pad(last) };\n}\n// ---------- verifikasi permintaan (lapis 2: HMAC) ----------\n// rawBuf: Buffer badan mentah; headers huruf kecil; crypto: modul crypto (disuntik agar bisa diuji).\nfunction verifySignature(rawBuf, headers, secret, nowSec, crypto) {\n  const h = headers || {};\n  if (String(secret || '').length < 32) return { ok: false, reason: 'secret_missing' };\n  const ts = String(h['x-hyera-timestamp'] || '');\n  const sig = String(h['x-hyera-signature'] || '');\n  if (!/^[0-9]{9,12}$/.test(ts)) return { ok: false, reason: 'bad_timestamp' };\n  if (Math.abs(nowSec - Number(ts)) > MAX_SKEW_S) return { ok: false, reason: 'stale_timestamp' };\n  if (!rawBuf || !rawBuf.length || rawBuf.length > MAX_BODY) return { ok: false, reason: 'bad_body_size' };\n  const expected = Buffer.from('v1=' + crypto.createHmac('sha256', secret).update(ts + '.').update(rawBuf).digest('hex'), 'utf8');\n  const given = Buffer.from(sig, 'utf8');\n  if (given.length !== expected.length || !crypto.timingSafeEqual(given, expected)) return { ok: false, reason: 'bad_signature' };\n  return { ok: true, reason: null };\n}\n\n// ---------- validasi badan: {op, params, request_id} ----------\n// ctx: { todayIso, execMode }. params._sheet (uji saja, hanya bila execMode != 'production').\nfunction validateRequest(body, ctx) {\n  const bad = function (message) { return { ok: false, route: 'invalid', error: { code: 'invalid_request', message: message } }; };\n  if (!body || typeof body !== 'object' || Array.isArray(body)) return bad('Permintaan tidak valid.');\n  if (Object.keys(body).some(function (k) { return ['op', 'params', 'request_id'].indexOf(k) < 0; })) return bad('Permintaan tidak valid.');\n  const rid = String(body.request_id || '').toLowerCase();\n  if (!UUID_RE.test(rid)) return bad('Permintaan tidak valid.');\n  const op = body.op;\n  if (OPS.indexOf(op) < 0) return { ok: false, route: 'invalid', request_id: rid, error: { code: 'invalid_request', message: 'Operasi tidak dikenal.' } };\n  const p = body.params === undefined || body.params === null ? {} : body.params;\n  if (typeof p !== 'object' || Array.isArray(p)) return Object.assign(bad('Parameter tidak valid.'), { request_id: rid, op: op });\n  const allowed = { 'finance.summary': ['period'], 'finance.transactions': ['period', 'offset', 'limit'], 'finance.transaction': ['ref'], 'finance.portfolio': [] }[op];\n  const test = ctx && ctx.execMode !== 'production';\n  const extra = Object.keys(p).filter(function (k) { return allowed.indexOf(k) < 0 && !(test && k === '_sheet'); });\n  const fail = function (message) { return Object.assign(bad(message), { request_id: rid, op: op }); };\n  if (extra.length) return fail('Parameter tidak dikenal.');\n  const out = { ok: true, op: op, request_id: rid, params: {}, route: 'cashflow', date_from: '', date_to: '', sheet_name: test && p._sheet === 'Transactions_test' ? 'Transactions_test' : 'Transactions' };\n  if (op === 'finance.portfolio') { out.route = 'portfolio'; return out; }\n  if (op === 'finance.transaction') {\n    const ref = String(p.ref || '').toLowerCase();\n    if (!UUID_RE.test(ref)) return fail('Referensi transaksi tidak valid.');\n    out.params = { ref: ref };\n    return out;\n  }\n  if (PERIODS.indexOf(p.period) < 0) return fail('Periode tidak valid.');\n  const range = periodRange(p.period, ctx.todayIso);\n  out.date_from = range.from; out.date_to = range.to;\n  out.params = { period: p.period };\n  if (op === 'finance.transactions') {\n    const off = p.offset === undefined ? 0 : p.offset;\n    const lim = p.limit === undefined ? 30 : p.limit;\n    if (!Number.isInteger(off) || off < 0 || off > 100000) return fail('Offset tidak valid.');\n    if (!Number.isInteger(lim) || lim < 1 || lim > 100) return fail('Batas halaman tidak valid.');\n    out.params.offset = off; out.params.limit = lim;\n  }\n  return out;\n}\nconst item = $input.first();\nconst j = (item && item.json) || {};\nconst h = j.headers || {};\nconst execMode = $execution.mode === 'production' ? 'production' : 'test';\nlet nodeCrypto;\ntry { nodeCrypto = require('crypto'); } catch (e) { return [{ json: { valid: false, reason: 'crypto_unavailable' } }]; }\nlet raw = null;\ntry { raw = await this.helpers.getBinaryDataBuffer(0, 'data'); } catch (e) { raw = null; }\n// Hanya di luar produksi (uji manual lewat MCP tidak membawa badan mentah): rekonstruksi dari body JSON. Produksi tidak pernah memakai jalur ini.\nif (!raw && execMode !== 'production' && j.body && typeof j.body === 'object') raw = Buffer.from(JSON.stringify(j.body), 'utf8');\nconst sig = verifySignature(raw, h, String($env.HYERA_APP_HMAC_SECRET || ''), Math.floor(Date.now() / 1000), nodeCrypto);\nif (!sig.ok) return [{ json: { valid: false, reason: sig.reason } }];\nlet body = null;\ntry { body = JSON.parse(raw.toString('utf8')); } catch (e) { body = null; }\nconst req = validateRequest(body, { todayIso: wibToday(Date.now()), execMode: execMode });\nreturn [{ json: Object.assign({ valid: true }, req) }];\n"
+      }
+    },
+    {
+      "id": "a1b2c3d4-0000-4000-8000-000000000003",
+      "name": "Signature Valid?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        448,
+        300
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.valid }}",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "invalid"
+        }
+      }
+    },
+    {
+      "id": "a1b2c3d4-0000-4000-8000-000000000004",
+      "name": "Respond Unauthorized",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        672,
+        500
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\"ok\": false, \"reason\": \"unauthorized\"}",
+        "options": {
+          "responseCode": 401
+        }
+      }
+    },
+    {
+      "id": "a1b2c3d4-0000-4000-8000-000000000005",
+      "name": "Route Op",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        672,
+        200
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "outputKey": "cashflow",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.route }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "cashflow"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "outputKey": "portfolio",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.route }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "portfolio"
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "invalid"
+        }
+      }
+    },
+    {
+      "id": "a1b2c3d4-0000-4000-8000-000000000896",
+      "name": "Call Cashflow Query",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        896,
+        100
+      ],
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "UdYsnj0M8MGS8iYq"
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "date_from": "={{ $json.date_from }}",
+            "date_to": "={{ $json.date_to }}",
+            "tipe": "all",
+            "akun": "",
+            "kategori": "",
+            "search": "",
+            "sheet_name": "={{ $json.sheet_name }}",
+            "export_mode": "={{ true }}"
+          },
+          "schema": [
+            {
+              "id": "date_from",
+              "displayName": "date_from",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "date_to",
+              "displayName": "date_to",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "tipe",
+              "displayName": "tipe",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "akun",
+              "displayName": "akun",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "kategori",
+              "displayName": "kategori",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "search",
+              "displayName": "search",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "sheet_name",
+              "displayName": "sheet_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "export_mode",
+              "displayName": "export_mode",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "boolean"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "a1b2c3d4-0000-4000-8000-000000000896",
+      "name": "Call Investment Summary",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        896,
+        300
+      ],
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "mE3UzSjcvT1LGRdm"
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "mode": "summary",
+            "ticker": "",
+            "jenis": "",
+            "date_from": "",
+            "date_to": ""
+          },
+          "schema": [
+            {
+              "id": "mode",
+              "displayName": "mode",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "ticker",
+              "displayName": "ticker",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "jenis",
+              "displayName": "jenis",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "date_from",
+              "displayName": "date_from",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "date_to",
+              "displayName": "date_to",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "a1b2c3d4-0000-4000-8000-000000001120",
+      "name": "Call Investment Dividends",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1120,
+        300
+      ],
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "mE3UzSjcvT1LGRdm"
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "mode": "dividends",
+            "ticker": "",
+            "jenis": "",
+            "date_from": "",
+            "date_to": ""
+          },
+          "schema": [
+            {
+              "id": "mode",
+              "displayName": "mode",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "ticker",
+              "displayName": "ticker",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "jenis",
+              "displayName": "jenis",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "date_from",
+              "displayName": "date_from",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "date_to",
+              "displayName": "date_to",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "a1b2c3d4-0000-4000-8000-000000001344",
+      "name": "Call Investment Realized",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1344,
+        300
+      ],
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "mE3UzSjcvT1LGRdm"
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "value": {
+            "mode": "realized",
+            "ticker": "",
+            "jenis": "",
+            "date_from": "",
+            "date_to": ""
+          },
+          "schema": [
+            {
+              "id": "mode",
+              "displayName": "mode",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "ticker",
+              "displayName": "ticker",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "jenis",
+              "displayName": "jenis",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "date_from",
+              "displayName": "date_from",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "date_to",
+              "displayName": "date_to",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "a1b2c3d4-0000-4000-8000-000000000009",
+      "name": "Project Envelope",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1568,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Hyera App Read (CORE-APPREAD-01, CNO-015). Disusun dari tests/alana/app_read_core.js; JANGAN diedit tangan.\n// Satu node proyeksi: hasil tool baca (Cashflow Query export_mode, Investment Query summary/dividends/realized) -> ReadEnvelope. Tanpa LLM, tanpa tulis.\nconst UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;\nconst OPS = ['finance.summary', 'finance.transactions', 'finance.transaction', 'finance.portfolio'];\nconst PERIODS = ['this_month', 'last_month'];\nconst MAX_SKEW_S = 300;\nconst MAX_BODY = 8192;\nconst SCHEMA = {\n  'finance.summary': 'finance.summary/1',\n  'finance.transactions': 'finance.transactions/1',\n  'finance.transaction': 'finance.transaction/1',\n  'finance.portfolio': 'finance.portfolio/1'\n};\n\nfunction isNum(v) { return typeof v === 'number' && isFinite(v); }\n// ---------- format angka (Core pemilik pembulatan) ----------\nfunction idrMoney(v) {\n  if (!isNum(v)) return null;\n  const n = Math.round(v);\n  return { amount: String(n === 0 ? 0 : n), currency: 'IDR', scale: 0 };\n}\nfunction usdMoney(v) {\n  if (!isNum(v)) return null;\n  let s = (Math.round((v + (v < 0 ? -1e-9 : 1e-9)) * 100) / 100).toFixed(2);\n  if (/^-0\\.00$/.test(s)) s = '0.00';\n  return { amount: s, currency: 'USD', scale: 2 };\n}\n// Kuantitas apa adanya, dibulatkan 8 desimal untuk membuang noise floating-point; tanpa nol di belakang.\nfunction qtyStr(v) {\n  if (!isNum(v)) return null;\n  let s = v.toFixed(8);\n  if (s.indexOf('.') >= 0) s = s.replace(/0+$/, '').replace(/\\.$/, '');\n  return s === '-0' ? '0' : s;\n}\n// Pecahan sheet (0.0523) -> persen decimal string 2 desimal (\"5.23\").\nfunction pctStr(fraction) {\n  if (!isNum(fraction)) return null;\n  let s = (fraction * 100).toFixed(2);\n  if (s === '-0.00') s = '0.00';\n  return s;\n}\nfunction rateStr(v) {\n  if (!isNum(v)) return null;\n  let s = v.toFixed(4).replace(/0+$/, '').replace(/\\.$/, '');\n  return s === '' ? '0' : s;\n}\n// Hari bursa (Sen-Jum, tanpa kalender libur) di antara dua waktu (tanggal WIB).\nfunction tradingDaysBetween(aMs, bMs) {\n  let n = 0;\n  const start = Date.UTC(1970, 0, 1) + Math.floor((aMs + 7 * 3600000) / 86400000) * 86400000;\n  const end = Math.floor((bMs + 7 * 3600000) / 86400000) * 86400000;\n  for (let t = start + 86400000; t <= end; t += 86400000) { const d = new Date(t).getUTCDay(); if (d !== 0 && d !== 6) n++; }\n  return n;\n}\n// §6.2 desain: kripto >60 menit, kurs >24 jam, saham >1 hari bursa = stale; tanpa waktu = unknown.\nfunction freshnessOf(times, nowMs) {\n  const t = times || {};\n  const parts = [];\n  const ms = function (iso) { const x = iso ? Date.parse(iso) : NaN; return isNaN(x) ? null : x; };\n  const c = ms(t.crypto_prices); const f = ms(t.fx); const s = ms(t.stock_prices);\n  if (t.need_crypto) parts.push(c === null ? 'unknown' : (nowMs - c > 3600000 ? 'stale' : 'fresh'));\n  if (t.need_fx) parts.push(f === null ? 'unknown' : (nowMs - f > 86400000 ? 'stale' : 'fresh'));\n  if (t.need_stock) parts.push(s === null ? 'unknown' : (tradingDaysBetween(s, nowMs) > 1 ? 'stale' : 'fresh'));\n  if (!parts.length) return 'fresh';\n  if (parts.indexOf('unknown') >= 0) return 'unknown';\n  return parts.indexOf('stale') >= 0 ? 'stale' : 'fresh';\n}\n// ---------- amplop ----------\n// hashFn(string) -> hex. Revisi = hash dasar revisi (payload, atau seluruh baris periode untuk transaksi).\nfunction makeEnvelope(o) {\n  const status = o.status;\n  const payload = status === 'error' ? null : o.payload;\n  let revision = '';\n  if (status !== 'error') revision = o.hashFn(JSON.stringify(o.revisionBasis === undefined ? payload : o.revisionBasis)).slice(0, 16);\n  return {\n    schema_version: o.schema,\n    generated_at: new Date(o.nowMs).toISOString(),\n    source_as_of: o.sourceAsOf || {},\n    freshness: o.freshness || 'unknown',\n    status: status,\n    partial_reasons: o.reasons || [],\n    safe_error: status === 'error' ? { code: o.errorCode || 'read_unavailable', message: o.errorMessage || 'Data belum bisa dibaca. Coba lagi nanti.' } : null,\n    revision: revision,\n    payload: payload\n  };\n}\nfunction errorResult(op, ctx, code, message, httpStatus) {\n  return { http_status: httpStatus || 200, envelope: makeEnvelope({ schema: SCHEMA[op] || 'finance.error/1', nowMs: ctx.nowMs, status: 'error', errorCode: code, errorMessage: message, hashFn: ctx.hashFn, sourceAsOf: {}, freshness: 'unknown' }) };\n}\n\n// ---------- cashflow ----------\nfunction cashflowRows(cf) {\n  const raw = (cf && cf.export_raw && Array.isArray(cf.export_raw.rows)) ? cf.export_raw.rows : [];\n  return raw.filter(function (r) { return r && isNum(r.nominal); }).map(function (r) {\n    return { ref: r.ref ? String(r.ref).toLowerCase() : null, row_number: isNum(r.row_number) ? r.row_number : 0, date: r.tanggal, type: r.tipe, category: r.kategori, account: r.akun, description: r.keterangan, amount: r.nominal };\n  });\n}\nfunction cashflowGate(cf, op, ctx) {\n  if (!cf || cf.error || typeof cf.status !== 'string') return errorResult(op, ctx, 'read_unavailable', 'Data keuangan belum bisa dibaca. Coba lagi nanti.');\n  if (cf.status === 'invalid') return errorResult(op, ctx, 'invalid_request', 'Permintaan tidak valid.');\n  if (cf.status === 'error' || cf.status === 'empty_source') return errorResult(op, ctx, 'read_unavailable', 'Data keuangan belum bisa dibaca. Coba lagi nanti.');\n  if (!cf.export_raw) return errorResult(op, ctx, 'read_unavailable', 'Data keuangan belum bisa dibaca. Coba lagi nanti.');\n  return null;\n}\nfunction cashflowMeta(cf, ctx) {\n  const reasons = [];\n  if (cf.status === 'partial') reasons.push('rows_skipped');\n  if (cf.export_raw && cf.export_raw.terpotong) reasons.push('rows_truncated');\n  return { reasons: reasons, sourceAsOf: { cashflow: new Date(ctx.nowMs).toISOString() }, freshness: 'fresh' };\n}\nfunction projectSummary(req, cf, ctx) {\n  const gate = cashflowGate(cf, req.op, ctx);\n  if (gate) return gate;\n  const rows = cashflowRows(cf);\n  const meta = cashflowMeta(cf, ctx);\n  const inc = cf.export_raw.total_income;\n  const exp = cf.export_raw.total_expense;\n  const cat = {};\n  rows.forEach(function (r) {\n    const c = cat[r.category] = cat[r.category] || { name: r.category, income: 0, expense: 0 };\n    if (r.type === 'income') c.income += r.amount; else c.expense += r.amount;\n  });\n  const by = Object.keys(cat).map(function (k) { return cat[k]; }).sort(function (a, b) { return (b.income + b.expense) - (a.income + a.expense) || (a.name < b.name ? -1 : 1); })\n    .map(function (c) { return { name: c.name, income: idrMoney(c.income), expense: idrMoney(c.expense) }; });\n  const payload = { period: { from: req.date_from, to: req.date_to }, income: idrMoney(inc), expense: idrMoney(exp), net: idrMoney(inc - exp), by_category: by, transaction_count: cf.export_raw.jumlah };\n  const empty = cf.export_raw.jumlah === 0 && cf.status === 'ok';\n  return { http_status: 200, envelope: makeEnvelope({ schema: SCHEMA[req.op], nowMs: ctx.nowMs, status: empty ? 'empty' : (meta.reasons.length ? 'partial' : 'ok'), reasons: meta.reasons, sourceAsOf: meta.sourceAsOf, freshness: meta.freshness, payload: payload, hashFn: ctx.hashFn }) };\n}\nfunction itemOf(r) {\n  return { ref: r.ref, date: r.date, type: r.type, category: r.category, account: r.account, description: r.description, amount: idrMoney(r.amount) };\n}\nfunction projectTransactions(req, cf, ctx) {\n  const gate = cashflowGate(cf, req.op, ctx);\n  if (gate) return gate;\n  // Urutan stabil (addendum CNO-015-SUP-02): tanggal turun, lalu ref naik (ref kosong paling akhir), lalu nomor baris.\n  const rows = cashflowRows(cf).sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : ((a.ref || '\\uffff') < (b.ref || '\\uffff') ? -1 : (a.ref || '\\uffff') > (b.ref || '\\uffff') ? 1 : (a.row_number - b.row_number)); });\n  const meta = cashflowMeta(cf, ctx);\n  if (rows.some(function (r) { return !r.ref; })) meta.reasons.push('ref_missing');\n  const off = req.params.offset;\n  const lim = req.params.limit;\n  const page = rows.slice(off, off + lim).map(itemOf);\n  const next = off + lim < rows.length ? off + lim : null;\n  const payload = { period: { from: req.date_from, to: req.date_to }, items: page, next_offset: next, total: rows.length };\n  const empty = rows.length === 0 && cf.status === 'ok';\n  const basis = rows.map(function (r) { return [r.ref, r.date, r.type, r.category, r.account, r.description, r.amount]; });\n  return { http_status: 200, envelope: makeEnvelope({ schema: SCHEMA[req.op], nowMs: ctx.nowMs, status: empty ? 'empty' : (meta.reasons.length ? 'partial' : 'ok'), reasons: meta.reasons, sourceAsOf: meta.sourceAsOf, freshness: meta.freshness, payload: payload, revisionBasis: basis, hashFn: ctx.hashFn }) };\n}\nfunction projectTransaction(req, cf, ctx) {\n  const gate = cashflowGate(cf, req.op, ctx);\n  if (gate) return gate;\n  const hit = cashflowRows(cf).filter(function (r) { return r.ref === req.params.ref; })[0];\n  if (!hit) return errorResult(req.op, ctx, 'not_found', 'Transaksi tidak ditemukan.', 404);\n  const meta = cashflowMeta(cf, ctx);\n  return { http_status: 200, envelope: makeEnvelope({ schema: SCHEMA[req.op], nowMs: ctx.nowMs, status: meta.reasons.length ? 'partial' : 'ok', reasons: meta.reasons, sourceAsOf: meta.sourceAsOf, freshness: meta.freshness, payload: itemOf(hit), hashFn: ctx.hashFn }) };\n}\n\n// ---------- portofolio ----------\nfunction sectionOk(r) { return !!r && !r.error && (r.status === 'ok' || r.status === 'partial'); }\nconst METRIK = { cost_active: 'Modal aktif', value_now: 'Nilai sekarang', unrealized: 'Untung/rugi belum terealisasi', realized: 'Untung/rugi terealisasi', dividends: 'Dividen', total_return: 'Total hasil' };\nfunction projectPortfolio(req, res, ctx) {\n  const op = req.op;\n  const sum = res && res.summary;\n  if (!sectionOk(sum) || !Array.isArray(sum.ringkasan) || !Array.isArray(sum.saham) || !Array.isArray(sum.crypto)) {\n    return errorResult(op, ctx, 'read_unavailable', 'Data portofolio belum bisa dibaca. Coba lagi nanti.');\n  }\n  const reasons = [];\n  const rowsSkipped = function (r) { return r && r.status === 'partial'; };\n  if (rowsSkipped(sum)) reasons.push('rows_skipped');\n  const R = {};\n  sum.ringkasan.forEach(function (r) { R[r.metrik] = r; });\n  const fx = isNum(sum.kurs_usd_idr) && sum.kurs_usd_idr > 0 ? sum.kurs_usd_idr : null;\n  // Posisi: ternilai hanya bila harga ada (angka > 0). Sheet menghitung koin tanpa harga sebagai 0: jadikan null.\n  const stocks = sum.saham.map(function (s) {\n    const ok = isNum(s.harga_idr) && s.harga_idr > 0 && isNum(s.nilai_idr);\n    return { raw: s, ok: ok, out: { symbol: s.ticker, lots: qtyStr(s.sisa_lot), avg_price: idrMoney(s.avg_buy_idr), price: ok ? idrMoney(s.harga_idr) : null, value: ok ? idrMoney(s.nilai_idr) : null, pnl: ok ? idrMoney(s.pnl_idr) : null, pnl_pct: ok ? pctStr(s.pnl_persen) : null, price_as_of: null } };\n  });\n  const crypto = sum.crypto.map(function (c) {\n    const ok = isNum(c.harga_usd) && c.harga_usd > 0 && isNum(c.nilai_idr) && fx !== null;\n    return { raw: c, ok: ok, out: { symbol: c.ticker, quantity: qtyStr(c.sisa_koin), avg_price_usd: usdMoney(c.avg_buy_usd), price_usd: ok ? usdMoney(c.harga_usd) : null, value_idr: ok ? idrMoney(c.nilai_idr) : null, pnl_pct: ok ? pctStr(c.pnl_persen) : null, price_as_of: null } };\n  });\n  const sOk = stocks.filter(function (x) { return x.ok; });\n  const cOk = crypto.filter(function (x) { return x.ok; });\n  const totalPos = stocks.length + crypto.length;\n  const valued = sOk.length + cOk.length;\n  if (valued < totalPos) reasons.push('price_missing');\n  if (fx === null && crypto.length) reasons.push('fx_missing');\n  const sumOf = function (arr, f) { return arr.reduce(function (a, x) { return a + (isNum(f(x.raw)) ? f(x.raw) : 0); }, 0); };\n  const sheetVal = function (metrik, seg) { return R[metrik] && isNum(R[metrik][seg]) ? R[metrik][seg] : null; };\n  const stocksFull = sOk.length === stocks.length;\n  const cryptoFull = cOk.length === crypto.length;\n  // Segmen lengkap: angka sheet apa adanya (paritas dengan Chat). Segmen sebagian: dihitung dari posisi ternilai saja.\n  const segStocks = {\n    cost_active: stocksFull ? sheetVal(METRIK.cost_active, 'saham') : sumOf(sOk, function (x) { return x.modal_aktif_idr; }),\n    value_now: stocksFull ? sheetVal(METRIK.value_now, 'saham') : sumOf(sOk, function (x) { return x.nilai_idr; }),\n    unrealized: stocksFull ? sheetVal(METRIK.unrealized, 'saham') : sumOf(sOk, function (x) { return x.pnl_idr; })\n  };\n  const segCrypto = {\n    cost_active: cryptoFull ? sheetVal(METRIK.cost_active, 'crypto') : (fx === null ? null : sumOf(cOk, function (x) { return x.modal_aktif_usd; }) * fx),\n    value_now: cryptoFull ? sheetVal(METRIK.value_now, 'crypto') : sumOf(cOk, function (x) { return x.nilai_idr; }),\n    unrealized: cryptoFull ? sheetVal(METRIK.unrealized, 'crypto') : (fx === null ? null : sumOf(cOk, function (x) { return x.pnl_usd; }) * fx)\n  };\n  const rzS = sheetVal(METRIK.realized, 'saham'); const rzC = sheetVal(METRIK.realized, 'crypto');\n  const dvS = sheetVal(METRIK.dividends, 'saham'); const dvC = sheetVal(METRIK.dividends, 'crypto');\n  const add = function (a, b) { return a === null || b === null ? null : a + b; };\n  const seg = function (s, rz, dv, full, sheetTr) {\n    const tr = full && sheetTr !== null ? sheetTr : add(add(s.unrealized, rz), dv);\n    return { cost_active: idrMoney(s.cost_active), value_now: idrMoney(s.value_now), unrealized: idrMoney(s.unrealized), realized: idrMoney(rz), dividends: idrMoney(dv), total_return: idrMoney(tr) };\n  };\n  const overview = {\n    stocks: seg(segStocks, rzS, dvS, stocksFull, sheetVal(METRIK.total_return, 'saham')),\n    crypto: seg(segCrypto, rzC, dvC, cryptoFull, sheetVal(METRIK.total_return, 'crypto'))\n  };\n  const whole = stocksFull && cryptoFull;\n  const tot = function (k) { return add(segStocks[k], segCrypto[k]); };\n  const totalSegment = { cost_active: whole ? sheetVal(METRIK.cost_active, 'total') : tot('cost_active'), value_now: whole ? sheetVal(METRIK.value_now, 'total') : tot('value_now'), unrealized: whole ? sheetVal(METRIK.unrealized, 'total') : tot('unrealized') };\n  overview.total = seg(totalSegment, add(rzS, rzC), add(dvS, dvC), whole, sheetVal(METRIK.total_return, 'total'));\n  if (whole && sheetVal(METRIK.realized, 'total') !== null) overview.total.realized = idrMoney(sheetVal(METRIK.realized, 'total'));\n  if (whole && sheetVal(METRIK.dividends, 'total') !== null) overview.total.dividends = idrMoney(sheetVal(METRIK.dividends, 'total'));\n\n  // Bagian dividen dan realisasi: gagal -> null + section_failed (bagian lain tetap).\n  let dividends = null;\n  const dv = res.dividends;\n  if (sectionOk(dv) && Array.isArray(dv.transaksi) && Array.isArray(dv.per_ticker)) {\n    if (rowsSkipped(dv)) reasons.push('rows_skipped');\n    dividends = {\n      total: idrMoney(dv.total_idr),\n      by_symbol: dv.per_ticker.map(function (t) { return { symbol: t.ticker, total: idrMoney(t.total_idr) }; }),\n      items: dv.transaksi.slice().reverse().map(function (t) { return { date: t.tanggal, symbol: t.ticker, lots: qtyStr(t.lot), per_share: idrMoney(t.per_lembar), total: idrMoney(t.total) }; }),\n      items_total: dv.jumlah,\n      items_truncated: isNum(dv.jumlah) && dv.jumlah > dv.transaksi.length\n    };\n  } else reasons.push('section_failed:dividends');\n  let realized = null;\n  const rl = res.realized;\n  if (sectionOk(rl) && Array.isArray(rl.transaksi) && rl.total_terealisasi_sheet) {\n    if (rowsSkipped(rl)) reasons.push('rows_skipped');\n    realized = {\n      total: idrMoney(rl.total_terealisasi_sheet.total_idr),\n      items: rl.transaksi.slice().reverse().map(function (t) { return { date: t.tanggal, symbol: t.ticker, asset_type: t.jenis === 'crypto' ? 'crypto' : 'stock', quantity: qtyStr(t.jumlah), pnl: idrMoney(t.jenis === 'crypto' ? t.pnl_idr : t.pnl) }; }),\n      items_total: rl.jumlah_penjualan,\n      items_truncated: isNum(rl.jumlah_penjualan) && rl.jumlah_penjualan > rl.transaksi.length\n    };\n  } else reasons.push('section_failed:realized');\n\n  const payload = {\n    overview: overview,\n    coverage: { total_positions: totalPos, valued_positions: valued, measured: valued < totalPos },\n    fx: { pair: 'USD/IDR', rate: rateStr(fx), as_of: null },\n    stocks: stocks.map(function (x) { return x.out; }),\n    crypto: crypto.map(function (x) { return x.out; }),\n    dividends: dividends,\n    realized: realized\n  };\n  const nowIso = new Date(ctx.nowMs).toISOString();\n  const empty = totalPos === 0 && dividends && dividends.items.length === 0 && realized && realized.items.length === 0 && reasons.length === 0;\n  const status = empty ? 'empty' : (reasons.length ? 'partial' : 'ok');\n  // Sheet tidak menyimpan waktu harga/kurs: waktu = null, sehingga kesegaran = unknown (aturan §6.2).\n  const freshness = freshnessOf({ need_crypto: crypto.length > 0, need_stock: stocks.length > 0, need_fx: crypto.length > 0, crypto_prices: null, stock_prices: null, fx: null }, ctx.nowMs);\n  return { http_status: 200, envelope: makeEnvelope({ schema: SCHEMA[op], nowMs: ctx.nowMs, status: status, reasons: reasons, sourceAsOf: { journal: nowIso, prices: null, fx: null }, freshness: freshness, payload: payload, hashFn: ctx.hashFn }) };\n}\n\n// ---------- titik masuk proyeksi ----------\n// req: hasil validateRequest (ok). results: { cashflow, summary, dividends, realized } (keluaran tool Query apa adanya).\nfunction project(req, results, ctx) {\n  if (!req || !req.ok) {\n    const e = req && req.error ? req.error : { code: 'invalid_request', message: 'Permintaan tidak valid.' };\n    return errorResult(req && req.op, ctx, e.code, e.message);\n  }\n  if (req.op === 'finance.summary') return projectSummary(req, results.cashflow, ctx);\n  if (req.op === 'finance.transactions') return projectTransactions(req, results.cashflow, ctx);\n  if (req.op === 'finance.transaction') return projectTransaction(req, results.cashflow, ctx);\n  return projectPortfolio(req, results, ctx);\n}\nconst req = $('Verify Request').first().json;\nconst pick = function (name) { try { const it = $(name).first(); return it ? it.json : null; } catch (e) { return null; } };\nconst results = { cashflow: pick('Call Cashflow Query'), summary: pick('Call Investment Summary'), dividends: pick('Call Investment Dividends'), realized: pick('Call Investment Realized') };\nconst nodeCrypto = require('crypto');\nconst hashFn = function (s) { return nodeCrypto.createHash('sha256').update(s).digest('hex'); };\nconst out = project(req, results, { nowMs: Date.now(), hashFn: hashFn });\nreturn [{ json: { http_status: out.http_status, envelope: out.envelope } }];\n"
+      }
+    },
+    {
+      "id": "a1b2c3d4-0000-4000-8000-000000000010",
+      "name": "Respond Envelope",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1792,
+        300
+      ],
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ JSON.stringify($json.envelope) }}",
+        "options": {
+          "responseCode": "={{ $json.http_status }}",
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "connections": {
+    "App Read Webhook": {
+      "main": [
+        [
+          {
+            "node": "Verify Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify Request": {
+      "main": [
+        [
+          {
+            "node": "Signature Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Signature Valid?": {
+      "main": [
+        [
+          {
+            "node": "Route Op",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Unauthorized",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route Op": {
+      "main": [
+        [
+          {
+            "node": "Call Cashflow Query",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Call Investment Summary",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Project Envelope",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call Cashflow Query": {
+      "main": [
+        [
+          {
+            "node": "Project Envelope",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call Investment Summary": {
+      "main": [
+        [
+          {
+            "node": "Call Investment Dividends",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call Investment Dividends": {
+      "main": [
+        [
+          {
+            "node": "Call Investment Realized",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call Investment Realized": {
+      "main": [
+        [
+          {
+            "node": "Project Envelope",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Project Envelope": {
+      "main": [
+        [
+          {
+            "node": "Respond Envelope",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Jakarta",
+    "executionTimeout": 30,
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false,
+    "availableInMCP": false
+  },
+  "meta": {
+    "note": "CORE-APPREAD-01 (CNO-015). Draf go-live: nonaktif. Lihat docs/app/golive/app-read-golive.md. Sumber kode node: tests/alana/app_read_core.js."
+  }
+}
