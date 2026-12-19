@@ -1,8 +1,8 @@
-# HYERA Gateway (`gateway-v0.3.0`)
+# HYERA Gateway (`gateway-v0.4.0`)
 
-Pintu masuk HYERA App: health, enrollment (pairing QR sekali pakai), token sesi yang bisa dicabut, `me`, **chat nyata** (kirim pesan, polling job, batal, riwayat), dan **titipan berkas sementara** (dokumen, foto, voice note) untuk diproses n8n. Gateway tidak memanggil LLM, tidak membaca memori Core, tidak menjalankan aksi tulis, dan tidak mengetahui chat ID Telegram: pesan diteruskan ke n8n dan jawabannya dibaca dari database.
+Pintu masuk HYERA App: health, enrollment (pairing QR sekali pakai), token sesi yang bisa dicabut, `me`, **chat nyata** (kirim pesan, polling job, batal, riwayat), **titipan berkas sementara** (dokumen, foto, voice note) untuk diproses n8n, dan **baca Finance baca-saja** (ringkasan, transaksi, portofolio) lewat webhook n8n `Hyera App Read`. Gateway tidak memanggil LLM, tidak membaca memori Core, tidak menjalankan aksi tulis, dan tidak mengetahui chat ID Telegram: pesan diteruskan ke n8n dan jawabannya dibaca dari database.
 
-Rancangan mengikat: [docs/app/gateway-v0.1-design.md](../../docs/app/gateway-v0.1-design.md) dan [docs/app/gateway-v0.2-design.md](../../docs/app/gateway-v0.2-design.md), [gateway-v0.3-design.md](../../docs/app/gateway-v0.3-design.md). Langkah deploy owner: [gateway-v0.1-deploy.md](../../docs/app/gateway-v0.1-deploy.md), [gateway-v0.2-deploy.md](../../docs/app/gateway-v0.2-deploy.md), [gateway-v0.3-deploy.md](../../docs/app/gateway-v0.3-deploy.md). Progres dan bukti: [gateway-v0.3-progress.md](../../docs/app/gateway-v0.3-progress.md).
+Rancangan mengikat: [docs/app/gateway-v0.1-design.md](../../docs/app/gateway-v0.1-design.md) dan [docs/app/gateway-v0.2-design.md](../../docs/app/gateway-v0.2-design.md), [gateway-v0.3-design.md](../../docs/app/gateway-v0.3-design.md), [gateway-v0.4-design.md](../../docs/app/gateway-v0.4-design.md). Langkah deploy owner: [gateway-v0.1-deploy.md](../../docs/app/gateway-v0.1-deploy.md), [gateway-v0.2-deploy.md](../../docs/app/gateway-v0.2-deploy.md), [gateway-v0.3-deploy.md](../../docs/app/gateway-v0.3-deploy.md), [gateway-v0.4-deploy.md](../../docs/app/gateway-v0.4-deploy.md). Progres dan bukti: [gateway-v0.4-progress.md](../../docs/app/gateway-v0.4-progress.md).
 
 | Berkas | Isi |
 | :--- | :--- |
@@ -10,8 +10,9 @@ Rancangan mengikat: [docs/app/gateway-v0.1-design.md](../../docs/app/gateway-v0.
 | `gateway/auth.py` | Token `hyr_…`, kode pairing Crockford, hash ber-pepper, masa berlaku, `Settings` (termasuk env chat) |
 | `gateway/db.py` | Antarmuka `Store` + `PostgresStore` (role `hyera_gateway`): identitas, job/pesan idempoten, sweeper, retensi |
 | `gateway/n8n.py` | Klien n8n: Bearer + HMAC-SHA256 bertimestamp, aturan ack |
+| `gateway/reads.py` | Baca Finance (v0.4): klien sinkron n8n, validator amplop `ReadEnvelope`, kursor, cache memori TTL absolut, single-flight, batas konkurensi |
 | `gateway/workers.py` | `Dispatcher` (FIFO, satu job berjalan per percakapan, tanpa replay buta) dan `Sweeper` (timeout, cancel, retensi tiap jam) |
-| `gateway/ratelimit.py` | Rate limit in-memory satu proses (umum, enroll, pesan 10/menit + 300/hari) |
+| `gateway/ratelimit.py` | Rate limit in-memory satu proses (umum, enroll, pesan 10/menit + 300/hari, baca Finance 30/menit) |
 | `gateway/uploads.py` | Titipan di disk: endus magic bytes, tulis streaming, hapus, berkas yatim |
 | `gateway/internal.py`, `gateway/server.py` | Endpoint internal untuk n8n dan dua listener (8080 publik, 8081 internal) dalam satu proses |
 | `gateway/cli.py` | `init-owner`, `init-conversation`, `pair`, `devices`, `revoke`, `sweep-uploads`, `serve` |
@@ -22,11 +23,24 @@ Rancangan mengikat: [docs/app/gateway-v0.1-design.md](../../docs/app/gateway-v0.
 | Endpoint | Keterangan |
 | :--- | :--- |
 | `GET /api/v1/health`, `POST /api/v1/auth/enroll`, `POST /api/v1/auth/logout` | seperti v0.1.0 |
-| `GET /api/v1/me` | `capabilities.text_chat` = `true` hanya bila `GATEWAY_CHAT_ENABLED=1` **dan** token/secret n8n terisi (≥ 32 karakter) |
+| `GET /api/v1/me` | `capabilities.text_chat` = `true` hanya bila `GATEWAY_CHAT_ENABLED=1` **dan** token/secret n8n terisi (≥ 32 karakter). `capabilities.finance_read` = `true` hanya bila `GATEWAY_FINANCE_READ_ENABLED=1` **dan** URL baca + token/secret n8n terisi |
 | `POST /api/v1/messages` → `202` | Header `Idempotency-Key` = `client_message_id`; `conversation_id` hanya `personal-default`; `text` 1–4000 karakter setelah trim; `reply_to_message_id` opsional (pesan asisten milik user). Replay → respons sama; payload beda → `409`; maks 2 job aktif dan 10/menit, 300/hari per perangkat → `429` + `Retry-After`; chat mati → `503 chat_unavailable` |
 | `GET /api/v1/jobs/{id}` | status job, `result`, `confirmation`, `error`, `outcome_unknown`, `retry_after_ms` (800 → 2000 → 4000 untuk state belum final) |
 | `POST /api/v1/jobs/{id}/cancel` | `queued` → `cancelled`; `running` → `cancel_requested`; final apa adanya |
 | `GET /api/v1/conversations/personal-default/messages?limit=&before=` | riwayat terbaru dulu, kursor opak, `{ items, next_cursor }` |
+
+### Finance baca-saja (v0.4)
+
+Semua jawaban `/api/v1/finance/*` (termasuk error) memakai `Cache-Control: no-store` dan `Pragma: no-cache`. Badan `200` = amplop `ReadEnvelope` dari n8n apa adanya (+ `api_contract_version`); gateway hanya memeriksa bentuknya, tidak menghitung angka, dan tidak menyimpan atau mencatat data finansial.
+
+| Endpoint | Keterangan |
+| :--- | :--- |
+| `GET /api/v1/finance/summary?period=this_month\|last_month` | Ringkasan cashflow per periode (bawaan `this_month`); periode lain → `422 invalid_period` |
+| `GET /api/v1/finance/transactions?period=&limit=&cursor=` | `limit` 1–100 (bawaan 30); `next_cursor` opak (`null` di halaman terakhir); revisi data berubah antar halaman → `409 stale_cursor` |
+| `GET /api/v1/finance/transactions/{ref}` | Satu transaksi; tidak ada → `404 not_found` |
+| `GET /api/v1/finance/portfolio` | Portofolio saham dan kripto (`status=partial` + `coverage` bila ada posisi tanpa harga) |
+
+Error baru: `503 feature_disabled` (kill switch), `503 read_unavailable` (n8n/sheet gagal, amplop tidak sah, penuh, atau gateway ditolak n8n), `504 read_timeout`, `409 stale_cursor`, `422 invalid_period`. `Cache-Control: no-cache` dari App melewati cache (tetap kena rate limit 30/menit dan single-flight). Cache hanya di memori proses (TTL absolut 300 dtk, maks 64 entri, kunci per perangkat) dan hilang saat restart.
 
 ### Titipan berkas (v0.3)
 
@@ -73,6 +87,12 @@ docker stop gw-pg
 | `GATEWAY_INTERNAL_TOKEN` | ≥ 32 karakter acak; kosong atau pendek → unggah mati, endpoint internal menolak semua |
 | `GATEWAY_INTERNAL_PORT` | Bawaan `8081`; jangan dipublikasikan di `ports` |
 | `GATEWAY_ATTACHMENT_JOB_TIMEOUT_S` | Batas `running` job berlampiran, bawaan `420` (180–3600) |
+| `GATEWAY_FINANCE_READ_ENABLED` | Kill switch baca Finance. Bawaan `0`; `1` menyalakan `/api/v1/finance/*`. URL atau token/secret n8n kosong atau pendek → tetap mati |
+| `GATEWAY_N8N_READ_URL` | Bawaan `http://hyera-n8n:5678/webhook/hyera-app-read`. Token dan secret HMAC memakai `GATEWAY_N8N_TOKEN` dan `GATEWAY_N8N_HMAC_SECRET` yang sama |
+| `GATEWAY_READ_TIMEOUT_S` | Batas total satu panggilan n8n, bawaan `5` (1–15) |
+| `GATEWAY_READ_CACHE_TTL_S` | TTL cache memori, bawaan `300` (0 = tanpa cache) |
+| `GATEWAY_READ_RATE_PER_MIN` | Batas baca per perangkat, bawaan `30` |
+| `GATEWAY_READ_MAX_CONCURRENCY` / `GATEWAY_READ_MAX_CONCURRENCY_PER_DEVICE` | Panggilan n8n serentak, bawaan `4` total / `2` per perangkat (selebihnya `503 read_unavailable`) |
 
 ## Catatan perilaku
 
