@@ -1,7 +1,10 @@
 // Uji linimasa tunggal + tawaran jadwal Astrid (tahap E-a/E-b/E-c) lewat buildPlan: fixture sintetis, tanpa model, tanpa database.
 // Menggantikan uji suggestBlocks lama (penggabungan task, pembulatan 15 mnt, opsi (a)/(b), kapasitas 75%): aturan itu dihapus oleh astrid.md 12.
 const assert = require('assert');
-const { buildPlan, dayTimeline, blockKey } = require('./astrid_core.js');
+const core = require('./astrid_core.js');
+const { dayTimeline, blockKey } = core;
+const plain = core.buildPlan; // tanpa permintaan jadwal
+const buildPlan = (i) => core.buildPlan(Object.assign({ blocks: true }, i));
 
 const D = String.fromCharCode(0x2013);
 const NOW = '2026-12-16T07:30:00+07:00'; // Rabu
@@ -319,4 +322,66 @@ t('acara dibatalkan: tidak ada impact (Calendar tidak punya aksi batal untuk eve
   assert.strictEqual(r.impact, null);
 });
 
+// ===== F-ALANA-86/87 (19 Des): inisiatif dan perintah menjadwalkan =====
+const SAT = '2026-12-19T09:00:00+07:00';
+const four = () => base({ now: SAT, tasks: ok([task('a', 'Tugas A', '2026-12-18'), task('b', 'Tugas B', '2026-12-18'), task('c', 'Tugas C', '2026-12-19'), task('d', 'Tugas D', null)]) });
+t('86: pertanyaan agenda tanpa permintaan = tanpa slot, tanpa Belum dijadwalkan, tanpa ajakan', () => {
+  const r = plain(withEst([['a', 'Tugas A', 60], ['b', 'Tugas B', 30]]));
+  assert.strictEqual(r.offers_requested, false);
+  assert.deepStrictEqual(r.unscheduled, []);
+  hasNot(r, 'Belum dijadwalkan'); hasNot(r, 'Balas ya'); hasNot(r, 'Mau aku jadwalkan');
+  has(r, 'Prioritas');
+});
+t('86: Sabtu tanpa permintaan = linimasa saja', () => {
+  const r = plain(four());
+  assert.deepStrictEqual(r.unscheduled, []); hasNot(r, 'Belum dijadwalkan'); hasNot(r, 'Senin');
+});
+t('86: blok=true (owner minta saran) memunculkan tawaran', () => {
+  const r = buildPlan(withEst([['a', 'Tugas A', 60]]));
+  assert.strictEqual(r.offers_requested, true); has(r, 'Belum dijadwalkan'); assert.ok(flat(r).length === 1);
+});
+t('87: jadwalkan hari ini (Sabtu) sesuai urutan owner, jeda 10 menit, istirahat 12-13', () => {
+  const r = plain(Object.assign(four(), { tanggal_jadwal: '2026-12-19', urutan: 'Tugas C; Tugas A; Tugas D; Tugas B' }));
+  const f = flat(r);
+  assert.deepStrictEqual(f.map((o) => o.title), ['Tugas C', 'Tugas A', 'Tugas D', 'Tugas B']);
+  assert.deepStrictEqual(f.map((o) => o.date), ['2026-12-19', '2026-12-19', '2026-12-19', '2026-12-19']);
+  assert.deepStrictEqual(f.map((o) => o.start + D + o.end), ['09.00' + D + '10.00', '10.10' + D + '11.10', '13.00' + D + '14.00', '14.10' + D + '15.10']);
+  assert.ok(f.every((o) => o.start_iso.startsWith('2026-12-19T')));
+  has(r, 'Jadwal Sabtu'); has(r, 'bukan hari kerja'); has(r, 'Belum ada yang ditulis ke kalender');
+  f.forEach((o) => { const a = mins(o.start_iso.slice(11, 16)); const b = mins(o.end_iso.slice(11, 16)); assert.ok(!(a < 780 && b > 720), 'tidak boleh menimpa istirahat 12-13: ' + o.start_iso); });
+});
+t('87: hari tidak muat semua: isi yang muat sesuai urutan, sisanya ditanyakan', () => {
+  const r = plain(Object.assign(four(), { now: '2026-12-19T07:30:00+07:00', tanggal_jadwal: '2026-12-19', urutan: 'Tugas A, Tugas B, Tugas C, Tugas D', calendar: ok([evd('2026-12-19', 'Acara', '08:00', '14:00')]) }));
+  assert.strictEqual(r.schedule_target.placed, 1); assert.deepStrictEqual(r.schedule_target.unplaced, ['Tugas B', 'Tugas C', 'Tugas D']);
+  has(r, 'Belum muat di Sabtu'); has(r, 'Mau dipindah');
+});
+t('87: tanggal_jadwal masa depan memakai urutan owner dan tidak memaksa Senin', () => {
+  const r = plain(Object.assign(four(), { tanggal_jadwal: '2026-12-20', urutan: 'Tugas D,Tugas C' }));
+  assert.deepStrictEqual(flat(r).map((o) => o.title), ['Tugas D', 'Tugas C']); assert.ok(flat(r).every((o) => o.date === '2026-12-20'));
+  has(r, 'Minggu');
+});
+t('87: urutan tanpa tanggal tetap menghormati urutan owner; nama tak dikenal disebut', () => {
+  const r = plain(Object.assign(four(), { now: '2026-12-21T07:30:00+07:00', urutan: 'Tugas D; Tugas Z; Tugas A' }));
+  assert.deepStrictEqual(flat(r).map((o) => o.title), ['Tugas D', 'Tugas A']); assert.deepStrictEqual(r.order_unmatched, ['Tugas Z']); has(r, 'Tugas Z');
+});
+t('87: tanggal lampau ditolak dengan pesan, tanpa slot', () => {
+  const r = plain(Object.assign(four(), { tanggal_jadwal: '2026-12-10', urutan: 'Tugas A' }));
+  has(r, 'Tanggal jadwal tidak dipakai'); assert.strictEqual(r.schedule_target, null);
+});
+t('87: Sabtu dengan permintaan saran tanpa hari: tanya hari ini atau Senin, tanpa slot', () => {
+  const r = plain(Object.assign(four(), { blocks: true }));
+  assert.strictEqual(r.ask_day, true); assert.ok(flat(r).every((o) => o.offers.length === 0)); assert.strictEqual(r.schedule_target, null);
+  has(r, 'Mau dijadwalkan kapan'); has(r, 'bukan hari kerja'); has(r, 'Senin 21 Des'); hasNot(r, 'Balas ya');
+});
+t('87: Sabtu dengan urutan tapi tanpa hari: tetap bertanya hari', () => {
+  const r = plain(Object.assign(four(), { urutan: 'Tugas D; Tugas A' }));
+  assert.strictEqual(r.ask_day, true); has(r, 'urutan darimu kupakai');
+});
+
+t('88: briefing tanpa tawaran jadwal dan tanpa pertanyaan hapus blok lama', () => {
+  const r = plain(Object.assign(four(), { now: '2026-12-21T07:30:00+07:00', briefing: true, calendar: ok([evd('2026-12-21', 'Tugas Z', '10:00', '11:00', { description: '[HYERA-BLOK]' })]), tasks: ok([task('a', 'Tugas A', '2026-12-18'), task('z', 'Tugas Z', null, 'completed')]) }));
+  hasNot(r, 'Belum dijadwalkan'); hasNot(r, 'Mau aku jadwalkan'); hasNot(r, 'Balas ya'); hasNot(r, 'Mau dihapus'); has(r, 'Prioritas'); has(r, 'Ringkasan');
+  const q = plain(Object.assign(four(), { now: '2026-12-21T07:30:00+07:00', calendar: ok([evd('2026-12-21', 'Tugas Z', '10:00', '11:00', { description: '[HYERA-BLOK]' })]), tasks: ok([task('a', 'Tugas A', '2026-12-18'), task('z', 'Tugas Z', null, 'completed')]) }));
+  has(q, 'Mau dihapus');
+});
 console.log(n + '/' + n + ' lulus');

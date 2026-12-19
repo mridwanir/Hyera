@@ -444,7 +444,7 @@ Catatan kejujuran: harness memakai tool tiruan, jadi pratinjau/konfirmasi nyata 
 
 ## 15. Tahap E kelompok 3 (E-g, E-h): proyeksi App bersih dan briefing tanpa "Balas ya"
 
-Status: DRAF siap dan teruji; BELUM dipublish karena pemeriksaan Morning Briefing 19 Des (07.30 WIB) harus melihat versi kelompok 1-2 apa adanya (briefing `3a8e48ba`, proyeksi `4be9f430`). Publish dilakukan sesudah pemeriksaan itu.
+Status: DIPUBLISH 19 Des sesudah pemeriksaan Morning Briefing 07.30 WIB (lihat §16 untuk versi dan rollback). E-h direvisi oleh F-ALANA-88: kode `Prepare Morning Briefing` dikembalikan ke asli (tanpa penggantian "Balas ya"), karena briefing kini memanggil rencana dengan `catatan=mode:briefing`.
 
 Temuan: Morning Briefing sudah menyimpan teks `plain` (hasil Format Telegram) ke App, jadi `**` mentah di App berasal dari jalur proaktif lain (check-in dan weekly review) yang meneruskan teks mentah. Karena itu pembersih dipasang di Project Proactive Message supaya semua pemanggil tercakup.
 
@@ -470,3 +470,33 @@ Temuan: Morning Briefing sudah menyimpan teks `plain` (hasil Format Telegram) ke
 8. Blok lama tanpa penanda (19.00-20.00 dan 20.10-21.00 tgl 18 Des): tawaran hapus menyebut judul dan jam; "ya" menghapus.
 9. Briefing 07.30 di Telegram dan App: linimasa, tanpa `**` di App, ajakan "Bilang saja jamnya"; balas "jam 10 untuk <task>" lalu pastikan pratinjau/blok terbentuk.
 10. Check-in dan weekly review di App tanpa `**` mentah.
+
+## 16. Koreksi owner 19 Des (F-ALANA-86/87/88) dan laporan akhir tahap E
+
+Bukti: chat App 05.54-08.10 WIB dan briefing 07.30 (briefing memuat "Belum dijadwalkan" + slot Senin + "Balas ya"). Aturan: `astrid.md` §12 baris "Inisiatif" dan "Perintah menjadwalkan".
+
+| Temuan | Perbaikan |
+|---|---|
+| F-ALANA-86 (P1) terlalu proaktif | `daily_plan` tanpa `blok`, `tanggal_jadwal`, atau `urutan` = linimasa saja (tanpa slot, tanpa pratinjau). Prompt PA aturan 15 "INISIATIF" melarang Workspace/pratinjau atas inisiatif sendiri. |
+| F-ALANA-87 (P1) tak bisa jadwal di hari pilihan | Input baru `tanggal_jadwal` (YYYY-MM-DD, hari ini atau sesudahnya, termasuk Sabtu/Minggu/libur bila diminta) dan `urutan` (judul dipisah titik koma). Slot sesuai urutan owner, 60 menit bawaan, jeda 10 menit, istirahat 12-13; yang tidak muat dilaporkan (`schedule_target.unplaced`) dan ditanyakan. Bila hari ini bukan hari kerja dan owner tidak menyebut hari: `ask_day` (tanya hari ini atau hari kerja berikutnya, tanpa slot). |
+| F-ALANA-88 (P2) briefing | Briefing memanggil rencana dengan `catatan=mode:briefing` dan tanpa `blok`: tidak ada "Belum dijadwalkan", slot, ajakan "Balas ya", maupun pertanyaan hapus blok lama. |
+
+Uji offline: `test_astrid_core.js` 64/64, `test_astrid_blocks.js` 43/43 (test lama memakai pembungkus `blocks:true`; dua test akhir pekan diperbarui ke aturan `ask_day`). Kode Build Plan di n8n identik byte-demi-byte dengan hasil uji, dan lolos uji pin di runtime n8n (eksekusi 3961, 3965).
+
+Harness model (kredensial uji `OpenAI - uji agen`, model gpt-6-luna, 4 kasus, sekitar 10 panggilan model karena satu kasus diulang): PERHATIAN, prompt harness adalah versi RINGKAS (aturan keamanan, 1, 5, 7, 14, 15 persis; aturan 2-4, 6, 8-13 dihilangkan), alat disimulasikan.
+1. "apa agenda aku hari ini?" lulus: `daily_plan` tanpa blok, tanpa Workspace/pratinjau.
+2. "jangan Senin, jadwalkan hari ini aja" + urutan 4 tugas lulus: `blok=true`, `tanggal_jadwal` hari ini, `urutan` sesuai owner, SATU panggilan Workspace berisi 4 event berurutan, satu pratinjau.
+3. "sarankan alokasi waktu" di Sabtu: percobaan pertama GAGAL (model langsung memakai slot Senin dari alat), akar masalah di alat, diperbaiki dengan `ask_day`; ulang lulus ("Mau alokasinya untuk hari ini atau hari lain?", tanpa pratinjau).
+Satu pesan Telegram "UJI tampilan" terkirim saat uji E-h (eksekusi 3918).
+
+Versi publish 19 Des (versi aktif baru / rollback):
+| Workflow | Baru | Rollback |
+|---|---|---|
+| Project Proactive Message (E-g) | `0485877a-3f56-4593-bdee-b9f9ecc421c5` | `4be9f430-3714-4684-94d7-f93a2fdd59e4` |
+| Astrid Plan | `cad4c693-cc46-4568-9f53-ec1ca334aa93` | `7038a8f7-a8a9-43b9-be4d-e196e7207aba` |
+| Morning Briefing (E-h revisi) | `0ff4ef66-f7c8-4b85-bfaa-af480c453d6e` | `3a8e48ba-484b-435f-9a31-e00a55ce0aba` |
+| Personal Assistant | `7120f08f-634d-4c04-9dc2-4fef3bb20760` | `d171bd27-e63d-46e2-a7b6-1e1be08c66cc` |
+
+Catatan perilaku: blok lama yang tugasnya selesai kini hanya disebut dengan pertanyaan; penghapusan terjadi setelah owner setuju, lalu muncul pratinjau (jadi dua kali "ya"). Briefing tidak menyebutnya sama sekali.
+
+Daftar uji live owner (tambahan pada §15): (a) tanya "apa agenda aku hari ini?" -> hanya linimasa, tanpa pesan menunggu konfirmasi; (b) Sabtu: "jadwalkan hari ini, urutannya A, B, C, D" -> slot Sabtu sesuai urutan dan satu pratinjau; (c) "sarankan alokasi waktu" di hari libur -> ditanya hari; (d) briefing 07.30 Senin tanpa "Belum dijadwalkan" dan tanpa `**` di App.

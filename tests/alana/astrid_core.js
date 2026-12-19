@@ -646,16 +646,45 @@ function buildPlan(i) {
   const activeKeys = {};
   adj.list.forEach((e) => { if (e.__hyera && !e.__stale && evEnd(e) > nowMs) activeKeys[blockKey(e.summary)] = true; });
   const unsched = ready.filter((r) => !activeKeys[blockKey(r.title)]);
-  const offerQueue = buildQueue(unsched.slice(0, MAX_OFFERS), settings, today);
+  // F-ALANA-86: saran slot dan pratinjau HANYA bila owner memintanya (blok=true, tanggal_jadwal, atau urutan). Pertanyaan agenda = linimasa saja.
+  // F-ALANA-87: tanggal_jadwal (termasuk Sabtu/Minggu/libur bila owner yang meminta) dan urutan prioritas owner dipakai apa adanya.
+  const tgtRaw = str(i.tanggal_jadwal).trim();
+  const tgtOk = isIsoDate(tgtRaw) && tgtRaw >= today && daysBetween(tgtRaw, today) <= MAX_AHEAD_DAYS;
+  const tgtBad = !!tgtRaw && !tgtOk;
+  const ordRaw = str(i.urutan);
+  const ordList = (/[;|\n]/.test(ordRaw) ? ordRaw.split(/[;|\n]+/) : ordRaw.split(',')).map((x) => x.trim()).filter((x) => x);
+  const wantOffers = !!i.blocks || tgtOk || ordList.length > 0;
+  const normT = (v) => str(v).toLowerCase().split(/[^a-z0-9]+/).filter((x) => x).join(' ');
+  let pick = unsched.slice(0, MAX_OFFERS);
+  const orderMiss = [];
+  if (ordList.length) {
+    pick = [];
+    ordList.slice(0, 8).forEach((nm) => {
+      const n = normT(nm);
+      const pool = unsched.filter((r) => pick.indexOf(r) < 0);
+      const hit = n ? (pool.find((r) => normT(r.title) === n) || pool.find((r) => normT(r.title).indexOf(n) >= 0 || (normT(r.title).length >= 3 && n.indexOf(normT(r.title)) >= 0))) : null;
+      if (hit) pick.push(hit); else orderMiss.push(nm);
+    });
+  }
+  // Hari ini bukan hari kerja dan owner tidak menyebut hari: tanyakan dulu (hari ini atau hari kerja berikutnya), jangan langsung ke Senin.
+  const askDay = wantOffers && !tgtOk && dayType !== 'kerja';
+  const offerQueue = (wantOffers && !askDay) ? buildQueue(pick, settings, today) : [];
   let tl = null;
   let across = { offers: [], unplaced: [] };
   let satOpt = null;
+  let tgtRes = null;
   if (calOk) {
-    tl = dayTimeline(settings, (dayType === 'kerja' || dayType === 'sabtu') ? np.min : 0, evsToday, dayType === 'kerja' ? offerQueue : [], { nofree: dayType === 'libur' || dayType === 'akhir_pekan', evening: dayType === 'kerja' });
-    const rest = dayType === 'kerja' ? tl.left : offerQueue;
+    tl = dayTimeline(settings, (dayType === 'kerja' || dayType === 'sabtu') ? np.min : 0, evsToday, (dayType === 'kerja' && !tgtOk) ? offerQueue : [], { nofree: dayType === 'libur' || dayType === 'akhir_pekan', evening: dayType === 'kerja' && !tgtOk });
+    const rest = tgtOk ? [] : (dayType === 'kerja' ? tl.left : offerQueue);
     if (rest.length) {
       across = placeAcrossDays(rest, settings, np, evOn, workDates);
       satOpt = saturdayOption(settings, np, evOn, workDates);
+    }
+    if (tgtOk && offerQueue.length) {
+      const tp = wib(Date.parse(tgtRaw + 'T12:00:00+07:00'));
+      const tlT = dayTimeline(settings, tgtRaw === today ? np.min : 0, evOn(tgtRaw), offerQueue, {});
+      const nonwork = settings.work_days.indexOf(tp.dow) < 0 || !!holidayName(settings, tgtRaw, workDates);
+      tgtRes = { date: tgtRaw, label: DAY_ID[tp.dow] + ' ' + tgl(tgtRaw), offers: tlT.offers, left: tlT.left, nonwork: nonwork };
     }
   }
   const impact = calOk ? impactOf(adj.info, adj.list, settings, np, today, workDates) : null;
@@ -665,8 +694,8 @@ function buildPlan(i) {
   const offersToday = tl ? tl.offers : [];
   const timeBlocks = offersToday.filter((p) => !p.evening).map(toBlock);
   const eveningBlocks = offersToday.filter((p) => p.evening).map(toBlock);
-  const allOffers = offersToday.map((p) => Object.assign({ date: today, label: 'hari ini' }, p)).concat(across.offers);
-  const unscheduledOut = unsched.slice(0, 20).map((r) => {
+  const allOffers = tgtRes ? tgtRes.offers.map((p) => Object.assign({ date: tgtRes.date, label: tgtRes.label }, p)) : offersToday.map((p) => Object.assign({ date: today, label: 'hari ini' }, p)).concat(across.offers);
+  const unscheduledOut = (!wantOffers ? [] : (ordList.length ? pick : unsched.slice(0, 20))).map((r) => {
     const mine = allOffers.filter((p) => p.q.title === r.title).map((p) => ({ date: p.date, label: p.label, start: tm(p.start), end: tm(p.end), start_iso: isoAt(p.date, p.start), end_iso: isoAt(p.date, p.end), event_title: p.q.title + (p.n > 1 ? ' (bagian ' + p.k + '/' + p.n + ')' : ''), minutes: p.minutes, session: p.n > 1 ? p.k + '/' + p.n : '', evening: !!p.evening }));
     return { title: r.title, task_id: r.task_id, item_id: r.item_id, est: r.est, est_known: !!r.est, offers: mine };
   });
@@ -721,7 +750,29 @@ function buildPlan(i) {
         const more = blocked.length - shown.length;
         blocks.push(H('Terblokir') + NL + shown.map((b) => '- ' + b.title + ': ' + b.reason).join(NL) + (more > 0 ? NL + '- dan ' + more + ' lainnya' : ''));
       }
-      if (calOk && unsched.length) {
+      if (calOk && wantOffers && tgtRes) {
+        const ol = tgtRes.offers.map((p) => '- ' + p.q.title + (p.n > 1 ? ' (bagian ' + p.k + '/' + p.n + ')' : '') + ': ' + span(p.start, p.end) + (!p.q.known ? ' (estimasi belum ada, dipakai ' + p.minutes + ' menit)' : ''));
+        const tail = [];
+        if (tgtRes.left.length) {
+          const names = tgtRes.left.map((q) => q.title).join(', ');
+          tgtRes.left.forEach((q) => { ol.push('- ' + q.title + ': belum muat di ' + tgtRes.label); });
+          tail.push('Belum muat di ' + tgtRes.label + ': ' + names + '. Mau dipindah ke hari kerja berikutnya atau dipadatkan?');
+        }
+        if (orderMiss.length) tail.push('Tidak ketemu atau sudah punya blok: ' + orderMiss.join(', ') + '.');
+        if (tgtRes.nonwork) tail.push(tgtRes.label + ' bukan hari kerja; dijadwalkan atas permintaanmu.');
+        tail.push('Belum ada yang ditulis ke kalender.');
+        blocks.push(H('Jadwal ' + tgtRes.label) + NL + ol.concat(tail).join(NL));
+      } else if (calOk && askDay && (unsched.length || orderMiss.length)) {
+        let nextWd = '';
+        for (let k = 1; k <= 14 && !nextWd; k += 1) {
+          const dp = wib(np.day0 + k * DAY_MS + 3600000);
+          if (!holidayName(settings, dp.date, workDates) && settings.work_days.indexOf(dp.dow) >= 0) nextWd = DAY_ID[dp.dow] + ' ' + tgl(dp.date);
+        }
+        const ask = ['Hari ini ' + DAY_ID[np.dow] + ' bukan hari kerja. Mau dijadwalkan hari ini atau ' + (nextWd || 'hari kerja berikutnya') + '? Sebut saja harinya' + (ordList.length ? '; urutan darimu kupakai' : '') + '.'];
+        if (orderMiss.length) ask.unshift('Tidak ketemu atau sudah punya blok: ' + orderMiss.join(', ') + '.');
+        ask.push('Belum ada yang ditulis ke kalender.');
+        blocks.push(H('Mau dijadwalkan kapan?') + NL + ask.join(NL));
+      } else if (calOk && wantOffers && (unsched.length || orderMiss.length)) {
         const offerLine = (p) => {
           const when = p.date === today ? 'hari ini' : (p.days_ahead === 1 ? 'besok (' + p.label + ')' : p.label);
           return '- ' + p.q.title + (p.n > 1 ? ' (bagian ' + p.k + '/' + p.n + ')' : '') + ': ' + when + ' ' + span(p.start, p.end) + (p.evening ? ' (di luar jam kerja)' : '') + (!p.q.known ? ' (estimasi belum ada, dipakai ' + p.minutes + ' menit)' : '');
@@ -730,10 +781,11 @@ function buildPlan(i) {
         across.unplaced.forEach((q) => { ol.push('- ' + q.title + ': belum ada jam kosong dalam ' + (Number(settings.lookahead_days) || 7) + ' hari ke depan'); });
         if (unsched.length > MAX_OFFERS) ol.push('- dan ' + (unsched.length - MAX_OFFERS) + ' task lain belum dijadwalkan');
         const tail = ['Mau aku jadwalkan? Balas ya untuk semuanya, atau sebut yang mau dijadwalkan. Belum ada yang ditulis ke kalender.'];
+        if (orderMiss.length) tail.unshift('Tidak ketemu atau sudah punya blok: ' + orderMiss.join(', ') + '.');
         if (satOpt) tail.unshift('Opsi tambahan: ' + satOpt.label + ' (di luar hari kerja)' + (satOpt.free.length ? ' kosong ' + satOpt.free.map((f) => span(hm(f.start, 0), hm(f.end, 0))).join(', ') : ' penuh') + '.');
         blocks.push(H('Belum dijadwalkan') + NL + ol.concat(tail).join(NL));
       }
-      if (staleBlocks.length) {
+      if (staleBlocks.length && !i.briefing) {
         blocks.push(staleBlocks.slice(0, 3).map((b) => {
           const w = tgl(b.date) + ' ' + span(hm(b.start, 0), hm(b.end, 0));
           if (b.candidate) return 'Event "' + b.summary + '" (' + w + ') judulnya sama dengan tugas yang sudah selesai, kemungkinan blok lama. Mau dihapus dari kalender?';
@@ -747,6 +799,7 @@ function buildPlan(i) {
     if (cSt === 'error' && tSt === 'error') failures.push('Data kalender juga belum berhasil dimuat.');
     if (rSt === 'error' && tSt !== 'error') failures.push(COPY.registry);
     if (tasksPartial) failures.push(COPY.sebagian);
+    if (tgtBad) failures.push('Tanggal jadwal tidak dipakai: harus hari ini atau sesudahnya (YYYY-MM-DD, maksimal ' + MAX_AHEAD_DAYS + ' hari ke depan).');
     failures.forEach((f) => blocks.push(f));
   }
   const rng = parseRange(i, today);
@@ -779,6 +832,10 @@ function buildPlan(i) {
     statuses: statuses,
     timeline: tl ? { items: tl.items, free: tl.free, free_min: tl.free_min, scheduled_min: tl.scheduled_min, padat: tl.padat, window: tl.window } : null,
     unscheduled: unscheduledOut,
+    offers_requested: wantOffers,
+    ask_day: askDay,
+    schedule_target: tgtRes ? { date: tgtRes.date, label: tgtRes.label, nonwork: tgtRes.nonwork, placed: tgtRes.offers.length, unplaced: tgtRes.left.map((q) => q.title) } : null,
+    order_unmatched: orderMiss,
     impact: impact,
     saturday_option: satOpt,
     capacity: capacity,

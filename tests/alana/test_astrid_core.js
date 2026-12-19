@@ -1,6 +1,9 @@
 // Uji buildPlan() Astrid (fixture sintetis, tanggal dibekukan, tanpa model, tanpa database).
 const assert = require('assert');
-const { buildPlan, COPY } = require('./astrid_core.js');
+const core = require('./astrid_core.js');
+const COPY = core.COPY;
+// Uji lama memeriksa tawaran jadwal: sejak F-ALANA-86 tawaran hanya muncul bila diminta (blocks).
+const buildPlan = (i) => core.buildPlan(Object.assign({ blocks: true }, i));
 
 const NOW = '2026-12-16T07:30:00+07:00'; // Rabu
 const PA = '11111111-1111-4111-8111-111111111111';
@@ -264,7 +267,8 @@ t('Sabtu: opsi tambahan dengan jam kosong yang sama, tugas ditawarkan hari kerja
   has(r, '**Sabtu, 19 Des**');
   has(r, 'Sabtu, di luar hari kerja (opsi tambahan).');
   has(r, '- 08.00\u201310.00 kosong');
-  has(r, '- Terlambat: Senin 21 Des 08.00\u201309.00');
+  has(r, 'Mau dijadwalkan kapan');
+  has(r, 'Senin 21 Des');
   hasNot(r, 'Opsi tambahan: Sabtu');
 });
 t('Minggu: tanpa jam kosong dan tanpa tawaran kecuali diminta', () => {
@@ -272,7 +276,8 @@ t('Minggu: tanpa jam kosong dan tanpa tawaran kecuali diminta', () => {
   assert.strictEqual(r.day_type, 'akhir_pekan');
   assert.strictEqual(r.timeline.free.length, 0);
   has(r, 'Akhir pekan, bukan hari kerja.');
-  has(r, '- A: besok (Senin 21 Des) 08.00\u201309.00');
+  has(r, 'Mau dijadwalkan kapan');
+  has(r, 'Senin 21 Des');
 });
 t('sudah lewat jam kerja: tidak ada jam kosong, tugas tidak mendesak ke hari berikutnya', () => {
   const r = buildPlan(base({ now: '2026-12-16T18:00:00+07:00', tasks: ok([task('a', 'A', null)]) }));

@@ -129,6 +129,9 @@ Sumber utama: [alya/v0.2.5-baseline-inventory.md §9](alya/v0.2.5-baseline-inven
 | F-ALANA-83 | PA menyatakan "kapasitas tidak tersedia" untuk Rabu–Jumat 23–25 Des padahal tool tidak menghitungnya (karangan); opsi (b) hanya dua hari kerja + Sabtu; libur nasional tidak dikenal | P2 | resolved (live tahap D 83, menunggu uji live owner) | v0.4.0 | — | [rencana-temuan-live-18-des §11](astrid/rencana-temuan-live-18-des.md) |
 | F-ALANA-84 | Sabtu tidak konsisten: pertanyaan "jam kosong Sabtu" dan tawaran "opsi tambahan Sabtu" dihitung dengan dua cara berbeda | P2 | resolved (live tahap E kelompok 1, menunggu uji live owner) | v0.4.0 | tahap-E | [rencana-temuan-live-18-des §13–14](astrid/rencana-temuan-live-18-des.md) |
 | F-ALANA-85 | Blok HYERA lama (tanpa penanda) dan blok tugas yang sudah selesai dihitung sibuk; sumber pengenal dari `hyera_action_log` ternyata kosong karena aksi kalender tidak dicatat di log | P2 | resolved (live kelompok 2, 18 Des) | v0.4.0 | tahap-E | [rencana-temuan-live-18-des §13–14](astrid/rencana-temuan-live-18-des.md) |
+| F-ALANA-86 | PA terlalu proaktif: pertanyaan agenda langsung membuat pratinjau 5 event | P1 | resolved (tahap E, 19 Des) | v0.4.0 | tahap-E | [rencana-temuan-live-18-des §16](astrid/rencana-temuan-live-18-des.md) |
+| F-ALANA-87 | Tidak bisa menjadwalkan di hari pilihan owner (Sabtu/Minggu) dan urutan prioritas owner | P1 | resolved (tahap E, 19 Des) | v0.4.0 | tahap-E | [rencana-temuan-live-18-des §16](astrid/rencana-temuan-live-18-des.md) |
+| F-ALANA-88 | Briefing memuat Belum dijadwalkan, slot, dan ajakan Balas ya | P2 | resolved (tahap E, 19 Des) | v0.4.0 | tahap-E | [rencana-temuan-live-18-des §16](astrid/rencana-temuan-live-18-des.md) |
 | F-ALANA-76 | Tool Google Calendar (getAll) di cluster Workspace memakai `$fromAI('Fields')`; model mengisi nama field tak valid, Google 400 "Invalid field selection" berulang (eks `3643`/`3644`) | P1 | resolved (hotfix 17 Des 2026) | hotfix-76-78 | hotfix-76-78 | [hotfix-76-78](astrid/hotfix-76-78.md) |
 | F-ALANA-77 | Pertanyaan pengetahuan umum yang mirip judul agenda ("keamanan informasi itu apa?") memicu baca Calendar, bukan jawaban langsung | P2 | resolved (hotfix 17 Des 2026) | hotfix-76-78 | hotfix-76-78 | [hotfix-76-78](astrid/hotfix-76-78.md) |
 | F-ALANA-78 | Event multi-hari yang dipecah dua: hanya event pertama masuk konfirmasi, kedua hilang setelah "ya" | P2 | resolved (hotfix 17 Des 2026) | hotfix-76-78 | hotfix-76-78 | [hotfix-76-78](astrid/hotfix-76-78.md) |
@@ -196,4 +199,4 @@ Sumber utama: [app/app-v0.1-progress.md](app/app-v0.1-progress.md) (bagian Temua
 | Gateway | 0 | 7 | 0 | 0 | 1 |
 | App | 6 | 22 | 0 | 1 | 0 |
 
-Catatan penomoran: lanjutkan dari `F-ALANA-85`, `F-GW-10`, `F-APP-31` (`F-APP-28` hanya kandidat, didaftarkan sebagai `F-ALANA-64`). Bila sebuah temuan lintas komponen, pakai ID komponen yang memperbaikinya dan sebut ID terkait.
+Catatan penomoran: lanjutkan dari `F-ALANA-88`, `F-GW-10`, `F-APP-31` (`F-APP-28` hanya kandidat, didaftarkan sebagai `F-ALANA-64`). Bila sebuah temuan lintas komponen, pakai ID komponen yang memperbaikinya dan sebut ID terkait.
