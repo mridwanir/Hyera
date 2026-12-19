@@ -2,6 +2,8 @@
 
 > Status brief: SIAP DIJALANKAN **setelah Astrid `v0.4.0` Bagian A (registry) dipublish** — PA disentuh kedua pekerjaan, jadi tidak paralel (ditulis supervisor 16 Desember 2026)
 
+> **Pembaruan 19 Desember 2026 (supervisor):** Astrid tahap A–E selesai dan live; Astrid masuk pengamatan 7 hari (Fase 4, mulai 21 Des). PA dan beberapa tool berubah banyak sejak brief ini ditulis: **mulai dari versi live terbaru**, bukan versi yang disebut di bawah. Versi live terverifikasi 19 Des: PA `be064096`, Cluster Finance & Market `7778647c`, Log Cashflow `dcf85fdc`. Selama pengamatan Astrid, perubahan PA yang dipublish wajib dikoordinasikan supervisor (jangan mengubah perilaku jadwal/agenda). Fase 0 dijalankan sebagai pilot CNO-001 (assignment dari sesi Supervisor lewat pesan native).
+
 > Dokumen ini adalah **brief** yang dibaca agen workflow. Brief ini sudah memuat persetujuan owner untuk langkah di bagian **Wewenang**. Hal di luar itu tetap harus ditanyakan.
 
 > **Latar:** owner ingin HYERA bisa mencatat transaksi investasi lewat chat dengan mekanisme seperti mencatat cashflow. Owner sudah menormalisasi jurnal investasi di spreadsheet "Hyera Personal Cashflow" (sheet baru), dan formula sudah dipasang serta diverifikasi supervisor 16 Des 2026. Roadmap: percepatan kecil dari Amara (`v0.6.3` Portfolio), dicatat di status sebagai rilis Core pemeliharaan keuangan.
