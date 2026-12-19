@@ -500,3 +500,26 @@ Versi publish 19 Des (versi aktif baru / rollback):
 Catatan perilaku: blok lama yang tugasnya selesai kini hanya disebut dengan pertanyaan; penghapusan terjadi setelah owner setuju, lalu muncul pratinjau (jadi dua kali "ya"). Briefing tidak menyebutnya sama sekali.
 
 Daftar uji live owner (tambahan pada §15): (a) tanya "apa agenda aku hari ini?" -> hanya linimasa, tanpa pesan menunggu konfirmasi; (b) Sabtu: "jadwalkan hari ini, urutannya A, B, C, D" -> slot Sabtu sesuai urutan dan satu pratinjau; (c) "sarankan alokasi waktu" di hari libur -> ditanya hari; (d) briefing 07.30 Senin tanpa "Belum dijadwalkan" dan tanpa `**` di App.
+
+## 17. Penyempurnaan sesudah uji live owner 19 Des (F-ALANA-89/90/91)
+
+Hasil uji live owner tahap E diterima; tiga penyempurnaan sebelum pengamatan 7 hari (mulai Senin 21 Des).
+
+| Temuan | Perbaikan |
+|---|---|
+| F-ALANA-89 (P2) pratinjau mentah | Node `Compose Preview Reply` (PA, dipakai Telegram dan App) kini menyusun: judul hari ("Aku jadwalkan hari ini (Sabtu, 19 Des):"), satu baris per item "• HH.mm–HH.mm judul" (urut jam), tanpa ISO/offset, penutup "Balas ya untuk memasukkan ke kalender, atau batal.". Perubahan jam/hapus event dan aksi tugas diformat serupa; jenis lain (cashflow dll.) tetap format lama. `Load Turn Previews` ikut mengirim `items`. Kode: `tests/alana/compose_preview.js`, uji `test_compose_preview.js` 7/7. |
+| F-ALANA-90 (P2) penanda di Calendar | `Create Calendar Event` menyaring `[ref:...]` dan `[HYERA-BLOK]` dari deskripsi; blok HYERA memakai deskripsi "Blok tugas dari HYERA", penanda `hyera_block=1` dan ref (bila ada) hanya di `extendedProperties.private`. Pengenalan blok (Astrid, Update Calendar Event) membaca `extendedProperties`; blok lama berawalan `[HYERA-BLOK]` tetap dikenali. Anti-dobel (judul + jam mulai) tidak berubah. |
+| F-ALANA-90 reminders | Pemeriksaan: kalender owner memakai pengingat bawaan popup 30 menit sebelum, dan blok dibuat dengan `useDefault=true`. Dugaan kuat penyebab empat notifikasi serentak: blok dibuat berurutan sesaat sebelum jamnya sehingga pengingat 30 menit yang sudah lewat langsung berbunyi bersamaan (tidak bisa dibuktikan dari data, sebab notifikasi ada di ponsel). Perbaikan: blok HYERA memakai `useDefault=false` + popup 10 menit sebelum; blok yang mulainya kurang dari 10 menit lagi dibuat tanpa pengingat agar tidak langsung berbunyi. |
+| F-ALANA-91 (P3) pengulangan | Kepala linimasa akhir pekan tidak lagi memuat "Sabtu, di luar hari kerja" / "Akhir pekan, bukan hari kerja"; ekor jadwal pilihan owner tanpa "bukan hari kerja"; hanya `ask_day` menyebutnya sekali. Prompt PA aturan 15 menambah larangan mengulang setelah owner memilih hari. Briefing hari libur memuat nama libur saja. |
+
+Uji: offline core 64/64, blocks 44/44, compose 7/7. Pin n8n Astrid Plan (eksekusi 4002, Sabtu, mode briefing) tanpa kalimat akhir pekan; pin `Validate Event` (eksekusi 4000) menghasilkan body blok bersih. Event uji nyata di 30 Des 2026 dibuat dengan body itu: deskripsi "Blok tugas dari HYERA", `extendedProperties.private` berisi `hyera_block` dan `hyera_ref`, reminders popup 10 menit; lalu dihapus (status cancelled terkonfirmasi). Harness (kredensial `OpenAI - uji agen`, 1 kasus, 3 panggilan model, prompt aturan 15 diringkas): "jadwalkan hari ini aja, urutannya Tugas A, Tugas B" lulus: `daily_plan(blok, tanggal_jadwal, urutan)`, satu panggilan Workspace berisi dua event, balasan tanpa "Sabtu/bukan hari kerja" dan tanpa ISO. Teks pratinjau sistem (F-89) diuji lewat unit test, bukan harness, karena disusun node PA.
+
+Versi publish 19 Des (aktif baru / rollback):
+| Workflow | Baru | Rollback |
+|---|---|---|
+| Create Calendar Event | `f3f2521e-7442-4599-928b-68b188d87d19` | `73b6eaae-741e-4bce-ba80-f1d20e1f9465` |
+| Astrid Plan | `49bb8706-4dac-4b47-85d9-36ef8984c878` | `cad4c693-cc46-4568-9f53-ec1ca334aa93` |
+| Personal Assistant | `be064096-5dc4-45eb-b7ef-cadac24b9b71` | `7120f08f-634d-4c04-9dc2-4fef3bb20760` |
+
+Morning Briefing (`0ff4ef66`) dan workflow lain tidak berubah.
+

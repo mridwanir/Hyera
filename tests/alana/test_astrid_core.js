@@ -265,7 +265,7 @@ t('Sabtu: opsi tambahan dengan jam kosong yang sama, tugas ditawarkan hari kerja
   hasNot(r, 'kapasitas');
   hasNot(r, 'Kapasitas');
   has(r, '**Sabtu, 19 Des**');
-  has(r, 'Sabtu, di luar hari kerja (opsi tambahan).');
+  hasNot(r, 'di luar hari kerja'); assert.strictEqual(r.text.split('bukan hari kerja').length - 1, 1);
   has(r, '- 08.00\u201310.00 kosong');
   has(r, 'Mau dijadwalkan kapan');
   has(r, 'Senin 21 Des');
@@ -275,7 +275,7 @@ t('Minggu: tanpa jam kosong dan tanpa tawaran kecuali diminta', () => {
   const r = buildPlan(base({ now: '2026-12-20T07:30:00+07:00', tasks: ok([task('a', 'A', null)]) }));
   assert.strictEqual(r.day_type, 'akhir_pekan');
   assert.strictEqual(r.timeline.free.length, 0);
-  has(r, 'Akhir pekan, bukan hari kerja.');
+  hasNot(r, 'Akhir pekan');
   has(r, 'Mau dijadwalkan kapan');
   has(r, 'Senin 21 Des');
 });

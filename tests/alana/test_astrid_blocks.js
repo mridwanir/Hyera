@@ -347,7 +347,7 @@ t('87: jadwalkan hari ini (Sabtu) sesuai urutan owner, jeda 10 menit, istirahat 
   assert.deepStrictEqual(f.map((o) => o.date), ['2026-12-19', '2026-12-19', '2026-12-19', '2026-12-19']);
   assert.deepStrictEqual(f.map((o) => o.start + D + o.end), ['09.00' + D + '10.00', '10.10' + D + '11.10', '13.00' + D + '14.00', '14.10' + D + '15.10']);
   assert.ok(f.every((o) => o.start_iso.startsWith('2026-12-19T')));
-  has(r, 'Jadwal Sabtu'); has(r, 'bukan hari kerja'); has(r, 'Belum ada yang ditulis ke kalender');
+  has(r, 'Jadwal Sabtu'); hasNot(r, 'bukan hari kerja'); hasNot(r, 'atas permintaan'); has(r, 'Belum ada yang ditulis ke kalender');
   f.forEach((o) => { const a = mins(o.start_iso.slice(11, 16)); const b = mins(o.end_iso.slice(11, 16)); assert.ok(!(a < 780 && b > 720), 'tidak boleh menimpa istirahat 12-13: ' + o.start_iso); });
 });
 t('87: hari tidak muat semua: isi yang muat sesuai urutan, sisanya ditanyakan', () => {
@@ -383,5 +383,11 @@ t('88: briefing tanpa tawaran jadwal dan tanpa pertanyaan hapus blok lama', () =
   hasNot(r, 'Belum dijadwalkan'); hasNot(r, 'Mau aku jadwalkan'); hasNot(r, 'Balas ya'); hasNot(r, 'Mau dihapus'); has(r, 'Prioritas'); has(r, 'Ringkasan');
   const q = plain(Object.assign(four(), { now: '2026-12-21T07:30:00+07:00', calendar: ok([evd('2026-12-21', 'Tugas Z', '10:00', '11:00', { description: '[HYERA-BLOK]' })]), tasks: ok([task('a', 'Tugas A', '2026-12-18'), task('z', 'Tugas Z', null, 'completed')]) }));
   has(q, 'Mau dihapus');
+});
+t('90: blok bersih (deskripsi tanpa penanda, hanya extendedProperties.private) tetap dikenali sebagai blok HYERA', () => {
+  const blok = { id: 'blk90abcdef', summary: 'Tugas A', status: 'confirmed', description: 'Blok tugas dari HYERA', start: { dateTime: '2026-12-21T09:00:00+07:00' }, end: { dateTime: '2026-12-21T10:00:00+07:00' }, extendedProperties: { private: { hyera_block: '1', hyera_ref: '123e4567-e89b-12d3-a456-426614174000' } }, reminders: { useDefault: false, overrides: [{ method: 'popup', minutes: 10 }] } };
+  const r = plain(Object.assign(four(), { now: '2026-12-21T08:00:00+07:00', calendar: ok([blok]), tasks: ok([task('a', 'Tugas A', '2026-12-18')]) }));
+  has(r, '(blok tugas)');
+  hasNot(r, 'Belum dijadwalkan');
 });
 console.log(n + '/' + n + ' lulus');

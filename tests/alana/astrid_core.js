@@ -716,9 +716,8 @@ function buildPlan(i) {
   } else {
     if (calOk) {
       const head = [H(dayLabel)];
+      // F-ALANA-91: akhir pekan tidak diberi kalimat tambahan (nama hari sudah di judul); 'bukan hari kerja' hanya disebut sekali, saat menanyakan hari (ask_day).
       if (dayType === 'libur') head.push('Hari ini libur (' + holToday + ').');
-      else if (dayType === 'akhir_pekan') head.push('Akhir pekan, bukan hari kerja.');
-      else if (dayType === 'sabtu') head.push('Sabtu, di luar hari kerja (opsi tambahan).');
       const lines = tlLines(tl);
       if (tl.past_window && dayType === 'kerja') lines.push('Jam kantor hari ini sudah lewat.');
       if (!lines.length && dayType !== 'kerja') lines.push('Tidak ada acara.');
@@ -759,7 +758,6 @@ function buildPlan(i) {
           tail.push('Belum muat di ' + tgtRes.label + ': ' + names + '. Mau dipindah ke hari kerja berikutnya atau dipadatkan?');
         }
         if (orderMiss.length) tail.push('Tidak ketemu atau sudah punya blok: ' + orderMiss.join(', ') + '.');
-        if (tgtRes.nonwork) tail.push(tgtRes.label + ' bukan hari kerja; dijadwalkan atas permintaanmu.');
         tail.push('Belum ada yang ditulis ke kalender.');
         blocks.push(H('Jadwal ' + tgtRes.label) + NL + ol.concat(tail).join(NL));
       } else if (calOk && askDay && (unsched.length || orderMiss.length)) {
