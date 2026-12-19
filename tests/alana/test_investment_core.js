@@ -120,6 +120,23 @@ test('queryInvestment summary: angka apa adanya dari sheet', () => {
   assert.strictEqual(core.queryInvestment('summary', {}, { 'Portofolio Total': [] }).status, 'error');
 });
 
+test('queryInvestment summary: rupiah dibulatkan, kurs/persen/USD tidak (F-ALANA-107)', () => {
+  const f2 = Object.assign({}, fx, {
+    'Portofolio Total': [['Metrik', 'Saham', 'Crypto', 'Total'], ['Nilai sekarang', 1000000.4, 30000000.52, 31000000.52], ['Untung/rugi persen', 0.0834, 0.1, 0.0912], ['Kurs USD/IDR', 16500.5]],
+    'CryptoPortofolio': [['Total'], [], ['Ticker'], ['ETH', 0.01, 20.123, 2000, 2200, 22.456, 2.5, 363000.7, 0.1]],
+    'Portofolio Saham': [['TOTAL'], ['Ticker'], ['BBCA', 2, 1200000.6, 6000.4, 6500.2, 1300000.5, 100000.49, 0.0833]]
+  });
+  const r = core.queryInvestment('summary', {}, f2);
+  assert.strictEqual(r.ringkasan[0].total, 31000001);
+  assert.strictEqual(r.ringkasan[0].crypto, 30000001);
+  assert.strictEqual(r.ringkasan[1].total, 0.0912);
+  assert.strictEqual(r.ringkasan[2].saham, 16500.5);
+  assert.strictEqual(r.crypto[0].nilai_idr, 363001);
+  assert.strictEqual(r.crypto[0].nilai_usd, 22.456);
+  assert.strictEqual(r.saham[0].nilai_idr, 1300001);
+  assert.strictEqual(r.saham[0].pnl_persen, 0.0833);
+});
+
 test('queryInvestment history/realized/dividends: filter ticker dan tanggal', () => {
   const h = core.queryInvestment('history', { ticker: 'ETH' }, { 'Crypto Beli': fx['Crypto Beli'].slice(0, 3), 'Crypto Jual': fx['Crypto Jual'] });
   assert.strictEqual(h.status, 'ok');

@@ -31,6 +31,17 @@ Seluruh perubahan tercatat mengikuti **HYERA Custom Versioning & Namespace Conve
 
 ---
 
+## [v0.3.13] — 2026-12-19 · Alana — Jurnal investasi: baca dan tulis (belum bertag; menunggu merge dan tag owner)
+
+- **Baca:** tool `Investment Query` (tanpa LLM, status `ok/partial/error/invalid`): ringkasan, posisi, riwayat, untung/rugi terealisasi, dividen dari sheet jurnal baru; rupiah ringkasan dibulatkan (`F-ALANA-99`). Tool baca lama di Cluster (Read Crypto Portfolio, Read Saham Portfolio, Read Portfolio Summary) dibuang.
+- **Tulis:** `Log Investment v2.1` (tanpa LLM untuk jalur tulis): beli kripto/saham, jual (FIFO), tukar koin satu pratinjau (`swap_crypto`), dividen, serta hapus dan koreksi baris jurnal (`delete_entry`, `correct_entry`); cek jurnal sebelum tulis ("Sudah tercatat (ID, baris)"), anti-dobel dan konfirmasi ya/batal; balasan menyebut ID dan baris yang benar (ID jual untuk swap, `F-ALANA-105`).
+- **Guard:** `Log Cashflow` menolak transaksi investasi (`blocked_investment`, `F-ALANA-97`) dan Turn Gate Cluster mencakup jual/beli/dividen (`F-ALANA-94`). Cluster Finance Fase 2H: pertanyaan baca hanya memakai `Investment Query` (`F-ALANA-104`), label `investment_sell` dijelaskan sebagai rute internal (`F-ALANA-106`).
+- **Versi live:** Investment Query `fc06ff81` (rollback `8d5788b6`), Log Investment v2.1 `016d3ab0` (rollback `818df46a`), Cluster Finance `94532140` (rollback `4901e1d5`), Log Cashflow `eb1fa4be` (rollback `f63c3f38`), PA `fd57f183` (rollback `be064096`, satu baris `FIN`). Log Investment v1 dan v2 dinonaktifkan (unpublish, tidak dihapus). Migrasi DB `core_v0.3.13_001` dan `_002`.
+- **Bukti:** uji owner di sheet asli lulus 19 Desember 2026 (eks. 4369–4472, data uji sudah dibersihkan); regresi baca produksi sesudah Fase 2H (eks. 4498, 4500, 4502); unit test `tests/alana` (investasi, node code, guard cashflow, prompt Cluster).
+- **Catatan:** jalur tulis pasca-Fase 2H belum diuji manual owner (keputusan owner); diamati pada tulis berikutnya. `F-ALANA-107` (PA menjawab hapus dari ingatan tanpa tool) tetap terbuka (P3); rancangan label PA untuk `F-ALANA-106` ditunda sampai observasi Astrid selesai. Sheet lama (`Crypto_Investment`, `Saham_Investment`, `Dividen_Saham`, `portofolio_summary`) tidak dipakai lagi; owner boleh menghapusnya sendiri.
+
+---
+
 ## [app-v0.3.2] — 2026-12-18 · App — Voice note dan penyegaran Chat
 
 - **Voice note (V1–V5):** ikon mic di kotak tulis (hanya bila server `voice_notes: true`). Ketuk mulai, ketuk berhenti; indikator merekam selalu terlihat, tanpa rekaman latar. Batas 2:00 (peringatan "10 detik lagi" di 1:50), < 1 dtk dibuang, terputus/ke belakang → disimpan + "Rekaman terhenti". **Dengar ulang** sebelum kirim (putar/jeda/hapus). Dikirim lewat jalur lampiran v0.3.1 (`type: voice`, m4a mono 64 kb/s, `X-Audio-Duration-Ms`); bubble "Voice note · m:ss" + transkrip dan Salin. Suara tidak bisa menjawab kartu konfirmasi; berkas rekaman dihapus setelah terkirim/dihapus/App dimulai; log tanpa audio atau transkrip. Dependensi baru: `record 6.2.1`, `just_audio 0.10.6`; izin `RECORD_AUDIO` (mikrofon opsional).

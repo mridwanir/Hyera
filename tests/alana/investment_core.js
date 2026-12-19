@@ -13,8 +13,8 @@ function normTicker(s) {
 
 function toNum(v) {
   if (typeof v === 'number') return isFinite(v) ? v : null;
-  const s = String(v == null ? '' : v).trim().replace(/[ \t\r\n]/g, '');
-  if (!/^-?[0-9]+(\.[0-9]+)?$/.test(s)) return null;
+  const s = String(v == null ? '' : v).trim().split(' ').join('');
+  if (!/^-?[0-9]+([.][0-9]+)?$/.test(s)) return null;
   const n = Number(s);
   return isFinite(n) ? n : null;
 }
@@ -186,19 +186,21 @@ function queryInvestment(mode, p, sheets) {
     const cp = sheets['CryptoPortofolio'] || [];
     const ps = sheets['Portofolio Saham'] || [];
     if (!pt.length) return { status: 'error', mode: mode, pesan: 'Portofolio Total tidak terbaca; jangan menyebut angka.' };
-    const ringkas = pt.slice(1).filter(function (r) { return r && r[0]; }).map(function (r) { return { metrik: r[0], saham: r[1], crypto: r[2], total: r[3] }; });
+    // F-ALANA-107: rupiah selalu bulat (formula sheet bisa menghasilkan pecahan, mis. 12345678,52); baris kurs/persen tidak dibulatkan.
+    const rp = function (v) { return NUM(v) ? Math.round(v) : v; };
+    const ringkas = pt.slice(1).filter(function (r) { return r && r[0]; }).map(function (r) { const raw = /kurs|persen|%/i.test(String(r[0])); const f = raw ? function (v) { return v; } : rp; return { metrik: r[0], saham: f(r[1]), crypto: f(r[2]), total: f(r[3]) }; });
     const kurs = (pt[7] || [])[1];
     const crypto = [];
     cp.slice(3).forEach(function (r) {
       if (!r || !r[0]) return;
       if (!NUM(r[1])) { skipped++; return; }
-      crypto.push({ ticker: r[0], sisa_koin: r[1], modal_aktif_usd: r[2], avg_buy_usd: r[3], harga_usd: r[4], nilai_usd: r[5], pnl_usd: r[6], nilai_idr: r[7], pnl_persen: r[8] });
+      crypto.push({ ticker: r[0], sisa_koin: r[1], modal_aktif_usd: r[2], avg_buy_usd: r[3], harga_usd: r[4], nilai_usd: r[5], pnl_usd: r[6], nilai_idr: rp(r[7]), pnl_persen: r[8] });
     });
     const saham = [];
     ps.slice(2).forEach(function (r) {
       if (!r || !r[0]) return;
       if (!NUM(r[1])) { skipped++; return; }
-      saham.push({ ticker: r[0], sisa_lot: r[1], modal_aktif_idr: r[2], avg_buy_idr: r[3], harga_idr: r[4], nilai_idr: r[5], pnl_idr: r[6], pnl_persen: r[7] });
+      saham.push({ ticker: r[0], sisa_lot: r[1], modal_aktif_idr: rp(r[2]), avg_buy_idr: rp(r[3]), harga_idr: rp(r[4]), nilai_idr: rp(r[5]), pnl_idr: rp(r[6]), pnl_persen: r[7] });
     });
     return done({ ringkasan: ringkas, kurs_usd_idr: kurs, crypto: ticker ? crypto.filter(function (x) { return x.ticker === ticker; }) : crypto, saham: ticker ? saham.filter(function (x) { return x.ticker === ticker; }) : saham });
   }
