@@ -44,6 +44,13 @@ Kamu adalah agen pelaksana **HYERA Gateway `gateway-v0.4.0`**. Gateway `v0.3.0` 
 - **Validasi amplop, bukan hitung ulang.** Gateway memeriksa bentuk amplop §3 (field wajib, enum `status`/`freshness`, `schema_version` major yang dikenal, Money berupa decimal string valid + `currency` + `scale`), lalu meneruskan payload **apa adanya**. Amplop yang tidak valid → `503 read_unavailable` (dicatat sebagai `envelope_invalid` di log, tanpa isi). Gateway tidak menjumlah, membulatkan, atau mengonversi.
 - **Batas waktu dan beban.** Timeout total 5 detik per panggilan n8n, tanpa retry otomatis. Konkurensi maks 2 per perangkat dan 4 total. Single-flight untuk kunci yang sama. Rate limit 30 permintaan baca per menit per perangkat. Semua angka ini bisa diatur lewat env dengan nilai bawaan tersebut.
 - **Bypass cache terbatas.** `Cache-Control: no-cache` dari App melewati cache, tetapi tetap terkena rate limit dan single-flight.
+- **Aturan cache (dari `HYERA-COLLAB-023`, wajib):**
+  - TTL absolut sejak jawaban diambil, tidak diperpanjang oleh hit.
+  - Hit meneruskan `generated_at`/`source_as_of` asli.
+  - Kunci cache `(device_id, op, params)`, dan auth perangkat tetap dijalankan pada setiap hit.
+  - Muat ulang yang gagal, timeout, atau terkena rate limit tidak memperpanjang dan tidak menimpa entri lama.
+  - Jawaban dari permintaan yang lebih lama tidak menimpa entri dari permintaan yang lebih baru.
+  - Ukuran cache dibatasi dan entri kedaluwarsa dibuang.
 - **Kill switch.** `GATEWAY_FINANCE_READ_ENABLED` bawaan `0`. Saat mati, endpoint finance mengembalikan `503` dengan kode `feature_disabled`, `capabilities.finance_read=false`, dan chat serta unggah tidak terpengaruh. Bila URL atau kredensial baca kosong atau pendek, fitur tetap mati (bukan terbuka).
 - **Rahasia.** Token, secret HMAC, dan URL tidak pernah dicatat. Semua data uji sintetis (ticker `DEMO-*`, angka fiktif).
 
@@ -84,7 +91,7 @@ Jalankan `pytest` sebagai baseline. Laporkan rancangan untuk:
 Lalu **STOP**.
 
 ### Fase 1 — Klien baca + validator + cache
-`read_client.py` (atau nama setara), validator amplop, cache TTL berbatas, single-flight, semafor, rate limiter baca. Unit test dengan n8n palsu: sukses, `status` error, 404, 500, badan rusak, timeout, amplop tidak valid, `schema_version` major tidak dikenal, single-flight (dua permintaan bersamaan = satu panggilan), konkurensi penuh → 503, TTL kedaluwarsa, bypass `no-cache`.
+`read_client.py` (atau nama setara), validator amplop, cache TTL berbatas, single-flight, semafor, rate limiter baca. Unit test dengan n8n palsu: sukses, `status` error, 404, 500, badan rusak, timeout, amplop tidak valid, `schema_version` major tidak dikenal, single-flight (dua permintaan bersamaan = satu panggilan), konkurensi penuh → 503, TTL kedaluwarsa (absolut, tidak diperpanjang oleh hit), hit mempertahankan `generated_at` asli, bypass `no-cache` mengganti entri bila sukses, bypass yang gagal/timeout/rate-limited tidak menyentuh entri lama, balapan dua refresh (jawaban lama tidak menimpa yang baru), kunci cache terpisah per perangkat dan per params, hit tanpa token valid tetap 401.
 
 ### Fase 2 — Endpoint publik
 `GET /api/v1/finance/summary`, `/transactions` (+ kursor, `limit` 1–100, `409 stale_cursor`), `/transactions/{ref}`, `/portfolio`. Auth perangkat sama dengan endpoint lain. `capabilities.finance_read` di `GET /me`. `422 invalid_period`. Header `no-store`. Test kontrak baru (`v1_finance_*.json` dengan fixture sintetis: ok, partial dengan `coverage` dan harga `null`, empty, error) dan **test log bebas angka**. Semua test lama tetap lulus.

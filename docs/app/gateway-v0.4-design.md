@@ -93,8 +93,16 @@ Mengikuti pola error `/api/v1` yang ada. Kode baru: `read_timeout` (504, Core ti
 ### 6.2 Cache dan kesegaran
 
 - Cache **di memori proses saja**, kunci `(op, params)`. TTL 5 menit untuk summary, transaksi, dan portfolio. Tidak ditulis ke disk, Postgres, atau log.
+- Aturan cache (`HYERA-COLLAB-023` §2):
+  - TTL **absolut** sejak jawaban berhasil diambil. TTL tidak diperpanjang oleh cache hit.
+  - Cache hit meneruskan `generated_at` dan `source_as_of` asli, tidak diubah ke waktu sekarang.
+  - Autentikasi perangkat tetap dijalankan pada setiap hit.
+  - Kunci cache adalah `(device_id, op, params)`.
+  - Ukuran cache dibatasi dan entri kedaluwarsa dibuang.
+  - Bila muat ulang gagal atau terkena rate limit, entri lama **tidak** diperpanjang dan tidak ditimpa. App menampilkan "muat ulang gagal" bersama waktu data lama.
+  - Jawaban dari permintaan yang dimulai lebih awal tidak boleh menimpa entri dari permintaan yang lebih baru (bandingkan waktu mulai).
 - `freshness` dihitung Core: harga kripto `stale` bila `price_as_of` > 60 menit, kurs `stale` bila > 24 jam, saham `stale` bila > 1 hari bursa, dan `unknown` bila waktu tidak ada. Ambang ini milik Core dan bisa diubah tanpa rilis App.
-- Setelah tulis keuangan berhasil lewat Chat, cache **tidak** diinvalidasi otomatis di versi ini (jalur tulis tidak melewati Gateway). App punya tarik-untuk-muat-ulang yang melewati cache (`Cache-Control: no-cache` dari App → Gateway memanggil Core lagi, tetap terkena rate limit). Invalidasi otomatis adalah kandidat versi berikutnya.
+- Setelah tulis keuangan berhasil lewat Chat, cache **tidak** diinvalidasi otomatis di versi ini (jalur tulis tidak melewati Gateway). App punya tarik-untuk-muat-ulang yang melewati cache (`Cache-Control: no-cache` dari App → Gateway memanggil Core lagi, tetap terkena rate limit). Invalidasi otomatis adalah kandidat versi berikutnya. Invalidasi itu akan berbasis event tanpa nominal, idempoten, dan terpisah dari pengiriman FCM (023 §3). App tidak mengklaim Finance sudah diperbarui setelah owner mencatat lewat Chat.
 
 ### 6.3 Privasi
 
