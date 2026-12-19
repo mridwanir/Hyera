@@ -35,7 +35,7 @@
 | VD-B31 | P3 | Selesaikan/jadwal ulang tugas dan "Terima saran" langsung dari Planner | Butuh kontrak tulis + konfirmasi; sementara lewat Chat |
 | VD-B32 | P3 | Pemilih tanggal / tampilan bulan di Planner | Tidak di versi pertama |
 | VD-B33 | P2 | API baca Finance, Knowledge, Goals & Projects, Action History (Slice C) | Kebutuhan di [app-design-v2.0-progress.md](../app-design-v2.0-progress.md) |
-| VD-B34 | P2 | Lindungi layar keuangan dari tangkapan layar/Recents (`FLAG_SECURE`) | **Ditunda, belum disetujui (15 Des).** Keputusan owner saat layar Finance dibangun |
+| VD-B34 | P2 | Lindungi layar keuangan dari tangkapan layar/Recents (`FLAG_SECURE`) | **Ditolak owner (19 Des 2026):** tangkapan layar tetap diizinkan, tanpa `FLAG_SECURE`. Perlindungan cukup lewat penyamaran D1–D3 ([finance-portfolio-extension.md](finance-portfolio-extension.md)) |
 | VD-B35 | P3 | Percakapan suara bolak-balik | Tidak dirancang; butuh kontrak |
 
 Design choices made in this package: use prototype #7055BC for light action, separate dark onPrimary pair, propose outline and semantic tokens, preserve three existing tabs, retain responsive rail, add static fallback. These are implementation defaults subject to QA, not separate owner decisions. Current screenshots have generic Material 3 theme; full redesign accepted but security/flow unchanged. Future mockups/asset refinements can be iterative without reopening B1 direction.

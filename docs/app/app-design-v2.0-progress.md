@@ -86,7 +86,7 @@ Menggantikan pilihan desain Slice A "tombol menu di kanan header" dan label ← 
 | Hal | Alasan | Diputuskan kapan | Backlog |
 | :--- | :--- | :--- | :--- |
 | "Dengarkan" (TTS) | dependensi baru butuh izin owner; belum masuk rilis App mana pun | saat dijadwalkan ke rilis | VD-B26 |
-| `FLAG_SECURE` di layar keuangan | keputusan owner | saat layar Finance dibangun | VD-B34 |
+| `FLAG_SECURE` di layar keuangan | **ditolak owner 19 Des 2026** (tangkapan layar diizinkan) | — | VD-B34 |
 
 Keduanya tetap ada di desain dengan label "belum disetujui"; agen App **tidak** membangunnya.
 

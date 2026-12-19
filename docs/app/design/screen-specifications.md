@@ -571,6 +571,8 @@ Judul "More" → daftar `MoreList`: Finance, Knowledge, Goals & Projects, Action
 
 ### S08 Finance
 
+> **Revisi 19 Des 2026:** bagian Portofolio, layar S08b, penyamaran diperluas (D1–D3), dan keputusan VD-B34 (tangkapan layar diizinkan) diatur di [finance-portfolio-extension.md](finance-portfolio-extension.md). Bila bertentangan, dokumen itu yang berlaku.
+
 ← "Finance" → [Bulan ini | Bulan lalu] → Ringkasan (pemasukan, pengeluaran, selisih) + **Tampilkan angka** → Per kategori → Portofolio (hanya bila server memberikannya) → Transaksi → **Catat lewat Chat**.
 
 - **Penyamaran:** semua nominal "Rp ••••" secara bawaan, termasuk kategori, portofolio, transaksi, dan detail; batang perbandingan ikut disembunyikan. "Tampilkan angka" / "Sembunyikan angka" berlaku sampai owner keluar dari Finance atau App ke belakang. TalkBack membaca "disembunyikan". Pencegahan tangkapan layar (`FLAG_SECURE`): **belum disetujui** (VD-B34). Mode contoh menampilkan nominal fiktif tanpa penyamaran (tujuannya melihat susunan).
