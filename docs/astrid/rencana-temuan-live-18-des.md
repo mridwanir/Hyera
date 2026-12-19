@@ -523,3 +523,13 @@ Versi publish 19 Des (aktif baru / rollback):
 
 Morning Briefing (`0ff4ef66`) dan workflow lain tidak berubah.
 
+## 18. F-ALANA-92: Create Task tanpa `[ref:...]` di notes (19 Des)
+
+Koreksi supervisor atas F-ALANA-90: `[ref:<uuid>]` di Calendar berasal dari notes Google Task yang ditulis `Create Task` (`[ref:action_id]` di `body.notes`), dan notifikasi 09.00 serentak kemungkinan besar notifikasi tenggat Google Tasks yang tampil di app Calendar (bukan pengingat event; perbaikan popup 10 menit untuk blok tetap berlaku).
+
+Perubahan `Hyera Tool - Create Task` (`YpVred64ZojqxRpx`): node `Decide` tidak lagi menambahkan penanda ke notes (notes hanya isi dari owner, atau tidak dikirim bila kosong); `Find Ref Marker` merekonsiliasi tanpa penanda: (1) cari task dengan id yang tersimpan di `hyera_action_log.result_reference`; (2) fallback judul persis + tenggat + `updated` sejak klaim aksi (toleransi 60 detik). Id task tetap disimpan oleh `Mark Succeeded`. Tidak ada komponen lain (List Tasks, Astrid, Update Task Status) yang membaca penanda itu. Notes task yang sudah ada tidak diubah.
+
+Uji: pin (eksekusi 4004, jalur reconcile): dua kandidat berjudul sama, yang lama bernotes `[ref:...]` dan `updated` lama diabaikan, yang baru dipilih. Task uji nyata di list `Hyera Test` (eksekusi 4005 -> sub 4006): dibuat lewat Create Task aktif, dibaca ulang tanpa field `notes`, lalu dihapus (204). Tidak ada perubahan prompt, jadi tanpa harness.
+
+Versi: aktif baru `fe3daf53-530d-4b85-92f7-696a1936b8fc`; rollback `7640df1d-2eeb-4f42-a398-7dcff9b28272`. Satu baris uji tersisa di `hyera_action_log` (source_ref `test:f92-real`, status succeeded).
+
