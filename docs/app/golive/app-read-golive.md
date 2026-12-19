@@ -66,3 +66,36 @@ Permintaan tidak valid (op, params, `request_id`, batas `limit` 1–100) → HTT
 - Keputusan §4.1 (pengaturan simpan eksekusi tool live atau pangkas retensi) dan §4.2 (patch `export_raw`).
 - Keputusan §4.3 (sumber waktu harga/kurs) bila `freshness` bermakna diperlukan di App.
 - Token uji gateway dan jendela waktu untuk uji `curl` Fase 3.
+
+## 7. Go-live produksi (CORE-APPREAD-02, 19 Des 2026) — selesai
+
+Izin owner: tambal Cashflow Query, setel simpan-eksekusi `none` pada dua tool Query, publish App Read. Freshness `unknown` diterima untuk versi ini.
+
+| Objek | ID | Sebelum | Sesudah |
+| :--- | :--- | :--- | :--- |
+| Hyera Tool - Cashflow Query | `UdYsnj0M8MGS8iYq` | versi aktif `6be8e997-c408-4627-a4d4-6e72fad50c05`, simpan eksekusi bawaan | versi aktif `c3ffadce-6db4-4302-850e-d3aaffa718d8`; `export_raw.rows` + `ref`, `row_number` (aditif); `none`/`none` |
+| Hyera Tool - Investment Query | `mE3UzSjcvT1LGRdm` | `fc06ff81-d15d-4d30-bcd2-b9040f1a04cc`, bawaan | versi sama `fc06ff81...` (hanya pengaturan); `none`/`none` |
+| Hyera App Read (baru) | `4ZCzc4hyooJoArVv` | - | aktif, versi `25a007e8-0a44-4caf-be68-c99dac6a5937`; path `hyera-app-read`; kredensial Header Auth sama dengan App Intake; `none`/`none`, `saveManualExecutions=false` |
+
+**Regresi Chat (Cashflow Query non-export, input sama, sheet uji sintetis):** eksekusi harness 4620 setelah patch: kunci keluaran sama seperti sebelum patch (`status, filter, statusData, jumlah_transaksi, total_*, selisih, per_kategori, per_akun, ditampilkan, transaksi, pesan`), 16 transaksi, total/kategori/akun identik dengan hasil pra-patch (4553: Rp41.813; Makan & Minum 27.000, Lainnya 12.813, Uji Kesehatan 1.000, Belanja 1.000). Satu-satunya perbedaan: tiap item `transaksi[]` kini juga memuat `ref` dan `row_number` (kunci tambahan; `transaksi[]` sudah memuatnya sejak v0.3.1), dan `export_raw` tidak muncul pada mode non-export.
+
+**Uji produksi per op** (webhook produksi lewat `http://localhost:5678/webhook/hyera-app-read` dengan Bearer asli dan HMAC asli; probe sub-workflow tanpa simpan data, hanya status/hitungan; eksekusi pemanggil 4645):
+
+| Kasus | Hasil | Latensi (ms) |
+| :--- | :--- | :--- |
+| summary | 200 `finance.summary/1` ok, fresh, ada `revision` | 2507 (dingin), 1687 |
+| transactions hal. 1 (limit 10) | 200 ok, 10 item semua ber-`ref`, `next_offset=10`, total 38 | 1313, 1241 |
+| transaction tidak ada | **404** `not_found` | 1204 |
+| portfolio | 200 `partial`, `price_missing`, cakupan 9/10, `freshness=unknown` | 2167, 1888 |
+| op salah | 200 `invalid_request` | 89 |
+| tanda tangan salah | **401** | 101 |
+| tanpa Bearer | **403** (Header Auth n8n menolak sebelum workflow) | 31 |
+
+Setelah penyetelan `none`, tidak ada eksekusi baru untuk App Read, Cashflow Query, maupun Investment Query (pencarian eksekusi sejak 16:37Z kosong; hanya eksekusi probe/harness yang tercatat).
+
+**Catatan:**
+- URL publik `https://hyera.my.id/webhook/hyera-app-read` dan `.../hyera-app-intake` dari dalam server n8n sama-sama menjawab 404 (kemungkinan aturan cloudflared untuk klien dari server); uji dilakukan lewat `localhost:5678`. Verifikasi dari luar (gateway) tetap perlu pada uji `curl` Fase 3.
+- Bearer salah menghasilkan **403**, bukan 401 (perilaku Header Auth n8n); gateway sebaiknya memperlakukan 401/403 sebagai `unauthorized`.
+- Penghapusan eksekusi uji 4507-4555: **belum dilakukan**, MCP n8n tidak menyediakan penghapusan eksekusi (butuh UI n8n atau API/DB oleh owner). Eksekusi 4507-4555 milik TEMP/salinan dan sub-eksekusinya (mode `integrated`) masih menyimpan data uji (portofolio nyata dan cashflow uji). Rentang eksekusi sub-tool live sampai 4609 juga ikut tersimpan sebelum penyetelan `none`. Hapus manual lewat UI: Executions, filter workflow TEMP/Investment Query/Cashflow Query, rentang 16:20-16:32Z (19 Des), lalu pangkas retensi.
+
+**Rollback produksi:** (1) unpublish `4ZCzc4hyooJoArVv`; (2) bila perlu, pulihkan Cashflow Query ke versi `6be8e997-c408-4627-a4d4-6e72fad50c05` lewat riwayat versi n8n; (3) kembalikan simpan-eksekusi tool ke bawaan hanya bila owner mau. TEMP uji sudah diarsipkan.
