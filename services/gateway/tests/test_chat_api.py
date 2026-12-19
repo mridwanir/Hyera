@@ -150,6 +150,7 @@ def test_text_chat_true_when_enabled_and_configured(chat: Chat):
         "attachments": False,
         "voice_notes": False,
         "push_notifications": False,
+        "finance_read": False,
     }
 
 

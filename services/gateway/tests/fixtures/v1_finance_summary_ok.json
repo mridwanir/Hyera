@@ -1,0 +1,63 @@
+{
+ "api_contract_version": "v1",
+ "schema_version": "finance.summary/1",
+ "generated_at": "2026-12-19T10:00:00Z",
+ "source_as_of": {
+  "cashflow": "2026-12-19T09:59:30Z"
+ },
+ "freshness": "fresh",
+ "status": "ok",
+ "partial_reasons": [],
+ "safe_error": null,
+ "revision": "rev-summary-0001",
+ "payload": {
+  "period": {
+   "from": "2026-12-01",
+   "to": "2026-12-31"
+  },
+  "income": {
+   "amount": "7391846520",
+   "currency": "IDR",
+   "scale": 0
+  },
+  "expense": {
+   "amount": "2150000",
+   "currency": "IDR",
+   "scale": 0
+  },
+  "net": {
+   "amount": "7389696520",
+   "currency": "IDR",
+   "scale": 0
+  },
+  "by_category": [
+   {
+    "name": "DEMO-Gaji",
+    "income": {
+     "amount": "7391846520",
+     "currency": "IDR",
+     "scale": 0
+    },
+    "expense": {
+     "amount": "0",
+     "currency": "IDR",
+     "scale": 0
+    }
+   },
+   {
+    "name": "DEMO-Makanan",
+    "income": {
+     "amount": "0",
+     "currency": "IDR",
+     "scale": 0
+    },
+    "expense": {
+     "amount": "2150000",
+     "currency": "IDR",
+     "scale": 0
+    }
+   }
+  ],
+  "transaction_count": 12
+ }
+}

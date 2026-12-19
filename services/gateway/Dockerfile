@@ -1,4 +1,4 @@
-# HYERA Gateway gateway-v0.3.0 (design v0.1 §8, v0.3 §3)
+# HYERA Gateway gateway-v0.4.0 (design v0.1 §8, v0.3 §3, v0.4 §6)
 FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \

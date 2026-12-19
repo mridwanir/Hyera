@@ -50,6 +50,9 @@ MIN_INTERNAL_TOKEN_LEN = 32
 DEFAULT_INTERNAL_PORT = 8081
 DEFAULT_ATTACHMENT_JOB_TIMEOUT_S = 420
 
+# Finance baca-saja (gateway-v0.4, brief §4).
+DEFAULT_N8N_READ_URL = "http://hyera-n8n:5678/webhook/hyera-app-read"
+
 
 def _env_int(name: str, default: int, low: int, high: int) -> int:
     """Nilai di luar rentang atau bukan angka -> bawaan."""
@@ -74,6 +77,16 @@ class Settings:
     internal_token: str = ""
     internal_port: int = DEFAULT_INTERNAL_PORT
     attachment_job_timeout_s: int = DEFAULT_ATTACHMENT_JOB_TIMEOUT_S
+    # Finance baca-saja (gateway-v0.4). Default mati: kill switch. Token dan HMAC
+    # memakai kredensial n8n yang sama dengan dispatch chat.
+    finance_read_enabled: bool = False
+    n8n_read_url: str = DEFAULT_N8N_READ_URL
+    read_timeout_s: float = 5
+    read_cache_ttl_s: float = 300
+    read_rate_per_min: int = 30
+    read_max_concurrency: int = 4
+    read_max_per_device: int = 2
+    read_cache_max_entries: int = 64
     # Batas (GW22); tidak dibaca dari env, hanya diubah test.
     max_upload_bytes: int = 20 * 1024 * 1024
     max_pending_uploads: int = 10
@@ -94,6 +107,17 @@ class Settings:
     def n8n_configured(self) -> bool:
         return (
             bool(self.n8n_url)
+            and len(self.n8n_token) >= MIN_N8N_SECRET_LEN
+            and len(self.n8n_hmac_secret) >= MIN_N8N_SECRET_LEN
+        )
+
+    @property
+    def finance_read_ready(self) -> bool:
+        """finance_read hanya true bila flag menyala DAN URL baca serta kredensial
+        n8n terisi (kredensial pendek = tetap mati, bukan terbuka)."""
+        return (
+            self.finance_read_enabled
+            and bool(self.n8n_read_url)
             and len(self.n8n_token) >= MIN_N8N_SECRET_LEN
             and len(self.n8n_hmac_secret) >= MIN_N8N_SECRET_LEN
         )
@@ -127,6 +151,13 @@ class Settings:
             attachment_job_timeout_s=_env_int(
                 "GATEWAY_ATTACHMENT_JOB_TIMEOUT_S", DEFAULT_ATTACHMENT_JOB_TIMEOUT_S, 180, 3600
             ),
+            finance_read_enabled=os.environ.get("GATEWAY_FINANCE_READ_ENABLED", "0").strip() == "1",
+            n8n_read_url=os.environ.get("GATEWAY_N8N_READ_URL", "").strip() or DEFAULT_N8N_READ_URL,
+            read_timeout_s=_env_int("GATEWAY_READ_TIMEOUT_S", 5, 1, 15),
+            read_cache_ttl_s=_env_int("GATEWAY_READ_CACHE_TTL_S", 300, 0, 3600),
+            read_rate_per_min=_env_int("GATEWAY_READ_RATE_PER_MIN", 30, 1, 600),
+            read_max_concurrency=_env_int("GATEWAY_READ_MAX_CONCURRENCY", 4, 1, 32),
+            read_max_per_device=_env_int("GATEWAY_READ_MAX_CONCURRENCY_PER_DEVICE", 2, 1, 16),
         )
 
 

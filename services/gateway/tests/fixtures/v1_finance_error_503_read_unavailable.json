@@ -1,0 +1,6 @@
+{
+ "code": "read_unavailable",
+ "safe_message": "Data belum dapat dibaca. Coba lagi nanti.",
+ "correlation_id": "corr-0000000000000099",
+ "retryable": true
+}

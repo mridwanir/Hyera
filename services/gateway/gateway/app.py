@@ -30,6 +30,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from . import API_CONTRACT_VERSION
 from . import auth
+from . import reads
 from . import uploads as files
 from .db import (
     MAX_IMAGES_PER_MESSAGE,
@@ -50,7 +51,7 @@ from .db import (
     UploadOutcome,
 )
 from .n8n import N8nClient
-from .ratelimit import RateLimiter
+from .ratelimit import RateLimiter, SlidingWindow
 from .workers import DISPATCH_POLL_S, SWEEP_INTERVAL_S, Dispatcher, Sweeper
 
 MAX_BODY_BYTES = 16 * 1024
@@ -74,8 +75,20 @@ SAFE_MESSAGES = {
     "unsupported_media_type": "Jenis berkas tidak didukung atau isinya tidak sesuai.",
     "upload_expired": "Berkas sudah kedaluwarsa. Pilih ulang berkasnya.",
     "upload_attached": "Berkas sudah dipakai di pesan lain.",
+    # gateway-v0.4 (Finance baca-saja)
+    "feature_disabled": "Fitur ini belum tersedia.",
+    "read_unavailable": "Data belum dapat dibaca. Coba lagi nanti.",
+    "read_timeout": "Pembacaan data terlalu lama. Coba lagi.",
+    "stale_cursor": "Data sudah berubah. Muat ulang dari awal.",
+    "invalid_period": "Periode tidak valid.",
 }
-RETRYABLE = {"rate_limited", "server_error", "uploads_unavailable"}
+RETRYABLE = {
+    "rate_limited",
+    "server_error",
+    "uploads_unavailable",
+    "read_unavailable",
+    "read_timeout",
+}
 STORAGE_FULL_MESSAGE = "Penyimpanan sementara penuh. Coba lagi nanti."
 QUOTA_MESSAGE = "Terlalu banyak berkas belum terkirim. Kirim atau buang dulu."
 UPLOAD_RATE_MESSAGE = "Terlalu banyak unggahan. Coba lagi sebentar."
@@ -103,6 +116,14 @@ MAX_AUDIO_DURATION_MS = 120_000
 UPLOADS_PATH = "/api/v1/uploads"
 HISTORY_DEFAULT_LIMIT = 30
 HISTORY_MAX_LIMIT = 50
+FINANCE_PREFIX = "/api/v1/finance"
+FINANCE_TX_PREFIX = FINANCE_PREFIX + "/transactions/"
+FINANCE_PERIODS = ("this_month", "last_month")
+FINANCE_DEFAULT_PERIOD = "this_month"
+FINANCE_DEFAULT_LIMIT = 30
+FINANCE_MAX_LIMIT = 100
+MAX_READ_CURSOR_CHARS = 512
+_REF_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 
 
 def _utcnow() -> datetime:
@@ -191,6 +212,13 @@ def log_line(**fields: Any) -> None:
     sys.stdout.flush()
 
 
+def log_route(path: str | None) -> str | None:
+    """Path untuk log. `ref` transaksi adalah data finansial: dicatat sebagai templat."""
+    if path and path.startswith(FINANCE_TX_PREFIX):
+        return FINANCE_TX_PREFIX + "{ref}"
+    return path
+
+
 def client_ip_from_scope(scope) -> str:
     """IP klien. Gateway hanya mendengar di 127.0.0.1 di depan Tailscale Serve,
     jadi X-Forwarded-For dipercaya hanya bila peer langsungnya alamat privat/loopback,
@@ -244,11 +272,21 @@ class GatewayMiddleware:
 
         started = time.perf_counter()
         status_holder = {"status": 0, "started": False}
+        finance_path = (scope.get("path") or "").startswith(FINANCE_PREFIX)
 
         async def send_wrapper(message):
             if message["type"] == "http.response.start":
                 status_holder["status"] = message["status"]
                 status_holder["started"] = True
+                if finance_path:
+                    # Semua jawaban Finance, termasuk error, tidak boleh di-cache.
+                    kept = [
+                        (k, v)
+                        for k, v in message.get("headers", [])
+                        if k.lower() not in (b"cache-control", b"pragma")
+                    ]
+                    kept += [(b"cache-control", b"no-store"), (b"pragma", b"no-cache")]
+                    message = {**message, "headers": kept}
             await send(message)
 
         async def respond(response: JSONResponse):
@@ -307,7 +345,7 @@ class GatewayMiddleware:
             log_line(
                 at=_utcnow().isoformat(),
                 method=scope.get("method"),
-                route=scope.get("path"),
+                route=log_route(scope.get("path")),
                 status=status_holder["status"],
                 duration_ms=round((time.perf_counter() - started) * 1000, 1),
                 correlation_id=corr,
@@ -348,17 +386,38 @@ def create_app(
     *,
     background: bool = True,
     n8n_transport=None,
+    read_transport=None,
     dispatch_poll_s: float = DISPATCH_POLL_S,
     sweep_interval_s: float = SWEEP_INTERVAL_S,
 ) -> FastAPI:
     settings = settings or auth.Settings.from_env()
-    limiter = limiter or RateLimiter()
+    limiter = limiter or RateLimiter(
+        reads_minute=SlidingWindow(settings.read_rate_per_min, 60)
+    )
     owns_store = store is None
 
     area = files.UploadArea(settings.upload_dir)
     # Folder tidak bisa ditulis = fitur mati, bukan error saat unggah.
     uploads_ready = settings.uploads_configured and area.prepare()
     attachment_timeout = timedelta(seconds=settings.attachment_job_timeout_s)
+    # Finance baca-saja: tanpa flag + kredensial, layanan tidak dibuat (fitur mati).
+    read_service: reads.ReadService | None = None
+    if settings.finance_read_ready:
+        read_service = reads.ReadService(
+            reads.ReadClient(
+                settings.n8n_read_url,
+                settings.n8n_token,
+                settings.n8n_hmac_secret,
+                clock,
+                settings.read_timeout_s,
+                transport=read_transport,
+            ),
+            clock,
+            settings.read_cache_ttl_s,
+            settings.read_max_concurrency,
+            settings.read_max_per_device,
+            settings.read_cache_max_entries,
+        )
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -373,6 +432,8 @@ def create_app(
             await run_in_threadpool(store.purge, clock())
         except Exception as exc:  # noqa: BLE001
             log_line(at=_utcnow().isoformat(), level="warn", event="purge_failed", error=type(exc).__name__)
+        if settings.finance_read_enabled and read_service is None:
+            log_line(at=_utcnow().isoformat(), level="warn", event="finance_read_config_incomplete")
         if settings.uploads_enabled and not uploads_ready:
             log_line(at=_utcnow().isoformat(), level="warn", event="uploads_config_incomplete")
         tasks: list[asyncio.Task] = []
@@ -410,6 +471,8 @@ def create_app(
             await asyncio.gather(*tasks, return_exceptions=True)
             if n8n_client is not None:
                 await n8n_client.aclose()
+            if read_service is not None:
+                await read_service.aclose()
             if owns_store:
                 store.close()
 
@@ -578,6 +641,7 @@ def create_app(
                     "attachments": uploads_ready,
                     "voice_notes": uploads_ready,
                     "push_notifications": False,
+                    "finance_read": read_service is not None,
                 },
                 "limits": {
                     "max_upload_bytes": settings.max_upload_bytes,
@@ -829,6 +893,114 @@ def create_app(
         if before.job.status in ("queued", "running"):  # cancel yang idempoten tidak diaudit
             await _audit(request, "job_cancel", "ok", device.device_id)
         return ok_response(request, {"job_id": str(job.job_id), "status": job.status})
+
+    # --- Finance baca-saja (gateway-v0.4) ---
+    # Gateway tidak menghitung, tidak memanggil LLM, dan tidak menyimpan data
+    # finansial. Log hanya memuat op, hasil (kode tetap), cache, durasi, request_id.
+
+    def _finance_enabled() -> reads.ReadService:
+        if read_service is None:
+            raise ApiError(503, "feature_disabled")
+        return read_service
+
+    def _period(request: Request) -> str:
+        period = request.query_params.get("period", FINANCE_DEFAULT_PERIOD)
+        if period not in FINANCE_PERIODS:
+            raise ApiError(422, "invalid_period")
+        return period
+
+    def _page_limit(request: Request) -> int:
+        raw = request.query_params.get("limit")
+        if raw is None:
+            return FINANCE_DEFAULT_LIMIT
+        if not raw.isascii() or not raw.isdigit() or not 1 <= int(raw) <= FINANCE_MAX_LIMIT:
+            raise ApiError(422, "invalid_request")
+        return int(raw)
+
+    def _read_cursor(request: Request) -> tuple[str, int] | None:
+        raw = request.query_params.get("cursor")
+        if raw is None:
+            return None
+        if not raw or len(raw) > MAX_READ_CURSOR_CHARS:
+            raise ApiError(422, "invalid_request")
+        try:
+            return reads.decode_cursor(raw)
+        except ValueError:
+            raise ApiError(422, "invalid_request") from None
+
+    def _wants_bypass(request: Request) -> bool:
+        directives = request.headers.get("cache-control", "").lower().split(",")
+        return any(d.strip().split("=")[0] == "no-cache" for d in directives)
+
+    async def _finance_read(
+        request: Request,
+        device: Device,
+        service: reads.ReadService,
+        op: str,
+        params: dict[str, Any],
+        cursor_revision: str | None = None,
+    ) -> JSONResponse:
+        retry = limiter.check_read("dev:" + str(device.device_id), _now_s())
+        if retry:
+            raise ApiError(429, "rate_limited", {"Retry-After": str(retry)})
+        started = time.perf_counter()
+        outcome, cache = "ok", None
+        try:
+            fetched = await service.fetch(
+                str(device.device_id), op, params, bypass=_wants_bypass(request)
+            )
+            cache = fetched.cache
+            envelope = fetched.envelope
+            if cursor_revision is not None and envelope["revision"] != cursor_revision:
+                outcome = "stale_cursor"
+                raise ApiError(409, "stale_cursor")
+            return ok_response(request, reads.to_app_envelope(op, envelope))
+        except reads.ReadError as exc:
+            outcome = exc.reason
+            headers = {"Retry-After": str(exc.retry_after)} if exc.retry_after else None
+            raise ApiError(exc.status, exc.code, headers, exc.message) from None
+        finally:
+            log_line(
+                at=_utcnow().isoformat(),
+                event="finance_read",
+                op=op,
+                outcome=outcome,
+                cache=cache,
+                duration_ms=round((time.perf_counter() - started) * 1000, 1),
+                request_id=request.state.correlation_id,
+            )
+
+    @app.get(FINANCE_PREFIX + "/summary")
+    async def finance_summary(request: Request):
+        device = await require_device(request)
+        service = _finance_enabled()
+        params = {"period": _period(request)}
+        return await _finance_read(request, device, service, reads.OP_SUMMARY, params)
+
+    @app.get(FINANCE_PREFIX + "/transactions")
+    async def finance_transactions(request: Request):
+        device = await require_device(request)
+        service = _finance_enabled()
+        period, limit, cursor = _period(request), _page_limit(request), _read_cursor(request)
+        params = {"period": period, "offset": cursor[1] if cursor else 0, "limit": limit}
+        return await _finance_read(
+            request, device, service, reads.OP_TRANSACTIONS, params,
+            cursor_revision=cursor[0] if cursor else None,
+        )
+
+    @app.get(FINANCE_PREFIX + "/transactions/{ref}")
+    async def finance_transaction(ref: str, request: Request):
+        device = await require_device(request)
+        service = _finance_enabled()
+        if not _REF_RE.fullmatch(ref):
+            raise ApiError(404, "not_found")
+        return await _finance_read(request, device, service, reads.OP_TRANSACTION, {"ref": ref})
+
+    @app.get(FINANCE_PREFIX + "/portfolio")
+    async def finance_portfolio(request: Request):
+        device = await require_device(request)
+        service = _finance_enabled()
+        return await _finance_read(request, device, service, reads.OP_PORTFOLIO, {})
 
     def _encode_cursor(seq: int) -> str:
         return base64.urlsafe_b64encode(f"c1:{seq}".encode()).decode().rstrip("=")
