@@ -159,11 +159,13 @@ Contoh format tabel kepemilikan untuk instruksi paralel:
 
 ## 10. Sinkron dokumen saat rilis
 
-Dikerjakan oleh pembuat tag (biasanya supervisor), pada commit yang sama dengan atau tepat sebelum tag dibuat. Tanggal, tag, commit, dan hasil uji **hanya** ditulis di `status.md`, `CHANGELOG.md`, dan dokumen rancangan/progres versi itu; tempat lain cukup status satu kata dan tautan.
+**Pembagian (sejak 20 Desember 2026):** butir 1–2 (`status.md`, `CHANGELOG.md`) dikerjakan pembuat tag (biasanya supervisor) pada commit yang sama dengan atau tepat sebelum tag dibuat. Butir 3–8 dikerjakan **Documentation Steward (DOC)**: setelah tag dibuat, supervisor mengirim ASSIGNMENT pendek ke DOC ([panduan pilot §6](proses/panduan-pilot-supervisor.md#6-siklus-kerja)); DOC mengerjakan butir 3–8 dalam satu commit dan melaporkan keluaran `sh scripts/check_docs_status.sh` di CHECKPOINT. Bila DOC tidak tersedia, pembuat tag mengerjakan semuanya.
+
+Dikerjakan oleh pembuat tag (biasanya supervisor), pada commit yang sama dengan atau tepat sebelum tag dibuat (kecuali bila dibagi seperti di atas). Tanggal, tag, commit, dan hasil uji **hanya** ditulis di `status.md`, `CHANGELOG.md`, dan dokumen rancangan/progres versi itu; tempat lain cukup status satu kata dan tautan.
 
 - [ ] [status.md](status.md): baris versi menjadi `RELEASED` dengan tag, commit, dan tanggal; perbarui *Sedang berjalan* dan *Matrix kompatibilitas*
 - [ ] `CHANGELOG.md`: pindahkan entri versi itu dari `[Unreleased]` ke bagian rilisnya sendiri
-- [ ] Header dokumen rancangan/progres versi itu: status `Dirilis <tanggal> (tag …)`
+- [ ] Header dokumen rancangan/progres versi itu: baris Status diawali `` `DIRILIS` <tanggal> (tag …) `` (konvensi §1 butir 6)
 - [ ] Status satu kata (`PLANNED` → `IN PROGRESS` → `RELEASED`) di baris versi itu pada blueprint codename (`alana.md` §6, `docs/app/README.md` baris *Status*); tanpa tanggal atau tag
 - [ ] Root `README.md` baris *Versi saat ini* dan *Sedang berjalan*: hanya nama versi, tautan tetap ke `status.md`
 - [ ] [findings.md](findings.md): temuan yang ditutup atau dibawa ke versi berikutnya
