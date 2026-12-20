@@ -592,10 +592,14 @@ class FinanceEntry extends StatelessWidget {
     required this.value,
     this.details = const [],
     this.note,
+    this.bar,
   });
 
   final String title;
   final Widget value;
+
+  /// Batang hasil (V4) di bawah detail; hanya menggandakan teks.
+  final Widget? bar;
 
   /// Pasangan label-nilai kecil (label di atas nilai).
   final List<Widget> details;
@@ -634,6 +638,10 @@ class FinanceEntry extends StatelessWidget {
               runSpacing: SanctuarySpacing.xs,
               children: details,
             ),
+          ],
+          if (bar != null) ...[
+            const SizedBox(height: SanctuarySpacing.xs),
+            bar!,
           ],
           if (note != null) ...[
             const SizedBox(height: SanctuarySpacing.xxs),

@@ -16,6 +16,7 @@ import '../domain/finance_models.dart';
 import 'finance_copy.dart';
 import 'finance_widgets.dart';
 import 'portfolio_widgets.dart';
+import 'visual_scale.dart';
 
 enum _PortfolioTab {
   total(FinanceCopy.totalTab),
@@ -152,6 +153,8 @@ List<Widget> _cardBody(
           label: noneValued ? FinanceCopy.valueNow : valueLabel(p.coverage),
           value: noneValued ? null : t.valueNow,
         ),
+        const SizedBox(height: SanctuarySpacing.sm),
+        AllocationBlock(env: env),
         const SizedBox(height: SanctuarySpacing.sm),
         DecoratedBox(
           decoration: BoxDecoration(
@@ -516,22 +519,27 @@ class _StocksTab extends StatelessWidget {
     if (list == null || env.sectionFailed('stocks')) {
       return _failed(FinanceCopy.stocksFailed, onRetry);
     }
+    // V4: skala simetris per halaman (|persen| valid terbesar halaman ini).
+    final domain = VisualDomain.maxAbsOf([for (final s in list) s.pnlPct]);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (list.isEmpty)
           const SectionMessage(title: FinanceCopy.noStocks)
-        else
-          for (final s in list) _StockRow(s),
+        else ...[
+          if (domain != null) const ScaleNote(),
+          for (final s in list) _StockRow(s, domain: domain),
+        ],
       ],
     );
   }
 }
 
 class _StockRow extends StatelessWidget {
-  const _StockRow(this.s);
+  const _StockRow(this.s, {required this.domain});
 
   final StockPosition s;
+  final VisualDomain? domain;
 
   @override
   Widget build(BuildContext context) {
@@ -563,6 +571,7 @@ class _StockRow extends StatelessWidget {
           ProfitLossText(pnl: s.pnl, pct: s.pnlPct),
         ),
       ],
+      bar: ResultBar(pct: s.pnlPct, domain: domain),
     );
   }
 }
@@ -580,6 +589,7 @@ class _CryptoTab extends StatelessWidget {
     if (list == null || env.sectionFailed('crypto')) {
       return _failed(FinanceCopy.cryptoFailed, onRetry);
     }
+    final domain = VisualDomain.maxAbsOf([for (final c in list) c.pnlPct]);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -587,8 +597,10 @@ class _CryptoTab extends StatelessWidget {
         financeGap,
         if (list.isEmpty)
           const SectionMessage(title: FinanceCopy.noCrypto)
-        else
-          for (final c in list) _CryptoRow(c),
+        else ...[
+          if (domain != null) const ScaleNote(),
+          for (final c in list) _CryptoRow(c, domain: domain),
+        ],
       ],
     );
   }
@@ -625,9 +637,10 @@ class _FxCard extends StatelessWidget {
 }
 
 class _CryptoRow extends StatelessWidget {
-  const _CryptoRow(this.c);
+  const _CryptoRow(this.c, {required this.domain});
 
   final CryptoPosition c;
+  final VisualDomain? domain;
 
   @override
   Widget build(BuildContext context) {
@@ -655,6 +668,7 @@ class _CryptoRow extends StatelessWidget {
         EntryDetail(FinanceCopy.priceNow, PrivateMoney(c.priceUsd)),
         EntryDetail(FinanceCopy.profitLoss, ProfitLossText(pct: c.pnlPct)),
       ],
+      bar: ResultBar(pct: c.pnlPct, domain: domain),
     );
   }
 }

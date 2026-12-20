@@ -223,7 +223,12 @@ class _SummarySection extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: SanctuarySpacing.sm),
-            _IncomeExpense(summary: p),
+            // Padding kanan sama dengan kartu kelompok S08b (sisi kanan kartu
+            // dipakai tombol mata 48 dp).
+            Padding(
+              padding: const EdgeInsets.only(right: SanctuarySpacing.md),
+              child: _IncomeExpense(summary: p),
+            ),
             if (env.isPartial) const FinanceNotice.partial(),
           ],
         ),
