@@ -6,6 +6,9 @@ import 'package:go_router/go_router.dart';
 import '../../../app/router.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/theme/aurora_effects.dart';
+import '../../../core/widgets/app_shell.dart';
+import '../../../core/widgets/aurora_shell.dart';
+import '../../demo/sample_widgets.dart';
 import '../../overview/presentation/aurora_page.dart';
 import '../application/finance_controllers.dart';
 import '../domain/decimal_format.dart';
@@ -26,8 +29,9 @@ enum _PortfolioTab {
   final String label;
 }
 
-/// S08b Detail Portofolio: carousel kartu ringkasan (Total · Kripto · Saham ·
-/// Dividen · Terealisasi) + indikator titik; daftar kelompok terpilih di bawah.
+/// S08b Detail Portofolio: pager halaman penuh (Total · Kripto · Saham ·
+/// Dividen · Terealisasi); tiap halaman = kartu ringkasan + daftarnya, bergulir
+/// sendiri. Titik indikator + "Bahas di Chat" menempel di bawah.
 /// Privasi dibagi dengan S08; berpindah layar atau kartu tidak mengubahnya.
 class PortfolioScreen extends ConsumerStatefulWidget {
   const PortfolioScreen({super.key});
@@ -38,7 +42,7 @@ class PortfolioScreen extends ConsumerStatefulWidget {
 
 class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
   var _index = 0;
-  final _controller = PageController(viewportFraction: _viewport);
+  final _controller = PageController();
 
   @override
   void dispose() {
@@ -106,19 +110,14 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
         SectionMessage(title: FinanceCopy.noPortfolio),
       ];
     } else {
-      content = [
-        _GroupCarousel(
-          env: env,
-          controller: _controller,
-          onPageChanged: (i) => setState(() => _index = i),
-          onGoTo: _goTo,
-        ),
-        _Dots(index: _index, onGoTo: _goTo),
-        financeGap,
-        _TabContent(tab: _PortfolioTab.values[_index], env: env),
-        financeGap,
-        const _DiscussInChat(),
-      ];
+      return _PagerScaffold(
+        env: env,
+        controller: _controller,
+        index: _index,
+        onPageChanged: (i) => setState(() => _index = i),
+        onGoTo: _goTo,
+        onRefresh: _refresh,
+      );
     }
     return AuroraPage(
       title: FinanceCopy.portfolioDetail,
@@ -129,9 +128,7 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
   }
 }
 
-// --- Carousel kartu ringkasan -----------------------------------------------
-
-const _viewport = 0.9;
+// --- Pager halaman -----------------------------------------------------------
 
 /// Isi ringkasan satu kelompok (tanpa judul). Gagal/tak tersedia → "Belum
 /// tersedia"; rincian gagal + Coba lagi ada di bawah carousel.
@@ -322,141 +319,115 @@ class _GroupCard extends StatelessWidget {
   );
 }
 
-/// Carousel kartu (PageView, viewportFraction 0.9 agar tepi kartu berikutnya
-/// terlihat). Tinggi seragam = kartu tertinggi, diukur dari salinan di luar
-/// layar (Offstage) sehingga stabil di teks besar dan tidak terpotong. Pindah
-/// kartu tidak memicu request: semua dari satu respons portfolio.
-class _GroupCarousel extends StatefulWidget {
-  const _GroupCarousel({
+/// Kerangka layar: header tetap, PageView mengisi area konten, bilah bawah
+/// menempel (titik + Bahas di Chat). Pindah halaman tidak memicu request.
+class _PagerScaffold extends StatelessWidget {
+  const _PagerScaffold({
     required this.env,
     required this.controller,
+    required this.index,
     required this.onPageChanged,
     required this.onGoTo,
+    required this.onRefresh,
   });
 
   final ReadEnvelope<PortfolioPayload> env;
   final PageController controller;
+  final int index;
   final ValueChanged<int> onPageChanged;
   final ValueChanged<int> onGoTo;
-
-  @override
-  State<_GroupCarousel> createState() => _GroupCarouselState();
-}
-
-class _GroupCarouselState extends State<_GroupCarousel> {
-  final _keys = [for (final _ in _PortfolioTab.values) GlobalKey()];
-
-  /// Cache tinggi isi tiap kartu (diukur dari salinan offstage; diukur ulang
-  /// tiap frame bila data/teks/lebar berubah).
-  List<num> _heights = const [];
-
-  void _measure() {
-    if (!mounted) return;
-    final next = [
-      for (final k in _keys)
-        switch (k.currentContext?.findRenderObject()) {
-          final RenderBox b when b.hasSize => b.size.height,
-          _ => 0,
-        },
-    ];
-    var changed = next.length != _heights.length;
-    for (var i = 0; !changed && i < next.length; i++) {
-      changed = (next[i] - _heights[i]).abs() > 0.5;
-    }
-    if (changed) setState(() => _heights = next);
-  }
-
-  /// Tinggi viewport = tinggi kartu aktif; di antara dua kartu berinterpolasi
-  /// mengikuti progres halaman (tanpa lompatan konten di bawahnya).
-  num _heightFor(num page) {
-    if (_heights.isEmpty || _heights.every((h) => h == 0)) return 260;
-    final last = _heights.length - 1;
-    final p = page.clamp(0, last);
-    final i = p.floor();
-    final j = (i + 1).clamp(0, last);
-    return _heights[i] + (_heights[j] - _heights[i]) * (p - i);
-  }
-
-  num _page() {
-    final c = widget.controller;
-    if (c.hasClients && c.position.hasContentDimensions) {
-      return c.page ?? c.initialPage;
-    }
-    return c.initialPage;
-  }
+  final Future<void> Function() onRefresh;
 
   @override
   Widget build(BuildContext context) {
-    WidgetsBinding.instance.addPostFrameCallback((_) => _measure());
     const groups = _PortfolioTab.values;
-    return LayoutBuilder(
-      builder: (context, c) {
-        final pageWidth = c.maxWidth * _viewport - 2 * _pageGap;
-        return Column(
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      appBar: AppBar(
+        leading: const DetailBackButton(),
+        title: const Text(FinanceCopy.portfolioDetail),
+      ),
+      body: SafeArea(
+        top: false,
+        child: Column(
           children: [
-            // Salinan pengukur: terlaid-out tapi tidak digambar/terbaca.
-            Offstage(
-              child: Column(
-                children: [
-                  for (var i = 0; i < groups.length; i++)
-                    SizedBox(
-                      key: _keys[i],
-                      width: pageWidth,
-                      child: _GroupCard(group: groups[i], env: widget.env),
+            const SampleBanner(),
+            Expanded(
+              child: ContentWidth(
+                child: Column(
+                  children: [
+                    Expanded(
+                      child: PageView.builder(
+                        controller: controller,
+                        itemCount: groups.length,
+                        onPageChanged: onPageChanged,
+                        itemBuilder: (context, i) => Semantics(
+                          container: true,
+                          explicitChildNodes: true,
+                          label: FinanceCopy.cardOf(
+                            groups[i].label,
+                            i + 1,
+                            groups.length,
+                          ),
+                          customSemanticsActions: {
+                            if (i < groups.length - 1)
+                              const CustomSemanticsAction(
+                                label: FinanceCopy.nextCard,
+                              ): () =>
+                                  onGoTo(i + 1),
+                            if (i > 0)
+                              const CustomSemanticsAction(
+                                label: FinanceCopy.previousCard,
+                              ): () =>
+                                  onGoTo(i - 1),
+                          },
+                          child: RefreshIndicator(
+                            onRefresh: onRefresh,
+                            child: ListView(
+                              key: PageStorageKey<String>('finance-page-$i'),
+                              physics: const AlwaysScrollableScrollPhysics(),
+                              padding: const EdgeInsets.fromLTRB(
+                                SanctuarySpacing.screen,
+                                SanctuarySpacing.md,
+                                SanctuarySpacing.screen,
+                                SanctuarySpacing.md,
+                              ),
+                              children: [
+                                _GroupCard(group: groups[i], env: env),
+                                financeGap,
+                                _TabContent(tab: groups[i], env: env),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
-                ],
-              ),
-            ),
-            AnimatedBuilder(
-              animation: widget.controller,
-              builder: (context, child) => SizedBox(
-                height: _heightFor(_page()).toDouble(),
-                child: child,
-              ),
-              child: PageView.builder(
-                controller: widget.controller,
-                itemCount: groups.length,
-                onPageChanged: widget.onPageChanged,
-                itemBuilder: (context, i) => Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: _pageGap),
-                  child: Semantics(
-                    container: true,
-                    explicitChildNodes: true,
-                    label: FinanceCopy.cardOf(
-                      groups[i].label,
-                      i + 1,
-                      groups.length,
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        SanctuarySpacing.screen,
+                        0,
+                        SanctuarySpacing.screen,
+                        SanctuarySpacing.sm,
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _Dots(index: index, onGoTo: onGoTo),
+                          const _DiscussInChat(),
+                        ],
+                      ),
                     ),
-                    customSemanticsActions: {
-                      if (i < groups.length - 1)
-                        const CustomSemanticsAction(
-                          label: FinanceCopy.nextCard,
-                        ): () =>
-                            widget.onGoTo(i + 1),
-                      if (i > 0)
-                        const CustomSemanticsAction(
-                          label: FinanceCopy.previousCard,
-                        ): () =>
-                            widget.onGoTo(i - 1),
-                    },
-                    // Tak digulir; tinggi viewport mengikuti kartu aktif, kartu
-                    // tetangga yang lebih tinggi terpotong rapi di bawah.
-                    child: SingleChildScrollView(
-                      physics: const NeverScrollableScrollPhysics(),
-                      child: _GroupCard(group: groups[i], env: widget.env),
-                    ),
-                  ),
+                  ],
                 ),
               ),
             ),
           ],
-        );
-      },
+        ),
+      ),
     );
   }
 }
-
-const _pageGap = 6.0;
 
 /// Indikator titik (tanpa teks). Titik aktif lebih lebar + warna primer; tiap
 /// titik dapat diketuk (area sentuh 48 dp).

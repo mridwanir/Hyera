@@ -95,11 +95,11 @@ abstract final class FinanceCopy {
   static const total = 'Total';
   static const totalTab = 'Total';
 
-  // Carousel S08b (aksesibilitas).
-  static const nextCard = 'Kartu berikutnya';
-  static const previousCard = 'Kartu sebelumnya';
+  // Pager S08b (aksesibilitas).
+  static const nextCard = 'Halaman berikutnya';
+  static const previousCard = 'Halaman sebelumnya';
   static String cardOf(String title, int n, int total) =>
-      '$title, kartu $n dari $total';
+      '$title, halaman $n dari $total';
   static String openCard(String title) => 'Buka $title';
 
   // Detail transaksi (S08a).
