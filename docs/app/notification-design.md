@@ -4,7 +4,7 @@
 | :--- | :--- |
 | Status | `DRAF` · **Draf rancangan supervisor** (20 Des 2026). Menunggu tinjauan System Architect (`HYERA-COLLAB-026`) dan keputusan owner N1–N6 |
 | Basis | [ADR-ROADMAP-002](../roadmap/ADR-ROADMAP-002-read-model-dan-app-first.md) K2 (App-first) dan K3 (FCM: push hanya sinyal, Gateway pemilik transport, App mengambil inbox saat resume). Juga `HYERA-COLLAB-023` (invalidasi cache berbasis event, terpisah dari FCM), [app-track.md](../roadmap/app-track.md) App v0.4 (token registry, izin, payload minimal, fallback Telegram), dan [ADR-APP-005](ADR-APP-005-retention-cache-rollback.md) (outbox ditunda) |
-| Target | `gateway-v0.5.0` + `app-v0.5.0` (nomor final ditetapkan saat brief). Bagian Core baru dikerjakan **setelah tag Astrid `v0.4.0`** |
+| Target | `gateway-v0.5.0` + `app-v0.5.0` (ditetapkan owner 20 Des 2026, [app-track §15.5](../roadmap/app-track.md#155-detailed-app-roadmap-v01v05)). Bagian Core baru dikerjakan **setelah tag Astrid `v0.4.0`** |
 
 ## 1. Masalah yang diselesaikan
 

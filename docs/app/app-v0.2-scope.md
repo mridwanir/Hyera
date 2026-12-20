@@ -34,7 +34,7 @@ Yang **belum ada** di App hari ini: status kirim per pesan dan kirim ulang yang 
 
 | Fitur | Ke mana | Alasan |
 | :--- | :--- | :--- |
-| Pesan Telegram & pesan proaktif tampil di App, notifikasi | App v0.4 (`notification_outbox`, FCM) | Butuh outbox dan push; ADR-APP-005 sudah menundanya. |
+| Pesan Telegram & pesan proaktif tampil di App, notifikasi | App v0.4 (`notification_outbox`, FCM); kini `app-v0.5.0` (keputusan owner 20 Des 2026, [app-track §15.5](../roadmap/app-track.md#155-detailed-app-roadmap-v01v05)) | Butuh outbox dan push; ADR-APP-005 sudah menundanya. |
 | Lampiran file/foto, suara | App v0.3 | Butuh kontrak upload dan izin baru. |
 | Layar Knowledge terpisah (daftar dokumen, cari) | Ditinjau setelah `v0.3.8` dipakai | Di v0.2 cukup lewat chat + chip sumber. |
 | Bahasa Inggris (lokalisasi, VD-B03) | Backlog | Owner memakai Bahasa Indonesia. |

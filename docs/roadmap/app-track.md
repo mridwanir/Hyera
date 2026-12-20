@@ -4,9 +4,11 @@
 
 ## 15. HYERA App — Parallel Development Track
 
-**Status:** PLANNED / NEXT untuk App v0.1, belum ada APK atau backend App yang tervalidasi. **Baseline:** Core v0.2.5 released. **Product direction:** Android-first, cross-platform by design, native capabilities when needed. Aplikasi merupakan interface HYERA, bukan runtime agent atau duplikasi business logic. Telegram tetap aktif selama dan setelah pengembangan.
+**Status:** `DIRILIS` sampai `app-v0.4.0` dan `gateway-v0.4.0` (tag dan tanggal: [status.md](../status.md)); berikutnya [§15.5](#155-detailed-app-roadmap-v01v05). **Baseline awal:** Core v0.2.5 released. **Product direction:** Android-first, cross-platform by design, native capabilities when needed. Aplikasi merupakan interface HYERA, bukan runtime agent atau duplikasi business logic. Telegram tetap aktif selama dan setelah pengembangan.
 
 ### 15.1 Strategi sequencing dan component releases
+
+> Pemetaan indikatif 30 Nov 2026 (HISTORIS untuk App v0.1–v0.5). Penomoran App yang berlaku ada di [§15.5](#155-detailed-app-roadmap-v01v05); status di [status.md](../status.md).
 
 | Core milestone | App track target (indikatif, bukan lockstep) | Integrasi yang dihasilkan |
 | :--- | :--- | :--- |
@@ -32,7 +34,7 @@ Core dan App memiliki backlog serta tag independen; contoh `v0.3.0` dan `app-v0.
 | Development | VS Code atau Antigravity pada Windows; Flutter SDK, Android SDK, JDK, Gradle, ADB | Android Studio opsional sebagai SDK manager, emulator, profiler/native debugging. Build/test pada laptop atau perangkat fisik, bukan server 8 GB. Jalankan `flutter doctor`, pin versi kompatibel dan commit `pubspec.lock`. |
 | Backend | n8n existing + lightweight authenticated gateway | FastAPI kandidat, bukan syarat framework; kontrak OpenAPI dan boundary keamanan wajib, pilih implementasi minimal melalui ADR. Gunakan Postgres existing sesuai scope dan schema terpisah, tanpa direct DB dari client. |
 | App v0.3 | Plugin audio record/playback, file picker, TTS jika dibutuhkan | Evaluasi permission, codec, maintenance, license, Android support. STT/TTS provider via backend; jangan simpan API key di APK. Streaming bila backend mendukung; progress bukan token streaming palsu. |
-| App v0.4 | FCM dan plugin notification yang kompatibel | Bukan dependensi App v0.1–v0.2; push token registry, permission, payload minimal, fallback Telegram. |
+| App v0.5 (`app-v0.5.0`, keputusan owner 20 Des 2026) | FCM dan plugin notification yang kompatibel | Bukan dependensi App v0.1–v0.2; push token registry, permission, payload minimal, fallback Telegram. |
 | App v0.5+ | Chart library bila perlu, Drift/SQLite bila cache offline dibutuhkan | Drift bukan default. Awali dengan server pagination + in-memory state; cache persisten memerlukan data classification, logout purge dan retention. |
 | Athena | Hermes (conditional) | Advanced runtime di backend, bukan SDK wajib App. |
 | Brielle/Blair | Home Assistant dan optional native bridge | Control UI tetap Dart. Kotlin hanya untuk capability yang tak tercakup plugin dan lolos PoC. |
@@ -85,7 +87,16 @@ flowchart TD
 
 ### 15.4 Proposed API contract v1 dan security gate
 
-> *Digantikan:* usulan 30 Nov 2026. Kontrak yang berlaku ada di [api-v1.md](../app/api-v1.md): token opaque tanpa refresh, konfirmasi lewat pesan balasan, polling tanpa SSE.
+**Kontrak yang berlaku:** [api-v1.md](../app/api-v1.md) (diturunkan dari kode gateway). Ringkasnya:
+
+- Token opaque per perangkat dari pairing QR sekali pakai, tanpa refresh; logout mencabut token di server ([ADR-APP-002](../app/ADR-APP-002-api-gateway-security.md) GW3).
+- Chat async: `POST /messages` → job, polling `GET /jobs/{job_id}`, cancel. Konfirmasi Ya/Batal berupa pesan balasan (`reply_to_message_id`), bukan endpoint khusus ([ADR-APP-004](../app/ADR-APP-004-async-jobs-idempotency-confirmation.md)). Tanpa SSE.
+- Titipan berkas dan voice note (`/uploads`, `gateway-v0.3.0`); Finance baca-saja (`/finance/*`, amplop baca, `gateway-v0.4.0`).
+- Endpoint baru dicatat di `api-v1.md` dan rancangan gateway versinya; notifikasi direncanakan di `gateway-v0.5.0` ([notification-design.md](../app/notification-design.md)).
+
+#### Usulan awal (30 Nov 2026, HISTORIS)
+
+Dipertahankan sebagai acuan ADR-APP-002/004 dan `api-v1-contract-draft.md`; bukan kontrak yang berlaku.
 
 Seluruh route di bawah **usulan**, bukan endpoint existing. Kontrak OpenAPI/fixture dibekukan sebelum App v0.2; pilih polling minimal pada awal, SSE setelah backend mendukung. HTTPS + Bearer access token (JWT signed dengan validasi `iss`, `aud`, `exp`, signature dan algoritme allowlist, atau opaque token dengan lookup/revoke) melalui enrollment perangkat single-owner. Token dibuat oleh backend/auth provider yang dipilih, bukan string statis dalam APK. Short-lived access + refresh rotation/revoke bila menggunakan refresh; login/pairing one-time expiring credential yang diterbitkan secara out-of-band; rate limit dan audit. Secure Storage menyimpan credential native sesuai mekanisme platform; tidak menyimpan password/secret server. Logout/revoke membatalkan akses aktif sesuai design, tidak hanya menghapus token lokal. Web nanti memakai session aman (mis. HttpOnly Secure SameSite cookie dengan CSRF protection) atau strategi lain melalui ADR, bukan storage token mobile mentah.
 
@@ -128,22 +139,48 @@ Contoh request sintetis (tanpa data pribadi):
 
 Lifecycle usulan: `queued → running → awaiting_confirmation → running → succeeded | failed | partial | cancelled`; jalur `queued/running → cancel_requested` kemudian terminal status atau status committed yang sebenarnya. `succeeded` hanya bila hasil/tindakan terverifikasi. `partial` bukan gagal total; status sumber `ok/partial/empty_source/error` terpisah dari job status. `unknown_outcome` action internal jika provider timeout sesudah write, harus direkonsiliasi; UI tidak menyarankan retry buta. Error response `code`, `safe_message`, `correlation_id`, `retryable`; jangan expose node stacktrace/secrets. Final payload dapat memuat `assistant_message_id`, `text`, `parts`, `source_status`, `evidence_refs`, `pending_action_id`; `parts` opsional, plain text fallback selalu ada. Chart menggunakan API numerik tervalidasi bila tersedia (bukan parsing string WoW untuk menciptakan angka yang tidak ada). Versikan kontrak dan tambah field backward-compatible, jangan ubah makna `perubahan` WoW existing. 401 invalid/expired, 403 scope invalid, 404 unavailable/unknown resource tanpa enumeration, 409 conflict, 413 oversized, 422 invalid, 429 throttled, 5xx upstream/gateway failure. Test invalid schema dan request body limit.
 
-**P0 gate — wajib PASS sebelum App v0.2 menghubungi real backend chat (mock UI boleh sebelumnya):**
+#### Security gate
 
-- [ ] APP-G01: HTTPS certificate validation; cleartext/bypass TLS tidak tersedia pada build yang mengakses data real; credential tidak tertanam di APK/repo/log.
-- [ ] APP-G02: Enrollment owner-only, invalid/expired/revoked token ditolak; device revoke/logout dan refresh replay (bila ada) terbukti.
-- [ ] APP-G03: AuthZ pada setiap conversation/job/action endpoint; spoofed user/chat/session key, forged callback, IDOR ditolak; private upstream n8n juga terautentikasi.
-- [ ] APP-G04: Versioned request/response, schema validation, rate limit, size limit, correlation ID dan sanitized errors lulus contract test.
-- [ ] APP-G05: ADR identity/session disetujui; lookup key `=session:personal:<chatId>` secara byte-for-byte, thread isolation, history internal tidak bocor. Uji cross-channel synthetic; jika strategi separated disepakati, uji isolasi dan jangan klaim shared chat.
-- [ ] APP-G06: Idempotency end-to-end pada replay/timeout/concurrent submissions; payload mismatch ditolak; dua transaksi identik yang sah berbeda ID tetap tercatat; unknown write direkonsiliasi.
-- [ ] APP-G07: Action policy dan reply binding Alya tidak terlewati; expired/mismatched action dan ambiguous task ditolak atau meminta klarifikasi.
-- [ ] APP-G08: Long job tidak menggantung request; poll/reconnect, timeout, cancellation, no duplicate write; Telegram baseline regression dan restore/rollback staging lulus.
+**P0 gate — semua PASS di `app-v0.1.5`** ([checklist](../app/app-v0.1.5-gate-checklist.md)); tetap dipakai sebagai regresi untuk perubahan auth, identity, idempotency, atau konfirmasi:
 
-Gate ditandatangani pemilik dengan fixture/result dan versi yang diuji. Tidak ada status PASS yang diasumsikan dari v0.2.5; semua gate App baru berstatus planned.
+- [x] APP-G01: HTTPS certificate validation; cleartext/bypass TLS tidak tersedia pada build yang mengakses data real; credential tidak tertanam di APK/repo/log.
+- [x] APP-G02: Enrollment owner-only, invalid/expired/revoked token ditolak; device revoke/logout dan refresh replay (bila ada) terbukti.
+- [x] APP-G03: AuthZ pada setiap conversation/job/action endpoint; spoofed user/chat/session key, forged callback, IDOR ditolak; private upstream n8n juga terautentikasi.
+- [x] APP-G04: Versioned request/response, schema validation, rate limit, size limit, correlation ID dan sanitized errors lulus contract test.
+- [x] APP-G05: ADR identity/session disetujui; lookup key `=session:personal:<chatId>` secara byte-for-byte, thread isolation, history internal tidak bocor. Uji cross-channel synthetic; jika strategi separated disepakati, uji isolasi dan jangan klaim shared chat.
+- [x] APP-G06: Idempotency end-to-end pada replay/timeout/concurrent submissions; payload mismatch ditolak; dua transaksi identik yang sah berbeda ID tetap tercatat; unknown write direkonsiliasi.
+- [x] APP-G07: Action policy dan reply binding Alya tidak terlewati; expired/mismatched action dan ambiguous task ditolak atau meminta klarifikasi.
+- [x] APP-G08: Long job tidak menggantung request; poll/reconnect, timeout, cancellation, no duplicate write; Telegram baseline regression dan restore/rollback staging lulus.
+
+Gate ditandatangani pemilik dengan fixture/result dan versi yang diuji. Bukti PASS ada di checklist di atas.
 
 ### 15.5 Detailed App roadmap v0.1–v0.5
 
-#### App v0.1 — Flutter Foundation [NEXT]
+Ditulis ulang 20 Desember 2026 atas keputusan owner (K-1 [audit isi](../proses/audit-isi-2026-12-20.md)). Tag, commit, tanggal, dan bukti uji **hanya** ada di [status.md](../status.md). Rencana awal 30 Nov 2026 untuk App v0.3–v0.5 (rekam suara + TTS, SSE, FCM di `app-v0.4.x`, command center di `app-v0.5.x`) tersimpan di riwayat git.
+
+#### Sudah dirilis
+
+| Keluarga | Rilis | Isi (ringkas) | Status |
+| :--- | :--- | :--- | :--- |
+| App v0.1 — Flutter Foundation | `app-v0.1.0`–`app-v0.1.5` | Proyek Flutter, shell, repository + mock, pairing QR + token opaque, chat teks nyata ke Core, gate `APP-G01`–`G08` | `DIRILIS` |
+| App v0.2 — Conversational Interface | `app-v0.2.0`–`app-v0.2.2` | Chat andal, balas pesan tertentu, chip sumber ([ruang lingkup](../app/app-v0.2-scope.md)) | `DIRILIS` |
+| App v0.3 — Aurora, lampiran, suara | `app-v0.3.0`–`app-v0.3.2` | Aurora Shell lima tujuan, lampiran + Bagikan, voice note | `DIRILIS` |
+| App v0.4 — Finance | `app-v0.4.0` | Finance baca-saja: S08, S08a, S08b pager Portofolio di atas `gateway-v0.4.0` | `DIRILIS` |
+
+#### Berikutnya
+
+| Rilis | Isi | Prasyarat dan acuan |
+| :--- | :--- | :--- |
+| `app-v0.4.1` | Kartu Keuangan di Home (VD-B37) + perbaikan `F-APP-31` (subjudul More) | [home-finance-card.md](../app/design/home-finance-card.md); data dari `/finance/*` yang ada |
+| `app-v0.5.0` | Notifikasi FCM + inbox proaktif, bersama `gateway-v0.5.0` | [notification-design.md](../app/notification-design.md), [ADR-ROADMAP-002](ADR-ROADMAP-002-read-model-dan-app-first.md) K3; dependensi Firebase minta OK owner saat brief |
+| `app-v0.5.x` | Home dan Planner dari read model Astrid (TodayPlan, Upcoming, ProjectSummary) | Setelah tag Astrid `v0.4.0`; pola baca terpadu ADR-ROADMAP-002 |
+| sesudahnya | Activity | Mengikuti read model yang sama (ADR-ROADMAP-002, urutan kerja butir 2) |
+
+**Backlog, belum dijadwalkan:** TTS / "Dengarkan" (VD-B26), percakapan suara bolak-balik (VD-B35), job events/SSE, widget Android, Knowledge, Goals & Projects, Action History, quick action terotorisasi. Setiap butir butuh kontrak dan keputusan owner sendiri.
+
+**Anti-scope tetap:** semua fitur Core tetap berfungsi tanpa App; App tidak menjumlah ulang angka atau membaca Sheets/DB langsung; push bukan jaminan pengiriman dan tidak membawa isi/angka; tanpa always-on mic, custom hotword, Home Assistant sebelum Brielle, atau terminal access sebelum Bella/Brianna.
+
+#### Rencana awal App v0.1 (30 Nov 2026, terpenuhi di `app-v0.1.5`)
 
 | Release | Micro-goals | Acceptance criteria |
 | :--- | :--- | :--- |
@@ -155,50 +192,6 @@ Gate ditandatangani pemilik dengan fixture/result dan versi yang diuji. Tidak ad
 | app-v0.1.5 | Foundation & security gate, backup/rollback, signed internal test build opsional. | G01–G08 PASS, ADR accepted, Telegram tetap berfungsi; App v0.2 diizinkan. |
 
 **Anti-scope:** Drift, FCM, custom Kotlin, wake word, HA, Hermes production, attachment, dashboard analytics baru. Tidak membuat gateway public tanpa auth. UI mock bukan klaim chat berhasil.
-
-#### App v0.2 — Conversational Interface
-
-Ruang lingkup direkonsiliasi dan disetujui owner 8 Desember 2026: [app-v0.2-scope.md](../app/app-v0.2-scope.md). Rencana awal (`app-v0.2.0`–`v0.2.5`, 30 Nov 2026) sebagian besar sudah terpenuhi di `app-v0.1.4`/`v0.1.5`; tabel lamanya ada di riwayat git dan di §1 dokumen ruang lingkup.
-
-**Anti-scope:** semua fitur Core harus tetap berfungsi tanpa App; tidak mengimplementasikan ulang Finance atau Workspace di Dart. Tidak perlu native bridge untuk chat. Tidak menunggu Hermes atau long-term memory Bianca.
-
-#### App v0.3 — Multimodal & Voice
-
-| Release | Micro-goals | Acceptance criteria |
-| :--- | :--- | :--- |
-| app-v0.3.0 | Plugin recording, microphone permission, upload voice note ke STT existing melalui API. | Deny/revoke mic aman; ukuran/codec valid; transkripsi akurat sesuai fixture; duplicate upload tidak membuat aksi ganda. |
-| app-v0.3.1 | TTS/voice playback via plugin atau backend; text fallback, audio controls. | Audio bisa dihentikan; kegagalan TTS tidak mengulang action; tidak ada audio sensitif diputar otomatis. |
-| app-v0.3.2 | Attachment picker, validation/upload progress; PDF/XLSX/image hanya jika Alana capability tersedia. | File invalid/oversize ditolak; unsupported ditampilkan jujur; prompt injection dari file tidak mengeksekusi perintah. |
-| app-v0.3.3 | Job events/SSE jika tersedia, reconnect cursor; cancel dan final result. | Partial progress tidak diklaim final; reconnect tidak submit ulang; streaming fallback polling. |
-| app-v0.3.4 | Push-to-talk / optional real-time bidirectional voice PoC. | Interruptions, audio focus, battery, latency dan privacy diuji di HP; jika tidak layak tetap voice note + TTS. |
-
-**Anti-scope:** always-on mic, system assistant, custom hotword, raw API keys di client. Real-time conversation tidak harus berarti full-duplex model streaming.
-
-#### App v0.4 — Proactive Intelligence
-
-| Release | Micro-goals | Acceptance criteria |
-| :--- | :--- | :--- |
-| app-v0.4.0 | FCM plugin dan device token register/refresh/revoke; push permission. | Notification saat foreground/background sesuai platform; deny permission tidak memblokir chat; token logout dihapus server-side. |
-| app-v0.4.1 | Morning Briefing melalui delivery/outbox adapter. | Satu event logis, user dapat memilih Telegram/App/keduanya; tidak membuat dua scheduler; retry idempotent. |
-| app-v0.4.2 | Check-in 12/17/20/22.30, actionable notification/deep link. | Jawaban menggunakan global message/task reference dan policy; stale notification aman. |
-| app-v0.4.3 | Weekly Review Minggu 22.00, detail report dan data status. | Data dan periode sama dengan Telegram; baseline nol tetap teks; error sumber ditampilkan. |
-| app-v0.4.4 | Quiet hours, primary channel, notification preference, acknowledgement dan fallback. | Dedupe per event/channel; tidak membocorkan finance/task detail pada lock screen; user dapat mute/revoke. |
-| app-v0.4.5 | Widget Android standar via plugin jika cocok, notification reliability gate. | Read-only widget/stale data indicator; deep link protected; jika plugin tidak layak tunda widget lanjutan ke Blair. |
-
-**Anti-scope:** push notification dianggap guaranteed delivery, penyimpanan access token dalam payload, scheduler client sebagai otoritas waktu; custom foreground service tanpa PoC.
-
-#### App v0.5 — Personal Command Center
-
-| Release | Micro-goals | Acceptance criteria |
-| :--- | :--- | :--- |
-| app-v0.5.0 | Home: daily insight, agenda, prioritas, source freshness. | Semua angka/status datang dari API authoritative; skeleton/error/partial states jelas. |
-| app-v0.5.1 | Finance: cashflow, WoW, portfolio; budgeting/net worth hanya sesuai Amara readiness. | Total sama dengan deterministic Core; tidak menganggap nilai portofolio sebagai net worth tanpa data kewajiban. |
-| app-v0.5.2 | Planner: Calendar/Tasks, quick actions terotorisasi. | Update via core, konflik/retry tidak duplicate, status task tidak diubah tanpa instruksi. |
-| app-v0.5.3 | Knowledge/Brain Dump, search dan dokumen sesuai Alana readiness. | Source links dan permission-aware retrieval; private attachment tidak bocor ke cache/log. |
-| app-v0.5.4 | Goals/projects dan review sesuai Astrid; progress dari sumber. | Metrik konsisten; no invented progress; empty/partial dibedakan. |
-| app-v0.5.5 | Activity/job history, basic confirmation/status, settings; production readiness. | Action audit/revoke terlihat sesuai scope; approval UI penuh menunggu Bella; app compatibility matrix dan release evidence lengkap. |
-
-**Anti-scope:** dashboard membaca Sheets/DB langsung, semua state lokal, Home Assistant sebelum Brielle, terminal access sebelum Bella/Brianna. Drift hanya bila offline/history cache memberi nilai terukur; offline mode awal read-only atau draft yang tidak otomatis dieksekusi ketika reconnect tanpa idempotency/policy.
 
 ### 15.6 App v1.0 dan ekspansi multi-interface
 
