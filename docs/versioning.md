@@ -9,7 +9,7 @@
 | Dokumen | `docs/versioning.md` |
 | Revisi roadmap | 30 November 2026 — Alya release reconciliation, Flutter-first App Track dan Ambient Intelligence |
 | Baseline produk | Versi yang sudah **RELEASED** per komponen: [status.md](status.md) (sumber status tunggal); riwayat: [CHANGELOG.md](../CHANGELOG.md) |
-| Milestone berikutnya | Pekerjaan **IN PROGRESS** dan **PLANNED** berikutnya: [status.md § Sedang berjalan](status.md#sedang-berjalan); urutan prioritas: [§13.3](#133-prioritas-terdekat) |
+| Milestone berikutnya | Pekerjaan **IN PROGRESS** dan **PLANNED** berikutnya: [status.md § Sedang berjalan](status.md#sedang-berjalan); urutan prioritas: [§13.3](#133-prioritas-terdekat); prioritas terkini ditetapkan [ADR-ROADMAP-001](roadmap/ADR-ROADMAP-001-percepatan-dan-capability-mapping.md)–[003](roadmap/ADR-ROADMAP-003-perencanaan-mingguan-lintas-proyek.md) |
 | Status sinkron | 8 Desember 2026 — status rilis tidak lagi disalin di file ini (lihat [status.md](status.md)); bagian rinci dipindah ke [roadmap/](roadmap/) tanpa mengubah isi. Isi bab tetap revisi 30 November 2026 kecuali disebut. |
 | Platform utama | n8n, Telegram, PostgreSQL, Docker (existing); Flutter-first Android, Unified API, Hermes dan Home Assistant (planned/conditional) |
 | Zona waktu operasional | `Asia/Jakarta` (WIB) |

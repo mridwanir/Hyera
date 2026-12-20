@@ -12,8 +12,8 @@
 
 | | |
 | :--- | :--- |
-| **Versi saat ini** | **RELEASED:** Core `v0.3.11` Alana · Gateway `gateway-v0.2.0` · App `app-v0.2.2` · Desain `app-design-v1.3`. Tag, tanggal, dan matrix kompatibilitas: [docs/status.md](docs/status.md); isi tiap rilis: [CHANGELOG.md](CHANGELOG.md) |
-| **Sedang berjalan** | Tidak ada versi yang sedang dikerjakan — rincian di [docs/status.md](docs/status.md) |
+| **Versi saat ini** | **RELEASED:** Core `v0.3.13` Alana (Astrid `v0.4.0` live, belum di-tag) · Gateway `gateway-v0.4.0` · App `app-v0.4.0` · Desain `app-design-v2.0`. Tag, tanggal, dan matrix kompatibilitas: [docs/status.md](docs/status.md); isi tiap rilis: [CHANGELOG.md](CHANGELOG.md) |
+| **Sedang berjalan** | Observasi Astrid `v0.4.0` (21–27 Des 2026); rancangan notifikasi dan kartu Keuangan di Home (draf). Rincian di [docs/status.md](docs/status.md) |
 | **Master roadmap** | [docs/versioning.md](docs/versioning.md) (disetujui 30 November 2026; rincian per bagian di [docs/roadmap/](docs/roadmap/) sejak 8 Desember 2026) |
 | **Riwayat rilis** | [CHANGELOG.md](CHANGELOG.md) |
 | **Aturan pengembangan** | [docs/aturan-pengembangan.md](docs/aturan-pengembangan.md) (wajib dibaca sebelum melanjutkan proyek) |
@@ -45,10 +45,10 @@ HYERA adalah asisten kecerdasan **personal** untuk satu pengguna. HYERA membantu
 | Area | Kemampuan |
 | :--- | :--- |
 | **Interaksi** | Telegram: teks dan voice note (transkripsi Whisper), plus dokumen dan foto (lihat baris Dokumen & File). Output HTML Telegram ter-escape dengan pemecahan pesan panjang dan fallback teks biasa bila parsing gagal. Lokasi dan stiker belum didukung dan dibalas sopan. |
-| **HYERA App** *(`app-v0.1.5` + `gateway-v0.2.0`)* | Android Flutter: pairing QR sekali pakai lewat Tailscale, token sesi yang bisa dicabut, chat teks ke Core lewat job async (polling, riwayat berhalaman, "Hentikan"), kartu konfirmasi Ya/Batal, satu memori dengan Telegram, tautan Drive yang bisa diketuk. Gate keamanan `APP-G01`–`G08` PASS. Rincian: [docs/app/README.md](docs/app/README.md), [services/gateway/](services/gateway/README.md). |
+| **HYERA App** *(`app-v0.4.0` + `gateway-v0.4.0`)* | Android Flutter: pairing QR sekali pakai lewat Tailscale, token sesi yang bisa dicabut, chat teks ke Core lewat job async (polling, riwayat berhalaman, "Hentikan"), kartu konfirmasi Ya/Batal, satu memori dengan Telegram, tautan Drive yang bisa diketuk. Sejak `app-v0.3.x`: Aurora Shell (lima tujuan), lampiran, Bagikan dari aplikasi lain, dan voice note. Sejak `app-v0.4.0`: Finance baca-saja (ringkasan, transaksi, portofolio) dengan angka tersamar bawaan. Gate keamanan `APP-G01`–`G08` PASS. Rincian: [docs/app/README.md](docs/app/README.md), [services/gateway/](services/gateway/README.md). |
 | **Dokumen & File** *(Alana `v0.3.0`–`v0.3.4`)* | Baca PDF, spreadsheet (`xlsx`/`xls`/`csv`), foto dan PDF scan (OCR) dengan sitasi; cari, baca, dan arsip file di Google Drive folder `Hyera`. Isi dokumen diperlakukan sebagai data tidak tepercaya; tool tulis ditahan untuk konfirmasi pada giliran yang membawa dokumen. Tool dokumen dan Drive dipanggil langsung oleh Supervisor (`Read Document Pages`, `Analyze Spreadsheet`, `search_drive`, `read_drive_file`, `save_drive_file`). **Export (`v0.3.7`):** laporan cashflow ke Excel/PDF dan ringkasan teks ke PDF/Markdown, disimpan di Drive `Hyera/Ekspor/<tahun>/<bulan>`, dikirim sebagai file di Telegram atau tautan di App; angka dihitung kode dan Excel divalidasi ulang. Rincian: [docs/alana/alana.md](docs/alana/alana.md), [v0.3.7-design.md](docs/alana/v0.3.7-design.md). |
 | **Workspace & Notes** *(10 tools)* | Google Calendar (`Get` & `Create Calendar Event` tervalidasi), Google Tasks (`List Tasks` seluruh halaman + filter tanggal selesai, `Create Task`, `Update Task Status` ber-guard dengan konfirmasi batch 3+ task & reply binding), Gmail (`Get Email`, `Create Email Draft` — tanpa kirim otomatis), Google Docs (`Quick Brain Dump`, `Read Brain Dump`), dan `Export Document` untuk ringkasan teks (`v0.3.7`). Konten eksternal diperlakukan sebagai data tidak tepercaya. |
-| **Finance & Market** *(10 tools)* | Catat transaksi idempoten (`Log Cashflow to Sheets`), query deterministik (`Cashflow Query`), baca mentah (`Read Cashflow from Sheets`), `Read Portfolio Summary`, `Read Crypto Portfolio`, `Read Saham Portfolio`, `Read Market Watchlist`, dan `Read WoW Analytics` (tanpa LLM). Kolom `Akun` memakai daftar baku. Sejak `v0.3.1`: `Update Cashflow` (edit/hapus satu baris ber-guard) dan kamus kategori resmi. Sejak `v0.3.7`: `Export Document` (laporan cashflow Excel/PDF). Balasan pendek "ya"/"batal" ke kartu konfirmasi diteruskan langsung ke tool tanpa keputusan model (`F-ALANA-46`). |
+| **Finance & Market** | Catat transaksi idempoten (`Log Cashflow to Sheets`), query deterministik (`Cashflow Query`), baca mentah (`Read Cashflow from Sheets`), `Read Market Watchlist`, dan `Read WoW Analytics` (tanpa LLM). Sejak `v0.3.13`: jurnal investasi `Investment Query` (baca) dan `Log Investment v2.1` (beli, jual, tukar koin, dividen, hapus, koreksi) menggantikan tool baca portofolio lama. Kolom `Akun` memakai daftar baku. Sejak `v0.3.1`: `Update Cashflow` (edit/hapus satu baris ber-guard) dan kamus kategori resmi. Sejak `v0.3.7`: `Export Document` (laporan cashflow Excel/PDF). Balasan pendek "ya"/"batal" ke kartu konfirmasi diteruskan langsung ke tool tanpa keputusan model (`F-ALANA-46`). |
 | **Proactive Check-in & Briefing** | Check-in harian pada 12:00, 17:00, 20:00, dan 22:30 WIB; Morning Briefing 07:30 WIB; Weekly Review Minggu 22:00 WIB. Status sumber deterministik (`ok`, `partial`, `empty_source`, `error`) memastikan error baca tidak dianggap nol transaksi/task. |
 | **Memori & State** | PostgreSQL Chat Memory (`hyera_chat_histories`, window 12 pesan, key efektif berawalan literal `=`) serta tabel state v0.2.5 (`hyera_inbound_events`, `hyera_action_log`, `hyera_checkin_state`, `hyera_pending_confirmations`, `hyera_policy_vocabulary`, `hyera_alert_log`). |
 | **Keandalan & Keamanan** | `Hyera Error Alert` v2 (redaksi secret/UUID, pembatas frekuensi 30 menit, degraded alert), image `n8nio/n8n:2.48.7` dipin, editor terikat ke `127.0.0.1:5678` + `N8N_SECURE_COOKIE=true`, dan backup terenkripsi `backup_db.sh` (SQLite + Supabase `pg_dump` + konfigurasi + `SHA256SUMS`). |
@@ -239,14 +239,20 @@ Konfigurasi [docker-compose.yml](docker-compose.yml) mengikat port ke `127.0.0.1
 | Dokumen | Isi |
 | :--- | :--- |
 | [docs/versioning.md](docs/versioning.md) | Master roadmap, namespace governance, kontrak baseline, action policy, QA & App track |
-| [CHANGELOG.md](CHANGELOG.md) | Riwayat rilis aktual Core (`v0.1.0`–`v0.3.6`), Gateway (`gateway-v0.x`), dan App (`app-v0.1.x`, `app-design-v1.0`) |
+| [CHANGELOG.md](CHANGELOG.md) | Riwayat rilis aktual Core (`v0.1.0`–`v0.3.13`), Gateway (`gateway-v0.x`), App (`app-v0.x`), dan Desain (`app-design-v1.x`–`v2.0`) |
+| [docs/status.md](docs/status.md) | Status rilis per komponen, tag → commit, matrix kompatibilitas (kanonis) |
+| [docs/findings.md](docs/findings.md) | Indeks temuan lintas komponen dan nomor ID berikutnya |
 | [docs/aturan-pengembangan.md](docs/aturan-pengembangan.md) | Aturan wajib kontributor, alur Git server-vs-laptop, jebakan n8n 2.48, dan checklist |
 | [docs/alya/alya.md](docs/alya/alya.md) | Blueprint implementasi v0.2.x Alya |
 | [docs/alya/v0.2.5-regression-025-10.md](docs/alya/v0.2.5-regression-025-10.md) | Ringkasan kelulusan gate `v0.2.5` dan backlog menuju `v0.3+` |
 | [docs/alana/alana.md](docs/alana/alana.md) | Blueprint implementasi, kebijakan file intake & checklist `v0.3.0` Alana |
 | [docs/alana/v0.3.0-implementation-fase2-6.md](docs/alana/v0.3.0-implementation-fase2-6.md) | Laporan progres & bukti verifikasi `v0.3.0` Fase 2–7 |
-| `docs/alana/v0.3.x-design.md` | Rancangan, keputusan owner, dan bukti per rilis Alana; terbaru [v0.3.7](docs/alana/v0.3.7-design.md) (rilis 8 Des 2026) |
+| `docs/alana/v0.3.x-design.md` | Rancangan, keputusan owner, dan bukti per rilis Alana; terbaru [v0.3.13](docs/alana/v0.3.13-design.md) (rilis 19 Des 2026) |
+| [docs/astrid/astrid.md](docs/astrid/astrid.md) | Blueprint Astrid `v0.4.0` (live, belum di-tag) |
+| [docs/roadmap/](docs/roadmap/) | Rincian roadmap dan keputusan prioritas `ADR-ROADMAP-001`–`003` |
+| [docs/proses/panduan-pilot-supervisor.md](docs/proses/panduan-pilot-supervisor.md) | Koordinasi agen mode pilot (CNO/ACP v1) |
 | [docs/app/README.md](docs/app/README.md) | Blueprint HYERA App, daftar ADR, gate `APP-G01`–`G08`, matrix kompatibilitas |
+| `docs/app/gateway-v0.x-design.md` | Kontrak `/api/v1` per rilis Gateway, terbaru [gateway-v0.4-design.md](docs/app/gateway-v0.4-design.md) (Finance baca-saja) |
 | [docs/app/gateway-v0.2-design.md](docs/app/gateway-v0.2-design.md) | Rancangan dan kontrak chat App → Core (`gateway-v0.2.0`); deploy: [gateway-v0.2-deploy.md](docs/app/gateway-v0.2-deploy.md), runbook: [chat-app-server-runbook.md](docs/app/chat-app-server-runbook.md) |
 | [services/gateway/README.md](services/gateway/README.md) | Struktur kode dan endpoint gateway |
-| [docs/app/design/README.md](docs/app/design/README.md) | Paket desain visual App *Pure Sanctuary v1.0* |
+| [docs/app/design/README.md](docs/app/design/README.md) | Paket desain visual App (*Pure Sanctuary v1.0*, *Aurora Hybrid* `app-design-v2.0`) |

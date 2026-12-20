@@ -114,3 +114,46 @@ Urutan yang disarankan: **F1-A dan F1-C dulu** (menghilangkan risiko salah baca 
 - Tautan: skrip Python lokal di luar repo, membaca semua `.md` yang dilacak git (kecuali `docs/Openrouter/`), mencocokkan path dengan `git ls-files` dan anchor dengan judul berkas tujuan (gaya GitHub). Hasil diperiksa manual; fence empat backtick di `screen-specifications.md` dan contoh parser D7 menghasilkan positif palsu.
 - Jumlah dan status findings: `awk` atas kolom status tabel `findings.md`.
 - Laporan ini tidak memuat secret, ID workflow, alamat tailnet, atau angka keuangan.
+
+## 7. Status perbaikan (DOC-STEW-01, 20 Desember 2026)
+
+Dikerjakan sesuai ASSIGNMENT `CNO-018-SUP-03` (keputusan SUP K1–K9) dan izin owner untuk batch F1-A sampai F1-D. Satu commit per batch: F1-C `f32c5bc`, F1-A `3de63ad`, F1-B `d6fbcc9`, F1-D (commit yang memuat bagian ini).
+
+| ID | Status | Batch | Catatan |
+| :--- | :--- | :--- | :--- |
+| DOC-01 | diperbaiki | F1-D | Versi saat ini dan *Sedang berjalan* sesuai K9 |
+| DOC-02 | diperbaiki | F1-B | `(tag v0.3.13 → 2b36d7d)` |
+| DOC-03 | diperbaiki | F1-B | Entri `gateway-v0.4.0` dari progres dan status.md, tanpa ID workflow atau URL |
+| DOC-04 | diperbaiki | F1-C | ID berikutnya: `F-ALANA-109`, `F-GW-10`, `F-APP-31`; `F-ALANA-75` dicatat sebagai cadangan |
+| DOC-05 | diperbaiki | F1-A | |
+| DOC-06 | diperbaiki | F1-A | |
+| DOC-07 | diperbaiki | F1-A | |
+| DOC-08 | diperbaiki | F1-A | Header memakai **19 Des 2026**, sesuai §7 dokumen itu ("Go-live produksi (CORE-APPREAD-02, 19 Des 2026) — selesai"), bukan 20 Des seperti di K2. Pemakaian oleh `gateway-v0.4.0` sejak 20 Des disebut terpisah |
+| DOC-09 | diperbaiki | F1-A | `alana.md:9` sesuai K3, keluarga tidak dinyatakan ditutup |
+| DOC-10 | diperbaiki | F1-B | |
+| DOC-11 | diperbaiki | F1-B | *Berikutnya* menaut ke ADR-ROADMAP-002/003 dan dua draf rancangan |
+| DOC-12 | diperbaiki | F1-B | Blok lama dipindah apa adanya ke entri bertanggal (diperiksa skrip: tidak ada baris isi yang hilang; yang berubah hanya judul entri) |
+| DOC-13 | diperbaiki | F1-C | |
+| DOC-14 | diperbaiki | F1-C | Koreksi atas laporan §3.2: tabel Alana berisi 106 baris sebelum perbaikan (bukan 107), 108 sesudah 73/74 diindeks. Alya juga tidak cocok (ringkasan 1/14/1/2, tabel 2/15/1/0) |
+| DOC-15 | diperbaiki | F1-C | K4: kosakata dipertahankan dan dijelaskan di legenda; *Versi penutup* `v0.3.13 (fase-…)`. `F-ALANA-96` (`open`) tetap `fase-1` |
+| DOC-16 | sebagian | F1-C | `F-ALANA-72`, `79`–`92` → `resolved (menunggu tag v0.4.0; …)`. `73`/`74` diindeks dengan bukti (`v0.4.0-design` §9, §14.2; commit `3d1a08d`). **Ditunda:** `F-ALANA-76`–`78` (hotfix 17 Des) tidak diubah karena *Versi penutup*-nya `hotfix-76-78`, bukan `v0.4.0`. Perlu keputusan SUP apakah hotfix ikut tag `v0.4.0` |
+| DOC-17 | diperbaiki | F1-A | Baris "Status brief: DIJALANKAN" ditambahkan; baris lama diberi label "semula", isi brief lain tidak diubah |
+| DOC-18 | diperbaiki | F1-D, F1-B | K6: catatan pembekuan di `app/README.md` §4 (judul §4 tidak diubah karena dirujuk anchor dari `design-backlog.md`); status.md menjadi matrix kanonis |
+| DOC-19 | ditunda | F1-F | Di luar izin batch ini (kontrak `/api/v1` berlaku, `capabilities.finance_read`, `upstream_auth`) |
+| DOC-20 | diperbaiki | F1-A | Baris 210/368 diberi `<!-- check-docs-status: abaikan -->` |
+| DOC-21 | ditunda | F1-E | Perubahan skrip menunggu keputusan owner |
+| DOC-22 | diperbaiki | F1-D | Tabel fitur App dan Finance, tabel Dokumentasi ditambah status.md, findings.md, Astrid, roadmap, proses, dan kontrak Gateway. Label "*(10 tools)*" di baris Finance dihapus karena jumlahnya berubah sejak `v0.3.13` dan tidak diverifikasi dari server |
+| DOC-23 | ditunda | F1-F | K7 meminta label "arsip lokal, tidak wajib" pada rujukan `backups/cno/`, tetapi izin owner batch ini hanya F1-A sampai F1-D, dan DOC-23 ada di F1-F. Perlu izin owner terpisah (dua baris di `panduan-pilot-supervisor.md`, satu di `agent-prompt-app-v0.4.0.md`) |
+| DOC-24 | ditunda | F1-F | Keputusan owner/SUP |
+| DOC-25 | diperbaiki | F1-A | |
+| DOC-26 | diperbaiki | F1-B | |
+| DOC-27 | diperbaiki | F1-A | Hanya 2 anchor yang benar-benar rusak. Anchor `ADR-APP-004` ternyata positif palsu (pemeriksa awal salah membuang garis bawah) |
+| DOC-28 | diperbaiki | F1-D | Satu tautan ke ADR-ROADMAP-001–003 di header `versioning.md` |
+
+**Temuan baru saat perbaikan:**
+
+| ID | Prioritas | Berkas:baris | Masalah | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| DOC-29 | P2 | `docs/app/design/README.md:1, 3` | Judul "Pure Sanctuary v1.0" dan "**Sedang dirancang:** `app-design-v2.0` *Aurora Hybrid*", padahal `app-design-v2.0` sudah di-tag (`7793327`, 15 Des 2026) | ditunda (di luar daftar batch) |
+
+**Cek tautan ulang** (pemeriksa diperbaiki: fence empat backtick, kode inline, garis bawah di anchor): 145 berkas `.md`, **0 tautan atau anchor rusak**.
