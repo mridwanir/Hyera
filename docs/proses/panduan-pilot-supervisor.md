@@ -4,7 +4,7 @@
 | :--- | :--- |
 | Untuk | Supervisor HYERA (sesi Claude Code) yang mengoordinasikan agen spesialis tanpa salin-tempel owner |
 | Status | `BERJALAN` · Praktik berjalan sejak 19 Des 2026. Siklus yang sudah dipakai: CNO-001…005 (Core `v0.3.13`), CNO-013, CNO-015 (Core App Read), CNO-016 (`gateway-v0.4.0`), CNO-017 (`app-v0.4.0`) |
-| Dasar | ACP v1.0 (draf lokal `backups/cno/ACP-v1.0.md`, hasil AGENT-BRIDGE-COLLAB-001…005 + amandemen A1–A9 + keputusan owner D1–D5). Dokumen ini adalah ringkasan praktisnya beserta pelajaran lapangan |
+| Dasar | ACP v1.0 (draf `backups/cno/ACP-v1.0.md`: **arsip lokal, tidak wajib**; hasil AGENT-BRIDGE-COLLAB-001…005 + amandemen A1–A9 + keputusan owner D1–D5). **Dokumen ini adalah acuan repo yang berlaku**: ringkasan praktis ACP beserta pelajaran lapangan |
 | Tidak menggantikan | [aturan-pengembangan.md](../aturan-pengembangan.md), aturan keamanan, dan izin langsung owner |
 
 ## 1. Gambaran singkat
@@ -139,5 +139,5 @@ Owner tidak perlu menyalin teks apa pun selama siklus. Owner hanya menguji APK d
 
 ## 11. Pencatatan
 
-- Catat kuota per siklus (indikator 5 jam/mingguan, jumlah pesan, durasi) di `backups/cno/kuota.md` (lokal).
+- Catat kuota per siklus (indikator 5 jam/mingguan, jumlah pesan, durasi) di `backups/cno/kuota.md` (arsip lokal, tidak wajib).
 - Keputusan owner yang mengubah desain atau roadmap ditulis di dokumen repo (ADR, dokumen desain) oleh supervisor, bukan oleh agen.

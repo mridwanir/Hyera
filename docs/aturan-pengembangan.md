@@ -142,7 +142,10 @@ Sebelum agen paralel mulai, supervisor menetapkan siapa yang boleh mengubah file
 | Workflow n8n (server), `workflows/`, `db/migrations/`, `services/gateway/`, `docker-compose.yml` | Supervisor |
 | `docs/alana/` rancangan versi berjalan, `CHANGELOG.md`, [status.md](status.md) | Supervisor |
 | `apps/hyera_app/`, dokumen `docs/app/` yang disebut brief App | Agen App |
-| Dokumen tata kelola (`README.md`, `versioning.md`, `aturan-pengembangan.md`, [findings.md](findings.md)) | Agen dokumentasi, bila ditugaskan; selain itu supervisor |
+| Dokumen tata kelola (`README.md`, `versioning.md`, `aturan-pengembangan.md`, [findings.md](findings.md)) | Documentation Steward (DOC), bila ditugaskan; selain itu supervisor |
+| `docs/astrid/` rancangan versi berjalan, `docs/roadmap/` (ADR, rencana) | Supervisor |
+| `docs/app/design/` | Supervisor (isi dari paket App Design lewat owner); agen App untuk bagian yang disebut brief |
+| `docs/proses/`, indeks [docs/README.md](README.md), kontrak [docs/app/api-v1.md](app/api-v1.md) (sinkron dengan kode) | DOC, bila ditugaskan; keputusan isi tetap supervisor atau owner |
 
 Contoh format tabel kepemilikan untuk instruksi paralel:
 
@@ -156,6 +159,12 @@ Contoh format tabel kepemilikan untuk instruksi paralel:
 2. **Disetujui:** owner menyetujui; brief di-commit ke `main` sebelum agen dijalankan.
 3. **Dijalankan:** agen bekerja dari brief; penyimpangan wewenang dicatat sebagai temuan (`F-APP-xx`, `F-ALANA-xx`, …).
 4. **Arsip:** sesudah tag hasilnya dibuat, tambahkan satu baris di bawah judul brief: `> Status brief: DIJALANKAN <tanggal>, hasil: <tag/commit>`. Isi brief lain tidak diubah, sehingga tautan dan riwayat tetap utuh. Brief yang sedang berjalan tidak diberi baris ini.
+
+### 9.4 Koordinasi agen (CNO/ACP) dan Documentation Steward
+
+1. Koordinasi antarsesi Claude Code (ASSIGNMENT, CHECKPOINT, izin tetap owner) mengikuti [proses/panduan-pilot-supervisor.md](proses/panduan-pilot-supervisor.md). **Panduan itu acuan repo yang berlaku**; draf ACP v1.0 di `backups/cno/` adalah arsip lokal, tidak wajib dibaca.
+2. **Documentation Steward (DOC)** adalah role agen yang menjaga dokumen tetap akurat, konsisten, dan sesuai kode serta status rilis: audit, sinkron dokumen setelah tag (§10 butir 3–8), indeks `docs/README.md`, dan `scripts/check_docs_status.sh`. DOC bekerja di worktree sendiri, hanya commit lokal, dan tidak push, merge, atau tag. Menyentuh berkas milik supervisor hanya bila ASSIGNMENT menyebutnya.
+3. Izin tetap owner terikat pada satu Task ID dan nama sesi supervisor (panduan §4); Task baru memerlukan izin baru yang ditempel owner di sesi agen.
 
 ## 10. Sinkron dokumen saat rilis
 
