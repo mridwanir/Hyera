@@ -154,3 +154,17 @@ Revisi ini **menggantikan** §2–§5, §8, dan §12 bila bertentangan. Uji fung
 | U4 | Teks diringkas: "Nilai · n/m posisi", "Modal", "Hasil", "Harga per <waktu>", notice satu baris, tanpa kalimat penjelas berulang, dan footer "hanya membaca" dihapus |
 
 Catatan: U2 sengaja mengubah §5 ("rugi netral") atas keputusan owner. Ketentuan "makna tidak hanya lewat warna" tetap dipenuhi oleh tanda +/−.
+
+## 14. S08b sebagai pager halaman penuh (keputusan owner 20 Des 2026)
+
+Bagian ini menggantikan tab U3. Keputusan diambil setelah tiga putaran uji HP (fase4c/4d/4e). Build fase4e **diterima owner**.
+
+| # | Ketentuan |
+| :--- | :--- |
+| P1 | S08b berupa pager horizontal yang mengisi seluruh area di bawah header, dengan 5 halaman: **Total · Kripto · Saham · Dividen · Terealisasi**. Halaman bawaan Total. Setiap halaman memuat kartu ringkasan kelompok (judul di kiri atas, ikon mata di kanan atas) beserta daftarnya. Kurs hanya ada di halaman Kripto. Owner bisa menggeser dari bagian halaman mana pun |
+| P2 | Setiap halaman bisa digulir vertikal sendiri dan posisi gulirnya disimpan. Tarik-untuk-memperbarui ada di setiap halaman tetapi tetap memakai satu request. Berpindah halaman tidak memicu request |
+| P3 | Bilah bawah menempel di bawah layar, dalam jangkauan jempol. Isinya titik indikator (tanpa teks n/5, bisa diketuk, area sentuh 48dp) dan tombol "Bahas di Chat" |
+| P4 | Halaman penuh tanpa intipan kartu sebelah. Tinggi kartu mengikuti isinya |
+| P5 | Semantik "<judul>, halaman n dari 5" dengan aksi halaman berikutnya/sebelumnya. Bila reduced motion aktif, perpindahan langsung tanpa animasi |
+
+Alasan: carousel kartu (area geser hanya sepertiga atas, dan makin kecil di kartu yang pendek) sulit dijangkau jempol. Baris 5 tab juga memaksa owner menggeser untuk mencapai Terealisasi.
