@@ -42,6 +42,18 @@ Seluruh perubahan tercatat mengikuti **HYERA Custom Versioning & Namespace Conve
 
 ---
 
+## [app-v0.4.0] — 2026-12-20 · App — Finance baca-saja + Portofolio (belum bertag; menunggu merge dan tag owner)
+
+- **Finance baca-saja:** S08 Ringkasan (periode, Selisih, Pemasukan/Pengeluaran, kategori sebagai daftar, transaksi dengan paging), kartu Portofolio, S08a detail transaksi (hanya membuka Chat untuk mencatat; tanpa tulis dari App), keadaan per bagian (memuat/kosong/gagal/sebagian) dan Mode contoh. Data hanya di memori, tidak ada cache disk; tarik-untuk-muat-ulang.
+- **S08b Detail Portofolio:** pager halaman penuh Total · Kripto · Saham · Dividen · Terealisasi (P1–P7): tiap halaman = kartu ringkasan + daftarnya, bergulir sendiri (posisi gulir tersimpan), geser dari mana saja; bilah bawah menempel berisi titik indikator (bisa diketuk, 48 dp) dan "Bahas di Chat". Pindah halaman tanpa request baru; semantik "<judul>, halaman n dari 5" + aksi berikutnya/sebelumnya; Kurangi efek → lompat tanpa animasi.
+- **Privasi (D1–D3):** angka tersamar bawaan, ikon mata (satu status untuk S08/S08a/S08b, di judul kartu), disamarkan lagi pada setiap keadaan selain `resumed` dan saat sesi berubah; nilai asli tidak dibangun saat tersamar; tanpa `FLAG_SECURE`; log dan disk bebas angka.
+- **Angka:** string desimal dari server (tanpa float; App tidak menghitung), `null` ≠ "0", n/m posisi dari coverage server. Plus/minus dengan warna hijau/merah (teks "+"/"−" tetap ada; kontras ≥ 4,5:1).
+- **Revisi owner:** U1–U4 (ikon mata, +/− berwarna tanpa kata Untung/Rugi, teks lebih ringkas) dan P1–P7 (carousel kartu → pager halaman penuh setelah uji HP).
+- **Bukti:** `flutter analyze` bersih, **1039 test lulus** (857 lama tidak dilemahkan), 23 golden Finance; tanpa dependensi baru; APK uji fase4–4e diuji owner di HP, build 4e diterima.
+- **Belum diuji di perangkat:** pratinjau Recents (FIN-QA 35) dan pembacaan TalkBack nyata dicatat di [app-v0.4-progress.md](docs/app/app-v0.4-progress.md).
+
+---
+
 ## [app-v0.3.2] — 2026-12-18 · App — Voice note dan penyegaran Chat
 
 - **Voice note (V1–V5):** ikon mic di kotak tulis (hanya bila server `voice_notes: true`). Ketuk mulai, ketuk berhenti; indikator merekam selalu terlihat, tanpa rekaman latar. Batas 2:00 (peringatan "10 detik lagi" di 1:50), < 1 dtk dibuang, terputus/ke belakang → disimpan + "Rekaman terhenti". **Dengar ulang** sebelum kirim (putar/jeda/hapus). Dikirim lewat jalur lampiran v0.3.1 (`type: voice`, m4a mono 64 kb/s, `X-Audio-Duration-Ms`); bubble "Voice note · m:ss" + transkrip dan Salin. Suara tidak bisa menjawab kartu konfirmasi; berkas rekaman dihapus setelah terkirim/dihapus/App dimulai; log tanpa audio atau transkrip. Dependensi baru: `record 6.2.1`, `just_audio 0.10.6`; izin `RECORD_AUDIO` (mikrofon opsional).

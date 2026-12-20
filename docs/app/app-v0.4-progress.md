@@ -5,7 +5,14 @@
 | Brief | [agent-prompt-app-v0.4.0.md](agent-prompt-app-v0.4.0.md) (CNO-017, Task `APP-0400-01`) |
 | Branch | `feat/app-v0.4.0` (lokal, belum di-push) |
 | Basis | `4ce6699` |
-| Status | Fase 0–3 selesai. Fase 4 (APK uji, HP owner) dan Fase 5 (versi, CHANGELOG, APK rilis) **belum** |
+| Status | Fase 0–5 selesai (lokal). Versi `0.4.0+13`, CHANGELOG ditulis, APK rilis dibuat. Belum di-push/merge/tag (owner + SUP) |
+
+## Hasil akhir (Fase 5)
+
+- Pengerjaan sesudah Fase 3 atas arahan supervisor dan uji HP owner: H1–H7 (hierarki visual), U1–U4 (koreksi owner), carousel kartu (C1–C7, C5') lalu **pager halaman penuh (P1–P7)**; build uji `fase4`…`fase4e` (4e diterima owner).
+- `flutter analyze`: bersih. `flutter test`: **1039 lulus**. Golden Finance: 23.
+- `pubspec.yaml`: `0.4.0+13`. Tanpa dependensi baru. Entri `app-v0.4.0` ada di `CHANGELOG.md` (belum bertag).
+- Layar S08b kini: pager 5 halaman (Total · Kripto · Saham · Dividen · Terealisasi), tiap halaman bergulir sendiri; titik indikator + "Bahas di Chat" menempel di bawah; tanpa baris tab/carousel kartu. Bagian di bawah yang menyebut tab adalah riwayat Fase 3.
 
 ## Bukti (akhir Fase 3)
 
@@ -67,4 +74,4 @@
 ## Hal yang sengaja belum dikerjakan
 
 - Teks "Tarik/Lepas untuk memperbarui" per keadaan (A2): memakai `RefreshIndicator` bawaan; hasilnya tampil sebagai pesan singkat ("Data telah diperbarui." dll.).
-- Fase 4 (APK uji) dan Fase 5 (versi `0.4.0+13`, CHANGELOG, ukuran APK, APK rilis). Tidak ada push/merge/tag.
+- Push, merge, dan tag: milik owner + supervisor.
