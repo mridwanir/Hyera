@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hyera_app/app/router.dart';
 import 'package:hyera_app/core/api/api_failure.dart';
+import 'package:hyera_app/core/widgets/hyera_icons.dart';
 import 'package:hyera_app/core/widgets/nav_keys.dart';
 import 'package:hyera_app/features/finance/application/finance_privacy.dart';
 import 'package:hyera_app/features/finance/domain/finance_models.dart';
@@ -269,6 +270,41 @@ void main() {
       expect(find.text('Rp ••••'), findsNothing);
       expect(find.textContaining('Rp'), findsWidgets);
       expect(p.repo.calls, isEmpty);
+    });
+  });
+
+  group('U1/U2: judul dan nilai tidak pernah pecah di tengah kata/angka', () {
+    for (final w in [320.0, 360.0, 411.0]) {
+      testWidgets('lebar $w dp: satu baris', (tester) async {
+        await pumpHome(tester, size: Size(w, 1200));
+        await tester.ensureVisible(find.text('Selisih bulan ini'));
+        await tester.pumpAndSettle();
+        // Satu baris titleMedium (16 × 1,4 ≈ 22) dan titleLarge (20 × 1,3 = 26).
+        expect(tester.getSize(find.text('Keuangan')).height, lessThan(26));
+        await _tapEye(tester);
+        final net = find.textContaining('7.389.696.520');
+        expect(net, findsOneWidget);
+        expect(tester.getSize(net).height, lessThan(32));
+        final pf = find.textContaining('11.000.000');
+        expect(tester.getSize(pf).height, lessThan(26));
+        // Kartu tidak melebihi layar.
+        expect(tester.getRect(net).right, lessThanOrEqualTo(w));
+      });
+    }
+
+    testWidgets('ikon dokumen hanya di tata letak satu kolom', (tester) async {
+      await pumpHome(tester, size: const Size(411, 1200));
+      expect(find.text('Keuangan'), findsOneWidget);
+      // Half-lebar (>= 360 dp, teks normal): hanya Planner yang berikon dokumen
+      // di barisnya; kartu Keuangan tanpa ikon dokumen.
+      final cardIcons = find.descendant(
+        of: find.ancestor(
+          of: find.text('Selisih bulan ini'),
+          matching: find.byType(InkWell),
+        ),
+        matching: find.byType(HyeraIcon),
+      );
+      expect(cardIcons, findsNothing);
     });
   });
 

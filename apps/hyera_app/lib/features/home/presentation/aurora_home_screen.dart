@@ -94,7 +94,7 @@ class AuroraHomeScreen extends ConsumerWidget {
                       SampleHomeCards(state: sample),
                       gap,
                       // Mode contoh: angka fiktif dari fixture lokal.
-                      const HomeFinanceCard(),
+                      const HomeFinanceCard(fullWidth: true),
                     ],
                     gap,
                     if (hasReply) ...[

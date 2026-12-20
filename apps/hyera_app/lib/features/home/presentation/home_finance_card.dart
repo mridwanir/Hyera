@@ -27,7 +27,10 @@ import '../application/home_finance_privacy.dart';
 /// - App tidak menghitung: angka dari server apa adanya. Tanda dan warna
 ///   hanya muncul saat angka terlihat.
 class HomeFinanceCard extends ConsumerWidget {
-  const HomeFinanceCard({super.key});
+  const HomeFinanceCard({super.key, this.fullWidth = false});
+
+  /// `true` bila kartu menempati satu baris penuh (Mode contoh).
+  final bool fullWidth;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -42,14 +45,29 @@ class HomeFinanceCard extends ConsumerWidget {
         body: AuroraCopy.soonFinanceShort,
       );
     }
-    return _LiveCard(sample: sample);
+    return _LiveCard(sample: sample, fullWidth: fullWidth);
   }
 }
 
+/// Satu baris, mengecil bila tak muat; tidak pernah pecah di tengah kata/angka.
+class _OneLine extends StatelessWidget {
+  const _OneLine({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => FittedBox(
+    fit: BoxFit.scaleDown,
+    alignment: Alignment.centerLeft,
+    child: child,
+  );
+}
+
 class _LiveCard extends ConsumerWidget {
-  const _LiveCard({required this.sample});
+  const _LiveCard({required this.sample, required this.fullWidth});
 
   final bool sample;
+  final bool fullWidth;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -73,6 +91,11 @@ class _LiveCard extends ConsumerWidget {
       }
     }
 
+    // Sama dengan aturan satu kolom di Home (lebar < 360 atau teks besar).
+    final showIcon =
+        fullWidth ||
+        MediaQuery.sizeOf(context).width < 360 ||
+        MediaQuery.textScalerOf(context).scale(10) > 13;
     final eyeLabel = hidden ? FinanceCopy.show : FinanceCopy.hide;
     return FrostedSurface(
       child: Material(
@@ -90,41 +113,55 @@ class _LiveCard extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    HyeraIcon(HyeraIcons.doc, size: 20, color: scheme.primary),
-                    const SizedBox(width: SanctuarySpacing.xs),
-                    Expanded(
-                      child: Semantics(
-                        header: true,
-                        child: Text(
-                          AuroraCopy.homeFinance,
-                          style: theme.textTheme.titleMedium,
+                // Ikon dokumen hanya di tata letak satu kolom/lebar penuh; di kartu
+                // setengah lebar judul + mata 48 dp perlu semua ruang.
+                Builder(
+                  builder: (context) => Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      if (showIcon) ...[
+                        HyeraIcon(
+                          HyeraIcons.doc,
+                          size: 20,
+                          color: scheme.primary,
+                        ),
+                        const SizedBox(width: SanctuarySpacing.xs),
+                      ],
+                      Expanded(
+                        child: Semantics(
+                          header: true,
+                          child: _OneLine(
+                            child: Text(
+                              AuroraCopy.homeFinance,
+                              maxLines: 1,
+                              softWrap: false,
+                              style: theme.textTheme.titleMedium,
+                            ),
+                          ),
                         ),
                       ),
-                    ),
-                    Semantics(
-                      container: true,
-                      button: true,
-                      label: eyeLabel,
-                      onTap: toggle,
-                      excludeSemantics: true,
-                      child: IconButton(
-                        onPressed: toggle,
-                        tooltip: eyeLabel,
-                        constraints: const BoxConstraints(
-                          minWidth: 48,
-                          minHeight: 48,
-                        ),
-                        icon: Icon(
-                          hidden
-                              ? Icons.visibility_outlined
-                              : Icons.visibility_off_outlined,
+                      Semantics(
+                        container: true,
+                        button: true,
+                        label: eyeLabel,
+                        onTap: toggle,
+                        excludeSemantics: true,
+                        child: IconButton(
+                          onPressed: toggle,
+                          tooltip: eyeLabel,
+                          constraints: const BoxConstraints(
+                            minWidth: 48,
+                            minHeight: 48,
+                          ),
+                          icon: Icon(
+                            hidden
+                                ? Icons.visibility_outlined
+                                : Icons.visibility_off_outlined,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
                 if (sample) ...[
                   const SizedBox(height: SanctuarySpacing.xxs),
@@ -179,12 +216,14 @@ class _Mask extends ConsumerWidget {
   final TextStyle? style;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => PrivateText(
-    visible: () => '',
-    hidden: Masked.idr,
-    style: style,
-    semanticsPrefix: label,
-    hiddenState: homeFinanceHiddenProvider,
+  Widget build(BuildContext context, WidgetRef ref) => _OneLine(
+    child: PrivateText(
+      visible: () => '',
+      hidden: Masked.idr,
+      style: style,
+      semanticsPrefix: label,
+      hiddenState: homeFinanceHiddenProvider,
+    ),
   );
 }
 
@@ -275,15 +314,20 @@ class _NetValue extends StatelessWidget {
     }
     final payload = env.payload;
     if (env.status == ReadStatus.empty || payload == null) {
-      return Text(FinanceCopy.homeEmpty, style: style);
+      return Text(
+        FinanceCopy.homeEmpty,
+        style: Theme.of(context).textTheme.bodyMedium,
+      );
     }
     return Row(
       children: [
         Flexible(
-          child: ProfitLossText(
-            pnl: payload.net,
-            style: style,
-            hiddenState: homeFinanceHiddenProvider,
+          child: _OneLine(
+            child: ProfitLossText(
+              pnl: payload.net,
+              style: style,
+              hiddenState: homeFinanceHiddenProvider,
+            ),
           ),
         ),
         if (env.isPartial) const _PartialMark(),
@@ -320,10 +364,12 @@ class _PortfolioValue extends StatelessWidget {
     return Row(
       children: [
         Flexible(
-          child: PrivateMoney(
-            p == null || noneValued ? null : p.total.valueNow,
-            style: style,
-            hiddenState: homeFinanceHiddenProvider,
+          child: _OneLine(
+            child: PrivateMoney(
+              p == null || noneValued ? null : p.total.valueNow,
+              style: style,
+              hiddenState: homeFinanceHiddenProvider,
+            ),
           ),
         ),
         if (env.isPartial) const _PartialMark(),
