@@ -1,6 +1,8 @@
 # Prompt Eksekusi — HYERA App `app-v0.3.2`: Voice Note + Waktu Pesan (untuk agen App)
 
-> Status brief (18 Des 2026): **Fase 1–5 selesai di `feat/app-v0.3.2`, menunggu rilis supervisor (belum di-tag).** Semula: SIAP DIJALANKAN **setelah `app-v0.3.1` dirilis** (ditulis supervisor 15 Desember 2026; dependensi §5 disetujui owner 15 Desember 2026)
+> Status brief: DIJALANKAN (dirilis sebagai `app-v0.3.2`, 18 Desember 2026)
+
+> Status brief semula (18 Des 2026): **Fase 1–5 selesai di `feat/app-v0.3.2`, menunggu rilis supervisor (belum di-tag).** Semula: SIAP DIJALANKAN **setelah `app-v0.3.1` dirilis** (ditulis supervisor 15 Desember 2026; dependensi §5 disetujui owner 15 Desember 2026)
 
 > Dokumen ini adalah **brief** yang dibaca agen App. Brief ini sudah memuat persetujuan owner untuk langkah di bagian **Wewenang**. Hal di luar itu tetap harus ditanyakan.
 

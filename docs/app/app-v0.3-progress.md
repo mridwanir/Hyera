@@ -1,7 +1,7 @@
 # app-v0.3.0 "Aurora Shell" — Progres
 
 Branch `feat/app-v0.3.0` (lokal, belum di-push). Brief: `agent-prompt-app-v0.3.0.md`.
-Status per 2026-12-15: **Fase 5 selesai, berhenti sebelum merge/tag.**
+Status: **Dirilis** sebagai `app-v0.3.0` (15 Des 2026), `app-v0.3.1` (16 Des 2026), dan `app-v0.3.2` (18 Des 2026); tag dan commit di [status.md](../status.md). Semula per 2026-12-15: Fase 5 selesai, berhenti sebelum merge/tag.
 
 ## Selesai
 
@@ -207,7 +207,7 @@ cek dua instance saat Bagikan (`singleTop` dipertahankan).
 ## Fase 5 — penutupan app-v0.3.1
 
 - Versi `0.3.1+11`; `AppConfig.appVersion` `app-v0.3.1` (dijaga test F-APP-22).
-  CHANGELOG diisi, **belum di-tag**, tanpa push/merge.
+  CHANGELOG diisi, **belum di-tag**, tanpa push/merge. <!-- check-docs-status: abaikan -->
 - `flutter analyze` bersih; **796 test lulus**.
 - APK rilis arm64: `apps/hyera_app/build/uji/hyera-v0.3.1+11.apk`, **36.304.273 B**
   (34,6 MB); sebelum (app-v0.3.0) 36.006.428 B → +297.845 B (+0,8%).
@@ -365,7 +365,7 @@ W4 memakai fokus.
 
 ## app-v0.3.2 — Fase 5 selesai (18 Des 2026)
 - Versi `0.3.2+12` (`pubspec.yaml`), `AppConfig.appVersion` `app-v0.3.2` (dijaga
-  test F-APP-22), CHANGELOG `[app-v0.3.2]` (belum di-tag), status brief diperbarui.
+  test F-APP-22), CHANGELOG `[app-v0.3.2]` (belum di-tag), status brief diperbarui. <!-- check-docs-status: abaikan -->
 - `flutter analyze` bersih; `flutter test` **857 lulus** (796 lama tidak dilemahkan).
 - APK rilis: `apps/hyera_app/build/uji/hyera-app-v0.3.2-build12.apk` (rilis
   arm64, `.env.device` + kunci rilis disalin sementara dan dihapus, tanpa dibaca).

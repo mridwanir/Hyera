@@ -1,6 +1,8 @@
 # Prompt Eksekusi — HYERA Core `v0.3.13`: Jurnal Investasi (baca + tulis) (untuk agen workflow)
 
-> Status brief: SIAP DIJALANKAN **setelah Astrid `v0.4.0` Bagian A (registry) dipublish** — PA disentuh kedua pekerjaan, jadi tidak paralel (ditulis supervisor 16 Desember 2026)
+> Status brief: DIJALANKAN (dirilis sebagai `v0.3.13`, 19 Desember 2026)
+
+> Status brief semula: SIAP DIJALANKAN **setelah Astrid `v0.4.0` Bagian A (registry) dipublish** — PA disentuh kedua pekerjaan, jadi tidak paralel (ditulis supervisor 16 Desember 2026)
 
 > **Pembaruan 19 Desember 2026 (supervisor):** Astrid tahap A–E selesai dan live; Astrid masuk pengamatan 7 hari (Fase 4, mulai 21 Des). PA dan beberapa tool berubah banyak sejak brief ini ditulis: **mulai dari versi live terbaru**, bukan versi yang disebut di bawah. Versi live terverifikasi 19 Des: PA `be064096`, Cluster Finance & Market `7778647c`, Log Cashflow `dcf85fdc`. Selama pengamatan Astrid, perubahan PA yang dipublish wajib dikoordinasikan supervisor (jangan mengubah perilaku jadwal/agenda). Fase 0 dijalankan sebagai pilot CNO-001 (assignment dari sesi Supervisor lewat pesan native).
 

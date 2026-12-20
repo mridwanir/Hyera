@@ -4,42 +4,10 @@ Seluruh perubahan tercatat mengikuti **HYERA Custom Versioning & Namespace Conve
 
 ---
 
-## [Unreleased] — Gateway App & App Track Paralel
+## [Unreleased] — Core `v0.4.0` Astrid (live, belum di-tag)
 
-### Rancangan
-- [docs/app/gateway-v0.2-design.md](docs/app/gateway-v0.2-design.md) (6 Desember 2026; keputusan GW9–GW20 disetujui owner 7 Desember 2026, GW16/GW19/GW20 diubah): chat teks App → Core lewat job async (`POST /messages`, `GET /jobs/{id}`, cancel, riwayat), idempotency, satu memori dengan Telegram, konfirmasi Ya/Batal lewat jalur pengikatan Alana, transport gateway → n8n berlapis (Header Auth + HMAC + blok path publik); pasangan Core `v0.3.6` dan `app-v0.1.4`.
-- [docs/alana/v0.3.4-design.md](docs/alana/v0.3.4-design.md) (5 Desember 2026, disetujui owner): Google Drive folder `Hyera` sebagai lemari HYERA — cari dan baca file lewat nama atau URL (Docs, Sheets, Slides, PDF, gambar/scan via OCR), batas folder dicek di kode, status kosong/tidak diizinkan/gagal akses dibedakan, arsip otomatis file Telegram ke `Hyera/telegram`, perintah "simpan file …" yang langsung merapikan ke folder kategori (rapat, undangan, invoice, …), perbaikan `F-ALANA-14` dan `F-ALANA-23`; dirilis 5 Desember 2026 (tag `v0.3.4`); brief [agent-prompt-v0.3.4.md](docs/alana/agent-prompt-v0.3.4.md).
-- [docs/alana/v0.3.3-design.md](docs/alana/v0.3.3-design.md) (4 Desember 2026): OCR foto/gambar dan PDF scan lewat model vision, teks per halaman dengan sitasi, kandidat kuitansi tervalidasi (tanpa tulis otomatis ke ledger), 6 spike, 12 skenario uji, keputusan D1–D8.
-- [docs/app/gateway-v0.1-design.md](docs/app/gateway-v0.1-design.md) (4 Desember 2026, disetujui owner): gateway App lewat Tailscale, pairing QR sekali pakai, token sesi yang bisa dicabut; brief [agent-prompt-app-v0.1.3.md](docs/app/agent-prompt-app-v0.1.3.md).
-
-### HYERA Gateway — gateway-v0.1.0 (`tag: gateway-v0.1.0`, 4 Desember 2026)
-- Fase 1–2 (4 Desember 2026): service FastAPI [services/gateway/](services/gateway/) (`health`, `auth/enroll`, `me`, `auth/logout`; pairing QR `hyera-pair:v1:<KODE>`; token `hyr_` ber-hash; CLI `init-owner`/`pair`/`devices`/`revoke`), service `hyera-gateway` (256 MB, `127.0.0.1:8088`), migrasi `gateway_v0.1_001` + rollback. pytest 106 lulus di laptop. Langkah owner: [docs/app/gateway-v0.1-deploy.md](docs/app/gateway-v0.1-deploy.md).
-- Fase 3–4 (4 Desember 2026): di-deploy owner di server (Tailscale Serve HTTPS); smoke test lewat tailnet PASS 31/31 (TLS, 401/404/409/413/422/429, kode sekali pakai dan hangus setelah 5 salah, logout dan revoke CLI). HP owner sudah pairing. Perbaikan teks `pair --no-qr` (pytest 107 lulus). Fase 5: uji bersama HP owner PASS (pairing, `me`, logout, Tailscale mati → error aman). Rincian: [gateway-v0.1-design.md §12](docs/app/gateway-v0.1-design.md#12-status-implementasi).
-
-### HYERA App — Pure Sanctuary v1.0 (`tag: app-design-v1.0`, 7 Desember 2026)
-- Redesign visual App dari paket desain [docs/app/design/](docs/app/design/) (arah *Pure Sanctuary*, dikonsep ChatGPT, prototype diterima owner 5 Des 2026), dikerjakan agen App di branch `feat/app-pure-sanctuary` dengan brief [agent-prompt-app-design-v1.0.md](docs/app/agent-prompt-app-design-v1.0.md): tema Sanctuary light/dark, persona asli `neutral.png` (hash cocok manifest), layar `/start`, ikon launcher `ic_hyera`, navigasi kapsul Beranda/Chat/Pengaturan, Home/Chat/Pengaturan/Pairing/QR di-restyle, aksesibilitas (text scale, reduced motion, semantics). Tanpa dependensi baru dan tanpa perubahan perilaku sesi/API/chat.
-- Bukti: analyze bersih, **274/274 test** (146 baseline + 128 baru, termasuk 10 golden) dijalankan ulang supervisor di branch dan sesudah merge; uji owner di HP Tecno Camon 40 Pro lulus (TalkBack, hapus animasi, kamera ditolak, keyboard, ikon launcher). SKIP: VQA-08 (lokalisasi ditunda), VQA-22 (profil performa). Rincian: [app-design-v1.0-progress.md](docs/app/app-design-v1.0-progress.md).
-- Tidak memakai nomor `app-v`: redesign ikut dirilis bersama `app-v0.1.4` (chat nyata, GW19). VD-05 (interaksi chat nyata) menunggu `gateway-v0.2.0`.
-
-### HYERA App — app-v0.1.0 s.d. app-v0.1.2 (Flutter Foundation, client + mock)
-- `app-v0.1.0`–`app-v0.1.2` (3 Desember 2026): proyek Flutter `apps/hyera_app/` (`id.my.hyera.app`, `minSdk` 26), shell UI Home/Chat/Settings, repository + Dio + mock sintetis, dan 29 contract test `/api/v1` (62/62 test lulus). Belum terhubung ke backend; APK debug `0.1.2` diuji owner di HP. `ADR-APP-001` `Accepted`. Rincian: [docs/app/app-v0.1-progress.md](docs/app/app-v0.1-progress.md).
-
-### Dokumentasi & Tata Kelola
-- Mengesahkan [docs/versioning.md](docs/versioning.md) (revisi 30 November 2026) sebagai master roadmap resmi pasca-lock `v0.2.5`, mencakup arah **Core v0.3 Alana**, **App Track paralel (`app-v0.1`–`app-v0.5`)**, **Athena v0.7** (*conditional*), serta **Brielle v1.7 / Blair v1.8** (*conditional*).
-- Menyelaraskan [README.md](README.md) dan menambahkan `CHANGELOG.md`.
-- Memperketat [.gitignore](.gitignore) untuk mengabaikan `.mcp.json`, `docs/auth/`, dan `docs/Openrouter/` sambil tetap mengizinkan `.env.example` di masa depan.
-
----
-
-## [v0.3.13] — 2026-12-19 · Alana — Jurnal investasi: baca dan tulis (belum bertag; menunggu merge dan tag owner)
-
-- **Baca:** tool `Investment Query` (tanpa LLM, status `ok/partial/error/invalid`): ringkasan, posisi, riwayat, untung/rugi terealisasi, dividen dari sheet jurnal baru; rupiah ringkasan dibulatkan (`F-ALANA-99`). Tool baca lama di Cluster (Read Crypto Portfolio, Read Saham Portfolio, Read Portfolio Summary) dibuang.
-- **Tulis:** `Log Investment v2.1` (tanpa LLM untuk jalur tulis): beli kripto/saham, jual (FIFO), tukar koin satu pratinjau (`swap_crypto`), dividen, serta hapus dan koreksi baris jurnal (`delete_entry`, `correct_entry`); cek jurnal sebelum tulis ("Sudah tercatat (ID, baris)"), anti-dobel dan konfirmasi ya/batal; balasan menyebut ID dan baris yang benar (ID jual untuk swap, `F-ALANA-105`).
-- **Guard:** `Log Cashflow` menolak transaksi investasi (`blocked_investment`, `F-ALANA-97`) dan Turn Gate Cluster mencakup jual/beli/dividen (`F-ALANA-94`). Cluster Finance Fase 2H: pertanyaan baca hanya memakai `Investment Query` (`F-ALANA-104`), label `investment_sell` dijelaskan sebagai rute internal (`F-ALANA-106`).
-- **Versi live:** Investment Query `fc06ff81` (rollback `8d5788b6`), Log Investment v2.1 `016d3ab0` (rollback `818df46a`), Cluster Finance `94532140` (rollback `4901e1d5`), Log Cashflow `eb1fa4be` (rollback `f63c3f38`), PA `fd57f183` (rollback `be064096`, satu baris `FIN`). Log Investment v1 dan v2 dinonaktifkan (unpublish, tidak dihapus). Migrasi DB `core_v0.3.13_001` dan `_002`.
-- **Bukti:** uji owner di sheet asli lulus 19 Desember 2026 (eks. 4369–4472, data uji sudah dibersihkan); regresi baca produksi sesudah Fase 2H (eks. 4498, 4500, 4502); unit test `tests/alana` (investasi, node code, guard cashflow, prompt Cluster).
-- **Catatan:** jalur tulis pasca-Fase 2H belum diuji manual owner (keputusan owner); diamati pada tulis berikutnya. `F-ALANA-107` (PA menjawab hapus dari ingatan tanpa tool) tetap terbuka (P3); rancangan label PA untuk `F-ALANA-106` ditunda sampai observasi Astrid selesai. Sheet lama (`Crypto_Investment`, `Saham_Investment`, `Dividen_Saham`, `portofolio_summary`) tidak dipakai lagi; owner boleh menghapusnya sendiri.
-
+- Astrid "Executive Morning", diperluas 18 Des 2026 menjadi "Astrid Sekretaris": registry, rencana harian beralasan + Morning Briefing, saran blok waktu, status proyek berbasis bukti; tahap A–E live per 19 Des 2026, hotfix `F-ALANA-76`..`78` (17 Des 2026).
+- Observasi 21–27 Des 2026; tag `v0.4.0` sesudahnya. Rincian: [docs/astrid/astrid.md](docs/astrid/astrid.md), status: [docs/status.md](docs/status.md).
 ---
 
 ## [app-v0.4.0] — 2026-12-20 · App — Finance baca-saja + Portofolio (tag `app-v0.4.0` → `9fc896b`)
@@ -51,6 +19,27 @@ Seluruh perubahan tercatat mengikuti **HYERA Custom Versioning & Namespace Conve
 - **Revisi owner:** U1–U4 (ikon mata, +/− berwarna tanpa kata Untung/Rugi, teks lebih ringkas) dan P1–P7 (carousel kartu → pager halaman penuh setelah uji HP).
 - **Bukti:** `flutter analyze` bersih, **1039 test lulus** (857 lama tidak dilemahkan), 23 golden Finance; tanpa dependensi baru; APK uji fase4–4e diuji owner di HP, build 4e diterima.
 - **Belum diuji di perangkat:** pratinjau Recents (FIN-QA 35) dan pembacaan TalkBack nyata dicatat di [app-v0.4-progress.md](docs/app/app-v0.4-progress.md).
+
+---
+
+## [gateway-v0.4.0] — 2026-12-20 · Gateway — Finance baca-saja untuk App (tag `gateway-v0.4.0` → `5152e71`)
+
+- **Endpoint baru:** `GET /api/v1/finance/summary`, `/transactions` (paging kursor, `limit` bawaan 30), `/transactions/{ref}`, `/portfolio`. Amplop baca bersama (`schema_version`, `status` ok/partial/empty/error, `revision`, `freshness`), `capabilities.finance_read` di `GET /me`, kill switch, header `no-store`. Kode error baru: `read_timeout` (504), `read_unavailable` (503), `stale_cursor` (409), `invalid_period` (422).
+- **Ke Core:** panggilan sinkron Bearer + HMAC ke workflow baru **Hyera App Read** (go-live 19 Des 2026, patch Cashflow Query, tool baca tanpa simpan data eksekusi). Penolakan kredensial gateway oleh n8n (401/403) → `503 read_unavailable` dengan outcome log `upstream_auth`, agar App tidak logout.
+- **Cache dan log:** cache memori 5 menit (hanya ok/partial/empty), single-flight, batas konkurensi; log `finance_read` tanpa angka, `ref`, atau nama kategori. Tanpa dependensi baru, migrasi, atau penyimpanan data keuangan.
+- **Bukti:** `pytest` 578 lulus (+218 baru), uji silang 47 amplop sintetis dari proyeksi Core; deploy dan smoke test owner 20 Des 2026 (semua op 200, `upstream_auth` 0, 422 untuk periode salah). Portofolio `partial`/`price_missing` dan `freshness` `unknown` (sheet belum punya waktu harga), diterima untuk versi ini.
+- Rincian: [docs/app/gateway-v0.4-progress.md](docs/app/gateway-v0.4-progress.md), [gateway-v0.4-design.md](docs/app/gateway-v0.4-design.md), runbook [gateway-v0.4-deploy.md](docs/app/gateway-v0.4-deploy.md).
+
+---
+
+## [v0.3.13] — 2026-12-19 · Alana — Jurnal investasi: baca dan tulis (tag `v0.3.13` → `2b36d7d`)
+
+- **Baca:** tool `Investment Query` (tanpa LLM, status `ok/partial/error/invalid`): ringkasan, posisi, riwayat, untung/rugi terealisasi, dividen dari sheet jurnal baru; rupiah ringkasan dibulatkan (`F-ALANA-99`). Tool baca lama di Cluster (Read Crypto Portfolio, Read Saham Portfolio, Read Portfolio Summary) dibuang.
+- **Tulis:** `Log Investment v2.1` (tanpa LLM untuk jalur tulis): beli kripto/saham, jual (FIFO), tukar koin satu pratinjau (`swap_crypto`), dividen, serta hapus dan koreksi baris jurnal (`delete_entry`, `correct_entry`); cek jurnal sebelum tulis ("Sudah tercatat (ID, baris)"), anti-dobel dan konfirmasi ya/batal; balasan menyebut ID dan baris yang benar (ID jual untuk swap, `F-ALANA-105`).
+- **Guard:** `Log Cashflow` menolak transaksi investasi (`blocked_investment`, `F-ALANA-97`) dan Turn Gate Cluster mencakup jual/beli/dividen (`F-ALANA-94`). Cluster Finance Fase 2H: pertanyaan baca hanya memakai `Investment Query` (`F-ALANA-104`), label `investment_sell` dijelaskan sebagai rute internal (`F-ALANA-106`).
+- **Versi live:** Investment Query `fc06ff81` (rollback `8d5788b6`), Log Investment v2.1 `016d3ab0` (rollback `818df46a`), Cluster Finance `94532140` (rollback `4901e1d5`), Log Cashflow `eb1fa4be` (rollback `f63c3f38`), PA `fd57f183` (rollback `be064096`, satu baris `FIN`). Log Investment v1 dan v2 dinonaktifkan (unpublish, tidak dihapus). Migrasi DB `core_v0.3.13_001` dan `_002`.
+- **Bukti:** uji owner di sheet asli lulus 19 Desember 2026 (eks. 4369–4472, data uji sudah dibersihkan); regresi baca produksi sesudah Fase 2H (eks. 4498, 4500, 4502); unit test `tests/alana` (investasi, node code, guard cashflow, prompt Cluster).
+- **Catatan:** jalur tulis pasca-Fase 2H belum diuji manual owner (keputusan owner); diamati pada tulis berikutnya. `F-ALANA-107` (PA menjawab hapus dari ingatan tanpa tool) tetap terbuka (P3); rancangan label PA untuk `F-ALANA-106` ditunda sampai observasi Astrid selesai. Sheet lama (`Crypto_Investment`, `Saham_Investment`, `Dividen_Saham`, `portofolio_summary`) tidak dipakai lagi; owner boleh menghapusnya sendiri.
 
 ---
 
@@ -202,6 +191,17 @@ Tiga tag dirilis bersama: chat teks App → `gateway-v0.2.0` → n8n Core `v0.3.
 - Bukti: `flutter analyze` bersih, **394/394 test** (diulang supervisor di branch; pohon `apps/` identik sesudah merge); uji HP owner lulus (pairing, chat, rekap, hapus → Ya → sekali, Batal → data tetap).
 - Gate: `APP-G04` dan `APP-G07` PASS; `APP-G05`, `APP-G06`, `APP-G08` sebagian (rincian di [docs/app/README.md](docs/app/README.md)), dikunci di `app-v0.1.5`. Masukan UX owner `F-APP-18`/`19` untuk `app-v0.1.5`.
 
+### Rancangan
+- [docs/app/gateway-v0.2-design.md](docs/app/gateway-v0.2-design.md) (6 Desember 2026; keputusan GW9–GW20 disetujui owner 7 Desember 2026, GW16/GW19/GW20 diubah): chat teks App → Core lewat job async (`POST /messages`, `GET /jobs/{id}`, cancel, riwayat), idempotency, satu memori dengan Telegram, konfirmasi Ya/Batal lewat jalur pengikatan Alana, transport gateway → n8n berlapis (Header Auth + HMAC + blok path publik); pasangan Core `v0.3.6` dan `app-v0.1.4`.
+
+---
+
+## [app-design-v1.0] — 2026-12-07 · Desain App — Pure Sanctuary v1.0 (`tag: app-design-v1.0`)
+
+- Redesign visual App dari paket desain [docs/app/design/](docs/app/design/) (arah *Pure Sanctuary*, dikonsep ChatGPT, prototype diterima owner 5 Des 2026), dikerjakan agen App di branch `feat/app-pure-sanctuary` dengan brief [agent-prompt-app-design-v1.0.md](docs/app/agent-prompt-app-design-v1.0.md): tema Sanctuary light/dark, persona asli `neutral.png` (hash cocok manifest), layar `/start`, ikon launcher `ic_hyera`, navigasi kapsul Beranda/Chat/Pengaturan, Home/Chat/Pengaturan/Pairing/QR di-restyle, aksesibilitas (text scale, reduced motion, semantics). Tanpa dependensi baru dan tanpa perubahan perilaku sesi/API/chat.
+- Bukti: analyze bersih, **274/274 test** (146 baseline + 128 baru, termasuk 10 golden) dijalankan ulang supervisor di branch dan sesudah merge; uji owner di HP Tecno Camon 40 Pro lulus (TalkBack, hapus animasi, kamera ditolak, keyboard, ikon launcher). SKIP: VQA-08 (lokalisasi ditunda), VQA-22 (profil performa). Rincian: [app-design-v1.0-progress.md](docs/app/app-design-v1.0-progress.md).
+- Tidak memakai nomor `app-v`: redesign ikut dirilis bersama `app-v0.1.4` (chat nyata, GW19). VD-05 (interaksi chat nyata) menunggu `gateway-v0.2.0`.
+
 ---
 
 ## [v0.3.5] — 2026-12-07 · Alana — Hotfix kategori cashflow & latensi (`tag: v0.3.5`)
@@ -231,6 +231,8 @@ Tiga tag dirilis bersama: chat teks App → `gateway-v0.2.0` → n8n Core `v0.3.
 - **Fase 8 (5 Desember 2026):** uji ulang owner D11 (link share dibaca, shortcut tersimpan, file sendiri di luar `Hyera` ditolak) dan CONF-01/02 live lulus; ekspor server `1dfed58` cocok dengan versi live; TEMP diarsipkan (16). Di-merge ke `main` atas permintaan owner; tag `v0.3.4` menunggu OK owner.
 
 - **Rilis (5 Desember 2026):** laporan agen diverifikasi ulang secara independen: versi live di n8n sama dengan ekspor `1dfed58`, tidak ada eksekusi `error`/`crashed` sejak publish D11, unit test 97/97 dijalankan ulang, pindai jalur tulis Drive (hanya buat folder, unggah arsip, shortcut, dan PATCH pindah/ubah nama), dan folder id `Hyera` tidak ada di repo. Tag `v0.3.4` → `3a95050`. Pembersihan sesudah rilis atas permintaan owner: file uji di Drive `Hyera` dipindah ke trash (bisa dipulihkan 30 hari) dan referensi dedup arsipnya dikosongkan; `push_workflows.sh` tidak lagi mengekspor workflow yang diarsip dan membuang metadata `shared` (`F-ALANA-31` ditutup), dan 102 ekspor workflow arsip/TEMP dihapus dari `workflows/`; permintaan hapus task dicatat sebagai `BL-TASK-01`. Agen App boleh mulai `gateway-v0.2.0` + `app-v0.1.4`; kontrak inti PA yang harus dijaga dicatat di [gateway-v0.1-design.md §10](docs/app/gateway-v0.1-design.md).
+- **Rancangan:** [docs/alana/v0.3.4-design.md](docs/alana/v0.3.4-design.md) (5 Desember 2026, disetujui owner): Google Drive folder `Hyera` sebagai lemari HYERA — cari dan baca file lewat nama atau URL (Docs, Sheets, Slides, PDF, gambar/scan via OCR), batas folder dicek di kode, status kosong/tidak diizinkan/gagal akses dibedakan, arsip otomatis file Telegram ke `Hyera/telegram`, perintah "simpan file …" yang langsung merapikan ke folder kategori (rapat, undangan, invoice, …), perbaikan `F-ALANA-14` dan `F-ALANA-23`; dirilis 5 Desember 2026 (tag `v0.3.4`); brief [agent-prompt-v0.3.4.md](docs/alana/agent-prompt-v0.3.4.md).
+
 ---
 
 ## [v0.3.3] — 2026-12-05 · Alana — OCR & Image Understanding (`tag: v0.3.3`)
@@ -240,6 +242,16 @@ Tiga tag dirilis bersama: chat teks App → `gateway-v0.2.0` → n8n Core `v0.3.
 - Workflow baru `Hyera Tool - Extract Image Document` (`b997aa13`); Extract PDF `ec0a9c65` (cabang OCR PDF scan; rollback `7f38a557`); Cleanup `08de8081` (rollback `666c5255`); PA `b3f674e9` (jalur foto, router 3 arah, gerbang album, prompt bagian 10; rollback `8bcd965c`).
 - Harness: Extract Image 16/16 (`1402`), Extract PDF OCR 3/3 (`1419`, `1450`), jalur gambar PA 14/14 (`1427`). Uji Telegram owner (eks. `1455`–`1519`): OCR-01/02/03/05/06/09/10/11, album 6 foto, regression DOC-01/SHEET-02/guard lulus; `F-ALANA-23` (P2, `confirmation_id` lama dari memori chat, bawaan sebelum `v0.3.3`) tercatat. `0` P0/P1. Ditutup: `F-ALANA-13`, `F-ALANA-19`. Dibawa: `F-ALANA-20`–`25`. Rincian: [docs/alana/v0.3.3-design.md §12](docs/alana/v0.3.3-design.md#12-status-implementasi).
 - **Fase 8 (5 Desember 2026):** ekspor server `804e2ef` cocok dengan keempat versi live; diverifikasi ulang dari data n8n (versi live, TEMP diarsipkan, album eks. `1492`/`1500`, unit test 74/74). Push `main` ke `543256b` dan tag `v0.3.3` atas persetujuan owner.
+- **Rancangan:** [docs/alana/v0.3.3-design.md](docs/alana/v0.3.3-design.md) (4 Desember 2026): OCR foto/gambar dan PDF scan lewat model vision, teks per halaman dengan sitasi, kandidat kuitansi tervalidasi (tanpa tulis otomatis ke ledger), 6 spike, 12 skenario uji, keputusan D1–D8.
+
+---
+
+## [gateway-v0.1.0] — 2026-12-04 · Gateway — pairing QR dan sesi App (`tag: gateway-v0.1.0`)
+
+- **Rancangan:** [docs/app/gateway-v0.1-design.md](docs/app/gateway-v0.1-design.md) (4 Desember 2026, disetujui owner): gateway App lewat Tailscale, pairing QR sekali pakai, token sesi yang bisa dicabut; brief [agent-prompt-app-v0.1.3.md](docs/app/agent-prompt-app-v0.1.3.md).
+- Fase 1–2 (4 Desember 2026): service FastAPI [services/gateway/](services/gateway/) (`health`, `auth/enroll`, `me`, `auth/logout`; pairing QR `hyera-pair:v1:<KODE>`; token `hyr_` ber-hash; CLI `init-owner`/`pair`/`devices`/`revoke`), service `hyera-gateway` (256 MB, `127.0.0.1:8088`), migrasi `gateway_v0.1_001` + rollback. pytest 106 lulus di laptop. Langkah owner: [docs/app/gateway-v0.1-deploy.md](docs/app/gateway-v0.1-deploy.md).
+- Fase 3–4 (4 Desember 2026): di-deploy owner di server (Tailscale Serve HTTPS); smoke test lewat tailnet PASS 31/31 (TLS, 401/404/409/413/422/429, kode sekali pakai dan hangus setelah 5 salah, logout dan revoke CLI). HP owner sudah pairing. Perbaikan teks `pair --no-qr` (pytest 107 lulus). Fase 5: uji bersama HP owner PASS (pairing, `me`, logout, Tailscale mati → error aman). Rincian: [gateway-v0.1-design.md §12](docs/app/gateway-v0.1-design.md#12-status-implementasi).
+- Pasangan App: `app-v0.1.3` (pairing QR + token opaque, Settings/Logout; tag → `fdef108`, 4 Desember 2026). Rincian: [docs/app/app-v0.1-progress.md](docs/app/app-v0.1-progress.md).
 
 ---
 
@@ -281,6 +293,12 @@ Tiga tag dirilis bersama: chat teks App → `gateway-v0.2.0` → n8n Core `v0.3.
 
 ---
 
+## [app-v0.1.0 · app-v0.1.1 · app-v0.1.2] — 2026-12-03 · App — Flutter Foundation, client + mock (`tag: app-v0.1.0`, `app-v0.1.1`, `app-v0.1.2`)
+
+- `app-v0.1.0`–`app-v0.1.2` (3 Desember 2026): proyek Flutter `apps/hyera_app/` (`id.my.hyera.app`, `minSdk` 26), shell UI Home/Chat/Settings, repository + Dio + mock sintetis, dan 29 contract test `/api/v1` (62/62 test lulus). Belum terhubung ke backend; APK debug `0.1.2` diuji owner di HP. `ADR-APP-001` `Accepted`. Rincian: [docs/app/app-v0.1-progress.md](docs/app/app-v0.1-progress.md).
+
+---
+
 ## [v0.3.0] — 2026-12-03 · Alana — Document Intake & PDF Intelligence (`tag: v0.3.0`)
 
 **Ringkasan rilis:** HYERA dapat menerima PDF lewat Telegram, memvalidasi (MIME, ukuran, halaman, enkripsi, korup, scan), mengekstrak teks per halaman ke cache TTL 24 jam, meringkas dengan rujukan halaman, dan membaca halaman bertahap. Isi dokumen diperlakukan sebagai data tak tepercaya: keenam write tool menahan aksi (konfirmasi "ya"/"batal") bila ada dokumen di pesan yang sama atau dibaca dalam 10 menit terakhir di chat itu. Gate `G0`–`G5` lulus dengan `0` temuan P0/P1 terbuka. Laporan: [Fase 0–1](docs/alana/v0.3.0-preflight-spike.md), [Fase 2–8](docs/alana/v0.3.0-implementation-fase2-6.md).
@@ -309,6 +327,14 @@ Tiga tag dirilis bersama: chat teks App → `gateway-v0.2.0` → n8n Core `v0.3.
   - **`F-ALANA-07` & `F-ALANA-10` ditutup:** uji tulis jalur biasa + konfirmasi `"ya"` di seluruh **6 write tool** lulus **`13/13`** (eks. `1051`), setelah memperbaiki bug `F-ALANA-10` di `Hyera Tool - Quick Brain Dump` (`cba8dfa2`, `Mark Succeeded` `queryReplacement` `$2`). `F-ALANA-06` masuk backlog pasca-`v0.3.0` atas keputusan owner 3 Des 2026, dikerjakan bersama `v0.3.1` (tool `Update Cashflow` memakai pola konfirmasi yang sama).
   - **Regression, Review Pro & Kebersihan:** `tests/alana/test_alana_core.js` **12/12 PASS**; 11 baseline + matriks §12.3 + guard 10 menit + `744/745` key `=` lulus (eks. `1070`, `Morning Briefing` `895`, `Check-in` `1026`/`1000`, `Weekly Review` `713`, `Error Alert` `1050`); review independen Pro read-only melaporkan **`0` P0/P1** (`1` P2 `F-ALANA-11` dan `6` P3 `F-ALANA-12`–`16` masuk backlog); seluruh **11/11** workflow `TEMP` (8 `v0.3.0` + 3 sisa `v0.2.5`) diarsipkan (`0` tersisa).
   - **`DOC-10` pasca-cleanup terverifikasi (3 Desember 2026, 04:39 WIB):** `Hyera Cleanup - Document Cache Daily` (`EFhKmU17gQbkANNd`) berjalan otomatis pada `2026-12-03 03:15:00 WIB` (eks. `1102`, `success`, 602 ms, `purged_pages: 0`, `purged_logs: 0`, selesai sebelum backup 03:45 WIB), dan `Extract PDF Document` tetap memiliki `0` eksekusi sukses tersimpan (`count=1`, hanya error `866`).
+
+---
+
+## [Tata kelola] — 2026-11-30 · Dokumentasi pasca-lock `v0.2.5` (tanpa tag)
+
+- Mengesahkan [docs/versioning.md](docs/versioning.md) (revisi 30 November 2026) sebagai master roadmap resmi pasca-lock `v0.2.5`, mencakup arah **Core v0.3 Alana**, **App Track paralel (`app-v0.1`–`app-v0.5`)**, **Athena v0.7** (*conditional*), serta **Brielle v1.7 / Blair v1.8** (*conditional*).
+- Menyelaraskan [README.md](README.md) dan menambahkan `CHANGELOG.md`.
+- Memperketat [.gitignore](.gitignore) untuk mengabaikan `.mcp.json`, `docs/auth/`, dan `docs/Openrouter/` sambil tetap mengizinkan `.env.example` di masa depan.
 
 ---
 

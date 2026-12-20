@@ -2,7 +2,7 @@
 
 | Atribut | Keterangan |
 | :--- | :--- |
-| Status | **Rancangan supervisor (15 Desember 2026), keputusan AS1–AS5 disetujui owner 15 Des 2026.** Detail teknis dipastikan di Fase 0 agen workflow ([brief](agent-prompt-v0.4.0.md)) |
+| Status | **Live, belum di-tag:** tahap A–E live per 19 Des 2026, observasi 21–27 Des 2026, tag `v0.4.0` sesudahnya ([status.md](../status.md)). Semula: rancangan supervisor 15 Des 2026, keputusan AS1–AS5 disetujui owner 15 Des 2026. Detail teknis dipastikan di Fase 0 agen workflow ([brief](agent-prompt-v0.4.0.md)) |
 | Masukan desain | `HYERA-COLLAB-017` (ChatGPT Design Lab, 15 Des 2026), diterapkan di §10 |
 | Dasar | [ADR-ROADMAP-001](../roadmap/ADR-ROADMAP-001-percepatan-dan-capability-mapping.md) (D1, D4), roadmap [era-0.md §6.4](../roadmap/era-0.md), keputusan owner D1–D5 (12 Des 2026) |
 | Rilis | `v0.4.0` "Executive Morning" (lihat §2 pemetaan micro-goal), **diperluas 18 Des 2026 menjadi "Astrid Sekretaris" (§12)**: tag menunggu tahap E + pengamatan 7 hari |

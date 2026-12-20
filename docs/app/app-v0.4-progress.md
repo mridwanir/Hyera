@@ -5,13 +5,13 @@
 | Brief | [agent-prompt-app-v0.4.0.md](agent-prompt-app-v0.4.0.md) (CNO-017, Task `APP-0400-01`) |
 | Branch | `feat/app-v0.4.0` (lokal, belum di-push) |
 | Basis | `4ce6699` |
-| Status | Fase 0–5 selesai (lokal). Versi `0.4.0+13`, CHANGELOG ditulis, APK rilis dibuat. Belum di-push/merge/tag (owner + SUP) |
+| Status | **Dirilis 20 Desember 2026** (tag `app-v0.4.0` → `9fc896b`). Fase 0–5 selesai; versi `0.4.0+13`, APK rilis dibuat |
 
 ## Hasil akhir (Fase 5)
 
 - Pengerjaan sesudah Fase 3 atas arahan supervisor dan uji HP owner: H1–H7 (hierarki visual), U1–U4 (koreksi owner), carousel kartu (C1–C7, C5') lalu **pager halaman penuh (P1–P7)**; build uji `fase4`…`fase4e` (4e diterima owner).
 - `flutter analyze`: bersih. `flutter test`: **1039 lulus**. Golden Finance: 23.
-- `pubspec.yaml`: `0.4.0+13`. Tanpa dependensi baru. Entri `app-v0.4.0` ada di `CHANGELOG.md` (belum bertag).
+- `pubspec.yaml`: `0.4.0+13`. Tanpa dependensi baru. Entri `app-v0.4.0` ada di `CHANGELOG.md` (tag `app-v0.4.0`).
 - Layar S08b kini: pager 5 halaman (Total · Kripto · Saham · Dividen · Terealisasi), tiap halaman bergulir sendiri; titik indikator + "Bahas di Chat" menempel di bawah; tanpa baris tab/carousel kartu. Bagian di bawah yang menyebut tab adalah riwayat Fase 3.
 
 ## Bukti (akhir Fase 3)
