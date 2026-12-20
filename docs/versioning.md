@@ -100,7 +100,7 @@ Skema ini adalah **HYERA Custom Versioning & Namespace Convention**, bukan kepat
 - **Patch:** satu paket micro-goals yang dapat diuji, didokumentasikan, dan dirilis secara terpisah.
 - **Pre-release:** opsional, misalnya `v0.2.5-rc.1`, untuk kandidat pengujian sebelum tag final.
 - Rilis yang sudah terbit tidak diberi nomor ulang atau ditimpa; nomor yang dicadangkan tidak dipakai untuk fitur lain.
-- Milestone masa depan boleh disusun ulang melalui keputusan arsitektur (ADR) sebelum dirilis. Tidak perlu menaikkan versi aplikasi hanya karena dokumen roadmap direvisi.
+- Milestone masa depan boleh disusun ulang melalui keputusan arsitektur (ADR) sebelum dirilis. Penggantian empat codename masa depan (20 Des 2026): [ADR-ROADMAP-004](roadmap/ADR-ROADMAP-004-codename-masa-depan.md). Tidak perlu menaikkan versi aplikasi hanya karena dokumen roadmap direvisi.
 - Hotfix memperoleh nomor patch kosong berikutnya dalam seri yang sesuai; hindari mengubah tag lama. Backport harus didokumentasikan.
 
 **Component versioning:** Core mempertahankan `vX.Y.Z` dan namespace A–D. App memiliki tag independen `app-vX.Y.Z` (mis. `app-v0.1.0-alpha.1`), Android build number monotonik terpisah, dan tidak memperoleh codename tersendiri. Gunakan prefix `app-v` secara konsisten (menggantikan contoh awal `android-v` yang belum menjadi tag rilis). API memakai versi kontrak terpisah `/api/v1`; angka ini bukan versi Core. Matriks kompatibilitas Core/API/App wajib pada setiap rilis App. App alpha tidak berarti Core major 1 sudah dirilis. Beatrice menyatukan release readiness Core dan App, bukan memaksa keduanya memakai angka patch sama. Tidak ada nomor rilis lama yang diubah.
