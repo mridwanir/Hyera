@@ -75,3 +75,35 @@
 
 - Teks "Tarik/Lepas untuk memperbarui" per keadaan (A2): memakai `RefreshIndicator` bawaan; hasilnya tampil sebagai pesan singkat ("Data telah diperbarui." dll.).
 - Push, merge, dan tag: milik owner + supervisor.
+
+---
+
+# Progres `app-v0.4.1` — Kartu Keuangan di Home + F-APP-31
+
+Status: Fase 0–3 selesai (20 Des 2026), menunggu uji HP owner. Branch `feat/app-v0.4.1` (lokal, belum push). Brief: [agent-prompt-app-v0.4.1.md](agent-prompt-app-v0.4.1.md); desain: [design/home-finance-card.md](design/home-finance-card.md) (§7 menang).
+
+## Keputusan teknis
+
+1. **Mata Home terpisah:** `homeFinanceHiddenProvider` (memori, tersamar bawaan). Tersamar lagi saat keluar dari Home, App tidak `resumed`, dan status sesi berubah. `financeHiddenProvider` (Finance ↔ Detail) tidak diubah. `PrivateText`/`PrivateMoney`/`ProfitLossText` mendapat parameter opsional `hiddenState` (bawaan = `financeHiddenProvider`).
+2. **"Keluar dari Home":** Home adalah cabang 0 `StatefulShellRoute.indexedStack` dan rute detail (`/finance`, dst.) berada di atas shell, jadi widget Home tidak pernah dibuang. Sinyalnya lokasi rute teratas (`GoRouter.state.uri`, termasuk rute `push`) yang diamati `FinancePrivacyHost`; rute tak dikenal (kecocokan kosong) dihitung keluar.
+3. **Muat saat ditampilkan (H1'):** `homeFinanceSummaryProvider`/`homeFinancePortfolioProvider` malas; ketuk mata memuat `summary?period=this_month` dan `portfolio` paralel dan mandiri (keadaan masing-masing). Tanpa request saat Home tampil.
+4. **Cache bersama:** `CachingFinanceRepository` membungkus repository Finance (hanya `summary(period)` dan `portfolio`): TTL 5 menit dari waktu ambil asli, single-flight per kunci, `noCache` menggantikan entri, dibuang saat sesi berganti (respons basi ditolak). Hanya memori. `financeBackendRepositoryProvider` = lapisan mentah (test menimpanya); `financeRepositoryProvider` = lapisan ber-cache.
+5. **Angka:** selisih = `summary.payload.net`, portofolio = `portfolio.overview.total.value_now` (aturan `noneValued` sama dengan S08b), apa adanya dari server. `null` → "Belum tersedia"; `empty` → "Belum ada catatan bulan ini"; `partial` → ikon info. Tanda dan warna (ProfitLossText) hanya saat terlihat.
+6. **F-APP-31:** More: Finance "Pemasukan, pengeluaran, dan portofolio." bila `finance_read`; Pengaturan "Akun, perangkat, dan tampilan."; modul lain "Segera hadir"; Mode contoh memakai teks contoh.
+7. **Mode contoh:** kartu Keuangan (angka fiktif dari `SampleFinanceRepository`, tanpa request) ditambahkan di bawah kartu contoh Home.
+
+## Perubahan perilaku S08 (dicatat sesuai keputusan supervisor)
+
+Membuka Finance dalam 5 menit setelah data yang sama dimuat (dari Home atau Finance sebelumnya) memakai data yang sama tanpa request baru. Tarik-untuk-memuat-ulang tetap melewati cache dan menggantikan entri. Transaksi dan detail transaksi tidak di-cache.
+
+## Bukti
+
+| Fase | Commit | `flutter analyze` | Test |
+| :--- | :--- | :--- | :--- |
+| 1 (logika) | `7b40140` | bersih | 1057 lulus (1039 lama + 18 baru) |
+| 2 (UI) | `bd83168` | bersih | 1088 lulus |
+
+- Test baru: `test/home/home_finance_logic_test.dart` (cache, single-flight, TTL, respons basi, jalur keluar dari Home dengan router nyata, lifecycle, logout), `test/home/home_finance_card_test.dart` (kartu, K5, K6, Mode contoh), `test/home/home_no_leak_test.dart` (log, pemindaian sumber).
+- Golden baru: 10 berkas `test/goldens/home_finance_*.png` (tersamar, terlihat, parsial, gagal sebagian/total, kosong; 360/411 dp; terang/gelap; teks 200%). Golden `more_light/dark.png` diperbarui (subjudul Pengaturan berubah, disengaja).
+- **Screenshot font asli belum ada:** `flutter test` menggambar glyph sebagai kotak (font uji) dan build Windows gagal karena komponen ATL Visual Studio tidak terpasang (`atlstr.h`, plugin `flutter_secure_storage_windows`). Tinjauan visual font asli dilakukan owner dari APK uji.
+- APK uji (rilis, `--dart-define-from-file=.env.device`, berkas sensitif disalin sementara tanpa dibaca lalu dihapus): `apps/hyera_app/build/apk-uji/hyera-v0.4.1-uji.apk`, sha256 `8e7c40b08eef2b0d202ff932b43d3c8d95e5147949adbbd307b4c5cb6dccb9f6`. versionName/Code masih 0.4.0/13 (naik ke 0.4.1+14 di Fase 4).
