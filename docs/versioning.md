@@ -197,8 +197,8 @@ Diagram menunjukkan urutan milestone yang direkomendasikan, bukan ketergantungan
 | :---- | :-------- | :-------------------------------------------------------------- | :--------------------------------------- |
 | v0.1  | Agnes     | Personal assistant foundation                                   | HISTORICAL                               |
 | v0.2  | Alya      | Memory, modularity, financial analytics, proactive intelligence | v0.2.4 VERIFIED; v0.2.5 RELEASED         |
-| v0.3  | Alana     | Knowledge & document intelligence; App foundation paralel       | NEXT                                     |
-| v0.4  | Astrid    | Goals, projects & productivity                                  | PLANNED                                  |
+| v0.3  | Alana     | Knowledge & document intelligence; App foundation paralel       | RELEASED sampai v0.3.13                  |
+| v0.4  | Astrid    | Goals, projects & productivity                                  | IN PROGRESS (v0.4.0 live, belum tag)     |
 | v0.5  | Aurel     | Reliability, reporting & operational resilience                 | PLANNED                                  |
 | v0.6  | Amara     | Personal finance & wealth planning                              | PLANNED                                  |
 | v0.7  | Athena    | Hybrid agent runtime integration — n8n + Hermes                 | CONDITIONAL (PoC dan gate keamanan)      |

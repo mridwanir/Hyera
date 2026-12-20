@@ -130,18 +130,20 @@ Alana memperluas HYERA dari pengelola data terstruktur menjadi asisten yang mema
 
 ### 6.4 🎯 v0.4 Astrid — Goal, Project & Productivity Intelligence
 
-**Status:** PLANNED. **Dependensi:** task/calendar existing, action state Alya, knowledge Alana jika diperlukan.
+**Status:** IN PROGRESS (`v0.4.0` live, tag setelah observasi; lihat [status.md](../status.md)). **Dependensi:** task/calendar existing, action state Alya, knowledge Alana jika diperlukan.
 
 Astrid tidak membangun ulang Google Tasks atau calendar integration. Fokusnya menghubungkan aktivitas harian dengan prioritas, milestone dan tujuan personal.
 
 | Sub-versi | Micro-goals | Acceptance criteria |
 | :--- | :--- | :--- |
-| v0.4.0 — Pre-Meeting & Daily Planning | Dossier H-30 sebelum agenda terpilih, konteks agenda/notes yang diizinkan, personal daily plan; opt-out per agenda. | Pesan tiba sesuai jadwal; sumber agenda jelas; event batal tidak mengirim reminder lama; tidak mengarang profil peserta. |
+| v0.4.0 — Executive Morning | Registry proyek, rencana harian beralasan + Morning Briefing, saran blok waktu, status proyek berbasis bukti (diperluas menjadi "Astrid Sekretaris"). Rincian dan bukti: [astrid.md](../astrid/astrid.md), [v0.4.0-design.md](../astrid/v0.4.0-design.md). Tag setelah observasi 21–27 Des 2026. | Acceptance Astrid MVP di [ADR-ROADMAP-001](ADR-ROADMAP-001-percepatan-dan-capability-mapping.md): briefing 7 hari berturut-turut, prioritas beralasan dari data, 0 blok bertabrakan, 0 konflik status registry vs Google Tasks, status proyek HYERA cocok dengan tag Git. |
 | v0.4.1 — Calendar Conflict & Time Blocking | Deteksi overlap dan buffer, saran jadwal, time-block task dengan durasi estimasi; integrasi kalender tambahan opsional. | Konflik dideteksi berdasarkan interval/zone benar; perubahan agenda membutuhkan instruksi atau approval; recurrent event aman. |
-| v0.4.2 — Goal & Project Registry | Definisikan `goal_id`, `project_id`, milestone, deadline, status, next action; mapping ke task ID existing; progress dengan aturan eksplisit. | Task dapat ditautkan ke proyek tanpa duplikasi; progres dihitung dari data dan tidak ditebak model; task selesai tidak otomatis menutup project. |
+| v0.4.2 — Goal & Project Registry | *Registry proyek dasar sudah ada sejak `v0.4.0`; sisa: goal, milestone, progres.* Definisikan `goal_id`, `project_id`, milestone, deadline, status, next action; mapping ke task ID existing; progress dengan aturan eksplisit. | Task dapat ditautkan ke proyek tanpa duplikasi; progres dihitung dari data dan tidak ditebak model; task selesai tidak otomatis menutup project. |
 | v0.4.3 — Prioritization & Commitment Tracking | Ranking berdasarkan deadline, prioritas pengguna, estimasi effort, dependensi; ekstrak kandidat komitmen dari chat dan Brain Dump; konfirmasi sebelum membuat task. **Perluasan (ADR-ROADMAP-003, 20 Des 2026):** perencanaan mingguan lintas proyek, slice A–C ([rancangan](../astrid/weekly-planning-design.md)). | Prioritas memiliki alasan; pengguna dapat override; komitmen tidak menjadi task otomatis tanpa kebijakan yang mengizinkan. |
 | v0.4.4 — Weekly & Monthly Productivity Review | Ringkasan task done/open/overdue, progres goal, carry-over, agenda berikutnya; bedakan dari Weekly Financial Review. **Perluasan (ADR-ROADMAP-003):** durasi aktual sukarela + kalibrasi estimasi, slice D. | Metrik sesuai sumber; task tak bertanggal diperlakukan sesuai aturan; review menghasilkan actionable next steps. |
 | v0.4.5 — Adaptive Check-in & Quick Actions | Tambah quiet hours, snooze/mute, daily confirmation state, dedup reminder; action cepat risiko rendah jika aman (approval UI lengkap di Bella). | Check-in tidak berulang setelah konfirmasi; jadwal dasar dapat dipulihkan; tidak menekan pengguna dengan pesan berlebih. |
+
+**Backlog setelah `v0.4.4`:** Pre-Meeting Dossier (isi lama `v0.4.0`): dossier H-30 sebelum agenda terpilih, konteks agenda/notes yang diizinkan, opt-out per agenda; pesan tiba sesuai jadwal, event batal tidak mengirim pengingat lama, tidak mengarang profil peserta. Ditunda per [ADR-ROADMAP-002](ADR-ROADMAP-002-read-model-dan-app-first.md) (urutan kerja butir 4).
 
 **Contoh penggunaan:** "Hyera, bantu atur minggu depan agar project personal A mencapai milestone, tanpa mengganggu agenda yang sudah ada." HYERA membaca agenda, task dan deadline, mengusulkan rencana, lalu melakukan perubahan hanya sesuai izin.
 
