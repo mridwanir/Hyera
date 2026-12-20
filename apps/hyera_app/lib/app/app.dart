@@ -7,6 +7,7 @@ import '../core/diagnostics/frame_stats.dart';
 import '../core/theme/app_theme.dart';
 import '../core/theme/theme_mode_provider.dart';
 import '../core/widgets/state_views.dart';
+import '../features/finance/application/finance_privacy.dart';
 import '../features/share/share_intake.dart';
 import 'router.dart';
 
@@ -53,7 +54,7 @@ class HyeraApp extends ConsumerWidget {
       themeMode: themeMode,
       routerConfig: ref.watch(routerProvider),
       builder: (context, child) {
-        final app = ShareHost(child: child!);
+        final app = FinancePrivacyHost(child: ShareHost(child: child!));
         return frameStatsEnabled ? FrameStatsOverlay(child: app) : app;
       },
     );

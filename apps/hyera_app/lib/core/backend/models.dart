@@ -25,6 +25,7 @@ class Capabilities {
     required this.attachments,
     required this.pushNotifications,
     this.voiceNotes = false,
+    this.financeRead = false,
   });
 
   factory Capabilities._fromReader(JsonReader r) => Capabilities(
@@ -33,12 +34,15 @@ class Capabilities {
     pushNotifications: r.boolean('push_notifications'),
     // Server lama (sebelum gateway-v0.3.0) tidak mengirim field ini.
     voiceNotes: r.optionalBool('voice_notes') ?? false,
+    // Server sebelum gateway-v0.4.0 tidak mengirim field ini.
+    financeRead: r.optionalBool('finance_read') ?? false,
   );
 
   final bool textChat;
   final bool attachments;
   final bool pushNotifications;
   final bool voiceNotes;
+  final bool financeRead;
 }
 
 /// Batas unggah dari `me.limits` (gateway-v0.3-design.md §4.4). Angka dari

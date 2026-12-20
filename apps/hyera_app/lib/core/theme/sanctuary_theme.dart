@@ -19,6 +19,7 @@ class SanctuaryTheme extends ThemeExtension<SanctuaryTheme> {
     required this.warning,
     required this.warningContainer,
     required this.onWarningContainer,
+    required this.success,
   });
 
   /// Gradient latar layar (atas → bawah).
@@ -42,6 +43,10 @@ class SanctuaryTheme extends ThemeExtension<SanctuaryTheme> {
   final Color warning;
   final Color warningContainer;
   final Color onWarningContainer;
+
+  /// Peran sukses/untung (kontras >= 4,5:1 pada surface kartu, terang dan
+  /// gelap). Dipakai bersama tanda +/− agar makna tak hanya lewat warna.
+  final Color success;
 
   factory SanctuaryTheme.fromPalette(SanctuaryPalette p) {
     final isDark = p.brightness == Brightness.dark;
@@ -76,6 +81,7 @@ class SanctuaryTheme extends ThemeExtension<SanctuaryTheme> {
       warning: p.warning,
       warningContainer: p.warningContainer,
       onWarningContainer: p.onWarningContainer,
+      success: p.success,
     );
   }
 
@@ -107,6 +113,7 @@ class SanctuaryTheme extends ThemeExtension<SanctuaryTheme> {
     Color? warning,
     Color? warningContainer,
     Color? onWarningContainer,
+    Color? success,
   }) {
     return SanctuaryTheme(
       backgroundGradient: backgroundGradient ?? this.backgroundGradient,
@@ -120,6 +127,7 @@ class SanctuaryTheme extends ThemeExtension<SanctuaryTheme> {
       warning: warning ?? this.warning,
       warningContainer: warningContainer ?? this.warningContainer,
       onWarningContainer: onWarningContainer ?? this.onWarningContainer,
+      success: success ?? this.success,
     );
   }
 
@@ -150,6 +158,7 @@ class SanctuaryTheme extends ThemeExtension<SanctuaryTheme> {
         other.onWarningContainer,
         t,
       )!,
+      success: Color.lerp(success, other.success, t)!,
     );
   }
 }

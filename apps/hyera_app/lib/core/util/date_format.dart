@@ -19,6 +19,12 @@ String formatDate(DateTime t) {
   return '${l.day} ${_months[l.month - 1]} ${l.year}';
 }
 
+/// `4 Mar` (waktu lokal, tanpa tahun) untuk keterangan ringkas.
+String formatDateShort(DateTime t) {
+  final l = t.toLocal();
+  return '${l.day} ${_months[l.month - 1]}';
+}
+
 /// `15 menit` / `30 detik` untuk pesan Retry-After.
 String formatWait(Duration d) {
   if (d.inMinutes >= 1) return '${(d.inSeconds / 60).ceil()} menit';

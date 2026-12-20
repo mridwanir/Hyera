@@ -1,0 +1,6 @@
+{
+ "code": "stale_cursor",
+ "safe_message": "Data sudah berubah. Muat ulang dari awal.",
+ "correlation_id": "corr-0000000000000099",
+ "retryable": false
+}

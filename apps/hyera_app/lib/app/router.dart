@@ -8,6 +8,7 @@ import '../core/widgets/app_shell.dart';
 import '../core/widgets/aurora_shell.dart';
 import '../core/widgets/not_found_screen.dart';
 import '../features/chat/presentation/chat_screen.dart';
+import '../features/finance/presentation/portfolio_screen.dart';
 import '../features/home/presentation/aurora_home_screen.dart';
 import '../features/home/presentation/home_screen.dart';
 import '../features/overview/presentation/activity_screen.dart';
@@ -32,6 +33,7 @@ abstract final class AppRoutes {
   static const activity = '/activity';
   static const more = '/more';
   static const finance = '/finance';
+  static const financePortfolio = '/finance/portfolio';
   static const knowledge = '/knowledge';
   static const goals = '/goals';
   static const history = '/history';
@@ -112,6 +114,7 @@ List<RouteBase> _auroraRoutes() => [
   ),
   for (final (path, screen) in const [
     (AppRoutes.settings, SettingsScreen()),
+    (AppRoutes.financePortfolio, PortfolioScreen()),
     (AppRoutes.finance, ModuleScreen(AppModule.finance)),
     (AppRoutes.knowledge, ModuleScreen(AppModule.knowledge)),
     (AppRoutes.goals, ModuleScreen(AppModule.goals)),
