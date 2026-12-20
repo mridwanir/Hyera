@@ -566,8 +566,10 @@ Judul "More" → daftar `MoreList`: Finance, Knowledge, Goals & Projects, Action
 |---|---|
 | Belum ada API | "Segera hadir" |
 | Mode contoh | label "Contoh" + isi contoh singkat |
-| API ada | keterangan tetap ("Pemasukan dan pengeluaran", "Dokumen dan catatan", "Proyek dan target", "Tindakan HYERA") |
-| Pengaturan | "Tampilan, perangkat, dan privasi" |
+| API ada | keterangan tetap ("Pemasukan, pengeluaran, dan portofolio.", "Dokumen dan catatan", "Proyek dan target", "Tindakan HYERA") |
+| Pengaturan | "Akun, perangkat, dan tampilan." |
+
+> Teks Finance dan Pengaturan: keputusan SUP 20 Des 2026 (K-6 audit isi), menggantikan "Pemasukan dan pengeluaran" dan "Tampilan, perangkat, dan privasi". Kode `app-v0.4.0` belum mengikuti: [F-APP-31](../../findings.md).
 
 ### S08 Finance
 
