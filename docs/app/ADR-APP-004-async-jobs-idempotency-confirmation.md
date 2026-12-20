@@ -28,7 +28,7 @@ Sesuai keputusan pemilik proyek (1 Desember 2026), pengesahan ADR ini **sengaja 
 - [x] Perilaku `POST /api/v1/jobs/{id}/cancel` dan rekonsiliasi `unknown_outcome` setelah write terdefinisi jelas.
 
 ## Pengesahan (8 Desember 2026)
-Disahkan owner atas tinjauan supervisor (S5). Kontrak yang berlaku adalah [gateway-v0.2-design.md §4, §4.7, §7, §9](gateway-v0.2-design.md); kerangka awal di atas disesuaikan sebagai berikut:
+Disahkan owner atas tinjauan supervisor (S5). Kontrak yang berlaku adalah [gateway-v0.2-design.md §4, §4.7, §7, §9](gateway-v0.2-design.md) (ringkasan kontrak terkini: [api-v1.md](api-v1.md)); kerangka awal di atas disesuaikan sebagai berikut:
 1. **Lifecycle:** `queued → running → succeeded | failed | cancelled`, atau **berakhir** di `awaiting_confirmation`. Jawaban Ya/Batal adalah **pesan baru** (`POST /messages` dengan `reply_to_message_id` ke pesan pratinjau), bukan endpoint `/actions/{id}/confirm`. Konfirmasi terikat lewat `app_message_ref` dan diputuskan tool Core (single-use, kedaluwarsa, `payload_hash`).
 2. **`source_ref` App:** `tg:<chat>:app-<message_id>` (F-ALANA-40), sehingga jalur Telegram `tg:<chat_id>:<message_id>` tidak berubah.
 3. **Cancel:** "Hentikan" hanya berhenti menunggu; job ditandai `cancelled` + `outcome_unknown: true` bila Core sudah berjalan; tidak ada kirim ulang otomatis sesudah `202`.
