@@ -236,23 +236,13 @@ Konfigurasi [docker-compose.yml](docker-compose.yml) mengikat port ke `127.0.0.1
 
 ## 📚 Dokumentasi
 
+Peta lengkap per area (dokumen induk, versi terbaru, pemilik): **[docs/README.md](docs/README.md)**.
+
 | Dokumen | Isi |
 | :--- | :--- |
-| [docs/versioning.md](docs/versioning.md) | Master roadmap, namespace governance, kontrak baseline, action policy, QA & App track |
-| [CHANGELOG.md](CHANGELOG.md) | Riwayat rilis aktual Core (`v0.1.0`–`v0.3.13`), Gateway (`gateway-v0.x`), App (`app-v0.x`), dan Desain (`app-design-v1.x`–`v2.0`) |
 | [docs/status.md](docs/status.md) | Status rilis per komponen, tag → commit, matrix kompatibilitas (kanonis) |
-| [docs/findings.md](docs/findings.md) | Indeks temuan lintas komponen dan nomor ID berikutnya |
+| [CHANGELOG.md](CHANGELOG.md) | Riwayat rilis Core, Gateway, App, dan Desain |
 | [docs/aturan-pengembangan.md](docs/aturan-pengembangan.md) | Aturan wajib kontributor, alur Git server-vs-laptop, jebakan n8n 2.48, dan checklist |
-| [docs/alya/alya.md](docs/alya/alya.md) | Blueprint implementasi v0.2.x Alya |
-| [docs/alya/v0.2.5-regression-025-10.md](docs/alya/v0.2.5-regression-025-10.md) | Ringkasan kelulusan gate `v0.2.5` dan backlog menuju `v0.3+` |
-| [docs/alana/alana.md](docs/alana/alana.md) | Blueprint implementasi, kebijakan file intake & checklist `v0.3.0` Alana |
-| [docs/alana/v0.3.0-implementation-fase2-6.md](docs/alana/v0.3.0-implementation-fase2-6.md) | Laporan progres & bukti verifikasi `v0.3.0` Fase 2–7 |
-| `docs/alana/v0.3.x-design.md` | Rancangan, keputusan owner, dan bukti per rilis Alana; terbaru [v0.3.13](docs/alana/v0.3.13-design.md) (rilis 19 Des 2026) |
-| [docs/astrid/astrid.md](docs/astrid/astrid.md) | Blueprint Astrid `v0.4.0` (live, belum di-tag) |
-| [docs/roadmap/](docs/roadmap/) | Rincian roadmap dan keputusan prioritas `ADR-ROADMAP-001`–`003` |
-| [docs/proses/panduan-pilot-supervisor.md](docs/proses/panduan-pilot-supervisor.md) | Koordinasi agen mode pilot (CNO/ACP v1) |
-| [docs/app/README.md](docs/app/README.md) | Blueprint HYERA App, daftar ADR, gate `APP-G01`–`G08`, matrix kompatibilitas |
-| `docs/app/gateway-v0.x-design.md` | Kontrak `/api/v1` per rilis Gateway, terbaru [gateway-v0.4-design.md](docs/app/gateway-v0.4-design.md) (Finance baca-saja) |
-| [docs/app/gateway-v0.2-design.md](docs/app/gateway-v0.2-design.md) | Rancangan dan kontrak chat App → Core (`gateway-v0.2.0`); deploy: [gateway-v0.2-deploy.md](docs/app/gateway-v0.2-deploy.md), runbook: [chat-app-server-runbook.md](docs/app/chat-app-server-runbook.md) |
+| [docs/findings.md](docs/findings.md) | Indeks temuan lintas komponen dan nomor ID berikutnya |
+| [docs/versioning.md](docs/versioning.md) | Master roadmap, namespace governance, kontrak baseline, action policy, QA & App track |
 | [services/gateway/README.md](services/gateway/README.md) | Struktur kode dan endpoint gateway |
-| [docs/app/design/README.md](docs/app/design/README.md) | Paket desain visual App (*Pure Sanctuary v1.0*, *Aurora Hybrid* `app-design-v2.0`) |
