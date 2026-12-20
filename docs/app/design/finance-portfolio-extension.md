@@ -141,3 +141,16 @@ Desain ulang Aurora, perubahan arah kreatif, antarmuka trading, tombol beli/jual
 ## 17. Validasi teknis supervisor
 
 Dijawab di rancangan kontrak [gateway-v0.4-design.md](../gateway-v0.4-design.md) dan dikirim balik sebagai `APP-DESIGN-COLLAB-003`.
+
+## 13. Revisi owner (20 Des 2026, setelah uji HP)
+
+Revisi ini **menggantikan** §2–§5, §8, dan §12 bila bertentangan. Uji fungsi 12 butir lulus. Koreksi hanya pada tampilan.
+
+| # | Revisi |
+| :--- | :--- |
+| U1 | Kontrol privasi berupa **ikon mata** di dalam kartu teratas: kartu Ringkasan di S08, dan kartu/area tab teratas di S08b. Status privasi tetap satu dan global, dengan semantik "Tampilkan angka"/"Sembunyikan angka" |
+| U2 | Untung/rugi saat **terlihat**: cukup tanda **+/−** dengan warna **hijau/merah**, tanpa kata "Untung"/"Rugi". Nol aktual netral. Saat tersamar, D2 tetap berlaku (tanpa tanda dan tanpa warna). Makna tetap terbaca TalkBack ("plus/minus") |
+| U3 | S08b langsung bertab: **Total · Kripto · Saham · Dividen · Terealisasi**. Ringkasan keseluruhan pindah ke tab Total |
+| U4 | Teks diringkas: "Nilai · n/m posisi", "Modal", "Hasil", "Harga per <waktu>", notice satu baris, tanpa kalimat penjelas berulang, dan footer "hanya membaca" dihapus |
+
+Catatan: U2 sengaja mengubah §5 ("rugi netral") atas keputusan owner. Ketentuan "makna tidak hanya lewat warna" tetap dipenuhi oleh tanda +/−.
