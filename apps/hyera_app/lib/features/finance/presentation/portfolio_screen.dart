@@ -345,24 +345,44 @@ class _GroupCarousel extends StatefulWidget {
 
 class _GroupCarouselState extends State<_GroupCarousel> {
   final _keys = [for (final _ in _PortfolioTab.values) GlobalKey()];
-  Size? _measured;
+
+  /// Cache tinggi isi tiap kartu (diukur dari salinan offstage; diukur ulang
+  /// tiap frame bila data/teks/lebar berubah).
+  List<num> _heights = const [];
 
   void _measure() {
     if (!mounted) return;
-    Size? tallest;
-    for (final k in _keys) {
-      final box = k.currentContext?.findRenderObject() as RenderBox?;
-      if (box != null &&
-          box.hasSize &&
-          box.size.height > (tallest?.height ?? 0)) {
-        tallest = box.size;
-      }
+    final next = [
+      for (final k in _keys)
+        switch (k.currentContext?.findRenderObject()) {
+          final RenderBox b when b.hasSize => b.size.height,
+          _ => 0,
+        },
+    ];
+    var changed = next.length != _heights.length;
+    for (var i = 0; !changed && i < next.length; i++) {
+      changed = (next[i] - _heights[i]).abs() > 0.5;
     }
-    final now = _measured;
-    if (tallest != null &&
-        (now == null || (now.height - tallest.height).abs() > 0.5)) {
-      setState(() => _measured = tallest);
+    if (changed) setState(() => _heights = next);
+  }
+
+  /// Tinggi viewport = tinggi kartu aktif; di antara dua kartu berinterpolasi
+  /// mengikuti progres halaman (tanpa lompatan konten di bawahnya).
+  num _heightFor(num page) {
+    if (_heights.isEmpty || _heights.every((h) => h == 0)) return 260;
+    final last = _heights.length - 1;
+    final p = page.clamp(0, last);
+    final i = p.floor();
+    final j = (i + 1).clamp(0, last);
+    return _heights[i] + (_heights[j] - _heights[i]) * (p - i);
+  }
+
+  num _page() {
+    final c = widget.controller;
+    if (c.hasClients && c.position.hasContentDimensions) {
+      return c.page ?? c.initialPage;
     }
+    return c.initialPage;
   }
 
   @override
@@ -387,8 +407,12 @@ class _GroupCarouselState extends State<_GroupCarousel> {
                 ],
               ),
             ),
-            SizedBox(
-              height: _measured?.height ?? 260,
+            AnimatedBuilder(
+              animation: widget.controller,
+              builder: (context, child) => SizedBox(
+                height: _heightFor(_page()).toDouble(),
+                child: child,
+              ),
               child: PageView.builder(
                 controller: widget.controller,
                 itemCount: groups.length,
@@ -415,16 +439,11 @@ class _GroupCarouselState extends State<_GroupCarousel> {
                         ): () =>
                             widget.onGoTo(i - 1),
                     },
-                    // Tak digulir; hanya mencegah overflow sesaat sebelum
-                    // tinggi seragam terukur.
+                    // Tak digulir; tinggi viewport mengikuti kartu aktif, kartu
+                    // tetangga yang lebih tinggi terpotong rapi di bawah.
                     child: SingleChildScrollView(
                       physics: const NeverScrollableScrollPhysics(),
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          minHeight: _measured?.height ?? 0,
-                        ),
-                        child: _GroupCard(group: groups[i], env: widget.env),
-                      ),
+                      child: _GroupCard(group: groups[i], env: widget.env),
                     ),
                   ),
                 ),

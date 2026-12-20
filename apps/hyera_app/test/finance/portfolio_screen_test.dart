@@ -850,6 +850,35 @@ void main() {
       expect(pv.controller!.page, 3.0);
     });
 
+    testWidgets(
+      'tinggi carousel = kartu aktif (Kripto < Total), mulus saat geser',
+      (tester) async {
+        await pumpFinance(
+          tester,
+          repo: sampleFixtureRepo(),
+          size: const Size(360, 1000),
+        );
+        await _openDetail(tester);
+        double h() => tester.getSize(find.byType(PageView)).height;
+        final total = h();
+        await _tapTab(tester, 'Kripto');
+        final kripto = h();
+        expect(kripto, lessThan(total));
+        // Geser setengah jalan: tinggi di antara keduanya, tanpa overflow.
+        await _tapTab(tester, 'Total');
+        final g = await tester.startGesture(
+          tester.getCenter(find.byType(PageView)),
+        );
+        await g.moveBy(const Offset(-120, 0));
+        await tester.pump();
+        expect(h(), inInclusiveRange(kripto, total));
+        expect(tester.takeException(), isNull);
+        await g.up();
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      },
+    );
+
     testWidgets('teks 200% 360 dp: kartu tidak terpotong/overflow', (
       tester,
     ) async {
