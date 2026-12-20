@@ -6,7 +6,7 @@
 | :--- | :--- |
 | Ditulis | 13 Desember 2026 (supervisor), dari `HYERA-COLLAB-012` §3–§15 dan `HYERA-COLLAB-013` §2–§5 |
 | Dirujuk oleh | Astrid ([era-0.md](era-0.md) §6.4), Bella dan Brianna ([era-1.md](era-1.md) §7.3–§7.4), [ADR-ROADMAP-001](ADR-ROADMAP-001-percepatan-dan-capability-mapping.md), [ADR-LLM-001](ADR-LLM-001-konteks-pemakaian-model.md) |
-| Status | Acuan desain. Perubahan butuh persetujuan owner. |
+| Status | `DISETUJUI` · Acuan desain. Perubahan butuh persetujuan owner. |
 
 ---
 

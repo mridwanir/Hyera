@@ -23,7 +23,15 @@
 3. **Kegagalan dan insiden juga dicatat.** Tulis kronologi, akar masalah, perbaikan, dan bukti uji ulang (contoh: insiden "iya" di §9.8 rancangan 025-04). Kesalahan sendiri, termasuk yang langsung dibatalkan, tetap ditulis.
 4. **Temuan diberi ID per komponen dan didaftarkan di [findings.md](findings.md)** pada commit yang sama dengan dokumen asalnya: `F-ALANA-xx` (Core), `F-GW-xx` (Gateway), `F-APP-xx` (App); ID Alya `F1`–`F18` sudah ditutup penomorannya. Status: open, resolved, deferred (ditunda atas keputusan owner), atau perlu verifikasi. Ambil nomor berikutnya dari catatan penomoran di `findings.md`; jangan memakai ulang ID.
 5. **Jangan menulis yang direncanakan seolah sudah jadi.** Status mengikuti [versioning.md §2.2](versioning.md#22-status-lifecycle); `VERIFIED` hanya setelah owner menyatakannya.
-6. **Peran dokumen dihormati** ([versioning.md §14.2–14.3](versioning.md#142-peran-dokumen)): arah produk di `versioning.md`, detail implementasi di blueprint codename, fakta implementasi di export workflow dan bukti eksekusi.
+6. **Header status dokumen (konvensi sejak 20 Desember 2026).** Dokumen versi, rancangan, progres, desain, runbook, dan rencana memakai tabel header dengan baris `Status`, `Diperbarui`, dan `Pemilik`. Baris `Status` **diawali** salah satu kata kunci berikut (dalam backtick), lalu boleh diikuti rincian bebas:
+   - `DRAF`: rancangan, belum disetujui owner.
+   - `DISETUJUI`: disetujui owner atau supervisor, belum dibangun atau belum dirilis.
+   - `BERJALAN`: sedang dibangun, sudah live tetapi belum di-tag, atau dokumen hidup.
+   - `DIRILIS <tanggal> (tag …)`: versinya sudah punya Git tag. Tanggal = tanggal tag di [status.md](status.md).
+   - `HISTORIS (digantikan oleh …)`: tidak berlaku lagi, dipertahankan untuk riwayat.
+   - Brief, runbook deploy, dan dokumen go-live: `SIAP` → `DIJALANKAN <tanggal>`.
+   Pengecualian: ADR tetap memakai `Proposed` / `Accepted` / `Superseded`; blueprint codename (`alya.md`, `alana.md`, `docs/app/README.md`) dan [status.md](status.md) memakai status rilis (`RELEASED`, `VERIFIED`, …) sesuai §10. **Arsip di tempat:** dokumen lama tidak dipindah, cukup diberi `HISTORIS`, supaya tautan tetap utuh. Indeks semua dokumen: [docs/README.md](README.md).
+7. **Peran dokumen dihormati** ([versioning.md §14.2–14.3](versioning.md#142-peran-dokumen)): arah produk di `versioning.md`, detail implementasi di blueprint codename, fakta implementasi di export workflow dan bukti eksekusi.
 
 ## 2. Alur kerja dan persetujuan owner
 

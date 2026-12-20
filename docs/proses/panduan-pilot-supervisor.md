@@ -3,7 +3,7 @@
 | Atribut | Keterangan |
 | :--- | :--- |
 | Untuk | Supervisor HYERA (sesi Claude Code) yang mengoordinasikan agen spesialis tanpa salin-tempel owner |
-| Status | Praktik berjalan sejak 19 Des 2026. Siklus yang sudah dipakai: CNO-001…005 (Core `v0.3.13`), CNO-013, CNO-015 (Core App Read), CNO-016 (`gateway-v0.4.0`), CNO-017 (`app-v0.4.0`) |
+| Status | `BERJALAN` · Praktik berjalan sejak 19 Des 2026. Siklus yang sudah dipakai: CNO-001…005 (Core `v0.3.13`), CNO-013, CNO-015 (Core App Read), CNO-016 (`gateway-v0.4.0`), CNO-017 (`app-v0.4.0`) |
 | Dasar | ACP v1.0 (draf lokal `backups/cno/ACP-v1.0.md`, hasil AGENT-BRIDGE-COLLAB-001…005 + amandemen A1–A9 + keputusan owner D1–D5). Dokumen ini adalah ringkasan praktisnya beserta pelajaran lapangan |
 | Tidak menggantikan | [aturan-pengembangan.md](../aturan-pengembangan.md), aturan keamanan, dan izin langsung owner |
 

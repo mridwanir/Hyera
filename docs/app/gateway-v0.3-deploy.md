@@ -2,7 +2,7 @@
 
 | Atribut | Keterangan |
 | :--- | :--- |
-| Status | **Dijalankan owner 15 Desember 2026** (langkah 1–8 lulus; uji 20 MB `HTTP 200` ~16 dtk; smoke test job `succeeded`). Unggah menyala |
+| Status | `DIJALANKAN` 15 Des 2026 · **Dijalankan owner 15 Desember 2026** (langkah 1–8 lulus; uji 20 MB `HTTP 200` ~16 dtk; smoke test job `succeeded`). Unggah menyala |
 | Rancangan | [gateway-v0.3-design.md](gateway-v0.3-design.md) §3–§9 dan §4.4b; brief [agent-prompt-gateway-v0.3.0.md](agent-prompt-gateway-v0.3.0.md) |
 | Kode | [services/gateway/](../../services/gateway/), migrasi [gateway_v0.3_001_uploads.sql](../../db/migrations/gateway_v0.3_001_uploads.sql) + [rollback](../../db/migrations/gateway_v0.3_001_rollback.sql) |
 | Prasyarat | `gateway-v0.2.0` live; branch sudah di-push dan di-merge **setelah OK owner**. Core `v0.3.12` dibutuhkan sebelum unggah dinyalakan (langkah 7) |

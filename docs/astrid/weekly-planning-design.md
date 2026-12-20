@@ -2,7 +2,7 @@
 
 | Atribut | Keterangan |
 | :--- | :--- |
-| Status | **Draf rancangan supervisor** (20 Des 2026). Belum ada brief agen. Implementasi dimulai setelah tag `v0.4.0`, STOP per slice |
+| Status | `DRAF` · **Draf rancangan supervisor** (20 Des 2026). Belum ada brief agen. Implementasi dimulai setelah tag `v0.4.0`, STOP per slice |
 | Keputusan | [ADR-ROADMAP-003](../roadmap/ADR-ROADMAP-003-perencanaan-mingguan-lintas-proyek.md) W1–W7 |
 | Basis | `HYERA-COLLAB-024`/`025`, [astrid.md](astrid.md) §5, §10–§12, ADR-ROADMAP-002 K1 |
 | Prinsip | Model mengusulkan pekerjaan dan menulis narasi. **Kode** memvalidasi bukti, menghitung kapasitas, peringkat, alokasi, tabrakan, dan konfirmasi. Calendar = blok aktual, Tasks = status/tenggat, registry = konteks proyek |

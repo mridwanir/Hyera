@@ -2,7 +2,7 @@
 
 | Atribut | Keterangan |
 | :--- | :--- |
-| Status | **Laporan audit (read-only).** Tidak ada dokumen lain yang diubah. Perbaikan dikerjakan bertahap di Fase 1 setelah keputusan SUP/owner (§4) |
+| Status | `BERJALAN` · **Laporan audit (read-only).** Tidak ada dokumen lain yang diubah. Perbaikan dikerjakan bertahap di Fase 1 setelah keputusan SUP/owner (§4) |
 | Penulis | Documentation Steward (DOC), Cycle CNO-018, Task DOC-STEW-00 |
 | Basis | `origin/main` `2087620`, branch `docs/steward-audit-01` |
 | Cakupan | `README.md`, `CHANGELOG.md`, `docs/**/*.md` (kecuali `docs/Openrouter/`), dibandingkan dengan git tag, `apps/hyera_app/pubspec.yaml`, `apps/hyera_app/lib/core/config/app_config.dart`, `services/gateway/gateway/{__init__,app,internal}.py` |

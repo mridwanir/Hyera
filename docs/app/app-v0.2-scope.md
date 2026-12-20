@@ -2,7 +2,7 @@
 
 | Atribut | Keterangan |
 | :--- | :--- |
-| Status | **Disetujui owner 8 Desember 2026 (S1–S5).** Tabel App v0.2 lama di [roadmap/app-track.md](../roadmap/app-track.md) §15.5 sudah diganti tautan ke dokumen ini. Desain: [agent-prompt-app-design-v0.2.md](agent-prompt-app-design-v0.2.md). |
+| Status | `DIRILIS` 9–13 Des 2026 (tag `app-v0.2.0`–`app-v0.2.2`) · **Disetujui owner 8 Desember 2026 (S1–S5).** Tabel App v0.2 lama di [roadmap/app-track.md](../roadmap/app-track.md) §15.5 sudah diganti tautan ke dokumen ini. Desain: [agent-prompt-app-design-v0.2.md](agent-prompt-app-design-v0.2.md). |
 | Baseline | `app-v0.1.5` + `gateway-v0.2.0` + Core `v0.3.7` |
 | Pelaksana | Agen desain App (rancangan layar, `docs/app/design/`) → agen App (Flutter). Perubahan gateway/Core oleh supervisor atau agen workflow. |
 

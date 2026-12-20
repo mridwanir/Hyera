@@ -2,7 +2,7 @@
 
 | Atribut | Keterangan |
 | :--- | :--- |
-| Status | **RELEASED** `gateway-v0.3.0` (15 Desember 2026): di-merge supervisor, deploy owner sesuai runbook, smoke test lulus |
+| Status | `DIRILIS` 15 Des 2026 (tag `gateway-v0.3.0`) · **RELEASED** `gateway-v0.3.0` (15 Desember 2026): di-merge supervisor, deploy owner sesuai runbook, smoke test lulus |
 | Branch | `feat/gateway-v0.3.0` (dibuat dari `baaa7fc`; Revisi 2 `db1e1b0` ada di `main`, belum di-merge ke branch ini) |
 | Acuan | [desain](gateway-v0.3-design.md) §4 + §4.4a + §4.4b, [brief](agent-prompt-gateway-v0.3.0.md), [runbook](gateway-v0.3-deploy.md) |
 

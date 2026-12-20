@@ -4,7 +4,7 @@
 | :--- | :--- |
 | Sumber | `APP-DESIGN-COLLAB-002` (ChatGPT Desain App, 19 Des 2026), menjawab `APP-DESIGN-COLLAB-001`; refinement `APP-DESIGN-COLLAB-004` (§12) |
 | Baseline | `app-design-v2.0` Aurora Hybrid / Pure Sanctuary (arah visual "Calm Financial Intelligence", turunan, bukan tema baru) |
-| Status | Desain disetujui owner (D1–D3). Validasi teknis supervisor: [§17](#17-validasi-teknis-supervisor) |
+| Status | `DIRILIS` 20 Des 2026 (diimplementasikan di tag `app-v0.4.0`) · Desain disetujui owner (D1–D3). Validasi teknis supervisor: [§17](#17-validasi-teknis-supervisor) |
 | Menggantikan | Butir "Portofolio" di [screen-specifications.md S08](screen-specifications.md#s08-finance); keputusan VD-B34 (owner 19 Des: tangkapan layar **diizinkan**, tanpa `FLAG_SECURE`) |
 
 Semua contoh di dokumen ini sintetis (ticker `DEMO-*`).

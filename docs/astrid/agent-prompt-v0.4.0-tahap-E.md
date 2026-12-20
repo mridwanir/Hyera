@@ -1,6 +1,6 @@
 # Brief agen workflow — Astrid v0.4.0 Tahap E "Sekretaris"
 
-> Status brief: SIAP DIJALANKAN (ditulis supervisor 18 Desember 2026, keputusan owner 18 Des 2026). Lanjutan tahap A–D di [rencana-temuan-live-18-des.md](rencana-temuan-live-18-des.md). Aturan produk: [astrid.md §12](astrid.md).
+> Status brief: `BERJALAN` (semula: SIAP DIJALANKAN (ditulis supervisor 18 Desember 2026, keputusan owner 18 Des 2026). Lanjutan tahap A–D di [rencana-temuan-live-18-des.md](rencana-temuan-live-18-des.md). Aturan produk: [astrid.md §12](astrid.md).)
 
 ## 1. Tujuan
 
