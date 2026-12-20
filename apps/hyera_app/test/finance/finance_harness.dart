@@ -7,6 +7,8 @@ import 'package:hyera_app/core/preferences/bool_preference.dart';
 import 'package:hyera_app/core/theme/aurora_effects.dart';
 import 'package:hyera_app/features/demo/sample_mode.dart';
 import 'package:hyera_app/features/finance/application/finance_controllers.dart';
+import 'package:hyera_app/features/finance/data/finance_repository.dart';
+import 'package:hyera_app/features/finance/data/sample_finance_repository.dart';
 
 import '../helpers/test_overrides.dart';
 import 'fake_finance_repository.dart';
@@ -73,3 +75,17 @@ Future<Pumped> pumpFinance(
   }
   return Pumped(container, fake);
 }
+
+/// Meneruskan semua panggilan ke [inner] sambil mencatatnya.
+FakeFinanceRepository delegating(FinanceRepository inner) =>
+    FakeFinanceRepository(
+      onSummary: (p, _) => inner.summary(p),
+      onTransactions: (p, c, _) => inner.transactions(p, cursor: c),
+      onTransaction: inner.transaction,
+      onPortfolio: (_) => inner.portfolio(),
+    );
+
+/// Fixture Mode contoh (§9) lewat repository palsu, untuk uji tanpa menyalakan
+/// Mode contoh.
+FakeFinanceRepository sampleFixtureRepo() =>
+    delegating(SampleFinanceRepository());
