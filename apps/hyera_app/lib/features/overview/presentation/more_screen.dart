@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/router.dart';
+import '../../../core/backend/repository_providers.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/aurora_copy.dart';
 import '../../../core/widgets/hyera_icons.dart';
@@ -32,6 +33,9 @@ class MoreScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final sample = ref.watch(sampleModeProvider);
+    final financeLive = ref.watch(
+      meProvider.select((m) => m.value?.capabilities.financeRead ?? false),
+    );
     return AuroraPage(
       title: AuroraCopy.more,
       children: [
@@ -39,7 +43,12 @@ class MoreScreen extends ConsumerWidget {
           _MoreRow(
             icon: module.icon,
             title: module.label,
-            subtitle: sample ? _samples[module]! : AuroraCopy.soon,
+            // Modul live punya subjudul tetap (F-APP-31); lainnya "Segera hadir".
+            subtitle: sample
+                ? _samples[module]!
+                : (module == AppModule.finance && financeLive
+                      ? AuroraCopy.financeLiveSubtitle
+                      : AuroraCopy.soon),
             sample: sample,
             // Navigasi nyata, juga di Mode contoh.
             onTap: () => context.push(route),

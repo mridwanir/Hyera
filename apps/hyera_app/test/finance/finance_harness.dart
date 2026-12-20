@@ -76,6 +76,47 @@ Future<Pumped> pumpFinance(
   return Pumped(container, fake);
 }
 
+/// Seperti [pumpFinance] tetapi menimpa lapisan **mentah**
+/// (`financeBackendRepositoryProvider`), sehingga cache bersama Home/S08 aktif.
+/// Tetap di Home (tidak membuka S08).
+Future<Pumped> pumpFinanceBackend(
+  WidgetTester tester,
+  FakeFinanceRepository fake, {
+  bool financeRead = true,
+  bool sample = false,
+  Brightness brightness = Brightness.light,
+  Size size = const Size(400, 1600),
+  double textScale = 1,
+}) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  tester.platformDispatcher.platformBrightnessTestValue = brightness;
+  tester.platformDispatcher.textScaleFactorTestValue = textScale;
+  addTearDown(() {
+    tester.view.reset();
+    tester.platformDispatcher.clearPlatformBrightnessTestValue();
+    tester.platformDispatcher.clearTextScaleFactorTestValue();
+  });
+  final backend = TestBackend(financeRead: financeRead);
+  await tester.runAsync(backend.signIn);
+  final container = ProviderContainer(
+    retry: (_, _) => null,
+    overrides: [
+      ...backend.overrides,
+      boolPreferenceStoreProvider.overrideWithValue(
+        InMemoryBoolPreferenceStore({if (sample) sampleModeKey: true}),
+      ),
+      if (!sample) financeBackendRepositoryProvider.overrideWithValue(fake),
+    ],
+  );
+  addTearDown(container.dispose);
+  await tester.pumpWidget(
+    UncontrolledProviderScope(container: container, child: const HyeraApp()),
+  );
+  await tester.pumpAndSettle();
+  return Pumped(container, fake);
+}
+
 /// Meneruskan semua panggilan ke [inner] sambil mencatatnya.
 FakeFinanceRepository delegating(FinanceRepository inner) =>
     FakeFinanceRepository(

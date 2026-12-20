@@ -20,6 +20,7 @@ import '../../demo/sample_mode.dart';
 import '../../demo/sample_screens.dart';
 import '../../demo/sample_widgets.dart';
 import '../../overview/presentation/soon_card.dart';
+import 'home_finance_card.dart';
 import 'home_screen.dart';
 
 /// S03 Home `app-design-v2.0`, varian produksi: tanpa data konteks, kartu
@@ -89,8 +90,12 @@ class AuroraHomeScreen extends ConsumerWidget {
                     gap,
                     if (sample == null)
                       const _Cards()
-                    else
+                    else ...[
                       SampleHomeCards(state: sample),
+                      gap,
+                      // Mode contoh: angka fiktif dari fixture lokal.
+                      const HomeFinanceCard(),
+                    ],
                     gap,
                     if (hasReply) ...[
                       Text(AuroraCopy.homePending, style: textTheme.titleSmall),
@@ -131,11 +136,8 @@ class _Cards extends StatelessWidget {
       title: AuroraCopy.planner,
       body: AuroraCopy.soonPlannerShort,
     );
-    const finance = SoonCard(
-      icon: HyeraIcons.doc,
-      title: AuroraCopy.homeFinance,
-      body: AuroraCopy.soonFinanceShort,
-    );
+    // Capability `finance_read` mati → kartu kembali ke "Segera hadir".
+    const finance = HomeFinanceCard();
     // Setengah lebar; satu kolom bila sempit atau teks besar.
     final narrow =
         MediaQuery.sizeOf(context).width < 360 ||

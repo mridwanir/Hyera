@@ -23,6 +23,13 @@ abstract final class FinanceCopy {
   static const noSummary = 'Belum ada catatan di periode ini.';
   static const logViaChat = 'Catat lewat Chat';
 
+  // Kartu Keuangan di Home (app-v0.4.1).
+  static const homeNet = 'Selisih bulan ini';
+  static const homePortfolio = 'Portofolio';
+  static const homeFailed = 'Belum bisa dimuat';
+  static const homeEmpty = 'Belum ada catatan bulan ini';
+  static const homeOpen = 'Buka Finance';
+
   // Keadaan.
   static const partialTitle = 'Sebagian data belum tersedia.';
   static const partialBody = 'Data yang tersedia tetap ditampilkan.';
