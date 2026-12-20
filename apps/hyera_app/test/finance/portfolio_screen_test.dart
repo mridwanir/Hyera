@@ -22,6 +22,26 @@ Finder _list() {
       : find.byType(ListView).last;
 }
 
+/// Ketuk tab di SegmentedButton (label yang sama muncul juga di ringkasan).
+Future<void> _tapTab(WidgetTester tester, String label) async {
+  final f = find.descendant(
+    of: find.byWidgetPredicate(
+      (w) => w is SegmentedButton,
+      skipOffstage: false,
+    ),
+    matching: find.text(label, skipOffstage: false),
+  );
+  // Daftar memuat malas: bila belum terbangun, gulir naik lalu turun.
+  for (var i = 0; i < 40 && f.evaluate().isEmpty; i++) {
+    await tester.drag(_list(), Offset(0, i < 20 ? 400 : -400));
+    await tester.pumpAndSettle();
+  }
+  await tester.ensureVisible(f.first);
+  await tester.pumpAndSettle();
+  await tester.tap(f.first);
+  await tester.pumpAndSettle();
+}
+
 Future<void> _tapText(WidgetTester tester, String text) async {
   final f = find.text(text);
   // ListView memuat malas: gulir sampai teksnya terbangun.
@@ -78,7 +98,7 @@ void main() {
       await pumpFinance(tester);
       await _openDetail(tester);
       for (final t in ['Saham', 'Kripto', 'Dividen', 'Terealisasi']) {
-        await _tapText(tester, t);
+        await _tapTab(tester, t);
         for (final label in [
           'Beli',
           'Jual',
@@ -119,8 +139,8 @@ void main() {
       expect(find.textContaining('11.800.000'), findsNothing);
       await _reveal(tester);
       expect(find.text('Sembunyikan angka'), findsOneWidget);
-      await _tapText(tester, 'Kripto');
-      await _tapText(tester, 'Dividen');
+      await _tapTab(tester, 'Kripto');
+      await _tapTab(tester, 'Dividen');
       expect(p.container.read(financeHiddenProvider), isFalse);
       await tester.tap(find.byKey(NavKeys.back));
       await tester.pumpAndSettle();
@@ -149,7 +169,7 @@ void main() {
         await pumpFinance(tester, repo: sampleFixtureRepo());
         await _openDetail(tester);
         for (final tab in ['Saham', 'Kripto', 'Dividen', 'Terealisasi']) {
-          await _tapText(tester, tab);
+          await _tapTab(tester, tab);
           expect(find.textContaining('Untung '), findsNothing, reason: tab);
           expect(find.textContaining('Rugi'), findsNothing, reason: tab);
           expect(find.textContaining('\u2212'), findsNothing, reason: tab);
@@ -194,7 +214,7 @@ void main() {
       await _openDetail(tester);
       expect(find.text('•••• lot'), findsWidgets);
       expect(find.text('Rp ••••'), findsWidgets);
-      await _tapText(tester, 'Kripto');
+      await _tapTab(tester, 'Kripto');
       expect(find.text('•••• koin'), findsWidgets);
       expect(find.text('USD ••••'), findsWidgets);
       expect(find.textContaining('••%'), findsWidgets);
@@ -310,7 +330,7 @@ void main() {
     ) async {
       await pumpFinance(tester); // fixture partial: koin tanpa harga
       await _openDetail(tester);
-      await _tapText(tester, 'Kripto');
+      await _tapTab(tester, 'Kripto');
       await _reveal(tester);
       expect(find.text('0,12345678 koin'), findsOneWidget);
       expect(find.text('Harga belum ada'), findsOneWidget);
@@ -328,7 +348,7 @@ void main() {
     ) async {
       await pumpFinance(tester, repo: sampleFixtureRepo());
       await _openDetail(tester);
-      await _tapText(tester, 'Kripto');
+      await _tapTab(tester, 'Kripto');
       await _reveal(tester);
       expect(find.text('0,05000000 koin'), findsOneWidget);
       expect(find.text('USD 3.750,00'), findsOneWidget);
@@ -342,9 +362,9 @@ void main() {
       await pumpFinance(tester, repo: sampleFixtureRepo());
       await _openDetail(tester);
       expect(find.text('Kurs USD/IDR'), findsNothing);
-      await _tapText(tester, 'Dividen');
+      await _tapTab(tester, 'Dividen');
       expect(find.text('Kurs USD/IDR'), findsNothing);
-      await _tapText(tester, 'Kripto');
+      await _tapTab(tester, 'Kripto');
       expect(find.text('Kurs USD/IDR'), findsOneWidget);
       expect(
         find.text('Kurs yang digunakan dalam valuasi server.'),
@@ -361,7 +381,7 @@ void main() {
       });
       await pumpFinance(tester, repo: _repoWith(j));
       await _openDetail(tester);
-      await _tapText(tester, 'Kripto');
+      await _tapTab(tester, 'Kripto');
       expect(find.text('Kurs belum tersedia.'), findsOneWidget);
     });
 
@@ -373,7 +393,7 @@ void main() {
       await pumpFinance(tester, repo: _repoWith(j));
       await _openDetail(tester);
       expect(find.text('Belum ada posisi saham'), findsOneWidget);
-      await _tapText(tester, 'Kripto');
+      await _tapTab(tester, 'Kripto');
       expect(find.text('Belum ada posisi kripto'), findsOneWidget);
     });
   });
@@ -385,12 +405,12 @@ void main() {
       await pumpFinance(tester, repo: sampleFixtureRepo());
       await _openDetail(tester);
       await _reveal(tester);
-      await _tapText(tester, 'Dividen');
+      await _tapTab(tester, 'Dividen');
       expect(find.textContaining('Seluruh riwayat'), findsWidgets);
       expect(find.text('Rp 100.000'), findsWidgets);
       expect(find.text('Rp 25'), findsOneWidget);
       expect(find.textContaining('Bulan ini'), findsNothing);
-      await _tapText(tester, 'Terealisasi');
+      await _tapTab(tester, 'Terealisasi');
       expect(find.textContaining('Seluruh riwayat'), findsWidgets);
       expect(find.text('Untung +Rp 300.000'), findsWidgets);
       expect(find.text('DEMO-E · 8 Des 2026'), findsOneWidget);
@@ -407,9 +427,9 @@ void main() {
         });
         await pumpFinance(tester, repo: _repoWith(j));
         await _openDetail(tester);
-        await _tapText(tester, 'Dividen');
+        await _tapTab(tester, 'Dividen');
         expect(find.text('Daftar tidak lengkap.'), findsOneWidget);
-        await _tapText(tester, 'Terealisasi');
+        await _tapTab(tester, 'Terealisasi');
         expect(find.text('Daftar tidak lengkap.'), findsOneWidget);
       },
     );
@@ -426,9 +446,9 @@ void main() {
       });
       await pumpFinance(tester, repo: _repoWith(j));
       await _openDetail(tester);
-      await _tapText(tester, 'Dividen');
+      await _tapTab(tester, 'Dividen');
       expect(find.text('Belum ada catatan dividen'), findsOneWidget);
-      await _tapText(tester, 'Terealisasi');
+      await _tapTab(tester, 'Terealisasi');
       expect(find.text('Belum ada hasil terealisasi'), findsOneWidget);
     });
   });
@@ -453,10 +473,10 @@ void main() {
           findsOneWidget,
         );
         expect(find.text('DEMO-AAA'), findsOneWidget); // Saham utuh
-        await _tapText(tester, 'Dividen');
+        await _tapTab(tester, 'Dividen');
         expect(find.text('Data dividen belum dapat dimuat.'), findsOneWidget);
         expect(find.text('Belum ada catatan dividen'), findsNothing);
-        await _tapText(tester, 'Terealisasi');
+        await _tapTab(tester, 'Terealisasi');
         expect(
           find.text('Data hasil terealisasi belum dapat dimuat.'),
           findsOneWidget,
@@ -538,8 +558,6 @@ void main() {
       final p = await pumpFinance(tester, repo: sampleFixtureRepo());
       await _openDetail(tester);
       await _reveal(tester);
-      await tester.drag(_list(), const Offset(0, 900)); // pastikan di puncak
-      await tester.pumpAndSettle();
       await tester.fling(
         find.descendant(
           of: find.byType(PortfolioScreen),
@@ -572,7 +590,7 @@ void main() {
         await _openDetail(tester);
         await _reveal(tester);
         for (final tab in ['Saham', 'Kripto', 'Dividen', 'Terealisasi']) {
-          await _tapText(tester, tab);
+          await _tapTab(tester, tab);
           for (var i = 0; i < 3; i++) {
             await tester.drag(_list(), const Offset(0, -700));
             await tester.pumpAndSettle();
@@ -605,7 +623,7 @@ void main() {
         find.text('Rp 98.765.432.109.876.543.210.987.654.321'),
         findsOneWidget,
       );
-      await _tapText(tester, 'Kripto');
+      await _tapTab(tester, 'Kripto');
       expect(find.text('12.345.678,12345678 koin'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
@@ -646,6 +664,113 @@ void main() {
       expect(find.text(SampleCopy.banner), findsNothing);
       await _reveal(tester);
       expect(find.textContaining('11.800.000'), findsNothing);
+    });
+  });
+
+  group('hierarki visual (H1–H6)', () {
+    testWidgets(
+      '360 dp: tab terlihat penuh tanpa menggulir, keempat label utuh',
+      (tester) async {
+        await pumpFinance(
+          tester,
+          repo: sampleFixtureRepo(),
+          size: const Size(360, 800),
+        );
+        await _openDetail(tester);
+        for (final t in ['Saham', 'Kripto', 'Dividen', 'Terealisasi']) {
+          final f = find.descendant(
+            of: find.byType(SegmentedButton<Object?>, skipOffstage: false),
+            matching: find.text(t),
+          );
+          final seg = find.byWidgetPredicate((w) => w is SegmentedButton);
+          expect(seg, findsOneWidget);
+          final box = tester.getRect(
+            find.descendant(of: seg, matching: find.text(t)),
+          );
+          expect(box.right, lessThanOrEqualTo(360), reason: t);
+          expect(box.bottom, lessThanOrEqualTo(800), reason: t);
+          expect(f, isNotNull);
+        }
+        // Tab tidak berada di dalam penggulir mendatar pada teks normal.
+        expect(
+          find.ancestor(
+            of: find.byWidgetPredicate((w) => w is SegmentedButton),
+            matching: find.byWidgetPredicate(
+              (w) =>
+                  w is SingleChildScrollView &&
+                  w.scrollDirection == Axis.horizontal,
+            ),
+          ),
+          findsNothing,
+        );
+      },
+    );
+
+    testWidgets('satu headline per kartu: nilai terbesar di ringkasan', (
+      tester,
+    ) async {
+      await pumpFinance(tester, repo: sampleFixtureRepo());
+      await _reveal(tester);
+      double size(String text) {
+        final e = tester.element(find.text(text).first);
+        final w = e.widget as Text;
+        final base = DefaultTextStyle.of(e).style;
+        return (w.style == null ? base : base.merge(w.style)).fontSize!;
+      }
+
+      // S08: Selisih = headline; pemasukan sekunder lebih kecil.
+      expect(size('Rp 3.333.000'), greaterThan(size('Rp 5.555.000')));
+      // Kartu Portofolio: nilai = headline; saham sekunder lebih kecil.
+      expect(size('Rp 11.800.000'), greaterThan(size('Rp 8.400.000')));
+    });
+
+    testWidgets(
+      'posisi: ticker + nilai di baris pertama, label di atas nilai',
+      (tester) async {
+        await pumpFinance(tester, repo: sampleFixtureRepo());
+        await _openDetail(tester);
+        await _reveal(tester);
+        final ticker = tester.getRect(find.text('DEMO-A'));
+        final value = tester.getRect(find.text('Rp 7.600.000'));
+        expect(
+          (ticker.top - value.top).abs(),
+          lessThan(4),
+          reason: '$ticker $value',
+        );
+        final label = tester.getRect(find.text('Sisa lot').first);
+        final lots = tester.getRect(find.text('40 lot'));
+        expect(lots.top, greaterThanOrEqualTo(label.bottom - 1));
+        expect(lots.left, closeTo(label.left, 1));
+      },
+    );
+
+    testWidgets('notice partial ringkas: ikon info, tanpa blok latar', (
+      tester,
+    ) async {
+      await pumpFinance(tester, repo: sampleFixtureRepo());
+      await _openDetail(tester);
+      expect(find.byIcon(Icons.info_outline), findsOneWidget);
+      expect(
+        find.textContaining('Sebagian posisi belum dapat dinilai.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('teks 200%: grid metrik jadi satu kolom tanpa overflow', (
+      tester,
+    ) async {
+      await pumpFinance(
+        tester,
+        repo: sampleFixtureRepo(),
+        size: const Size(360, 1600),
+        textScale: 2,
+      );
+      await _openDetail(tester);
+      await _reveal(tester);
+      final a = tester.getRect(find.text('Modal aktif').first);
+      final b = tester.getRect(find.text('Belum terealisasi').first);
+      expect(b.top, greaterThan(a.top)); // bertumpuk, bukan berdampingan
+      expect(tester.takeException(), isNull);
     });
   });
 }

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_tokens.dart';
-import '../../../core/theme/sanctuary_theme.dart';
 import '../../../core/util/date_format.dart';
 import '../application/finance_privacy.dart';
 import '../domain/decimal_format.dart';
@@ -318,7 +317,8 @@ class SectionMessage extends StatelessWidget {
   }
 }
 
-/// Catatan kuning bernada tenang. [title] dan [body] satu kalimat masing-masing.
+/// Catatan ringkas bernada tenang (H4): ikon info + satu baris caption; detail
+/// sebagai teks kedua yang lebih kecil. Tanpa blok berlatar di tengah kartu.
 class FinanceNotice extends StatelessWidget {
   const FinanceNotice(this.title, {super.key, this.body});
 
@@ -332,25 +332,191 @@ class FinanceNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final sanctuary = SanctuaryTheme.of(context);
-    final style = Theme.of(
-      context,
-    ).textTheme.bodySmall?.copyWith(color: sanctuary.onWarningContainer);
+    final theme = Theme.of(context);
+    final muted = theme.colorScheme.onSurfaceVariant;
+    final text = theme.textTheme;
     return Padding(
       padding: const EdgeInsets.only(top: SanctuarySpacing.xs),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: sanctuary.warningContainer,
-          borderRadius: BorderRadius.circular(SanctuaryRadius.small),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(SanctuarySpacing.xs),
-          child: SizedBox(
-            width: double.infinity,
-            child: Text(body == null ? title : '$title $body', style: style),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 1),
+            child: ExcludeSemantics(
+              child: Icon(Icons.info_outline, size: 16, color: muted),
+            ),
           ),
-        ),
+          const SizedBox(width: SanctuarySpacing.xs),
+          Expanded(
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(
+                    text: title,
+                    style: text.bodySmall?.copyWith(
+                      color: muted,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  if (body != null)
+                    TextSpan(
+                      text: '\n$body',
+                      style: text.labelSmall?.copyWith(color: muted),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
+}
+
+/// Teks keterangan (label/metadata): kecil dan redup (H3).
+TextStyle? captionStyle(BuildContext context) {
+  final theme = Theme.of(context);
+  return theme.textTheme.bodySmall?.copyWith(
+    color: theme.colorScheme.onSurfaceVariant,
+  );
+}
+
+/// Satu metrik: label kecil redup **di atas** nilai (H2). [caption] opsional
+/// untuk metadata seperti "Seluruh riwayat". [valueStyle] menentukan tingkat
+/// (sekunder/tersier); nilai dirender lewat jalur privasi yang sama.
+class FinanceMetric extends StatelessWidget {
+  const FinanceMetric({
+    super.key,
+    required this.label,
+    required this.value,
+    this.caption,
+    this.valueStyle,
+  });
+
+  final String label;
+  final Widget value;
+  final String? caption;
+  final TextStyle? valueStyle;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final cap = captionStyle(context);
+    return MergeSemantics(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: cap),
+          DefaultTextStyle.merge(
+            style: valueStyle ?? text.titleSmall,
+            child: value,
+          ),
+          if (caption != null) Text(caption!, style: cap),
+        ],
+      ),
+    );
+  }
+}
+
+/// Grid metrik: 2 kolom bila lebar cukup, 1 kolom saat teks besar (H2).
+class FinanceMetricGrid extends StatelessWidget {
+  const FinanceMetricGrid({super.key, required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    const gap = SanctuarySpacing.sm;
+    final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+    return LayoutBuilder(
+      builder: (context, c) {
+        final one = scale > 1.3 || c.maxWidth < 220;
+        final w = one ? c.maxWidth : (c.maxWidth - gap) / 2;
+        return Wrap(
+          spacing: gap,
+          runSpacing: gap,
+          children: [
+            for (final child in children) SizedBox(width: w, child: child),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// Satu baris posisi/entri (H6): baris pertama judul + nilai utama (tebal),
+/// baris kedua detail kecil.
+class FinanceEntry extends StatelessWidget {
+  const FinanceEntry({
+    super.key,
+    required this.title,
+    required this.value,
+    this.details = const [],
+    this.note,
+  });
+
+  final String title;
+  final Widget value;
+
+  /// Pasangan label-nilai kecil (label di atas nilai).
+  final List<Widget> details;
+  final String? note;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: SanctuarySpacing.xs),
+      child: FinanceCard(
+        children: [
+          MergeSemantics(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: Text(title, style: text.titleSmall)),
+                const SizedBox(width: SanctuarySpacing.xs),
+                Flexible(
+                  child: Align(
+                    alignment: Alignment.centerRight,
+                    child: DefaultTextStyle.merge(
+                      style: text.titleSmall,
+                      textAlign: TextAlign.end,
+                      child: value,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (details.isNotEmpty) ...[
+            const SizedBox(height: SanctuarySpacing.xs),
+            Wrap(
+              spacing: SanctuarySpacing.md,
+              runSpacing: SanctuarySpacing.xs,
+              children: details,
+            ),
+          ],
+          if (note != null) ...[
+            const SizedBox(height: SanctuarySpacing.xxs),
+            Text(note!, style: captionStyle(context)),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Detail kecil untuk [FinanceEntry]: label redup di atas nilai bodySmall.
+class EntryDetail extends StatelessWidget {
+  const EntryDetail(this.label, this.value, {super.key});
+
+  final String label;
+  final Widget value;
+
+  @override
+  Widget build(BuildContext context) => FinanceMetric(
+    label: label,
+    value: value,
+    valueStyle: Theme.of(context).textTheme.bodySmall,
+  );
 }

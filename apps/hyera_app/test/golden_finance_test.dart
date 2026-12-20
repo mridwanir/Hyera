@@ -13,6 +13,21 @@ const _size = Size(400, 1500);
 Future<void> _expect(String name) =>
     expectLater(find.byType(HyeraApp), matchesGoldenFile('goldens/$name.png'));
 
+/// Ketuk tab di SegmentedButton (label yang sama muncul juga di ringkasan).
+Future<void> _tapTab(WidgetTester tester, String label) async {
+  final f = find.descendant(
+    of: find.byWidgetPredicate(
+      (w) => w is SegmentedButton,
+      skipOffstage: false,
+    ),
+    matching: find.text(label, skipOffstage: false),
+  );
+  await tester.ensureVisible(f.first);
+  await tester.pumpAndSettle();
+  await tester.tap(f.first);
+  await tester.pumpAndSettle();
+}
+
 Future<void> _tapText(WidgetTester tester, String text) async {
   final f = find.text(text);
   await tester.ensureVisible(f.first);
@@ -103,7 +118,7 @@ void main() {
       );
       await openDetail(tester);
       await _tapText(tester, 'Tampilkan angka');
-      await _tapText(tester, 'Kripto');
+      await _tapTab(tester, 'Kripto');
       await _expect('finance_s08b_crypto_visible_$t');
     });
   }
@@ -116,7 +131,7 @@ void main() {
       size: _size,
     );
     await openDetail(tester);
-    await _tapText(tester, 'Kripto');
+    await _tapTab(tester, 'Kripto');
     await _expect('finance_s08b_crypto_hidden_dark');
   });
 
@@ -124,7 +139,7 @@ void main() {
     await pumpFinance(tester, repo: sampleFixtureRepo(), size: _size);
     await openDetail(tester);
     await _tapText(tester, 'Tampilkan angka');
-    await _tapText(tester, 'Dividen');
+    await _tapTab(tester, 'Dividen');
     await _expect('finance_s08b_dividends_visible_light');
   });
 
@@ -137,7 +152,7 @@ void main() {
     );
     await openDetail(tester);
     await _tapText(tester, 'Tampilkan angka');
-    await _tapText(tester, 'Terealisasi');
+    await _tapTab(tester, 'Terealisasi');
     await _expect('finance_s08b_realized_visible_dark');
   });
 
@@ -164,7 +179,7 @@ void main() {
       });
     await pumpFinance(tester, repo: repo, size: _size);
     await openDetail(tester);
-    await _tapText(tester, 'Dividen');
+    await _tapTab(tester, 'Dividen');
     await _expect('finance_s08b_section_failed_light');
   });
 

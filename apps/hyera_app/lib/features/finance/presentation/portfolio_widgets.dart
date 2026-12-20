@@ -46,18 +46,13 @@ String priceTimeLine(ReadEnvelope<PortfolioPayload> env) {
       : '${FinanceCopy.priceTime}: $time';
 }
 
-/// Headline nilai: label cakupan + nilai (atau "Nilai belum tersedia").
+/// Headline nilai: label cakupan (caption redup) di atas nilai besar, atau
+/// "Nilai belum tersedia". Satu-satunya angka berukuran headline per kartu (H1).
 class ValueHeadline extends StatelessWidget {
-  const ValueHeadline({
-    super.key,
-    required this.label,
-    required this.value,
-    this.large = true,
-  });
+  const ValueHeadline({super.key, required this.label, required this.value});
 
   final String label;
   final Money? value;
-  final bool large;
 
   @override
   Widget build(BuildContext context) {
@@ -66,14 +61,11 @@ class ValueHeadline extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: text.bodySmall),
+          Text(label, style: captionStyle(context)),
           if (value == null)
             Text(FinanceCopy.valueUnavailable, style: text.titleMedium)
           else
-            PrivateMoney(
-              value,
-              style: large ? text.headlineSmall : text.titleMedium,
-            ),
+            PrivateMoney(value, style: text.headlineSmall),
         ],
       ),
     );
@@ -81,7 +73,8 @@ class ValueHeadline extends StatelessWidget {
 }
 
 /// Kartu Portofolio di S08: satu target navigasi ke S08b, tanpa kontrol
-/// bersarang.
+/// bersarang. Headline = nilai; hasil belum terealisasi, saham, dan kripto
+/// sekunder (design §2).
 class PortfolioSummaryCard extends StatelessWidget {
   const PortfolioSummaryCard({super.key, required this.env});
 
@@ -122,15 +115,26 @@ class PortfolioSummaryCard extends StatelessWidget {
                     : valueLabel(p.coverage),
                 value: noneValued ? null : p.total.valueNow,
               ),
-              const SizedBox(height: SanctuarySpacing.xs),
-              FinanceRow(
-                FinanceCopy.unrealized,
-                ProfitLossText(pnl: p.total.unrealized),
+              const SizedBox(height: SanctuarySpacing.sm),
+              FinanceMetric(
+                label: FinanceCopy.unrealized,
+                value: ProfitLossText(pnl: p.total.unrealized),
               ),
-              FinanceRow(FinanceCopy.stocks, PrivateMoney(p.stocks.valueNow)),
-              FinanceRow(FinanceCopy.crypto, PrivateMoney(p.crypto.valueNow)),
-              const SizedBox(height: SanctuarySpacing.xxs),
-              Text(priceTimeLine(env), style: text.bodySmall),
+              const SizedBox(height: SanctuarySpacing.sm),
+              FinanceMetricGrid(
+                children: [
+                  FinanceMetric(
+                    label: FinanceCopy.stocks,
+                    value: PrivateMoney(p.stocks.valueNow),
+                  ),
+                  FinanceMetric(
+                    label: FinanceCopy.crypto,
+                    value: PrivateMoney(p.crypto.valueNow),
+                  ),
+                ],
+              ),
+              const SizedBox(height: SanctuarySpacing.sm),
+              Text(priceTimeLine(env), style: captionStyle(context)),
               ?notice,
             ],
           ),

@@ -78,18 +78,7 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
       content = [
         _Overview(env: env),
         financeGap,
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: SegmentedButton<_PortfolioTab>(
-            showSelectedIcon: false,
-            segments: [
-              for (final t in _PortfolioTab.values)
-                ButtonSegment(value: t, label: Text(t.label)),
-            ],
-            selected: {_tab},
-            onSelectionChanged: (v) => setState(() => _tab = v.first),
-          ),
-        ),
+        _TabBar(selected: _tab, onSelected: (t) => setState(() => _tab = t)),
         financeGap,
         _TabContent(tab: _tab, env: env),
         financeGap,
@@ -119,6 +108,7 @@ class _Overview extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final noneValued = p.coverage.total > 0 && p.coverage.valued == 0;
     final notice = portfolioNotice(env);
+    final scheme = Theme.of(context).colorScheme;
     return FinanceCard(
       children: [
         Semantics(
@@ -126,29 +116,107 @@ class _Overview extends StatelessWidget {
           child: Text(FinanceCopy.portfolio, style: text.titleMedium),
         ),
         const SizedBox(height: SanctuarySpacing.xs),
+        // Tingkat 1: satu angka utama.
         ValueHeadline(
           label: noneValued ? FinanceCopy.valueNow : valueLabel(p.coverage),
           value: noneValued ? null : t.valueNow,
         ),
-        const SizedBox(height: SanctuarySpacing.xs),
-        FinanceRow(FinanceCopy.costActive, PrivateMoney(t.costActive)),
-        FinanceRow(FinanceCopy.unrealized, ProfitLossText(pnl: t.unrealized)),
-        FinanceRow(
-          '${FinanceCopy.realized} · ${FinanceCopy.allHistory}',
-          ProfitLossText(pnl: t.realized),
+        const SizedBox(height: SanctuarySpacing.sm),
+        // Tingkat 2: total hasil disorot (nilai dari server).
+        DecoratedBox(
+          decoration: BoxDecoration(
+            color: scheme.surfaceContainerHighest.withValues(alpha: 0.5),
+            borderRadius: BorderRadius.circular(SanctuaryRadius.small),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: SanctuarySpacing.sm,
+              vertical: SanctuarySpacing.xs,
+            ),
+            child: SizedBox(
+              width: double.infinity,
+              child: FinanceMetric(
+                label: FinanceCopy.totalReturn,
+                value: ProfitLossText(pnl: t.totalReturn),
+                valueStyle: text.titleMedium,
+              ),
+            ),
+          ),
         ),
-        FinanceRow(
-          '${FinanceCopy.dividends} · ${FinanceCopy.allHistory}',
-          PrivateMoney(t.dividends),
+        const SizedBox(height: SanctuarySpacing.sm),
+        // Tingkat 3: metrik lain, kecil.
+        FinanceMetricGrid(
+          children: [
+            FinanceMetric(
+              label: FinanceCopy.costActive,
+              value: PrivateMoney(t.costActive),
+              valueStyle: text.bodyMedium,
+            ),
+            FinanceMetric(
+              label: FinanceCopy.unrealized,
+              value: ProfitLossText(pnl: t.unrealized),
+              valueStyle: text.bodyMedium,
+            ),
+            FinanceMetric(
+              label: FinanceCopy.realized,
+              caption: FinanceCopy.allHistory,
+              value: ProfitLossText(pnl: t.realized),
+              valueStyle: text.bodyMedium,
+            ),
+            FinanceMetric(
+              label: FinanceCopy.dividends,
+              caption: FinanceCopy.allHistory,
+              value: PrivateMoney(t.dividends),
+              valueStyle: text.bodyMedium,
+            ),
+          ],
         ),
-        FinanceRow(
-          FinanceCopy.totalReturn,
-          ProfitLossText(pnl: t.totalReturn, style: text.titleSmall),
-        ),
-        const SizedBox(height: SanctuarySpacing.xxs),
-        Text(priceTimeLine(env), style: text.bodySmall),
+        const SizedBox(height: SanctuarySpacing.sm),
+        Text(priceTimeLine(env), style: captionStyle(context)),
         ?notice,
       ],
+    );
+  }
+}
+
+/// Empat tab terbaca penuh pada layar normal (tanpa menggulir); pada teks besar
+/// jatuh ke baris yang dapat digulir mendatar.
+class _TabBar extends StatelessWidget {
+  const _TabBar({required this.selected, required this.onSelected});
+
+  final _PortfolioTab selected;
+  final ValueChanged<_PortfolioTab> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+    final compact = scale <= 1.15;
+    final text = Theme.of(context).textTheme;
+    final button = SegmentedButton<_PortfolioTab>(
+      showSelectedIcon: false,
+      style: compact
+          ? ButtonStyle(
+              padding: const WidgetStatePropertyAll(
+                EdgeInsets.symmetric(horizontal: 4),
+              ),
+              textStyle: WidgetStatePropertyAll(text.labelMedium),
+              visualDensity: VisualDensity.compact,
+            )
+          : null,
+      segments: [
+        for (final t in _PortfolioTab.values)
+          ButtonSegment(
+            value: t,
+            label: Text(t.label, maxLines: 1, softWrap: false),
+          ),
+      ],
+      selected: {selected},
+      onSelectionChanged: (v) => onSelected(v.first),
+    );
+    if (compact) return SizedBox(width: double.infinity, child: button);
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: button,
     );
   }
 }
@@ -183,16 +251,33 @@ class _GroupSummary extends StatelessWidget {
   final PortfolioTotals totals;
 
   @override
-  Widget build(BuildContext context) => FinanceCard(
-    children: [
-      FinanceRow(FinanceCopy.valueNow, PrivateMoney(totals.valueNow)),
-      FinanceRow(FinanceCopy.costActive, PrivateMoney(totals.costActive)),
-      FinanceRow(
-        FinanceCopy.unrealized,
-        ProfitLossText(pnl: totals.unrealized),
-      ),
-    ],
-  );
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return FinanceCard(
+      children: [
+        FinanceMetric(
+          label: FinanceCopy.valueNow,
+          value: PrivateMoney(totals.valueNow),
+          valueStyle: text.titleMedium,
+        ),
+        const SizedBox(height: SanctuarySpacing.sm),
+        FinanceMetricGrid(
+          children: [
+            FinanceMetric(
+              label: FinanceCopy.costActive,
+              value: PrivateMoney(totals.costActive),
+              valueStyle: text.bodyMedium,
+            ),
+            FinanceMetric(
+              label: FinanceCopy.unrealized,
+              value: ProfitLossText(pnl: totals.unrealized),
+              valueStyle: text.bodyMedium,
+            ),
+          ],
+        ),
+      ],
+    );
+  }
 }
 
 class _StocksTab extends StatelessWidget {
@@ -230,35 +315,34 @@ class _StockRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final missing = s.price == null;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: SanctuarySpacing.xs),
-      child: FinanceCard(
-        children: [
-          Text(s.symbol, style: Theme.of(context).textTheme.titleSmall),
-          FinanceRow(
-            FinanceCopy.lotsLeft,
-            PrivateText(
-              visible: () => '${formatDecimal(s.lots)} lot',
-              hidden: Masked.lot,
-            ),
-          ),
-          FinanceRow(FinanceCopy.avgBuy, PrivateMoney(s.avgPrice)),
-          if (missing) ...[
-            const FinanceRow(
-              FinanceCopy.priceNow,
-              Text(FinanceCopy.priceMissing),
-            ),
-            const Text(FinanceCopy.positionValueMissing),
-          ] else ...[
-            FinanceRow(FinanceCopy.priceNow, PrivateMoney(s.price)),
-            FinanceRow(FinanceCopy.valueNow, PrivateMoney(s.value)),
-            FinanceRow(
-              FinanceCopy.profitLoss,
-              ProfitLossText(pnl: s.pnl, pct: s.pnlPct),
-            ),
-          ],
-        ],
+    final lots = EntryDetail(
+      FinanceCopy.lotsLeft,
+      PrivateText(
+        visible: () => '${formatDecimal(s.lots)} lot',
+        hidden: Masked.lot,
       ),
+    );
+    final avg = EntryDetail(FinanceCopy.avgBuy, PrivateMoney(s.avgPrice));
+    if (missing) {
+      return FinanceEntry(
+        title: s.symbol,
+        value: const Text(FinanceCopy.priceMissing),
+        details: [lots, avg],
+        note: FinanceCopy.positionValueMissing,
+      );
+    }
+    return FinanceEntry(
+      title: s.symbol,
+      value: PrivateMoney(s.value),
+      details: [
+        lots,
+        avg,
+        EntryDetail(FinanceCopy.priceNow, PrivateMoney(s.price)),
+        EntryDetail(
+          FinanceCopy.profitLoss,
+          ProfitLossText(pnl: s.pnl, pct: s.pnlPct),
+        ),
+      ],
     );
   }
 }
@@ -307,16 +391,17 @@ class _FxCard extends StatelessWidget {
     }
     return FinanceCard(
       children: [
-        FinanceRow(
-          FinanceCopy.fx,
-          PrivateText(
+        FinanceMetric(
+          label: FinanceCopy.fx,
+          value: PrivateText(
             visible: () => 'Rp ${formatDecimal(rate)}',
             hidden: Masked.idr,
           ),
+          valueStyle: text.titleSmall,
         ),
-        Text(FinanceCopy.fxHelp, style: text.bodySmall),
+        Text(FinanceCopy.fxHelp, style: captionStyle(context)),
         if (fx!.asOf != null)
-          Text(formatDateTime(fx!.asOf!), style: text.bodySmall),
+          Text(formatDateTime(fx!.asOf!), style: captionStyle(context)),
       ],
     );
   }
@@ -328,33 +413,34 @@ class _CryptoRow extends StatelessWidget {
   final CryptoPosition c;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: SanctuarySpacing.xs),
-    child: FinanceCard(
-      children: [
-        Text(c.symbol, style: Theme.of(context).textTheme.titleSmall),
-        FinanceRow(
-          FinanceCopy.coinsLeft,
-          PrivateText(
-            visible: () => '${formatDecimal(c.quantity)} koin',
-            hidden: Masked.coin,
-          ),
-        ),
-        FinanceRow(FinanceCopy.avgBuy, PrivateMoney(c.avgPriceUsd)),
-        if (c.priceMissing) ...[
-          const FinanceRow(
-            FinanceCopy.priceNow,
-            Text(FinanceCopy.priceMissing),
-          ),
-          const Text(FinanceCopy.positionValueMissing),
-        ] else ...[
-          FinanceRow(FinanceCopy.priceNow, PrivateMoney(c.priceUsd)),
-          FinanceRow(FinanceCopy.valueNow, PrivateMoney(c.valueIdr)),
-          FinanceRow(FinanceCopy.profitLoss, ProfitLossText(pct: c.pnlPct)),
-        ],
+  Widget build(BuildContext context) {
+    final qty = EntryDetail(
+      FinanceCopy.coinsLeft,
+      PrivateText(
+        visible: () => '${formatDecimal(c.quantity)} koin',
+        hidden: Masked.coin,
+      ),
+    );
+    final avg = EntryDetail(FinanceCopy.avgBuy, PrivateMoney(c.avgPriceUsd));
+    if (c.priceMissing) {
+      return FinanceEntry(
+        title: c.symbol,
+        value: const Text(FinanceCopy.priceMissing),
+        details: [qty, avg],
+        note: FinanceCopy.positionValueMissing,
+      );
+    }
+    return FinanceEntry(
+      title: c.symbol,
+      value: PrivateMoney(c.valueIdr),
+      details: [
+        qty,
+        avg,
+        EntryDetail(FinanceCopy.priceNow, PrivateMoney(c.priceUsd)),
+        EntryDetail(FinanceCopy.profitLoss, ProfitLossText(pct: c.pnlPct)),
       ],
-    ),
-  );
+    );
+  }
 }
 
 class _DividendsTab extends StatelessWidget {
@@ -380,12 +466,25 @@ class _DividendsTab extends StatelessWidget {
       children: [
         FinanceCard(
           children: [
-            FinanceRow(
-              '${FinanceCopy.total} · ${FinanceCopy.allHistory}',
-              PrivateMoney(d.total),
+            FinanceMetric(
+              label: FinanceCopy.total,
+              caption: FinanceCopy.allHistory,
+              value: PrivateMoney(d.total),
+              valueStyle: text.titleMedium,
             ),
-            for (final s in d.bySymbol)
-              FinanceRow(s.symbol, PrivateMoney(s.total)),
+            if (d.bySymbol.isNotEmpty) ...[
+              const SizedBox(height: SanctuarySpacing.sm),
+              FinanceMetricGrid(
+                children: [
+                  for (final s in d.bySymbol)
+                    FinanceMetric(
+                      label: s.symbol,
+                      value: PrivateMoney(s.total),
+                      valueStyle: text.bodyMedium,
+                    ),
+                ],
+              ),
+            ],
           ],
         ),
         financeGap,
@@ -393,27 +492,22 @@ class _DividendsTab extends StatelessWidget {
           const SectionMessage(title: FinanceCopy.noDividends)
         else
           for (final e in d.items)
-            Padding(
-              padding: const EdgeInsets.only(bottom: SanctuarySpacing.xs),
-              child: FinanceCard(
-                children: [
-                  Text(
-                    '${e.symbol} · ${formatIsoDate(e.date)}',
-                    style: text.titleSmall,
+            FinanceEntry(
+              title: '${e.symbol} · ${formatIsoDate(e.date)}',
+              value: PrivateMoney(e.total),
+              details: [
+                EntryDetail(
+                  FinanceCopy.lotsLeft,
+                  PrivateText(
+                    visible: () => '${formatDecimal(e.lots)} lot',
+                    hidden: Masked.lot,
                   ),
-                  FinanceRow(
-                    FinanceCopy.lotsLeft,
-                    PrivateText(
-                      visible: () => '${formatDecimal(e.lots)} lot',
-                      hidden: Masked.lot,
-                    ),
-                  ),
-                  FinanceRow(FinanceCopy.perShare, PrivateMoney(e.perShare)),
-                  FinanceRow(FinanceCopy.total, PrivateMoney(e.total)),
-                ],
-              ),
+                ),
+                EntryDetail(FinanceCopy.perShare, PrivateMoney(e.perShare)),
+              ],
             ),
-        if (d.truncated) Text(FinanceCopy.listTruncated, style: text.bodySmall),
+        if (d.truncated)
+          Text(FinanceCopy.listTruncated, style: captionStyle(context)),
       ],
     );
   }
@@ -442,9 +536,11 @@ class _RealizedTab extends StatelessWidget {
       children: [
         FinanceCard(
           children: [
-            FinanceRow(
-              '${FinanceCopy.total} · ${FinanceCopy.allHistory}',
-              ProfitLossText(pnl: r.total),
+            FinanceMetric(
+              label: FinanceCopy.total,
+              caption: FinanceCopy.allHistory,
+              value: ProfitLossText(pnl: r.total),
+              valueStyle: text.titleMedium,
             ),
           ],
         ),
@@ -453,30 +549,22 @@ class _RealizedTab extends StatelessWidget {
           const SectionMessage(title: FinanceCopy.noRealized)
         else
           for (final e in r.items)
-            Padding(
-              padding: const EdgeInsets.only(bottom: SanctuarySpacing.xs),
-              child: FinanceCard(
-                children: [
-                  Text(
-                    '${e.symbol} · ${formatIsoDate(e.date)}',
-                    style: text.titleSmall,
-                  ),
-                  if (e.quantity != null)
-                    FinanceRow(
-                      FinanceCopy.amount,
-                      PrivateText(
-                        visible: () => formatDecimal(e.quantity!),
-                        hidden: Masked.quantity,
-                      ),
+            FinanceEntry(
+              title: '${e.symbol} · ${formatIsoDate(e.date)}',
+              value: ProfitLossText(pnl: e.pnl),
+              details: [
+                if (e.quantity != null)
+                  EntryDetail(
+                    FinanceCopy.amount,
+                    PrivateText(
+                      visible: () => formatDecimal(e.quantity!),
+                      hidden: Masked.quantity,
                     ),
-                  FinanceRow(
-                    FinanceCopy.profitLoss,
-                    ProfitLossText(pnl: e.pnl),
                   ),
-                ],
-              ),
+              ],
             ),
-        if (r.truncated) Text(FinanceCopy.listTruncated, style: text.bodySmall),
+        if (r.truncated)
+          Text(FinanceCopy.listTruncated, style: captionStyle(context)),
       ],
     );
   }

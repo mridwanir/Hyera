@@ -190,14 +190,31 @@ class _SummarySection extends ConsumerWidget {
             ),
             Text(
               '${formatIsoDate(p.from)} – ${formatIsoDate(p.to)}',
-              style: text.bodySmall,
+              style: captionStyle(context),
             ),
-            const SizedBox(height: SanctuarySpacing.xs),
-            FinanceRow(FinanceCopy.income, PrivateMoney(p.income)),
-            FinanceRow(FinanceCopy.expense, PrivateMoney(p.expense)),
-            FinanceRow(
-              FinanceCopy.net,
-              PrivateMoney(p.net, style: text.titleSmall),
+            const SizedBox(height: SanctuarySpacing.sm),
+            // Satu angka utama: selisih. Pemasukan/pengeluaran sekunder.
+            MergeSemantics(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(FinanceCopy.net, style: captionStyle(context)),
+                  PrivateMoney(p.net, style: text.headlineSmall),
+                ],
+              ),
+            ),
+            const SizedBox(height: SanctuarySpacing.sm),
+            FinanceMetricGrid(
+              children: [
+                FinanceMetric(
+                  label: FinanceCopy.income,
+                  value: PrivateMoney(p.income),
+                ),
+                FinanceMetric(
+                  label: FinanceCopy.expense,
+                  value: PrivateMoney(p.expense),
+                ),
+              ],
             ),
             if (env.isPartial) const FinanceNotice.partial(),
           ],
@@ -397,7 +414,7 @@ class TransactionRow extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(title, style: text.titleSmall),
-                        Text(sub, style: text.bodySmall),
+                        Text(sub, style: captionStyle(context)),
                       ],
                     ),
                   ),
