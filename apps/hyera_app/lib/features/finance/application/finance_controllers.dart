@@ -11,9 +11,10 @@ import '../data/finance_repository.dart';
 import '../data/sample_finance_repository.dart';
 import '../domain/finance_models.dart';
 
-/// Repository Finance. Mode contoh memakai fixture terisolasi dan **bukan**
-/// fallback bila produksi gagal. Build tanpa server: fitur tidak tersedia.
-final financeRepositoryProvider = Provider<FinanceRepository>((ref) {
+/// Repository Finance mentah (tanpa cache). Mode contoh memakai fixture
+/// terisolasi dan **bukan** fallback bila produksi gagal. Build tanpa server:
+/// fitur tidak tersedia. Test yang ingin memakai cache menimpa provider ini.
+final financeBackendRepositoryProvider = Provider<FinanceRepository>((ref) {
   if (ref.watch(sampleModeProvider)) return SampleFinanceRepository();
   final inner =
       ref.watch(appConfigProvider).repositoryMode == RepositoryMode.server
@@ -23,6 +24,26 @@ final financeRepositoryProvider = Provider<FinanceRepository>((ref) {
     inner,
     onUnauthorized: () => ref.read(sessionProvider.notifier).onUnauthorized(),
   );
+});
+
+/// Jam cache Finance; test menimpanya.
+final financeCacheClockProvider = Provider<DateTime Function()>(
+  (_) => DateTime.now,
+);
+
+/// Repository yang dipakai Home dan S08: cache memori bersama + single-flight
+/// (app-v0.4.1). Dibangun ulang, dan cache dibuang, saat status sesi berubah
+/// (login, logout, `401`) atau Mode contoh berganti. Mode contoh tanpa cache.
+final financeRepositoryProvider = Provider<FinanceRepository>((ref) {
+  ref.watch(sessionProvider.select((s) => s.status));
+  final backend = ref.watch(financeBackendRepositoryProvider);
+  if (ref.watch(sampleModeProvider)) return backend;
+  final cache = CachingFinanceRepository(
+    backend,
+    now: ref.watch(financeCacheClockProvider),
+  );
+  ref.onDispose(cache.dispose);
+  return cache;
 });
 
 /// Hasil tarik-untuk-muat-ulang (A2) → teks di UI.

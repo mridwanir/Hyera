@@ -10,6 +10,17 @@ Seluruh perubahan tercatat mengikuti **HYERA Custom Versioning & Namespace Conve
 - Observasi 21–27 Des 2026; tag `v0.4.0` sesudahnya. Rincian: [docs/astrid/astrid.md](docs/astrid/astrid.md), status: [docs/status.md](docs/status.md).
 ---
 
+## [app-v0.4.1] — 2026-12-20 · App — Kartu Keuangan di Home (belum di-tag)
+
+- **Kartu Keuangan di Home (VD-B37):** menggantikan kartu "Segera hadir" bila `finance_read` aktif. Tersamar `Rp ••••` bawaan dan **tanpa request saat Home tampil**; ketuk mata memuat selisih bulan ini dan nilai portofolio, paralel dan mandiri (keadaan memuat/kosong/parsial/gagal per bagian, coba lagi per bagian). Ketuk kartu membuka Finance. Angka dari server apa adanya; `null` ≠ Rp 0; tanda dan warna hanya saat terlihat; TalkBack "Nilai disembunyikan". Mode contoh memakai angka fiktif tanpa request.
+- **Mata per layar (H2'):** mata Home terpisah dari Finance/Detail; angka tersamar lagi saat keluar dari Home (pindah tab atau rute), App ke latar belakang, sesi baru, dan logout. Membuka Finance dari Home tidak membawa status "terlihat".
+- **F-APP-31:** More menampilkan subjudul tetap untuk modul live: Finance "Pemasukan, pengeluaran, dan portofolio.", Pengaturan "Akun, perangkat, dan tampilan."; modul lain tetap "Segera hadir".
+- **F-APP-32:** Finance membatasi baca bersamaan ke 2 per perangkat (sesuai batas gateway), sehingga membuka S08 (summary, transaksi, portofolio) tidak lagi memicu `503 busy`; bila tetap menerima `503` dengan `Retry-After`, diulang satu kali setelah jeda (bawaan 1 dtk, maks 3 dtk). `503` lain dan `504` tidak diulang.
+- **Perubahan perilaku S08:** cache memori bersama (5 menit dari waktu ambil asli, single-flight, dibuang saat sesi berganti): membuka Finance dalam 5 menit memakai data yang sama; **tarik untuk memuat ulang** tetap melewati cache. Hanya memori; tanpa data Finance di disk, log, atau diagnostik.
+- **Bukti:** `flutter analyze` bersih, **1100 test lulus** (1039 lama tidak dilemahkan), 10 golden kartu baru; tanpa dependensi baru; gateway/Core/workflow tidak berubah. Lulus uji HP owner 20 Des 2026. Versi `0.4.1+14`.
+
+---
+
 ## [app-v0.4.0] — 2026-12-20 · App — Finance baca-saja + Portofolio (tag `app-v0.4.0` → `9fc896b`)
 
 - **Finance baca-saja:** S08 Ringkasan (periode, Selisih, Pemasukan/Pengeluaran, kategori sebagai daftar, transaksi dengan paging), kartu Portofolio, S08a detail transaksi (hanya membuka Chat untuk mencatat; tanpa tulis dari App), keadaan per bagian (memuat/kosong/gagal/sebagian) dan Mode contoh. Data hanya di memori, tidak ada cache disk; tarik-untuk-muat-ulang.

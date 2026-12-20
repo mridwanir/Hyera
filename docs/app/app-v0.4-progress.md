@@ -75,3 +75,45 @@
 
 - Teks "Tarik/Lepas untuk memperbarui" per keadaan (A2): memakai `RefreshIndicator` bawaan; hasilnya tampil sebagai pesan singkat ("Data telah diperbarui." dll.).
 - Push, merge, dan tag: milik owner + supervisor.
+
+---
+
+# Progres `app-v0.4.1` — Kartu Keuangan di Home + F-APP-31
+
+Status: Fase 0–3 selesai (20 Des 2026), menunggu uji HP owner. Branch `feat/app-v0.4.1` (lokal, belum push). Brief: [agent-prompt-app-v0.4.1.md](agent-prompt-app-v0.4.1.md); desain: [design/home-finance-card.md](design/home-finance-card.md) (§7 menang).
+
+## Keputusan teknis
+
+1. **Mata Home terpisah:** `homeFinanceHiddenProvider` (memori, tersamar bawaan). Tersamar lagi saat keluar dari Home, App tidak `resumed`, dan status sesi berubah. `financeHiddenProvider` (Finance ↔ Detail) tidak diubah. `PrivateText`/`PrivateMoney`/`ProfitLossText` mendapat parameter opsional `hiddenState` (bawaan = `financeHiddenProvider`).
+2. **"Keluar dari Home":** Home adalah cabang 0 `StatefulShellRoute.indexedStack` dan rute detail (`/finance`, dst.) berada di atas shell, jadi widget Home tidak pernah dibuang. Sinyalnya lokasi rute teratas (`GoRouter.state.uri`, termasuk rute `push`) yang diamati `FinancePrivacyHost`; rute tak dikenal (kecocokan kosong) dihitung keluar.
+3. **Muat saat ditampilkan (H1'):** `homeFinanceSummaryProvider`/`homeFinancePortfolioProvider` malas; ketuk mata memuat `summary?period=this_month` dan `portfolio` paralel dan mandiri (keadaan masing-masing). Tanpa request saat Home tampil.
+4. **Cache bersama:** `CachingFinanceRepository` membungkus repository Finance (hanya `summary(period)` dan `portfolio`): TTL 5 menit dari waktu ambil asli, single-flight per kunci, `noCache` menggantikan entri, dibuang saat sesi berganti (respons basi ditolak). Hanya memori. `financeBackendRepositoryProvider` = lapisan mentah (test menimpanya); `financeRepositoryProvider` = lapisan ber-cache.
+5. **Angka:** selisih = `summary.payload.net`, portofolio = `portfolio.overview.total.value_now` (aturan `noneValued` sama dengan S08b), apa adanya dari server. `null` → "Belum tersedia"; `empty` → "Belum ada catatan bulan ini"; `partial` → ikon info. Tanda dan warna (ProfitLossText) hanya saat terlihat.
+6. **F-APP-31:** More: Finance "Pemasukan, pengeluaran, dan portofolio." bila `finance_read`; Pengaturan "Akun, perangkat, dan tampilan."; modul lain "Segera hadir"; Mode contoh memakai teks contoh.
+7. **Mode contoh:** kartu Keuangan (angka fiktif dari `SampleFinanceRepository`, tanpa request) ditambahkan di bawah kartu contoh Home.
+
+## Perubahan perilaku S08 (dicatat sesuai keputusan supervisor)
+
+Membuka Finance dalam 5 menit setelah data yang sama dimuat (dari Home atau Finance sebelumnya) memakai data yang sama tanpa request baru. Tarik-untuk-memuat-ulang tetap melewati cache dan menggantikan entri. Transaksi dan detail transaksi tidak di-cache.
+
+## Bukti
+
+| Fase | Commit | `flutter analyze` | Test |
+| :--- | :--- | :--- | :--- |
+| 1 (logika) | `7b40140` | bersih | 1057 lulus (1039 lama + 18 baru) |
+| 2 (UI) | `bd83168` | bersih | 1088 lulus |
+
+- Test baru: `test/home/home_finance_logic_test.dart` (cache, single-flight, TTL, respons basi, jalur keluar dari Home dengan router nyata, lifecycle, logout), `test/home/home_finance_card_test.dart` (kartu, K5, K6, Mode contoh), `test/home/home_no_leak_test.dart` (log, pemindaian sumber).
+- Golden baru: 10 berkas `test/goldens/home_finance_*.png` (tersamar, terlihat, parsial, gagal sebagian/total, kosong; 360/411 dp; terang/gelap; teks 200%). Golden `more_light/dark.png` diperbarui (subjudul Pengaturan berubah, disengaja).
+- **Screenshot font asli:** `build/shots/home-v041/*.png` (di luar Git; 360 dan 411 dp: Home tersamar, terlihat, parsial, gagal; More). Dibuat lewat `flutter test` dengan Roboto + MaterialIcons dari Flutter SDK (`FontLoader`) dan patch tema sementara `fontFamily: 'Roboto'` (dibatalkan, tidak di-commit). Temuan dari screenshot: di 360 dp judul "Keuangan" terpotong jadi "Keuang/an" dan angka selisih terbungkus di tengah angka ("+Rp 7.389.6/96.520"); perlu perbaikan UI.
+- **APK uji:** `apps/hyera_app/build/uji/hyera-v0.4.1-uji.apk`, 37.718.191 B, sha256 `373f085e74ff08ef42a7005ab38a8ba05567b898d6fba80ab1beb67be9e87edb`. Dibangun dengan `flutter build apk --release --target-platform android-arm64 --dart-define-from-file=.env.device --build-name=0.4.0 --build-number=13` (berkas sensitif disalin sementara tanpa dibaca, lalu dihapus). apksigner: v2 terverifikasi, sertifikat SHA-256 `fbcf02fa…02ad22ea` (sama dengan app-v0.4.0), `id.my.hyera.app`, versionCode 13, versionName 0.4.0.
+- **Temuan proses (APK universal = salah build):** build pertama (72,1 MB, tanpa `--target-platform android-arm64`) adalah APK universal; itu salah build menurut checklist [app-v0.3-progress.md](app-v0.3-progress.md) (F-APP-29) dan dihapus, tidak dipakai.
+- **Putaran perbaikan UI 360 dp (`aa369ef`):** judul kartu satu baris (`FittedBox` skala turun), tanpa ikon dokumen di kartu setengah lebar (ikon tetap di satu kolom/Mode contoh); nilai selisih/portofolio satu baris (`FittedBox`), tidak pecah di tengah angka; semantik tidak berubah. Test 1092 lulus; golden `home_finance_*` diperbarui; screenshot font asli ulang di `build/shots/home-v041b/`. APK uji pengganti: `build/uji/hyera-v0.4.1-uji-b.apk`, 37.718.191 B, sha256 `79e693d5deefe693f65239a8e46a5a42632c11a1545ccfa627b7a62e33071876`, apksigner v2 OK, cert `fbcf02fa…02ad22ea`, versi 0.4.0/13. APK uji sebelumnya (`hyera-v0.4.1-uji.apk`) dihapus.
+
+## F-APP-32 (503 busy) dan Fase 4 (rilis lokal)
+
+**Perilaku sebelum perbaikan (dari kode):** membuka S08 mengirim 3 baca paralel (`ReadNotifier.load` summary, transaksi, portofolio, masing-masing lewat `Future.microtask`). Gateway membatasi 2 baca bersamaan per perangkat; yang ketiga dijawab `503` `read_unavailable` + `Retry-After: 1` (alasan `busy` hanya ada di log gateway, bukan di body). `ApiFailure` tidak membedakannya dan tidak ada ulangan, sehingga: **buka awal** → bagian itu berkeadaan gagal ("belum dapat dimuat" + Coba lagi, tanpa data); **tarik-untuk-memuat-ulang** → `refresh()` mempertahankan data lama dan hanya menandai galat (pesan "Data belum dapat diperbarui."). Owner kemungkinan tidak melihatnya karena Home (kartu Keuangan) sudah mengisi cache summary dan portofolio, jadi S08 hanya meminta transaksi; juga pada tarik-muat-ulang data lama tetap tampil.
+
+**Perbaikan:** `HttpFinanceRepository` — antrean `_Gate` (maks 2 bersamaan, FIFO, berlaku untuk semua op Finance) dan satu ulangan untuk busy = `503` + `read_unavailable` + header `Retry-After` (jeda = nilai header, bawaan 1 dtk, maks 3 dtk; slot dilepas selama menunggu). `503` tanpa `Retry-After`, `feature_disabled`, dan `504` tidak diulang. Tarik-muat-ulang yang gagal tetap mempertahankan data (tidak diubah). Test: `test/finance/repository_busy_test.dart` (8).
+
+**Fase 4:** versi `0.4.1+14` (`pubspec.yaml`, `AppConfig.appVersion = 'app-v0.4.1'`), CHANGELOG `[app-v0.4.1]` (belum di-tag). Commit `df2c474`; `flutter analyze` bersih; **1100 test lulus**. APK rilis: `apps/hyera_app/build/rilis/hyera-v0.4.1.apk`, 37.718.191 B, sha256 `745272ff4f488ac90389c1111de957192ec8aad96761b12995f57044c4c1f314`, arm64, apksigner v2 OK, cert `fbcf02fa…02ad22ea`, `id.my.hyera.app` versionCode 14 / versionName 0.4.1. Catatan: golden kartu Home sempat bergantung jam (sapaan); sekarang dikunci 09.00 lewat harness.

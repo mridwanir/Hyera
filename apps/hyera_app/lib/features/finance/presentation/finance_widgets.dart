@@ -50,7 +50,12 @@ class PrivateText extends ConsumerWidget {
     this.style,
     this.textAlign,
     this.semanticsPrefix,
+    this.hiddenState,
   });
+
+  /// Status penyamaran yang dibaca. Bawaan: status Finance/Detail. Kartu Home
+  /// memakai status mata Home sendiri.
+  final NotifierProvider<Notifier<bool>, bool>? hiddenState;
 
   final String Function() visible;
   final String hidden;
@@ -62,7 +67,7 @@ class PrivateText extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (ref.watch(financeHiddenProvider)) {
+    if (ref.watch(hiddenState ?? financeHiddenProvider)) {
       return Semantics(
         label: semanticsPrefix == null
             ? FinanceCopy.hiddenValue
@@ -84,8 +89,10 @@ class PrivateMoney extends StatelessWidget {
     this.textAlign,
     this.showPlus = false,
     this.semanticsPrefix,
+    this.hiddenState,
   });
 
+  final NotifierProvider<Notifier<bool>, bool>? hiddenState;
   final Money? money;
   final TextStyle? style;
   final TextAlign? textAlign;
@@ -104,6 +111,7 @@ class PrivateMoney extends StatelessWidget {
       style: style,
       textAlign: textAlign,
       semanticsPrefix: semanticsPrefix,
+      hiddenState: hiddenState,
     );
   }
 }
@@ -113,7 +121,15 @@ class PrivateMoney extends StatelessWidget {
 /// `Belum tersedia`. Pembaca layar membaca "plus"/"minus" (makna tidak hanya
 /// dari warna). Tersamar (D2): tanpa tanda, tanpa warna, "Nilai disembunyikan".
 class ProfitLossText extends ConsumerWidget {
-  const ProfitLossText({super.key, this.pnl, this.pct, this.style});
+  const ProfitLossText({
+    super.key,
+    this.pnl,
+    this.pct,
+    this.style,
+    this.hiddenState,
+  });
+
+  final NotifierProvider<Notifier<bool>, bool>? hiddenState;
 
   final Money? pnl;
   final String? pct;
@@ -126,7 +142,7 @@ class ProfitLossText extends ConsumerWidget {
     if (pnl == null && pct == null) {
       return Text(FinanceCopy.unavailable, style: style);
     }
-    if (ref.watch(financeHiddenProvider)) {
+    if (ref.watch(hiddenState ?? financeHiddenProvider)) {
       final parts = [
         ?(pnl == null ? null : Masked.money(pnl.currency)),
         if (pct != null) Masked.percent,

@@ -49,7 +49,8 @@ abstract final class AuroraCopy {
   static const soonKnowledge = 'Cari dan lihat dokumenmu.';
   static const soonGoals = 'Target, milestone, dan hambatan.';
   static const soonHistory = 'Apa yang sudah HYERA lakukan, beserta statusnya.';
-  static const settingsSubtitle = 'Tampilan dan perangkat';
+  static const settingsSubtitle = 'Akun, perangkat, dan tampilan.';
+  static const financeLiveSubtitle = 'Pemasukan, pengeluaran, dan portofolio.';
 
   // Pengaturan.
   static const reduceEffects = 'Kurangi efek';
