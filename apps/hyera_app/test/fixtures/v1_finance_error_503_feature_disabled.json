@@ -1,0 +1,6 @@
+{
+ "code": "feature_disabled",
+ "safe_message": "Fitur ini belum tersedia.",
+ "correlation_id": "corr-0000000000000099",
+ "retryable": false
+}

@@ -34,6 +34,12 @@ abstract final class ApiErrorCode {
   static const coreUnavailable = 'core_unavailable';
   static const jobTimeout = 'job_timeout';
   static const coreError = 'core_error';
+  // Finance baca-saja (gateway-v0.4.0).
+  static const readTimeout = 'read_timeout';
+  static const readUnavailable = 'read_unavailable';
+  static const staleCursor = 'stale_cursor';
+  static const featureDisabled = 'feature_disabled';
+  static const invalidPeriod = 'invalid_period';
   static const unknown = 'unknown';
 }
 
@@ -179,6 +185,11 @@ class ApiFailure implements Exception {
     ApiErrorCode.uploadsUnavailable,
     ApiErrorCode.uploadExpired,
     ApiErrorCode.uploadAttached,
+    ApiErrorCode.readTimeout,
+    ApiErrorCode.readUnavailable,
+    ApiErrorCode.staleCursor,
+    ApiErrorCode.featureDisabled,
+    ApiErrorCode.invalidPeriod,
   };
 
   static String _codeForStatus(int status) => switch (status) {
@@ -214,6 +225,8 @@ class ApiFailure implements Exception {
     ApiErrorCode.rateLimited,
     ApiErrorCode.serverError,
     ApiErrorCode.uploadsUnavailable,
+    ApiErrorCode.readTimeout,
+    ApiErrorCode.readUnavailable,
   };
 
   static const Map<String, String> _messages = {
@@ -256,6 +269,11 @@ class ApiFailure implements Exception {
         'Waktu pemrosesan habis. Hasil tidak pasti; periksa riwayat.',
     ApiErrorCode.coreError: 'HYERA gagal memproses pesan.',
     ApiErrorCode.clientError: 'Terjadi kesalahan di aplikasi.',
+    ApiErrorCode.readTimeout: 'Pembacaan data terlalu lama. Coba lagi.',
+    ApiErrorCode.readUnavailable: 'Data belum dapat dibaca. Coba lagi nanti.',
+    ApiErrorCode.staleCursor: 'Data sudah berubah. Muat ulang dari awal.',
+    ApiErrorCode.featureDisabled: 'Fitur ini belum tersedia.',
+    ApiErrorCode.invalidPeriod: 'Periode tidak valid.',
     ApiErrorCode.unknown: 'Terjadi kesalahan. Coba lagi.',
   };
 

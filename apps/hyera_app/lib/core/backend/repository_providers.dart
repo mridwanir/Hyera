@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../api/dio_client.dart';
@@ -34,15 +35,23 @@ final tokenStoreProvider = Provider<TokenStore>((ref) {
       : InMemoryTokenStore();
 });
 
+/// Satu [Dio] untuk mode server (dipakai repository HYERA dan Finance).
+final hyeraDioProvider = Provider<Dio>((ref) {
+  final dio = buildHyeraDio(
+    ref.watch(appConfigProvider),
+    tokenStore: ref.watch(tokenStoreProvider),
+  );
+  ref.onDispose(dio.close);
+  return dio;
+});
+
 /// Repository mentah sesuai mode build. Override provider ini di test.
 final baseRepositoryProvider = Provider<HyeraRepository>((ref) {
   final config = ref.watch(appConfigProvider);
   final tokenStore = ref.watch(tokenStoreProvider);
   switch (config.repositoryMode) {
     case RepositoryMode.server:
-      final dio = buildHyeraDio(config, tokenStore: tokenStore);
-      ref.onDispose(dio.close);
-      return HttpHyeraRepository(dio);
+      return HttpHyeraRepository(ref.watch(hyeraDioProvider));
     case RepositoryMode.mock:
       return MockHyeraRepository(
         tokenStore: tokenStore,
