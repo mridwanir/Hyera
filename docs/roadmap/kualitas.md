@@ -51,7 +51,7 @@ Berikut usulan indikator, bukan klaim performa aktual. Tetapkan SLO kuantitatif 
 
 Gunakan pinned/mock data pada instance nonproduction bila memungkinkan. Jangan menggunakan transaksi aktual sebagai fixture Git; buat data sintetis dan expected output. Unpin data sebelum production smoke test. Uji destructive action hanya pada data uji.
 
-**Athena evaluation gate (future, terpisah dari Alya):** gunakan fixture sintetis dan prompt identik pada n8n-only dan hybrid; bandingkan keberhasilan tugas, ketepatan tool/sumber/angka, p50/p95 latency, token dan biaya per completed task, RAM/CPU, failure recovery, maintenance effort. Wajib uji credential invalid, scope escalation, tool injection, recursion, timeout, cancellation, duplicate callback/cron, session mismatch, memory/skill write tanpa izin, Hermes down dan rollback. Tetapkan threshold performa dari baseline terukur; semua policy-critical tests harus lulus. Jangan menganggap kemampuan upstream otomatis memenuhi gate HYERA.
+**Angela evaluation gate (future, terpisah dari Alya):** gunakan fixture sintetis dan prompt identik pada n8n-only dan hybrid; bandingkan keberhasilan tugas, ketepatan tool/sumber/angka, p50/p95 latency, token dan biaya per completed task, RAM/CPU, failure recovery, maintenance effort. Wajib uji credential invalid, scope escalation, tool injection, recursion, timeout, cancellation, duplicate callback/cron, session mismatch, memory/skill write tanpa izin, Hermes down dan rollback. Tetapkan threshold performa dari baseline terukur; semua policy-critical tests harus lulus. Jangan menganggap kemampuan upstream otomatis memenuhi gate HYERA.
 
 ### 12.4 Severity & release decision
 

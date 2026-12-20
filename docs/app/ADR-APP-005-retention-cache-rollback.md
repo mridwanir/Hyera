@@ -16,7 +16,7 @@ Penambahan gateway App akan menambah state baru di PostgreSQL (`hyera_users`, `h
    * State percakapan di client bersifat *in-memory* + paginasi server (`cursor`).
    * `Drift`/SQLite lokal tidak dipasang di `App v0.1–v0.2`; hanya dipertimbangkan pada `App v0.5+` jika kebutuhan offline terukur dan dilengkapi klasifikasi cache + mekanisme purge saat logout.
 2. **Redaksi Log & Keamanan Client:**
-   * Access/refresh token hanya disimpan di `Flutter Secure Storage`, dilarang dicatat pada log aplikasi, crash report, maupun error payload HTTP.
+   * Access/refresh token (*catatan 20 Des 2026: refresh token tidak dipakai; satu token opaque per perangkat, ADR-APP-002 GW3 dan [api-v1.md](api-v1.md)*) hanya disimpan di `Flutter Secure Storage`, dilarang dicatat pada log aplikasi, crash report, maupun error payload HTTP.
    * Error response API ke client hanya memuat `{ code, safe_message, correlation_id, retryable }` tanpa stacktrace node n8n atau raw SQL.
 3. **Retensi & Siklus Backup Server:**
    * `hyera_jobs` dan `hyera_notification_outbox` memiliki kebijakan TTL/pembersihan terjadwal agar pertumbuhan tabel tetap terkendali.

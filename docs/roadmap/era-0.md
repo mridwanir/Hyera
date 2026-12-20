@@ -130,18 +130,20 @@ Alana memperluas HYERA dari pengelola data terstruktur menjadi asisten yang mema
 
 ### 6.4 🎯 v0.4 Astrid — Goal, Project & Productivity Intelligence
 
-**Status:** PLANNED. **Dependensi:** task/calendar existing, action state Alya, knowledge Alana jika diperlukan.
+**Status:** IN PROGRESS (`v0.4.0` live, tag setelah observasi; lihat [status.md](../status.md)). **Dependensi:** task/calendar existing, action state Alya, knowledge Alana jika diperlukan.
 
 Astrid tidak membangun ulang Google Tasks atau calendar integration. Fokusnya menghubungkan aktivitas harian dengan prioritas, milestone dan tujuan personal.
 
 | Sub-versi | Micro-goals | Acceptance criteria |
 | :--- | :--- | :--- |
-| v0.4.0 — Pre-Meeting & Daily Planning | Dossier H-30 sebelum agenda terpilih, konteks agenda/notes yang diizinkan, personal daily plan; opt-out per agenda. | Pesan tiba sesuai jadwal; sumber agenda jelas; event batal tidak mengirim reminder lama; tidak mengarang profil peserta. |
+| v0.4.0 — Executive Morning | Registry proyek, rencana harian beralasan + Morning Briefing, saran blok waktu, status proyek berbasis bukti (diperluas menjadi "Astrid Sekretaris"). Rincian dan bukti: [astrid.md](../astrid/astrid.md), [v0.4.0-design.md](../astrid/v0.4.0-design.md). Tag setelah observasi 21–27 Des 2026. | Acceptance Astrid MVP di [ADR-ROADMAP-001](ADR-ROADMAP-001-percepatan-dan-capability-mapping.md): briefing 7 hari berturut-turut, prioritas beralasan dari data, 0 blok bertabrakan, 0 konflik status registry vs Google Tasks, status proyek HYERA cocok dengan tag Git. |
 | v0.4.1 — Calendar Conflict & Time Blocking | Deteksi overlap dan buffer, saran jadwal, time-block task dengan durasi estimasi; integrasi kalender tambahan opsional. | Konflik dideteksi berdasarkan interval/zone benar; perubahan agenda membutuhkan instruksi atau approval; recurrent event aman. |
-| v0.4.2 — Goal & Project Registry | Definisikan `goal_id`, `project_id`, milestone, deadline, status, next action; mapping ke task ID existing; progress dengan aturan eksplisit. | Task dapat ditautkan ke proyek tanpa duplikasi; progres dihitung dari data dan tidak ditebak model; task selesai tidak otomatis menutup project. |
+| v0.4.2 — Goal & Project Registry | *Registry proyek dasar sudah ada sejak `v0.4.0`; sisa: goal, milestone, progres.* Definisikan `goal_id`, `project_id`, milestone, deadline, status, next action; mapping ke task ID existing; progress dengan aturan eksplisit. | Task dapat ditautkan ke proyek tanpa duplikasi; progres dihitung dari data dan tidak ditebak model; task selesai tidak otomatis menutup project. |
 | v0.4.3 — Prioritization & Commitment Tracking | Ranking berdasarkan deadline, prioritas pengguna, estimasi effort, dependensi; ekstrak kandidat komitmen dari chat dan Brain Dump; konfirmasi sebelum membuat task. **Perluasan (ADR-ROADMAP-003, 20 Des 2026):** perencanaan mingguan lintas proyek, slice A–C ([rancangan](../astrid/weekly-planning-design.md)). | Prioritas memiliki alasan; pengguna dapat override; komitmen tidak menjadi task otomatis tanpa kebijakan yang mengizinkan. |
 | v0.4.4 — Weekly & Monthly Productivity Review | Ringkasan task done/open/overdue, progres goal, carry-over, agenda berikutnya; bedakan dari Weekly Financial Review. **Perluasan (ADR-ROADMAP-003):** durasi aktual sukarela + kalibrasi estimasi, slice D. | Metrik sesuai sumber; task tak bertanggal diperlakukan sesuai aturan; review menghasilkan actionable next steps. |
 | v0.4.5 — Adaptive Check-in & Quick Actions | Tambah quiet hours, snooze/mute, daily confirmation state, dedup reminder; action cepat risiko rendah jika aman (approval UI lengkap di Bella). | Check-in tidak berulang setelah konfirmasi; jadwal dasar dapat dipulihkan; tidak menekan pengguna dengan pesan berlebih. |
+
+**Backlog setelah `v0.4.4`:** Pre-Meeting Dossier (isi lama `v0.4.0`): dossier H-30 sebelum agenda terpilih, konteks agenda/notes yang diizinkan, opt-out per agenda; pesan tiba sesuai jadwal, event batal tidak mengirim pengingat lama, tidak mengarang profil peserta. Ditunda per [ADR-ROADMAP-002](ADR-ROADMAP-002-read-model-dan-app-first.md) (urutan kerja butir 4).
 
 **Contoh penggunaan:** "Hyera, bantu atur minggu depan agar project personal A mencapai milestone, tanpa mengganggu agenda yang sudah ada." HYERA membaca agenda, task dan deadline, mengusulkan rencana, lalu melakukan perubahan hanya sesuai izin.
 
@@ -190,11 +192,11 @@ Astrid tidak membangun ulang Google Tasks atau calendar integration. Fokusnya me
 
 ---
 
-### 6.7 🦉 v0.7 Athena — Hybrid Agent Runtime Integration [NEW / CONDITIONAL]
+### 6.7 🦉 v0.7 Angela — Hybrid Agent Runtime Integration [NEW / CONDITIONAL]
 
-**Tujuan:** menguji dan, hanya jika terbukti bermanfaat, mengadopsi Hermes Agent (Nous Research) sebagai advanced agent runtime di dalam HYERA. HYERA tetap Personal Intelligent Assistant; n8n tetap automation backbone dan UI editor utama. Athena bukan migrasi total, fork Hermes, atau penggantian model OpenAI dengan model bernama Hermes. Hermes Agent adalah runtime yang memerlukan provider/model dan tool backend tersendiri.
+**Tujuan:** menguji dan, hanya jika terbukti bermanfaat, mengadopsi Hermes Agent (Nous Research) sebagai advanced agent runtime di dalam HYERA. HYERA tetap Personal Intelligent Assistant; n8n tetap automation backbone dan UI editor utama. Angela bukan migrasi total, fork Hermes, atau penggantian model OpenAI dengan model bernama Hermes. Hermes Agent adalah runtime yang memerlukan provider/model dan tool backend tersendiri.
 
-**Dependensi:** Alya reliability lock, scoped personal tools, secret/network isolation, backup dan regression baseline. Aurel/Amara menyediakan kontrak dan operasional yang lebih matang. **Accelerated discovery:** PoC terisolasi boleh dimulai segera setelah v0.2.5 (branch/staging, data sintetis), paralel dengan Alana; production adoption tetap menunggu gate Athena. Jika pilot gagal, arsipkan hasil dan lanjutkan roadmap n8n-only tanpa memaksa adopsi. Jangan menunggu Athena untuk fitur personal yang dapat selesai di n8n.
+**Dependensi:** Alya reliability lock, scoped personal tools, secret/network isolation, backup dan regression baseline. Aurel/Amara menyediakan kontrak dan operasional yang lebih matang. **Accelerated discovery:** PoC terisolasi boleh dimulai segera setelah v0.2.5 (branch/staging, data sintetis), paralel dengan Alana; production adoption tetap menunggu gate Angela. Jika pilot gagal, arsipkan hasil dan lanjutkan roadmap n8n-only tanpa memaksa adopsi. Jangan menunggu Angela untuk fitur personal yang dapat selesai di n8n.
 
 | Sub-versi | Micro-goals | Acceptance criteria |
 | :--- | :--- | :--- |
@@ -203,7 +205,7 @@ Astrid tidak membangun ulang Google Tasks atau calendar integration. Fokusnya me
 | v0.7.2 — Personal MCP Tools Gateway | `Hyera MCP - Personal Tools Gateway` (usulan), MCP Server Trigger atau wrapper API sesuai versi n8n, expose hanya tool read-only berkontrak (WoW, portfolio summary, pending tasks, calendar, Brain Dump yang diizinkan). Audit `availableInMCP` existing, autentikasi dan tool allowlist. | Hermes memanggil hanya tool eksplisit; list tools tidak menampilkan akses write, workflow editor, legacy MCP atau raw credentials; hasil sama dengan n8n; invalid input dan scope ditolak di server, bukan hanya prompt. |
 | v0.7.3 — Hybrid intent routing | n8n default untuk CRUD, scheduling, analytics dan check-in; Hermes opt-in untuk riset/planning kompleks. Route policy, bounded loop, stop/cancel, fallback aman, token budget. Satu Telegram gateway dan satu scheduler per rutinitas. | Intent rutin tidak memanggil Hermes; permintaan kompleks yang diizinkan dapat didelegasikan; tidak ada recursive call n8n–Hermes, duplicate bot response atau cron. Fallback tidak mengulang side effect. |
 | v0.7.4 — Memory & session interoperability | Map `effective_session_key` HYERA (pertahankan `=`) ke session/profile Hermes. Postgres tetap sumber percakapan dan application state HYERA; Hermes menyimpan state job/skills di ruang terpisah. Selective context transfer, user consent, memory/skill write review, retention dan export. | Reply lama tetap terikat dengan task/check-in benar; session berbeda tidak tercampur; memory tidak disinkronkan dua arah secara buta; deletion/export diuji; restart mempertahankan mapping. |
-| v0.7.5 — Security, evaluation & production gate | Canary read-only, test prompt injection, secret leakage, timeout, duplicate event, offline mode, cost cap, backup/restore dan rollback. Bandingkan kualitas, completion rate dan biaya terhadap baseline; pilih n8n-only, hybrid, atau evaluasi lebih lanjut lewat ADR. | Semua regression 11/11 dan P0 Alya tetap lulus; tidak ada akses/write tanpa izin; kill switch dan rollback ke n8n-only teruji; pemilik menyetujui scope. Tidak ada terminal atau write production pada Athena. |
+| v0.7.5 — Security, evaluation & production gate | Canary read-only, test prompt injection, secret leakage, timeout, duplicate event, offline mode, cost cap, backup/restore dan rollback. Bandingkan kualitas, completion rate dan biaya terhadap baseline; pilih n8n-only, hybrid, atau evaluasi lebih lanjut lewat ADR. | Semua regression 11/11 dan P0 Alya tetap lulus; tidak ada akses/write tanpa izin; kill switch dan rollback ke n8n-only teruji; pemilik menyetujui scope. Tidak ada terminal atau write production pada Angela. |
 
 **Candidate capabilities — bukan klaim sudah terpasang:** dokumentasi Hermes menyediakan API server OpenAI-compatible, MCP client, session/memory, skills dan mekanisme approval. Kemampuan tepat bergantung versi dan konfigurasi yang dipin. Referensi upstream: [API Server](https://hermes-agent.nousresearch.com/docs/user-guide/features/api-server), [MCP](https://hermes-agent.nousresearch.com/docs/user-guide/features/mcp), [Configuration](https://hermes-agent.nousresearch.com/docs/user-guide/configuration), [Security](https://hermes-agent.nousresearch.com/docs/user-guide/security), [Repository](https://github.com/NousResearch/hermes-agent) (ditinjau 27 November 2026; cek ulang saat implementasi). Untuk gateway n8n, verifikasi dukungan MCP Server Trigger dan auth pada versi terpasang.
 
@@ -211,18 +213,18 @@ Astrid tidak membangun ulang Google Tasks atau calendar integration. Fokusnya me
 
 **Pembagian ownership:** n8n menguasai Telegram production, schedule, OAuth Workspace, ledger, deterministic rules, action state dan audit. Hermes menerima scope sempit untuk reasoning/research; upstream memory/skills bukan otoritas atas transaksi, tugas, kebijakan atau preferensi yang sudah disetujui. Hanya satu executor berwenang untuk setiap write. Jangan expose editor n8n, Docker socket, filesystem host, token global atau database langsung kepada Hermes. Isolasi profil, credential, egress dan toolset; API server dapat menjalankan tools sehingga prompt 'read-only' saja tidak cukup. Nonaktifkan terminal/file write, scheduler dan gateway Telegram Hermes pada pilot production; enforce read-only di kedua sisi.
 
-**DoD Athena:** jalur delegasi read-only terbukti aman, bermanfaat, observable dan reversible; n8n-only tetap berfungsi. Adopsi Hermes dinyatakan `CONDITIONAL` sampai benchmark dan persetujuan selesai. Jika go/no-go menyatakan tidak layak, simpan ADR dan nonaktifkan bridge; tidak menghambat Era 1.
+**DoD Angela:** jalur delegasi read-only terbukti aman, bermanfaat, observable dan reversible; n8n-only tetap berfungsi. Adopsi Hermes dinyatakan `CONDITIONAL` sampai benchmark dan persetujuan selesai. Jika go/no-go menyatakan tidak layak, simpan ADR dan nonaktifkan bridge; tidak menghambat Era 1.
 
 **Anti-scope:** migrasi Supervisor penuh, menulis database memory langsung antar-runtime, auto-sync memory tanpa review, self-modifying production, akses CLI/SSH bebas, duplicate scheduler, transaksi finansial otomatis. Write dan coding execution menunggu Bella/Brianna.
 
 ### 6.8 Era 0 exit gate — Foundation locked
 
-App Track mulai setelah Alya lock, tidak harus menunggu Athena. App v0.1–v0.5 dijalankan paralel berdasarkan kapasitas; tidak ada tanggal atau pasangan minor yang wajib sama. Gate Beatrice membutuhkan App readiness, bukan semua eksperimen Hermes/IoT berhasil. Lihat §15 untuk backlog dan acceptance App.
+App Track mulai setelah Alya lock, tidak harus menunggu Angela. App v0.1–v0.5 dijalankan paralel berdasarkan kapasitas; tidak ada tanggal atau pasangan minor yang wajib sama. Gate Beatrice membutuhkan App readiness, bukan semua eksperimen Hermes/IoT berhasil. Lihat §15 untuk backlog dan acceptance App.
 
 - [x] v0.2.4 tetap 11/11 valid dan Alya v0.2.5 release gate selesai (sesuai laporan pemilik).
 - [ ] App foundation, security gate, native chat dan multi-channel regression lulus; App v0.5 ready untuk Beatrice.
 - [ ] Routine, knowledge, productivity, reporting, dan personal finance core berfungsi end-to-end.
 - [ ] Data lineage, action state, permission, backup, recovery dan audit telah diuji.
-- [ ] Athena memiliki keputusan go/no-go dan rollback; jika diadopsi, read-only gateway dan session isolation lulus. Jika ditolak, n8n-only tetap memenuhi gate.
+- [ ] Angela memiliki keputusan go/no-go dan rollback; jika diadopsi, read-only gateway dan session isolation lulus. Jika ditolak, n8n-only tetap memenuhi gate.
 - [ ] Scope opsional yang ditunda mempunyai alasan dan tidak menjadi ketergantungan tersembunyi.
 - [ ] Tidak ada P0/P1 blocker terbuka; pemilik proyek menyetujui milestone `v1.0.0`.

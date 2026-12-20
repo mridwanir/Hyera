@@ -129,10 +129,10 @@ Penamaan versi Core mengikuti namespace abjad (`A`–`D`), sedangkan **HYERA App
 | v0.4 | Astrid | Goals, projects & productivity | Planned |
 | v0.5 | Aurel | Reliability, reporting & operational resilience | Planned |
 | v0.6 | Amara | Personal finance & wealth planning | Planned |
-| v0.7 | Athena | Hybrid agent runtime integration — n8n + Hermes | Conditional |
+| v0.7 | Angela | Hybrid agent runtime integration — n8n + Hermes | Conditional |
 | v1.0–v1.8 | Beatrice → Blair | Native Android production, memory, approval gateway, developer/DevOps, hub, telemetry, forecasting, smart home & ambient voice | Planned / Conditional |
 | v2.0–v2.5 | Catrine → Cassandra | Multi-agent orchestration, wealth/research specialist, secretary, evaluation & governance, private AI | Planned / Conditional |
-| v3.0–v3.2 | Danielle → Daphne | Governed self-optimization, personal data interoperability, strategic decision intelligence | Planned |
+| v3.0–v3.2 | Danielle → Diandra | Governed self-optimization, personal data interoperability, strategic decision intelligence | Planned |
 
 ### HYERA App — Parallel Track (Android-first)
 

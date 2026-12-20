@@ -9,7 +9,7 @@
 | Dokumen | `docs/versioning.md` |
 | Revisi roadmap | 30 November 2026 — Alya release reconciliation, Flutter-first App Track dan Ambient Intelligence |
 | Baseline produk | Versi yang sudah **RELEASED** per komponen: [status.md](status.md) (sumber status tunggal); riwayat: [CHANGELOG.md](../CHANGELOG.md) |
-| Milestone berikutnya | Pekerjaan **IN PROGRESS** dan **PLANNED** berikutnya: [status.md § Sedang berjalan](status.md#sedang-berjalan); urutan prioritas: [§13.3](#133-prioritas-terdekat); prioritas terkini ditetapkan [ADR-ROADMAP-001](roadmap/ADR-ROADMAP-001-percepatan-dan-capability-mapping.md)–[003](roadmap/ADR-ROADMAP-003-perencanaan-mingguan-lintas-proyek.md) |
+| Milestone berikutnya | Pekerjaan **IN PROGRESS** dan **PLANNED** berikutnya: [status.md § Sedang berjalan](status.md#sedang-berjalan); urutan prioritas berlaku: [ADR-ROADMAP-001](roadmap/ADR-ROADMAP-001-percepatan-dan-capability-mapping.md)–[003](roadmap/ADR-ROADMAP-003-perencanaan-mingguan-lintas-proyek.md) |
 | Status sinkron | 8 Desember 2026 — status rilis tidak lagi disalin di file ini (lihat [status.md](status.md)); bagian rinci dipindah ke [roadmap/](roadmap/) tanpa mengubah isi. Isi bab tetap revisi 30 November 2026 kecuali disebut. |
 | Platform utama | n8n, Telegram, PostgreSQL, Docker (existing); Flutter-first Android, Unified API, Hermes dan Home Assistant (planned/conditional) |
 | Zona waktu operasional | `Asia/Jakarta` (WIB) |
@@ -100,7 +100,7 @@ Skema ini adalah **HYERA Custom Versioning & Namespace Convention**, bukan kepat
 - **Patch:** satu paket micro-goals yang dapat diuji, didokumentasikan, dan dirilis secara terpisah.
 - **Pre-release:** opsional, misalnya `v0.2.5-rc.1`, untuk kandidat pengujian sebelum tag final.
 - Rilis yang sudah terbit tidak diberi nomor ulang atau ditimpa; nomor yang dicadangkan tidak dipakai untuk fitur lain.
-- Milestone masa depan boleh disusun ulang melalui keputusan arsitektur (ADR) sebelum dirilis. Tidak perlu menaikkan versi aplikasi hanya karena dokumen roadmap direvisi.
+- Milestone masa depan boleh disusun ulang melalui keputusan arsitektur (ADR) sebelum dirilis. Penggantian empat codename masa depan (20 Des 2026): [ADR-ROADMAP-004](roadmap/ADR-ROADMAP-004-codename-masa-depan.md). Tidak perlu menaikkan versi aplikasi hanya karena dokumen roadmap direvisi.
 - Hotfix memperoleh nomor patch kosong berikutnya dalam seri yang sesuai; hindari mengubah tag lama. Backport harus didokumentasikan.
 
 **Component versioning:** Core mempertahankan `vX.Y.Z` dan namespace A–D. App memiliki tag independen `app-vX.Y.Z` (mis. `app-v0.1.0-alpha.1`), Android build number monotonik terpisah, dan tidak memperoleh codename tersendiri. Gunakan prefix `app-v` secara konsisten (menggantikan contoh awal `android-v` yang belum menjadi tag rilis). API memakai versi kontrak terpisah `/api/v1`; angka ini bukan versi Core. Matriks kompatibilitas Core/API/App wajib pada setiap rilis App. App alpha tidak berarti Core major 1 sudah dirilis. Beatrice menyatukan release readiness Core dan App, bukan memaksa keduanya memakai angka patch sama. Tidak ada nomor rilis lama yang diubah.
@@ -170,16 +170,16 @@ HYERA sudah memiliki arsitektur supervisor–specialist sejak v0.2.2 dan elemen 
 ```mermaid
 flowchart TD
     subgraph A[Namespace A - Reliable Personal Intelligence]
-        A1[0.1 Agnes] --> A2[0.2.5 Alya - released] --> A3[0.3 Alana] --> A4[0.4 Astrid] --> A5[0.5 Aurel] --> A6[0.6 Amara] --> A7[0.7 Athena - conditional]
+        A1[0.1 Agnes] --> A2[0.2.5 Alya - released] --> A3[0.3 Alana] --> A4[0.4 Astrid] --> A5[0.5 Aurel] --> A6[0.6 Amara] --> A7[0.7 Angela - conditional]
     end
     subgraph B[Namespace B - Context-Aware Personal Co-Pilot]
-        B0[1.0 Beatrice] --> B1[1.1 Bianca] --> B2[1.2 Bella] --> B3[1.3 Brianna] --> B4[1.4 Brenda] --> B5[1.5 Belvina] --> B6[1.6 Bridget] --> B7[1.7 Brielle] --> B8[1.8 Blair]
+        B0[1.0 Beatrice] --> B1[1.1 Bianca] --> B2[1.2 Bella] --> B3[1.3 Brianna] --> B4[1.4 Brenda] --> B5[1.5 Belvina] --> B6[1.6 Bernadette] --> B7[1.7 Beverly] --> B8[1.8 Blair]
     end
     subgraph C[Namespace C - Supervised Autonomous Chief of Staff]
         C0[2.0 Catrine] --> C1[2.1 Celine] --> C2[2.2 Clara] --> C3[2.3 Chloe] --> C4[2.4 Charlotte] --> C5[2.5 Cassandra]
     end
     subgraph D[Namespace D - Adaptive Personal Intelligence Ecosystem]
-        D0[3.0 Danielle] --> D1[3.1 Diana] --> D2[3.2 Daphne]
+        D0[3.0 Danielle] --> D1[3.1 Diana] --> D2[3.2 Diandra]
     end
     A7 --> B0
     B8 --> C0
@@ -197,19 +197,19 @@ Diagram menunjukkan urutan milestone yang direkomendasikan, bukan ketergantungan
 | :---- | :-------- | :-------------------------------------------------------------- | :--------------------------------------- |
 | v0.1  | Agnes     | Personal assistant foundation                                   | HISTORICAL                               |
 | v0.2  | Alya      | Memory, modularity, financial analytics, proactive intelligence | v0.2.4 VERIFIED; v0.2.5 RELEASED         |
-| v0.3  | Alana     | Knowledge & document intelligence; App foundation paralel       | NEXT                                     |
-| v0.4  | Astrid    | Goals, projects & productivity                                  | PLANNED                                  |
+| v0.3  | Alana     | Knowledge & document intelligence; App foundation paralel       | RELEASED sampai v0.3.13                  |
+| v0.4  | Astrid    | Goals, projects & productivity                                  | IN PROGRESS (v0.4.0 live, belum tag)     |
 | v0.5  | Aurel     | Reliability, reporting & operational resilience                 | PLANNED                                  |
 | v0.6  | Amara     | Personal finance & wealth planning                              | PLANNED                                  |
-| v0.7  | Athena    | Hybrid agent runtime integration — n8n + Hermes                 | CONDITIONAL (PoC dan gate keamanan)      |
+| v0.7  | Angela    | Hybrid agent runtime integration — n8n + Hermes                 | CONDITIONAL (PoC dan gate keamanan)      |
 | v1.0  | Beatrice  | Native Android production & multimodal interaction              | PLANNED                                  |
 | v1.1  | Bianca    | Personalization & long-term memory                              | PLANNED                                  |
 | v1.2  | Bella     | Interactive actions & approval gateway                          | PLANNED                                  |
 | v1.3  | Brianna   | Personal developer & DevOps assistant                           | PLANNED                                  |
 | v1.4  | Brenda    | Multi-platform personal hub                                     | PLANNED                                  |
 | v1.5  | Belvina   | Life telemetry & context awareness                              | CONDITIONAL (sumber data)                |
-| v1.6  | Bridget   | Predictive intelligence & early warning                         | CONDITIONAL (kualitas data)              |
-| v1.7  | Brielle   | Smart Home & IoT Intelligence                                   | CONDITIONAL (hardware dan compatibility) |
+| v1.6  | Bernadette   | Predictive intelligence & early warning                         | CONDITIONAL (kualitas data)              |
+| v1.7  | Beverly   | Smart Home & IoT Intelligence                                   | CONDITIONAL (hardware dan compatibility) |
 | v1.8  | Blair     | Ambient Voice & Hardware Interaction                            | CONDITIONAL (voice/device PoC)           |
 | v2.0  | Catrine   | Advanced multi-agent orchestration                              | PLANNED                                  |
 | v2.1  | Celine    | Personal wealth research & financial specialist                 | PLANNED                                  |
@@ -219,15 +219,15 @@ Diagram menunjukkan urutan milestone yang direkomendasikan, bukan ketergantungan
 | v2.5  | Cassandra | Private AI & optional local inference                           | CONDITIONAL                              |
 | v3.0  | Danielle  | Governed self-optimization                                      | PLANNED                                  |
 | v3.1  | Diana     | Personal data interoperability                                  | PLANNED                                  |
-| v3.2  | Daphne    | Personal strategic decision intelligence                        | PLANNED                                  |
+| v3.2  | Diandra    | Personal strategic decision intelligence                        | PLANNED                                  |
 
-**Codename tambahan:** Amara, Athena, Brianna, Belvina, Charlotte, Brielle, Blair (25 codename total). Brenda dan Bridget bergeser karena belum merupakan rilis aktual pada baseline. Semua sub-versi masa depan di bawah ini adalah usulan rancangan, bukan fitur yang telah diimplementasikan.
+**Codename tambahan:** Amara, Angela, Brianna, Belvina, Charlotte, Beverly, Blair (25 codename total). Brenda dan Bernadette bergeser karena belum merupakan rilis aktual pada baseline. Empat codename masa depan diganti 20 Des 2026 tanpa mengubah nomor atau isi keluarga ([ADR-ROADMAP-004](roadmap/ADR-ROADMAP-004-codename-masa-depan.md)). Semua sub-versi masa depan di bawah ini adalah usulan rancangan, bukan fitur yang telah diimplementasikan.
 
 ---
 
 ## 6. Era 0 — Namespace A
 
-v0.1 Agnes sampai v0.7 Athena beserta exit gate Era 0. Rincian: [roadmap/era-0.md](roadmap/era-0.md).
+v0.1 Agnes sampai v0.7 Angela beserta exit gate Era 0. Rincian: [roadmap/era-0.md](roadmap/era-0.md).
 
 ---
 
@@ -245,13 +245,13 @@ v2.0 Catrine sampai v2.5 Cassandra beserta exit gate Era 2. Rincian: [roadmap/er
 
 ## 9. Era 3 — Namespace D
 
-v3.0 Danielle sampai v3.2 Daphne beserta exit gate Era 3. Rincian: [roadmap/era-3.md](roadmap/era-3.md).
+v3.0 Danielle sampai v3.2 Diandra beserta exit gate Era 3. Rincian: [roadmap/era-3.md](roadmap/era-3.md).
 
 ---
 
 ## 10. Arsitektur evolusioner dan strategi teknologi
 
-Arsitektur logis baseline dan target, strategi adopsi teknologi, Athena, batas data dan state. Rincian: [roadmap/arsitektur.md](roadmap/arsitektur.md).
+Arsitektur logis baseline dan target, strategi adopsi teknologi, Angela, batas data dan state. Rincian: [roadmap/arsitektur.md](roadmap/arsitektur.md).
 
 ---
 
@@ -275,7 +275,7 @@ Acceptance gate G0–G5, metrik kualitas, regression matrix v0.2.5, severity, da
 | :--- | :--- | :--- |
 | 23 Nov — Membaca total aset dan investasi | Existing capability; enhancement Amara v0.6.2–v0.6.3 | `Read Portfolio Summary` tersedia sejak fondasi Finance. Total aset lintas kas/investasi dan net worth baru dianggap lengkap jika data saldo, valuasi, dan kewajiban mendukung. Jangan ulang pembangunan tool hanya untuk mapping sheet. |
 | 23 Nov — Catatan teknis release v0.1.4 | HISTORICAL | Arsip sebagai release reference; bukan fitur baru. |
-| 24 Nov — Baca folder Google Drive dan jalankan coding CLI | Alana v0.3.4; Athena v0.7.x (pilot); Brianna v1.3.1–v1.3.5 | Pisahkan akses baca dokumen dari eksekusi sistem. Evaluasi reuse Hermes; CLI membutuhkan Bella dan sandbox; Antigravity/CLI/provider pilihan masih conditional. |
+| 24 Nov — Baca folder Google Drive dan jalankan coding CLI | Alana v0.3.4; Angela v0.7.x (pilot); Brianna v1.3.1–v1.3.5 | Pisahkan akses baca dokumen dari eksekusi sistem. Evaluasi reuse Hermes; CLI membutuhkan Bella dan sandbox; Antigravity/CLI/provider pilihan masih conditional. |
 | 24 Nov — Rutin tanya progres dan update Google Tasks | VERIFIED v0.2.4 | Sudah terakomodasi. Astrid memperluas goal/project awareness dan adaptive check-in. |
 | 25 Nov — GitHub dan Google Maps activity | Brianna v1.3.0; Belvina v1.5.x | GitHub read-only lebih dulu; sinyal ke konteks personal sesudah consent dan state. Lokasi opt-in, akses Timeline tidak dijamin. |
 | 25 Nov — Financial awareness / transaksi belum tercatat | VERIFIED v0.2.4 | Check-in sudah tersedia; Amara memperluas data integrity, rekonsiliasi dan budgeting. |
@@ -285,23 +285,25 @@ Acceptance gate G0–G5, metrik kualitas, regression matrix v0.2.5, severity, da
 | Target | Prasyarat wajib | Tidak perlu ditunggu |
 | :--- | :--- | :--- |
 | v0.2.5 Alya (RELEASED) | Gate ditutup 30 Nov, snapshot dan restore evidence | Live MCP legacy, integrasi baru. |
-| App v0.1 | Alya lock, mock UI, ADR API/identity, HTTPS/auth staging | Athena, Alana selesai, Home Assistant, Drift, Kotlin custom. |
+| App v0.1 | Alya lock, mock UI, ADR API/identity, HTTPS/auth staging | Angela, Alana selesai, Home Assistant, Drift, Kotlin custom. |
 | App v0.2 | App v0.1 security & contract gate PASS; authenticated gateway, idempotency/reply binding | Hermes, IoT, long-term memory. |
 | Beatrice | App v0.5 readiness, cross-channel QA, signed release | Wake word, native assistant PoC, Hermes go, IoT hardware. |
-| Brielle / Blair | SKU/device feasibility, permission, safety & privacy gate | Seluruh rumah terotomasi, local LLM. |
+| Beverly / Blair | SKU/device feasibility, permission, safety & privacy gate | Seluruh rumah terotomasi, local LLM. |
 | Alana Drive | File/knowledge access policy, read-only credential | Autonomous CLI, web dashboard. |
 | Astrid goal tracking | Task/calendar identity, action state | Full long-term memory, life telemetry. |
 | Amara net worth | Account mapping, balance/valuation/liability data, rekonsiliasi | Predictive ML, specialist agent baru. |
-| Athena Hermes | Alya lock untuk PoC; private auth, scoped read-only gateway, session mapping, evaluation/rollback untuk production | Migrasi Supervisor, legacy MCP, Bella untuk pilot read-only tanpa terminal. |
-| Bianca semantic memory | Consent, lifecycle, provenance, structured retrieval; evaluasi hasil Athena bila go | Local LLM; tidak harus vector DB eksternal. |
+| Angela Hermes | Alya lock untuk PoC; private auth, scoped read-only gateway, session mapping, evaluation/rollback untuk production | Migrasi Supervisor, legacy MCP, Bella untuk pilot read-only tanpa terminal. |
+| Bianca semantic memory | Consent, lifecycle, provenance, structured retrieval; evaluasi hasil Angela bila go | Local LLM; tidak harus vector DB eksternal. |
 | Brianna CLI | Bella approval, sandbox, Aurel security, repo permission | Semua konektor personal lainnya. |
 | Belvina location | Consent, official API feasibility, purpose/retention limits | Maps Timeline otomatis; Telegram pin cukup untuk MVP. |
-| Bridget forecasting | Histori memadai, baseline evaluation, quality checks | Local inference, enterprise data. |
-| Catrine autonomy | Durable state, scoped tools, approval, evaluation baseline; hasil Athena jika memilih Hermes | Wajib migrasi ke Hermes atau OpenAI Agents SDK/API. |
+| Bernadette forecasting | Histori memadai, baseline evaluation, quality checks | Local inference, enterprise data. |
+| Catrine autonomy | Durable state, scoped tools, approval, evaluation baseline; hasil Angela jika memilih Hermes | Wajib migrasi ke Hermes atau OpenAI Agents SDK/API. |
 | Cassandra local-only | Data classification, hardware/model evaluation, enforceable egress policy | Klaim air-gapped atau seluruh layanan offline. |
 | Danielle optimization | Evaluation, staging, approved change, rollback | Self-modification tanpa review. |
 
 ### 13.3 Prioritas terdekat
+
+> **HISTORIS (per 8 Desember 2026).** Tabel ini tidak diperbarui lagi. Status terkini ada di [status.md](status.md); urutan prioritas yang berlaku ditetapkan [ADR-ROADMAP-001](roadmap/ADR-ROADMAP-001-percepatan-dan-capability-mapping.md)–[003](roadmap/ADR-ROADMAP-003-perencanaan-mingguan-lintas-proyek.md).
 
 | Prioritas | Pekerjaan | Alasan |
 | :--- | :--- | :--- |
@@ -313,12 +315,12 @@ Acceptance gate G0–G5, metrik kualitas, regression matrix v0.2.5, severity, da
 | P1 / NEXT | App v0.2 conversational interface | Prasyarat gate `app-v0.1.5` terpenuhi; satu identity dan policy lintas channel. Chat teks dasar sudah tersedia sejak `app-v0.1.4`. |
 | P1 / NEXT | Core `v0.3.8` Alana — Personal Knowledge Retrieval (RAG) | evaluasi lexical/hybrid vs PGVector lebih dulu. |
 | P2 / DISCOVERY | Android system assistant PoC dan Home Assistant satu perangkat | Terisolasi, opsional; tidak menghalangi chat MVP. |
-| P1 / DISCOVERY | Athena Hermes PoC setelah Alya lock | Uji build vs adopt sedini mungkin secara terisolasi; tidak menunda Alana dan tidak mengubah production. |
-| P1 / CONDITIONAL | v0.7 Athena production read-only bridge | Hanya setelah PoC, keamanan, compatibility, benchmark dan rollback lulus. |
+| P1 / DISCOVERY | Angela Hermes PoC setelah Alya lock | Uji build vs adopt sedini mungkin secara terisolasi; tidak menunda Alana dan tidak mengubah production. |
+| P1 / CONDITIONAL | v0.7 Angela production read-only bridge | Hanya setelah PoC, keamanan, compatibility, benchmark dan rollback lulus. |
 | P1 | v0.4 Astrid goal/project intelligence | Hubungkan rutinitas harian dengan target jangka panjang. |
 | P1 | Aurel reliability dan Amara wealth planning | Tingkatkan keandalan dan manfaat finansial tanpa menunggu autonomi. |
 | P2 | Bianca memory, Bella approval, Brianna read-only developer | Tingkatkan konteks dan kemampuan coding secara bertahap. |
-| P2 / CONDITIONAL | Belvina telemetry dan Bridget forecasting | Bergantung akses, kualitas data, dan manfaat yang terbukti. |
+| P2 / CONDITIONAL | Belvina telemetry dan Bernadette forecasting | Bergantung akses, kualitas data, dan manfaat yang terbukti. |
 | P3 / LATER | Era C–D advanced autonomy dan adaptive ecosystem | Prasyarat governance, state, evidence dan feasibility lebih besar. |
 
 Roadmap tidak menetapkan estimasi hari kerja atau target tanggal tanpa kapasitas developer, data pengujian dan akses API. Gunakan release gate sebagai dasar sequencing. Jika ada kebutuhan penting, micro-goal berisiko rendah dapat dipercepat dengan ADR tanpa mengubah visi keluarga versi.
@@ -340,13 +342,13 @@ Roadmap tidak menetapkan estimasi hari kerja atau target tanggal tanpa kapasitas
 | v0.4 Astrid calendar sync dan reminder | Goal/project intelligence, commitment, review, adaptive check-in. |
 | v0.5 Aurel official reports | Personal reporting, resilience, observability, security. |
 | Wealth planning belum memiliki keluarga versi sendiri | **v0.6 Amara** — personal finance and wealth planning. |
-| Roadmap sebelumnya tidak memiliki strategi Hermes | **v0.7 Athena** — hybrid runtime integration, PoC dapat dimulai setelah Alya lock; optional adoption. |
+| Roadmap sebelumnya tidak memiliki strategi Hermes | **v0.7 Angela** — hybrid runtime integration, PoC dapat dimulai setelah Alya lock; optional adoption. |
 | Blueprint WoW lama: week_offset, delta_pct null dan Weekly Review Senin 07:00 | Export aktual: mode minggu_ini/minggu_lalu, perubahan berupa string, Weekly Review Minggu 22:00 dan kalkulasi mandiri. |
 | Session key didokumentasikan tanpa prefix | Pertahankan awalan literal `=` pada reply binding, backup/restore dan mapping runtime. |
 | v1.0 Beatrice memperkenalkan STT | STT sudah existing; Beatrice fokus Android production, TTS, multimodal; Mini App opsional. |
 | v1.1 Bianca hanya voice tone | Voice persona + long-term memory dan preference governance. |
 | v1.2 Bella approval pertama | Approval UI lanjutan; action policy dasar sudah di Alya. |
-| v1.3 Brenda / v1.5 Bridget | **v1.3 Brianna** baru, Brenda bergeser ke v1.4, **v1.5 Belvina** baru, Bridget bergeser ke v1.6. |
+| v1.3 Brenda / v1.5 Bridget (kini Bernadette, ADR-ROADMAP-004) | **v1.3 Brianna** baru, Brenda bergeser ke v1.4, **v1.5 Belvina** baru, Bernadette bergeser ke v1.6. |
 | v2.0 Catrine memperkenalkan multi-agent | Advanced orchestration: planner, durable jobs, shared state, review. |
 | v2.1 Celine Tax & Revenue Scout | Personal Wealth & Financial Specialist. |
 | v2.2 Clara analisis ekonomi untuk instansi | Personal research, market and information intelligence. |
@@ -355,10 +357,10 @@ Roadmap tidak menetapkan estimasi hari kerja atau target tanggal tanpa kapasitas
 | v2.5 Cassandra 100% air-gapped sebagai target absolut | Private AI/local inference conditional dan data routing yang dapat diuji. |
 | v3.0 Danielle enterprise self-evolving | Governed personal self-optimization. |
 | v3.1 Diana cross-agency interoperability | Personal interoperability & portability. |
-| v3.2 Daphne strategic policy simulator | Personal strategic decision intelligence. |
+| v3.2 Daphne (kini Diandra, ADR-ROADMAP-004) strategic policy simulator | Personal strategic decision intelligence. |
 | Android sebelumnya dimulai di Beatrice | App v0.1–v0.5 paralel setelah Alya; Beatrice production. |
 | Kotlin-only / seluruh stack sejak awal | Flutter-first, lima komponen inti; Kotlin hanya native bridge setelah PoC. |
-| Belum ada milestone ambient | v1.7 Brielle + v1.8 Blair, Home Assistant dan perangkat BARDI conditional. |
+| Belum ada milestone ambient | v1.7 Beverly + v1.8 Blair, Home Assistant dan perangkat BARDI conditional. |
 
 Penomoran masa depan ini adalah rancangan baru berdasarkan izin pemilik proyek untuk menambah versi/codename. Tidak ada tag yang sudah terbit diberi nomor ulang.
 
@@ -392,7 +394,7 @@ HYERA/
 └── docker-compose.yml          # Konfigurasi deployment
 ```
 
-Pohon di atas mengikuti file yang benar-benar ada per 8 Desember 2026. Rencana lama yang belum dibuat: `docs/backlog.md`, `docs/adr/` (ADR App ada di `docs/app/`), `docs/athena/README.md`, dan `.env.example`; isi yang dulu direncanakan untuk `architecture.md`, `security.md`, dan `evaluation.md` kini ada di `docs/roadmap/arsitektur.md`, `keamanan.md`, dan `kualitas.md`.
+Pohon di atas mengikuti file yang benar-benar ada per 8 Desember 2026. Rencana lama yang belum dibuat: `docs/backlog.md`, `docs/adr/` (ADR App ada di `docs/app/`), `docs/angela/README.md`, dan `.env.example`; isi yang dulu direncanakan untuk `architecture.md`, `security.md`, dan `evaluation.md` kini ada di `docs/roadmap/arsitektur.md`, `keamanan.md`, dan `kualitas.md`.
 
 ### 14.3 Source-of-truth rules
 
@@ -414,7 +416,7 @@ Revisi ini disusun dari:
 - `Hyera Weekly Review (v0.2.4 Alya).json` — 11 node, cron Minggu 22:00 WIB, output plain text, kalkulasi mandiri, memory expression.
 - `Hyera Tool - WoW Analytics.json` — 3 node, input mode, output string, baseline nol berbentuk teks.
 - Klarifikasi pemilik 27 November 2026 — tambahan satu tool Finance dan awalan literal `=` pada session key.
-- Dokumentasi upstream Hermes Agent (API Server, MCP, Configuration, Security; tautan pada Athena) — dasar feasibility, bukan bukti integrasi HYERA.
+- Dokumentasi upstream Hermes Agent (API Server, MCP, Configuration, Security; tautan pada Angela) — dasar feasibility, bukan bukti integrasi HYERA.
 - `alya.md` revisi 30 November 2026 — status release v0.2.5, 10 micro-goals, latency, failure semantics, backup dan regression.
 - Keputusan pemilik 30 November 2026 — Flutter minimal stack, security/contract gate sebelum App v0.2, native capability PoC, Dart-first; Android phone, laptop Windows, server Ubuntu i7 gen 8 RAM 8 GB, rencana BARDI dan multi-interface.
 - Referensi teknis Flutter dan Android pada §15.9 (ditinjau 30 November 2026); package/API/hardware wajib divalidasi kembali saat implementasi.

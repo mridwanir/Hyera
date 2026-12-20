@@ -566,8 +566,10 @@ Judul "More" → daftar `MoreList`: Finance, Knowledge, Goals & Projects, Action
 |---|---|
 | Belum ada API | "Segera hadir" |
 | Mode contoh | label "Contoh" + isi contoh singkat |
-| API ada | keterangan tetap ("Pemasukan dan pengeluaran", "Dokumen dan catatan", "Proyek dan target", "Tindakan HYERA") |
-| Pengaturan | "Tampilan, perangkat, dan privasi" |
+| API ada | keterangan tetap ("Pemasukan, pengeluaran, dan portofolio.", "Dokumen dan catatan", "Proyek dan target", "Tindakan HYERA") |
+| Pengaturan | "Akun, perangkat, dan tampilan." |
+
+> Teks Finance dan Pengaturan: keputusan SUP 20 Des 2026 (K-6 audit isi), menggantikan "Pemasukan dan pengeluaran" dan "Tampilan, perangkat, dan privasi". Kode `app-v0.4.0` belum mengikuti: [F-APP-31](../../findings.md).
 
 ### S08 Finance
 
@@ -576,6 +578,7 @@ Judul "More" → daftar `MoreList`: Finance, Knowledge, Goals & Projects, Action
 ← "Finance" → [Bulan ini | Bulan lalu] → Ringkasan (pemasukan, pengeluaran, selisih) + **Tampilkan angka** → Per kategori → Portofolio (hanya bila server memberikannya) → Transaksi → **Catat lewat Chat**.
 
 - **Penyamaran:** semua nominal "Rp ••••" secara bawaan, termasuk kategori, portofolio, transaksi, dan detail; batang perbandingan ikut disembunyikan. "Tampilkan angka" / "Sembunyikan angka" berlaku sampai owner keluar dari Finance atau App ke belakang. TalkBack membaca "disembunyikan". Pencegahan tangkapan layar (`FLAG_SECURE`): **belum disetujui** (VD-B34). Mode contoh menampilkan nominal fiktif tanpa penyamaran (tujuannya melihat susunan).
+  *Digantikan (20 Des 2026):* lama tampilan angka dan kontrol privasi diatur [finance-portfolio-extension §1 D1–D3 dan §13 U1](finance-portfolio-extension.md#13-revisi-owner-20-des-2026-setelah-uji-hp) (satu status global, tersamar lagi saat App ke belakang, ikon mata). VD-B34 **ditolak** owner ([ADR-ROADMAP-002](../../roadmap/ADR-ROADMAP-002-read-model-dan-app-first.md) K4).
 - Total berasal dari server (deterministik); App tidak menjumlah ulang atau memperkirakan. Format IDR `id-ID`.
 - Kategori: nama + nominal sebagai teks; batang hanya hiasan pembanding. Tanpa grafik yang bergantung pada warna.
 - Portofolio: nilai + "harga per <waktu>". Tanpa data: bagian tidak ada (bukan Rp 0).

@@ -8,7 +8,7 @@
 
 ### 7.1 🎙️ v1.0 Beatrice — Native Android Production & Multimodal Interaction
 
-**Dependensi:** App v0.1–v0.5 dan gate §15, Alana untuk attachment, Aurel untuk operasional, Amara untuk dashboard wealth yang lengkap. Athena opsional; n8n-only harus tetap berjalan. Beatrice adalah milestone production, bukan awal menulis aplikasi. Flutter Android-first; Telegram tetap aktif; Mini App hanya opsi bila bernilai.
+**Dependensi:** App v0.1–v0.5 dan gate §15, Alana untuk attachment, Aurel untuk operasional, Amara untuk dashboard wealth yang lengkap. Angela opsional; n8n-only harus tetap berjalan. Beatrice adalah milestone production, bukan awal menulis aplikasi. Flutter Android-first; Telegram tetap aktif; Mini App hanya opsi bila bernilai.
 
 | Sub-versi Core | Micro-goals | Acceptance criteria |
 | :--- | :--- | :--- |
@@ -21,7 +21,7 @@
 
 ### 7.2 🧠 v1.1 Bianca — Personalization & Long-Term Memory
 
-**Dependensi:** knowledge retrieval, durable state dan data lifecycle. Semantic memory berbeda dari RAG dokumen serta chat history. Bila Athena go, evaluasi memory/session search/skills Hermes sebagai provider di balik kontrak HYERA. Jangan membangun ulang fitur yang memenuhi acceptance; batas kapasitas, provenance, review, deletion dan export tetap diuji. Postgres conversation/action state tidak diganti otomatis.
+**Dependensi:** knowledge retrieval, durable state dan data lifecycle. Semantic memory berbeda dari RAG dokumen serta chat history. Bila Angela go, evaluasi memory/session search/skills Hermes sebagai provider di balik kontrak HYERA. Jangan membangun ulang fitur yang memenuhi acceptance; batas kapasitas, provenance, review, deletion dan export tetap diuji. Postgres conversation/action state tidak diganti otomatis.
 
 | Sub-versi | Micro-goals | Acceptance criteria |
 | :--- | :--- | :--- |
@@ -48,12 +48,12 @@
 
 ### 7.4 💻 v1.3 Brianna — Personal Developer & DevOps Assistant [NEW]
 
-**Dependensi:** Bella, Aurel, repository allowlist. **Strategi:** read-only → proposal → sandboxed write → controlled deployment. Jika Athena go, prioritaskan evaluasi terminal/sandbox/skills Hermes sebelum membangun executor baru; akses CLI eksternal tetap membutuhkan instalasi, scope, approval dan bukti kelayakan. Jangan memberikan raw shell host kepada LLM.
+**Dependensi:** Bella, Aurel, repository allowlist. **Strategi:** read-only → proposal → sandboxed write → controlled deployment. Jika Angela go, prioritaskan evaluasi terminal/sandbox/skills Hermes sebelum membangun executor baru; akses CLI eksternal tetap membutuhkan instalasi, scope, approval dan bukti kelayakan. Jangan memberikan raw shell host kepada LLM.
 
 | Sub-versi | Micro-goals | Acceptance criteria |
 | :--- | :--- | :--- |
 | v1.3.0 — GitHub Read-Only Intelligence | Akses repository personal yang diizinkan, commits, issues, PR, release, CI status; webhook opsional dengan signature verification. | Data hanya dari repo allowlist; source link dan timestamp benar; tidak ada write. |
-| v1.3.1 — Coding Agent Feasibility Pilot | Evaluasi Hermes (jika Athena go), Claude CLI, Antigravity CLI jika tersedia resmi, OpenAI Agents SDK/API atau alternatif; benchmark task nyata, biaya, latensi, reliability. | Minimal satu opsi dibuktikan pada repo dummy; tidak mengasumsikan CLI tersedia atau akses host otomatis; ADR pilih/menolak runtime. |
+| v1.3.1 — Coding Agent Feasibility Pilot | Evaluasi Hermes (jika Angela go), Claude CLI, Antigravity CLI jika tersedia resmi, OpenAI Agents SDK/API atau alternatif; benchmark task nyata, biaya, latensi, reliability. | Minimal satu opsi dibuktikan pada repo dummy; tidak mengasumsikan CLI tersedia atau akses host otomatis; ADR pilih/menolak runtime. |
 | v1.3.2 — Controlled Execution Bridge | Isolated worker/container atau job runner, least privilege, command/tool allowlist, directory policy, network restriction, timeout, resource cap, log redaction; approval terikat action. | Percobaan akses di luar repo, secret, command terlarang, dan timeout diblokir; job dapat dihentikan; host production tidak terekspos. |
 | v1.3.3 — Code Review & Testing | Agent membaca repo, mengusulkan diff, menjalankan test dalam sandbox, menghasilkan laporan hasil dan failure. | Test log dan diff tersedia; perubahan hanya di branch/worktree sementara; kegagalan test tidak diklaim sukses. |
 | v1.3.4 — Approved Change & PR Workflow | Buat branch/commit/PR sesuai persetujuan, CI verification, reviewer gate; larang merge/deploy otomatis secara default. | Approval sesuai diff/target; PR dapat ditelusuri; branch protection dan secret scanning berlaku. |
@@ -73,7 +73,7 @@
 
 ### 7.5 🖥️ v1.4 Brenda — Multi-Platform Personal Hub
 
-**Dependensi:** Android production Beatrice, profile Bianca, approval Bella. Flutter shared codebase diuji untuk web Windows terlebih dahulu; desktop executable opsional dengan Windows SDK/toolchain jika diperlukan. Nomor v1.3 lama dipindahkan karena belum dirilis. Jika Athena go, evaluasi channel adapter Hermes tanpa mengaktifkan dua pemilik bot atau jadwal; satu identity dan action gateway tetap wajib.
+**Dependensi:** Android production Beatrice, profile Bianca, approval Bella. Flutter shared codebase diuji untuk web Windows terlebih dahulu; desktop executable opsional dengan Windows SDK/toolchain jika diperlukan. Nomor v1.3 lama dipindahkan karena belum dirilis. Jika Angela go, evaluasi channel adapter Hermes tanpa mengaktifkan dua pemilik bot atau jadwal; satu identity dan action gateway tetap wajib.
 
 | Sub-versi | Micro-goals | Acceptance criteria |
 | :--- | :--- | :--- |
@@ -86,7 +86,7 @@
 
 ### 7.6 🧭 v1.5 Belvina — Life Telemetry & Context Awareness [NEW]
 
-Jika Athena go, Hermes dapat menalar sinyal terkurasi; pengumpulan data, consent, retention dan korelasi ID tetap dikelola HYERA. Tidak ada akses lokasi/aktivitas mentah tanpa scope.
+Jika Angela go, Hermes dapat menalar sinyal terkurasi; pengumpulan data, consent, retention dan korelasi ID tetap dikelola HYERA. Tidak ada akses lokasi/aktivitas mentah tanpa scope.
 
 **Status:** CONDITIONAL untuk sumber telemetry. **Dependensi:** consent, profile, goals, GitHub read-only, permission UI, data lifecycle.
 
@@ -100,7 +100,7 @@ Jika Athena go, Hermes dapat menalar sinyal terkurasi; pengumpulan data, consent
 
 **DoD:** HYERA memahami konteks yang sengaja diberikan atau diizinkan, bukan memonitor seluruh aktivitas secara diam-diam. Integrasi lokasi dapat dihilangkan tanpa menggagalkan seluruh keluarga versi.
 
-### 7.7 📈 v1.6 Bridget — Predictive Personal Intelligence & Early Warning
+### 7.7 📈 v1.6 Bernadette — Predictive Personal Intelligence & Early Warning
 
 **Status:** CONDITIONAL pada histori dan kualitas data. **Dependensi:** Amara, Astrid, Belvina (hanya sinyal relevan). Nomor v1.5 lama digeser dan fokus diubah menjadi personal.
 
@@ -113,7 +113,7 @@ Jika Athena go, Hermes dapat menalar sinyal terkurasi; pengumpulan data, consent
 
 **DoD:** prediksi memberi nilai tambah yang terukur dibanding metode sederhana, tetap transparan, dan tidak memicu tindakan berisiko tanpa pengguna.
 
-### 7.8 🏠 v1.7 Brielle — Smart Home & IoT Intelligence [NEW / CONDITIONAL]
+### 7.8 🏠 v1.7 Beverly — Smart Home & IoT Intelligence [NEW / CONDITIONAL]
 
 **Tujuan:** membawa HYERA ke lingkungan fisik melalui Home Assistant sebagai abstraction layer. BARDI preferred brand, bukan lock-in; pemilik belum memiliki ekosistem smart device, pembelian bertahap. Kompatibilitas Tuya/Smart Life, Zigbee, Matter, local API atau IR berbeda per SKU; cek sebelum membeli. Native App tidak menjadi hub yang harus selalu menyala.
 
@@ -130,7 +130,7 @@ Jika Athena go, Hermes dapat menalar sinyal terkurasi; pengumpulan data, consent
 
 ### 7.9 🔊 v1.8 Blair — Ambient Voice & Hardware Interaction [NEW / CONDITIONAL]
 
-**Dependensi:** Beatrice voice, Bella authorization, gateway terautentikasi, Brielle untuk integrasi fisik. Bedakan speaker output (pengumuman) dari voice satellite (mic + speaker). Android wake word berbeda dari wake word pada perangkat rumah.
+**Dependensi:** Beatrice voice, Bella authorization, gateway terautentikasi, Beverly untuk integrasi fisik. Bedakan speaker output (pengumuman) dari voice satellite (mic + speaker). Android wake word berbeda dari wake word pada perangkat rumah.
 
 | Sub-versi | Micro-goals | Acceptance criteria |
 | :--- | :--- | :--- |
@@ -148,7 +148,7 @@ Jika Athena go, Hermes dapat menalar sinyal terkurasi; pengumpulan data, consent
 - [ ] Preferensi dan memori dapat ditinjau, dikoreksi, dan dihapus.
 - [ ] Approval gateway dan action policies diuji terhadap replay, stale action, dan akses tidak sah.
 - [ ] Android production dan web/Windows sesuai target Brenda; channel, voice dan knowledge memakai state yang konsisten.
-- [ ] Brielle/Blair punya keputusan go/no-go berbasis hardware, privasi dan safety; bila diaktifkan wajib lulus gate masing-masing. Hotword opsional tidak memblokir personal assistant digital.
+- [ ] Beverly/Blair punya keputusan go/no-go berbasis hardware, privasi dan safety; bila diaktifkan wajib lulus gate masing-masing. Hotword opsional tidak memblokir personal assistant digital.
 - [ ] Developer execution dibatasi sandbox atau tetap read-only jika belum layak; tidak ada bypass approval.
 - [ ] Sinyal telemetry bersifat opt-in; data freshness dan ketidakpastian forecast ditampilkan.
 - [ ] Pemilik proyek menyetujui kesiapan menuju autonomous multi-agent; tidak ada P0/P1 blocker.

@@ -117,7 +117,7 @@ Nama **Alya** melambangkan *keluhuran, kejelasan struktur, dan ketajaman wawasan
 
 > [!WARNING]
 > **Status: 🗄️ ARCHIVED / RESERVED (keputusan 27 November 2026).**  
-> Ditunda 25 November 2026 karena dokumentasi MCP BeStrong belum lengkap. Setelah itu, arah produk HYERA ditetapkan sebagai **asisten personal**, jadi integrasi sistem kedinasan bukan lagi milestone inti. Nomor `v0.2.3` tidak dipakai ulang dan tidak menjadi dependensi rilis mana pun. MCP untuk kebutuhan personal bisa dievaluasi lagi dengan nomor dan scope baru (lihat Athena v0.7 di [versioning.md](../versioning.md)). Isi di bawah ini disimpan sebagai catatan historis.
+> Ditunda 25 November 2026 karena dokumentasi MCP BeStrong belum lengkap. Setelah itu, arah produk HYERA ditetapkan sebagai **asisten personal**, jadi integrasi sistem kedinasan bukan lagi milestone inti. Nomor `v0.2.3` tidak dipakai ulang dan tidak menjadi dependensi rilis mana pun. MCP untuk kebutuhan personal bisa dievaluasi lagi dengan nomor dan scope baru (lihat Angela v0.7 di [versioning.md](../versioning.md)). Isi di bawah ini disimpan sebagai catatan historis.
 
 * **Latar Belakang Masalah:**  
   Data Bapenda saat ini hanya ditarik pasif di Morning Briefing atau berupa mock data fallback. Pimpinan belum bisa bertanya dinamis bolak-balik via chat.

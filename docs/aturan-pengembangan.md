@@ -163,25 +163,26 @@ Contoh format tabel kepemilikan untuk instruksi paralel:
 ### 9.4 Koordinasi agen (CNO/ACP) dan Documentation Steward
 
 1. Koordinasi antarsesi Claude Code (ASSIGNMENT, CHECKPOINT, izin tetap owner) mengikuti [proses/panduan-pilot-supervisor.md](proses/panduan-pilot-supervisor.md). **Panduan itu acuan repo yang berlaku**; draf ACP v1.0 di `backups/cno/` adalah arsip lokal, tidak wajib dibaca.
-2. **Documentation Steward (DOC)** adalah role agen yang menjaga dokumen tetap akurat, konsisten, dan sesuai kode serta status rilis: audit, sinkron dokumen setelah tag (§10 butir 3–8), indeks `docs/README.md`, dan `scripts/check_docs_status.sh`. DOC bekerja di worktree sendiri, hanya commit lokal, dan tidak push, merge, atau tag. Menyentuh berkas milik supervisor hanya bila ASSIGNMENT menyebutnya.
+2. **Documentation Steward (DOC)** adalah role agen yang menjaga dokumen tetap akurat, konsisten, dan sesuai kode serta status rilis: audit, sinkron dokumen setelah tag (§10 butir 3–9), indeks `docs/README.md`, dan `scripts/check_docs_status.sh`. DOC bekerja di worktree sendiri, hanya commit lokal, dan tidak push, merge, atau tag. Menyentuh berkas milik supervisor hanya bila ASSIGNMENT menyebutnya.
 3. Izin tetap owner terikat pada satu Task ID dan nama sesi supervisor (panduan §4); Task baru memerlukan izin baru yang ditempel owner di sesi agen.
 
 ## 10. Sinkron dokumen saat rilis
 
-**Pembagian (sejak 20 Desember 2026):** butir 1–2 (`status.md`, `CHANGELOG.md`) dikerjakan pembuat tag (biasanya supervisor) pada commit yang sama dengan atau tepat sebelum tag dibuat. Butir 3–8 dikerjakan **Documentation Steward (DOC)**: setelah tag dibuat, supervisor mengirim ASSIGNMENT pendek ke DOC ([panduan pilot §6](proses/panduan-pilot-supervisor.md#6-siklus-kerja)); DOC mengerjakan butir 3–8 dalam satu commit dan melaporkan keluaran `sh scripts/check_docs_status.sh` di CHECKPOINT. Bila DOC tidak tersedia, pembuat tag mengerjakan semuanya.
+**Pembagian (sejak 20 Desember 2026):** butir 1–2 (`status.md`, `CHANGELOG.md`) dikerjakan pembuat tag (biasanya supervisor) pada commit yang sama dengan atau tepat sebelum tag dibuat. Butir 3–9 dikerjakan **Documentation Steward (DOC)**: setelah tag dibuat, supervisor mengirim ASSIGNMENT pendek ke DOC ([panduan pilot §6](proses/panduan-pilot-supervisor.md#6-siklus-kerja)); DOC mengerjakan butir 3–9 dalam satu commit dan melaporkan keluaran `sh scripts/check_docs_status.sh` di CHECKPOINT. Bila DOC tidak tersedia, pembuat tag mengerjakan semuanya.
 
-Dikerjakan oleh pembuat tag (biasanya supervisor), pada commit yang sama dengan atau tepat sebelum tag dibuat (kecuali bila dibagi seperti di atas). Tanggal, tag, commit, dan hasil uji **hanya** ditulis di `status.md`, `CHANGELOG.md`, dan dokumen rancangan/progres versi itu; tempat lain cukup status satu kata dan tautan.
+Tanggal, tag, commit, dan hasil uji **hanya** ditulis di `status.md`, `CHANGELOG.md`, dan dokumen rancangan/progres versi itu; tempat lain cukup status satu kata dan tautan.
 
 - [ ] [status.md](status.md): baris versi menjadi `RELEASED` dengan tag, commit, dan tanggal; perbarui *Sedang berjalan* dan *Matrix kompatibilitas*
 - [ ] `CHANGELOG.md`: pindahkan entri versi itu dari `[Unreleased]` ke bagian rilisnya sendiri
 - [ ] Header dokumen rancangan/progres versi itu: baris Status diawali `` `DIRILIS` <tanggal> (tag …) `` (konvensi §1 butir 6)
 - [ ] Status satu kata (`PLANNED` → `IN PROGRESS` → `RELEASED`) di baris versi itu pada blueprint codename (`alana.md` §6, `docs/app/README.md` baris *Status*); tanpa tanggal atau tag
+- [ ] Baris status keluarga di `docs/roadmap/` (`era-*.md` baris *Status* keluarga, `app-track.md` baris *Status* §15 dan label milestone App) dan tabel keluarga di `versioning.md`: status satu kata, tanpa tanggal atau tag (keputusan SUP K-4, 20 Des 2026)
 - [ ] Root `README.md` baris *Versi saat ini* dan *Sedang berjalan*: hanya nama versi, tautan tetap ke `status.md`
 - [ ] [findings.md](findings.md): temuan yang ditutup atau dibawa ke versi berikutnya
 - [ ] Brief yang selesai diberi baris *Status brief* (§9.3)
 - [ ] Jalankan `sh scripts/check_docs_status.sh`; setiap baris yang muncul untuk versi yang baru di-tag diperbaiki atau dijelaskan di laporan rilis
 
-Tidak perlu diubah saat rilis: header `versioning.md` (hanya menautkan ke `status.md`) dan berkas di `docs/roadmap/` (rencana, bukan status). README komponen (`services/gateway/README.md`, `apps/hyera_app/README.md`) diperbarui hanya bila isi atau cara pakainya berubah.
+Tidak perlu diubah saat rilis: header `versioning.md` (hanya menautkan ke `status.md`) dan isi rencana di `docs/roadmap/` selain baris status pada butir 5. README komponen (`services/gateway/README.md`, `apps/hyera_app/README.md`) diperbarui hanya bila isi atau cara pakainya berubah.
 
 ---
 

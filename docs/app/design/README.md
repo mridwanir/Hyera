@@ -6,7 +6,7 @@
 1. [Blueprint](visual-design-blueprint.md) — keputusan dan batasan master.
 2. [Tokens](design-tokens.json), [Color & typography](color-typography.md), [Persona](persona-guidelines.md), [Asset manifest](asset-manifest.json).
 3. [Components](component-specifications.md), [Screens](screen-specifications.md), [Navigation](navigation-specifications.md), [Motion](motion-guidelines.md).
-4. [QA](visual-qa-checklist.md), [Backlog](design-backlog.md). Brief agen ada di `docs/app/agent-prompt-app-design-*.md` dan `agent-prompt-app-v*.md`.
+4. [QA](visual-qa-checklist.md), [Backlog](design-backlog.md). Catatan: [localization-copy.json](localization-copy.json) hanya salinan awal (*seed*). Teks Finance `app-v0.4.0` yang berlaku ada di [finance-portfolio-extension](finance-portfolio-extension.md) §8 dan §13 U4 (diimplementasikan di `finance_copy.dart`). Brief agen ada di `docs/app/agent-prompt-app-design-*.md` dan `agent-prompt-app-v*.md`.
 5. [Prototype](references/prototype.html), [Prototype App v0.2](references/prototype-v0.2.html) (desain 1.1, disetujui owner 8 Des 2026), [reference index](references/README.md), [changelog](CHANGELOG.md).
 6. Aurora: [spesifikasi masukan](aurora-design-spec.md), [Prototipe v2.0](references/prototype-v2.0.html), [progres](../app-design-v2.0-progress.md).
 7. Visual Resource Kit (master resource, kandidat): [resource-kit/README.md](resource-kit/README.md).

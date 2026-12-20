@@ -9,6 +9,8 @@
 
 Semua contoh di dokumen ini sintetis (ticker `DEMO-*`).
 
+> Urutan bagian mengikuti urutan penambahan: §1–§10, §12, §11, §17, §13, §14. Yang berlaku untuk S08b adalah §14, lalu §13, kemudian §12 dan §2–§5 untuk hal yang tidak diatur bagian sesudahnya.
+
 ## 1. Keputusan owner
 
 | ID | Keputusan | Isi |
@@ -29,6 +31,8 @@ Urutan tetap: header → kontrol privasi → ringkasan (pemasukan, pengeluaran, 
 **Material:** token Aurora yang ada, permukaan solid/tonal untuk angka, frosted maks satu grup per layar, dukung "Kurangi efek", tanpa animasi yang mengganggu keterbacaan.
 
 ## 3. S08b Detail Portofolio
+
+> *Digantikan:* tata letak (ringkasan di atas, tab) digantikan oleh [§14 pager](#14-s08b-sebagai-pager-halaman-penuh-keputusan-owner-20-des-2026) dan [§13 U3](#13-revisi-owner-20-des-2026-setelah-uji-hp). Isi per kelompok di bawah tetap berlaku.
 
 Layar anak Finance (bukan tujuan nav). Kembali mempertahankan status privasi dan, bila bisa, posisi gulir S08.
 
