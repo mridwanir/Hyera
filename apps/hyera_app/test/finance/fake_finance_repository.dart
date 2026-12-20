@@ -23,6 +23,14 @@ ReadEnvelope<TransactionsPayload> transactionsEnvelope([
   payloadParser: TransactionsPayload.fromReader,
 );
 
+ReadEnvelope<FinanceTransaction> transactionEnvelope([
+  Map<String, Object?>? j,
+]) => ReadEnvelope.parse(
+  j ?? jsonFixture('v1_finance_transaction_ok.json'),
+  schemaPrefix: 'finance.transaction',
+  payloadParser: FinanceTransaction.fromReader,
+);
+
 ReadEnvelope<PortfolioPayload> portfolioEnvelope([Map<String, Object?>? j]) =>
     ReadEnvelope.parse(
       j ?? jsonFixture('v1_finance_portfolio_partial.json'),
@@ -86,4 +94,29 @@ class FakeFinanceRepository implements FinanceRepository {
     calls.add('pf:${noCache ? 'nc' : 'c'}');
     return onPortfolio!(noCache);
   }
+}
+
+/// Halaman transaksi sintetis dengan [refs] dan kursor [next].
+Map<String, Object?> txPage(
+  String generatedAt,
+  List<String> refs,
+  String? next, {
+  String? status,
+}) {
+  final j = jsonFixture('v1_finance_transactions_page.json');
+  final payload = Map<String, Object?>.of(
+    j['payload']! as Map<String, Object?>,
+  );
+  final template =
+      (payload['items']! as List<Object?>).first! as Map<String, Object?>;
+  payload['items'] = [
+    for (final r in refs) {...template, 'ref': r},
+  ];
+  payload['next_cursor'] = next;
+  return {
+    ...j,
+    'generated_at': generatedAt,
+    'status': ?status,
+    'payload': payload,
+  };
 }

@@ -43,6 +43,7 @@ class MockHyeraRepository implements HyeraRepository {
     this.textChat = true,
     this.attachments = false,
     this.voiceNotes = false,
+    this.financeRead = false,
     this.limits = UploadLimits.fallback,
   }) : _tokenStore = tokenStore,
        _scenario = scenario ?? (() => MockScenario.normal),
@@ -73,6 +74,9 @@ class MockHyeraRepository implements HyeraRepository {
 
   /// Nilai `capabilities.voice_notes` (mic di kotak tulis). Bawaan `false`.
   final bool voiceNotes;
+
+  /// Nilai `capabilities.finance_read`. Bawaan `false` (Finance mati).
+  final bool financeRead;
   final UploadLimits limits;
 
   final Map<String, _MockCode> _codes = {};
@@ -194,6 +198,7 @@ class MockHyeraRepository implements HyeraRepository {
         'attachments': attachments,
         'voice_notes': voiceNotes,
         'push_notifications': false,
+        'finance_read': financeRead,
       },
       'limits': {
         'max_upload_bytes': limits.maxUploadBytes,

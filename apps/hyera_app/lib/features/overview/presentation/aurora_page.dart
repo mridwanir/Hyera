@@ -13,16 +13,22 @@ class AuroraPage extends StatelessWidget {
     required this.title,
     required this.children,
     this.detail = false,
+    this.onRefresh,
   });
 
   final String title;
   final bool detail;
   final List<Widget> children;
 
+  /// Bila ada: tarik-untuk-muat-ulang. Konten tetap tampil selama memuat.
+  final Future<void> Function()? onRefresh;
+
   @override
   Widget build(BuildContext context) {
-    final list = ContentWidth(
+    final refresh = onRefresh;
+    Widget list = ContentWidth(
       child: ListView(
+        physics: refresh == null ? null : const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(
           SanctuarySpacing.screen,
           SanctuarySpacing.md,
@@ -44,6 +50,9 @@ class AuroraPage extends StatelessWidget {
         ],
       ),
     );
+    if (refresh != null) {
+      list = RefreshIndicator(onRefresh: refresh, child: list);
+    }
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: detail

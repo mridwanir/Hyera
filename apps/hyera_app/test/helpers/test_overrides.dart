@@ -13,6 +13,7 @@ class TestBackend {
     this.textChat = true,
     this.attachments = false,
     this.voiceNotes = false,
+    this.financeRead = false,
     this.policy = const PollPolicy(
       initialDelay: Duration.zero,
       maxDelay: Duration.zero,
@@ -25,6 +26,7 @@ class TestBackend {
   final bool textChat;
   final bool attachments;
   final bool voiceNotes;
+  final bool financeRead;
   MockScenario scenario = MockScenario.normal;
   final tokens = InMemoryTokenStore();
   late final MockHyeraRepository repo = MockHyeraRepository(
@@ -35,6 +37,7 @@ class TestBackend {
     textChat: textChat,
     attachments: attachments,
     voiceNotes: voiceNotes,
+    financeRead: financeRead,
   );
   int _next = 0;
 

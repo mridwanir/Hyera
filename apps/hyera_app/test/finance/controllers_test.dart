@@ -28,24 +28,6 @@ Future<ProviderContainer> _container(
   return c;
 }
 
-Map<String, Object?> _page(
-  String generatedAt,
-  List<String> refs,
-  String? next,
-) {
-  final j = jsonFixture('v1_finance_transactions_page.json');
-  final payload = Map<String, Object?>.of(
-    j['payload']! as Map<String, Object?>,
-  );
-  final template =
-      (payload['items']! as List<Object?>).first! as Map<String, Object?>;
-  payload['items'] = [
-    for (final r in refs) {...template, 'ref': r},
-  ];
-  payload['next_cursor'] = next;
-  return {...j, 'generated_at': generatedAt, 'payload': payload};
-}
-
 ApiFailure _fail(String code) => ApiFailure.fromCode(code);
 
 void main() {
@@ -167,9 +149,9 @@ void main() {
       final repo = FakeFinanceRepository(
         onTransactions: (_, cursor, _) async => cursor == null
             ? transactionsEnvelope(
-                _page('2026-12-19T10:00:00Z', ['a', 'b'], 'k1'),
+                txPage('2026-12-19T10:00:00Z', ['a', 'b'], 'k1'),
               )
-            : transactionsEnvelope(_page('2026-12-19T10:00:00Z', ['c'], null)),
+            : transactionsEnvelope(txPage('2026-12-19T10:00:00Z', ['c'], null)),
       );
       final c = await _container(tester, repo);
       final p = financeTransactionsProvider(FinancePeriod.thisMonth);
@@ -195,8 +177,8 @@ void main() {
             round++;
             return transactionsEnvelope(
               round == 1
-                  ? _page('2026-12-19T10:00:00Z', ['lama1', 'lama2'], 'k1')
-                  : _page('2026-12-19T10:09:00Z', ['baru1', 'baru2'], 'k9'),
+                  ? txPage('2026-12-19T10:00:00Z', ['lama1', 'lama2'], 'k1')
+                  : txPage('2026-12-19T10:09:00Z', ['baru1', 'baru2'], 'k9'),
             );
           },
         );
@@ -227,7 +209,7 @@ void main() {
             round++;
             if (round == 1) {
               return transactionsEnvelope(
-                _page('2026-12-19T10:00:00Z', ['a'], 'k1'),
+                txPage('2026-12-19T10:00:00Z', ['a'], 'k1'),
               );
             }
             if (cursor != null) throw _fail(ApiErrorCode.staleCursor);
@@ -253,12 +235,12 @@ void main() {
           onTransactions: (_, cursor, _) async {
             if (cursor == null) {
               return transactionsEnvelope(
-                _page('2026-12-19T10:00:00Z', ['a'], 'k1'),
+                txPage('2026-12-19T10:00:00Z', ['a'], 'k1'),
               );
             }
             if (fail) throw _fail(ApiErrorCode.readUnavailable);
             return transactionsEnvelope(
-              _page('2026-12-19T10:00:00Z', ['b'], null),
+              txPage('2026-12-19T10:00:00Z', ['b'], null),
             );
           },
         );
@@ -285,7 +267,7 @@ void main() {
         onTransactions: (_, cursor, _) async {
           if (fail) throw _fail(ApiErrorCode.readUnavailable);
           return transactionsEnvelope(
-            _page('2026-12-19T10:00:00Z', ['a'], null),
+            txPage('2026-12-19T10:00:00Z', ['a'], null),
           );
         },
       );

@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../app/router.dart';
+import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/aurora_copy.dart';
 import '../../../core/widgets/hyera_icons.dart';
 import '../../demo/sample_mode.dart';
 import '../../demo/sample_screens.dart';
+import '../../finance/presentation/finance_screen.dart';
 import 'aurora_page.dart';
 import 'soon_card.dart';
 
@@ -59,11 +63,18 @@ class ModuleScreen extends ConsumerWidget {
   final AppModule module;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => AuroraPage(
+  Widget build(BuildContext context, WidgetRef ref) {
+    final sample = ref.watch(sampleModeProvider);
+    // Finance nyata (baca-saja). Mode contoh tetap memakai tampilan lama.
+    if (module == AppModule.finance && !sample) return const FinanceScreen();
+    return _page(context, ref, sample);
+  }
+
+  Widget _page(BuildContext context, WidgetRef ref, bool sample) => AuroraPage(
     title: module.label,
     detail: true,
     // Satu area berisi contoh **atau** penjelasan, tidak keduanya.
-    children: ref.watch(sampleModeProvider)
+    children: sample
         ? [
             switch (module) {
               AppModule.finance => const SampleFinance(),
@@ -71,6 +82,7 @@ class ModuleScreen extends ConsumerWidget {
               AppModule.goals => const SampleGoals(),
               AppModule.history => const SampleHistory(),
             },
+            if (module == AppModule.finance) const _SamplePortfolioLink(),
           ]
         : [
             SoonCard(
@@ -81,5 +93,21 @@ class ModuleScreen extends ConsumerWidget {
             ),
             const SampleHint(),
           ],
+  );
+}
+
+/// Mode contoh: membuka S08b dengan fixture sintetis (bukan data server).
+/// Berdiri sendiri di luar kartu contoh supaya kartu tetap tidak berpindah
+/// layar.
+class _SamplePortfolioLink extends StatelessWidget {
+  const _SamplePortfolioLink();
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: SanctuarySpacing.sm),
+    child: OutlinedButton(
+      onPressed: () => context.push(AppRoutes.financePortfolio),
+      child: const Text('Lihat detail portofolio contoh'),
+    ),
   );
 }

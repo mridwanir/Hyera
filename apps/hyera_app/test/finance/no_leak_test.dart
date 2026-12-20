@@ -226,7 +226,8 @@ void main() {
         r'\b(double|NumberFormat|num\.parse|double\.parse|int\.parse|toStringAsFixed)\b',
       );
       for (final f in files) {
-        final text = code(f);
+        // `double.infinity` hanya konstanta tata letak, bukan angka Finance.
+        final text = code(f).replaceAll('double.infinity', '');
         expect(pattern.hasMatch(text), isFalse, reason: f.path);
       }
     });
