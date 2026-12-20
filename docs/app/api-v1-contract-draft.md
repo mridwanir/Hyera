@@ -2,7 +2,7 @@
 
 | Atribut | Keterangan |
 | :--- | :--- |
-| Status | `HISTORIS` · **HISTORIS (digantikan)** — kontrak yang berlaku: [gateway-v0.1-design.md §5–§6](gateway-v0.1-design.md) dan [gateway-v0.2-design.md §4, §4.7](gateway-v0.2-design.md); dipertahankan sebagai catatan draf awal. `app-v0.1.3` (4 Des 2026) menambah `auth/enroll`, `me` baru, dan `auth/logout` sesuai [gateway-v0.1-design.md §5–§6](gateway-v0.1-design.md) yang **mengikat** untuk endpoint itu. `messages`/`jobs` tetap usulan untuk `gateway-v0.2.0`. |
+| Status | `HISTORIS` (digantikan oleh [api-v1.md](api-v1.md)) · **HISTORIS (digantikan)** — kontrak yang berlaku: [gateway-v0.1-design.md §5–§6](gateway-v0.1-design.md) dan [gateway-v0.2-design.md §4, §4.7](gateway-v0.2-design.md); dipertahankan sebagai catatan draf awal. `app-v0.1.3` (4 Des 2026) menambah `auth/enroll`, `me` baru, dan `auth/logout` sesuai [gateway-v0.1-design.md §5–§6](gateway-v0.1-design.md) yang **mengikat** untuk endpoint itu. `messages`/`jobs` tetap usulan untuk `gateway-v0.2.0`. |
 | Tanggal | 3 Desember 2026 |
 | Acuan | [versioning.md §15.4](../roadmap/app-track.md#154-proposed-api-contract-v1-dan-security-gate), [ADR-APP-002](ADR-APP-002-api-gateway-security.md), [ADR-APP-003](ADR-APP-003-identity-session-mapping.md), [ADR-APP-004](ADR-APP-004-async-jobs-idempotency-confirmation.md), [ADR-APP-005](ADR-APP-005-retention-cache-rollback.md) |
 | Implementasi client | `apps/hyera_app/lib/core/backend/models.dart`, `http_hyera_repository.dart`, `lib/core/api/` |
