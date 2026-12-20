@@ -1,0 +1,2 @@
+# Sanctuary iconography
+24 × 24 viewBox; rounded joins and caps; 1.7 unit outline stroke; 2 unit selected stroke. Selected navigation and feature tiles use inset glyph plus tonal surface. Default icon size 24dp; touch area at least 48dp. Use a single family and avoid decorative tiles in dense transaction rows. Finance icons are neutral and must not leak masked values or profit/loss status. Icons are original geometric drafts; not a claim of exclusive trademark rights.
