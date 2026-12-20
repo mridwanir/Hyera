@@ -2,7 +2,7 @@
 
 | Atribut | Keterangan |
 | :--- | :--- |
-| Status | `DRAF` · **Draf rancangan supervisor** (20 Des 2026). Menunggu tinjauan System Architect (`HYERA-COLLAB-026`) dan keputusan owner H1–H3 |
+| Status | `DRAF` · Draf rancangan supervisor (20 Des 2026), direvisi setelah tinjauan System Architect (`HYERA-COLLAB-027`, §7). Menunggu keputusan owner H1'–H3' |
 | Target | `app-v0.4.1` (App saja). Tidak ada perubahan Gateway maupun Core |
 | Basis | [screen-specifications.md](screen-specifications.md) S03 Home (dua kartu ringkas "Planner" dan "Keuangan", saat ini "Segera hadir"), [finance-portfolio-extension.md](finance-portfolio-extension.md) §12–§14, `gateway-v0.4.0` `GET /api/v1/finance/summary` dan `/portfolio` |
 | Pemicu | Catatan owner 20 Des 2026: Finance baru bisa dibuka lewat More dan drawer Chat, belum ada di Home |
@@ -71,3 +71,24 @@ Kartu ringkas "Keuangan" di Home diisi data nyata. Owner bisa melihat keadaan bu
 - Satu request per sesi Home, dan request tidak berulang saat berpindah tab.
 - Kembali dari latar belakang membuat angka tersamar.
 - `no_leak` (log/disk) diperluas ke Home.
+
+
+## 7. Revisi setelah tinjauan System Architect (`HYERA-COLLAB-027`, 20 Des 2026)
+
+Masukan 027: penyamaran tidak sama dengan minimisasi data. Kalau data diambil otomatis setiap kali Home tampil, data posisi lengkap ikut termuat di layar yang paling sering dibuka. Status mata global yang terbawa dari Finance juga bisa membuat angka tampil tanpa sengaja di Home.
+
+| Hal | Usulan 026 (awal) | Rekomendasi 027 | Usulan supervisor |
+| :--- | :--- | :--- | :--- |
+| Kapan memuat | Otomatis saat Home tampil | **Saat owner menampilkan angka** (ketuk mata di kartu). Muat otomatis hanya jika owner memilihnya di pengaturan | **Ikuti 027:** kartu menampilkan "Rp ••••" tanpa request. Ketuk mata → muat → tampil |
+| Status mata | Global (Home = Finance) | **Per layar:** angka disamarkan lagi saat keluar dari layar, saat App ke background, dan saat logout | **Ikuti 027 untuk Home:** mata Home terpisah. Finance ↔ Detail tetap berbagi status seperti `app-v0.4.0` |
+| Endpoint | Dua endpoint yang sudah ada | Dua endpoint dulu bila ukuran, latensi, dan privasinya diterima. Jangka panjang: `finance/glance` (dua nilai saja) | Dua endpoint dulu (paralel, status parsial per metrik). `finance/glance` masuk backlog Gateway/Core |
+| Cache | Bersama S08 | Repository bersama, single-flight per query, TTL dihitung dari waktu ambil asli, respons lama diabaikan saat sesi berganti | Ya |
+
+Status tetap: tanpa disk/polling, tidak memblokir sapaan/Chat, `null` ≠ 0, tanda dan warna hanya muncul saat angka ditampilkan, tangkapan layar diizinkan (K4).
+
+### Keputusan owner (pengganti H1–H3)
+| # | Keputusan | Usulan supervisor |
+| :--- | :--- | :--- |
+| H1' | Memuat saat ditampilkan (bukan otomatis) | Ya |
+| H2' | Mata Home per layar (tidak ikut Finance) | Ya |
+| H3' | Nilai portofolio ikut tampil di kartu | Ya (request kedua hanya setelah ketuk mata) |
