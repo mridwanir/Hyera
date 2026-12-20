@@ -37,5 +37,6 @@
 | VD-B33 | P2 | API baca Finance, Knowledge, Goals & Projects, Action History (Slice C) | Kebutuhan di [app-design-v2.0-progress.md](../app-design-v2.0-progress.md) |
 | VD-B34 | P2 | Lindungi layar keuangan dari tangkapan layar/Recents (`FLAG_SECURE`) | **Ditolak owner (19 Des 2026):** tangkapan layar tetap diizinkan, tanpa `FLAG_SECURE`. Perlindungan cukup lewat penyamaran D1–D3 ([finance-portfolio-extension.md](finance-portfolio-extension.md)) |
 | VD-B35 | P3 | Percakapan suara bolak-balik | Tidak dirancang; butuh kontrak |
+| VD-B36 | P3 | Coverage per kelompok (saham/kripto) di amplop portofolio, supaya label "Nilai terukur · n dari m" bisa tampil per kelompok | Saat ini Core hanya mengirim coverage total. App `app-v0.4.0` hanya menampilkan n/m di headline total (keputusan supervisor CNO-017, 20 Des 2026). Perlu perubahan proyeksi Hyera App Read |
 
 Design choices made in this package: use prototype #7055BC for light action, separate dark onPrimary pair, propose outline and semantic tokens, preserve three existing tabs, retain responsive rail, add static fallback. These are implementation defaults subject to QA, not separate owner decisions. Current screenshots have generic Material 3 theme; full redesign accepted but security/flow unchanged. Future mockups/asset refinements can be iterative without reopening B1 direction.
