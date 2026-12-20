@@ -1,5 +1,7 @@
 # Audit Konsistensi Dokumen — 20 Desember 2026 (DOC-STEW-00 Fase 0)
 
+<!-- check-docs-status: abaikan-berkas (laporan ini sengaja mengutip teks status lama) -->
+
 | Atribut | Keterangan |
 | :--- | :--- |
 | Status | `BERJALAN` · **Laporan audit (read-only).** Tidak ada dokumen lain yang diubah. Perbaikan dikerjakan bertahap di Fase 1 setelah keputusan SUP/owner (§4) |
