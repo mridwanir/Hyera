@@ -2,7 +2,7 @@
 
 | Atribut | Keterangan |
 | :--- | :--- |
-| Status | **Draf supervisor** (19 Des 2026), belum dibangun |
+| Status | **Dirilis 20 Des 2026** (tag `gateway-v0.4.0` → `5152e71`). Semula: draf supervisor 19 Des 2026 |
 | Dasar | [ADR-ROADMAP-002](../roadmap/ADR-ROADMAP-002-read-model-dan-app-first.md) (keputusan owner K1–K4), `HYERA-COLLAB-021` §2 dan F1–F5, desain [finance-portfolio-extension.md](design/finance-portfolio-extension.md) (D1–D3) |
 | Komponen | Gateway `gateway-v0.4.0` (endpoint baca), Core: workflow baru **Hyera App Read** (webhook internal, tanpa LLM). PA, Cluster, Astrid, dan semua tool tulis **tidak berubah** |
 | App | Rilis App terpisah setelah kontrak ini live (S08 revisi + S08b) |

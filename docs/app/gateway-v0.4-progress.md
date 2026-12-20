@@ -2,7 +2,7 @@
 
 | Atribut | Keterangan |
 | :--- | :--- |
-| Status | **SIAP REVIEW** (20 Desember 2026): kode dan uji selesai di branch lokal; belum di-push, di-merge, atau di-tag. Deploy menunggu OK owner |
+| Status | **Dirilis 20 Desember 2026** (tag `gateway-v0.4.0` → `5152e71`); deploy dan smoke test owner 20 Des 2026 ([status.md](../status.md)). Semula: SIAP REVIEW 20 Des 2026 |
 | Branch | `feat/gateway-v0.4.0` (dari `cbd5df8`; commit lokal saja) |
 | Acuan | [desain](gateway-v0.4-design.md) §2–§6, [brief](agent-prompt-gateway-v0.4.0.md), [runbook](gateway-v0.4-deploy.md). Siklus CNO-016, Task GW-0400-01 |
 

@@ -2,7 +2,7 @@
 
 | Atribut | Keterangan |
 | :--- | :--- |
-| Status | **DRAF** (20 Desember 2026), ditulis agen gateway. Belum dijalankan. Menunggu OK owner untuk push/merge sebelum langkah 1 |
+| Status | **Dijalankan owner 20 Desember 2026** (deploy dan smoke test; ringkasan di [status.md](../status.md)). Ditulis agen gateway 20 Des 2026 |
 | Rancangan | [gateway-v0.4-design.md](gateway-v0.4-design.md) §2–§6; brief [agent-prompt-gateway-v0.4.0.md](agent-prompt-gateway-v0.4.0.md) |
 | Kode | [services/gateway/](../../services/gateway/) (`gateway/reads.py`, `gateway/app.py`). **Tanpa migrasi database** |
 | Prasyarat | `gateway-v0.3.0` live. Workflow n8n **Hyera App Read** sudah **dipublish** (path `hyera-app-read`; sisi n8n dikerjakan agen workflow). Branch sudah di-push dan di-merge setelah OK owner |
