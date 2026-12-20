@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/router.dart';
 import '../../../core/theme/app_tokens.dart';
+import '../../../core/theme/aurora_effects.dart';
 import '../../overview/presentation/aurora_page.dart';
 import '../application/finance_controllers.dart';
 import '../domain/decimal_format.dart';
@@ -24,8 +26,9 @@ enum _PortfolioTab {
   final String label;
 }
 
-/// S08b Detail Portofolio: ringkasan + empat tab. Privasi dibagi dengan S08;
-/// berpindah layar atau tab tidak mengubahnya.
+/// S08b Detail Portofolio: carousel kartu ringkasan (Total · Kripto · Saham ·
+/// Dividen · Terealisasi) + indikator titik; daftar kelompok terpilih di bawah.
+/// Privasi dibagi dengan S08; berpindah layar atau kartu tidak mengubahnya.
 class PortfolioScreen extends ConsumerStatefulWidget {
   const PortfolioScreen({super.key});
 
@@ -34,7 +37,30 @@ class PortfolioScreen extends ConsumerStatefulWidget {
 }
 
 class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
-  var _tab = _PortfolioTab.total;
+  var _index = 0;
+  final _controller = PageController(viewportFraction: _viewport);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _goTo(int i) {
+    if (i < 0 || i >= _PortfolioTab.values.length) return;
+    final reduce =
+        MediaQuery.disableAnimationsOf(context) ||
+        ref.read(reduceEffectsProvider);
+    if (reduce) {
+      _controller.jumpToPage(i);
+    } else {
+      _controller.animateToPage(
+        i,
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeOutCubic,
+      );
+    }
+  }
 
   Future<void> _refresh() async {
     final outcome = await ref.read(financePortfolioProvider.notifier).refresh();
@@ -81,9 +107,15 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
       ];
     } else {
       content = [
-        _TabBar(selected: _tab, onSelected: (t) => setState(() => _tab = t)),
+        _GroupCarousel(
+          env: env,
+          controller: _controller,
+          onPageChanged: (i) => setState(() => _index = i),
+          onGoTo: _goTo,
+        ),
+        _Dots(index: _index, onGoTo: _goTo),
         financeGap,
-        _TabContent(tab: _tab, env: env),
+        _TabContent(tab: _PortfolioTab.values[_index], env: env),
         financeGap,
         const _DiscussInChat(),
       ];
@@ -97,30 +129,33 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
   }
 }
 
-// --- Ringkasan -------------------------------------------------------------
+// --- Carousel kartu ringkasan -----------------------------------------------
 
-class _TotalTab extends StatelessWidget {
-  const _TotalTab({required this.env});
+const _viewport = 0.9;
 
-  final ReadEnvelope<PortfolioPayload> env;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = env.payload!;
-    final t = p.total;
-    final text = Theme.of(context).textTheme;
-    final noneValued = p.coverage.total > 0 && p.coverage.valued == 0;
-    final notice = portfolioNotice(env);
-    final scheme = Theme.of(context).colorScheme;
-    return FinanceCard(
-      children: [
-        // Tingkat 1: satu angka utama.
+/// Isi ringkasan satu kelompok (tanpa judul). Gagal/tak tersedia → "Belum
+/// tersedia"; rincian gagal + Coba lagi ada di bawah carousel.
+List<Widget> _cardBody(
+  BuildContext context,
+  _PortfolioTab group,
+  ReadEnvelope<PortfolioPayload> env,
+) {
+  final p = env.payload!;
+  final text = Theme.of(context).textTheme;
+  final head = text.headlineSmall;
+  Widget unavailable() =>
+      Text(FinanceCopy.unavailable, style: text.titleMedium);
+  switch (group) {
+    case _PortfolioTab.total:
+      final t = p.total;
+      final noneValued = p.coverage.total > 0 && p.coverage.valued == 0;
+      final scheme = Theme.of(context).colorScheme;
+      return [
         ValueHeadline(
           label: noneValued ? FinanceCopy.valueNow : valueLabel(p.coverage),
           value: noneValued ? null : t.valueNow,
         ),
         const SizedBox(height: SanctuarySpacing.sm),
-        // Tingkat 2: total hasil disorot (nilai dari server).
         DecoratedBox(
           decoration: BoxDecoration(
             color: scheme.surfaceContainerHighest.withValues(alpha: 0.5),
@@ -142,7 +177,6 @@ class _TotalTab extends StatelessWidget {
           ),
         ),
         const SizedBox(height: SanctuarySpacing.sm),
-        // Tingkat 3: metrik lain, kecil.
         FinanceMetricGrid(
           children: [
             FinanceMetric(
@@ -171,50 +205,284 @@ class _TotalTab extends StatelessWidget {
         ),
         const SizedBox(height: SanctuarySpacing.sm),
         Text(priceTimeLine(env), style: captionStyle(context)),
-        ?notice,
-      ],
+        ?portfolioNotice(env),
+      ];
+    case _PortfolioTab.crypto:
+    case _PortfolioTab.stocks:
+      final crypto = group == _PortfolioTab.crypto;
+      final failed =
+          (crypto ? p.cryptoPositions : p.stockPositions) == null ||
+          env.sectionFailed(crypto ? 'crypto' : 'stocks');
+      if (failed) return [unavailable()];
+      final totals = crypto ? p.crypto : p.stocks;
+      return [
+        FinanceMetric(
+          label: FinanceCopy.valueNow,
+          value: PrivateMoney(totals.valueNow),
+          valueStyle: head,
+        ),
+        const SizedBox(height: SanctuarySpacing.sm),
+        FinanceMetricGrid(
+          children: [
+            FinanceMetric(
+              label: FinanceCopy.costActive,
+              value: PrivateMoney(totals.costActive),
+              valueStyle: text.bodyMedium,
+            ),
+            FinanceMetric(
+              label: FinanceCopy.unrealized,
+              value: ProfitLossText(pnl: totals.unrealized),
+              valueStyle: text.bodyMedium,
+            ),
+          ],
+        ),
+      ];
+    case _PortfolioTab.dividends:
+      final d = p.dividends;
+      if (d == null || env.sectionFailed('dividends')) return [unavailable()];
+      return [
+        FinanceMetric(
+          label: FinanceCopy.total,
+          caption: FinanceCopy.allHistory,
+          value: PrivateMoney(d.total),
+          valueStyle: head,
+        ),
+        if (d.bySymbol.isNotEmpty) ...[
+          const SizedBox(height: SanctuarySpacing.sm),
+          FinanceMetricGrid(
+            children: [
+              for (final s in d.bySymbol)
+                FinanceMetric(
+                  label: s.symbol,
+                  value: PrivateMoney(s.total),
+                  valueStyle: text.bodyMedium,
+                ),
+            ],
+          ),
+        ],
+      ];
+    case _PortfolioTab.realized:
+      final r = p.realized;
+      if (r == null || env.sectionFailed('realized')) return [unavailable()];
+      return [
+        FinanceMetric(
+          label: FinanceCopy.total,
+          caption: FinanceCopy.allHistory,
+          value: ProfitLossText(pnl: r.total),
+          valueStyle: head,
+        ),
+      ];
+  }
+}
+
+/// Satu kartu kelompok: judul kiri atas, ikon mata kanan atas (status global).
+class _GroupCard extends StatelessWidget {
+  const _GroupCard({required this.group, required this.env});
+
+  final _PortfolioTab group;
+  final ReadEnvelope<PortfolioPayload> env;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(
+        SanctuarySpacing.md,
+        SanctuarySpacing.xxs,
+        SanctuarySpacing.xxs,
+        SanctuarySpacing.md,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    group.label,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ),
+              ),
+              const FinancePrivacyControl(),
+            ],
+          ),
+          Padding(
+            padding: const EdgeInsets.only(right: SanctuarySpacing.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: _cardBody(context, group, env),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+/// Carousel kartu (PageView, viewportFraction 0.9 agar tepi kartu berikutnya
+/// terlihat). Tinggi seragam = kartu tertinggi, diukur dari salinan di luar
+/// layar (Offstage) sehingga stabil di teks besar dan tidak terpotong. Pindah
+/// kartu tidak memicu request: semua dari satu respons portfolio.
+class _GroupCarousel extends StatefulWidget {
+  const _GroupCarousel({
+    required this.env,
+    required this.controller,
+    required this.onPageChanged,
+    required this.onGoTo,
+  });
+
+  final ReadEnvelope<PortfolioPayload> env;
+  final PageController controller;
+  final ValueChanged<int> onPageChanged;
+  final ValueChanged<int> onGoTo;
+
+  @override
+  State<_GroupCarousel> createState() => _GroupCarouselState();
+}
+
+class _GroupCarouselState extends State<_GroupCarousel> {
+  final _keys = [for (final _ in _PortfolioTab.values) GlobalKey()];
+  Size? _measured;
+
+  void _measure() {
+    if (!mounted) return;
+    Size? tallest;
+    for (final k in _keys) {
+      final box = k.currentContext?.findRenderObject() as RenderBox?;
+      if (box != null &&
+          box.hasSize &&
+          box.size.height > (tallest?.height ?? 0)) {
+        tallest = box.size;
+      }
+    }
+    final now = _measured;
+    if (tallest != null &&
+        (now == null || (now.height - tallest.height).abs() > 0.5)) {
+      setState(() => _measured = tallest);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    WidgetsBinding.instance.addPostFrameCallback((_) => _measure());
+    const groups = _PortfolioTab.values;
+    return LayoutBuilder(
+      builder: (context, c) {
+        final pageWidth = c.maxWidth * _viewport - 2 * _pageGap;
+        return Column(
+          children: [
+            // Salinan pengukur: terlaid-out tapi tidak digambar/terbaca.
+            Offstage(
+              child: Column(
+                children: [
+                  for (var i = 0; i < groups.length; i++)
+                    SizedBox(
+                      key: _keys[i],
+                      width: pageWidth,
+                      child: _GroupCard(group: groups[i], env: widget.env),
+                    ),
+                ],
+              ),
+            ),
+            SizedBox(
+              height: _measured?.height ?? 260,
+              child: PageView.builder(
+                controller: widget.controller,
+                itemCount: groups.length,
+                onPageChanged: widget.onPageChanged,
+                itemBuilder: (context, i) => Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: _pageGap),
+                  child: Semantics(
+                    container: true,
+                    explicitChildNodes: true,
+                    label: FinanceCopy.cardOf(
+                      groups[i].label,
+                      i + 1,
+                      groups.length,
+                    ),
+                    customSemanticsActions: {
+                      if (i < groups.length - 1)
+                        const CustomSemanticsAction(
+                          label: FinanceCopy.nextCard,
+                        ): () =>
+                            widget.onGoTo(i + 1),
+                      if (i > 0)
+                        const CustomSemanticsAction(
+                          label: FinanceCopy.previousCard,
+                        ): () =>
+                            widget.onGoTo(i - 1),
+                    },
+                    // Tak digulir; hanya mencegah overflow sesaat sebelum
+                    // tinggi seragam terukur.
+                    child: SingleChildScrollView(
+                      physics: const NeverScrollableScrollPhysics(),
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          minHeight: _measured?.height ?? 0,
+                        ),
+                        child: _GroupCard(group: groups[i], env: widget.env),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }
 
-/// Lima tab (Total | Kripto | Saham | Dividen | Terealisasi) dalam baris yang
-/// dapat digulir mendatar, dengan ikon mata privasi di ujung kanan.
-class _TabBar extends StatelessWidget {
-  const _TabBar({required this.selected, required this.onSelected});
+const _pageGap = 6.0;
 
-  final _PortfolioTab selected;
-  final ValueChanged<_PortfolioTab> onSelected;
+/// Indikator titik (tanpa teks). Titik aktif lebih lebar + warna primer; tiap
+/// titik dapat diketuk (area sentuh 48 dp).
+class _Dots extends StatelessWidget {
+  const _Dots({required this.index, required this.onGoTo});
+
+  final int index;
+  final ValueChanged<int> onGoTo;
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
     return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Expanded(
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: SegmentedButton<_PortfolioTab>(
-              showSelectedIcon: false,
-              style: ButtonStyle(
-                padding: const WidgetStatePropertyAll(
-                  EdgeInsets.symmetric(horizontal: 10),
-                ),
-                textStyle: WidgetStatePropertyAll(text.labelMedium),
-                visualDensity: VisualDensity.compact,
-              ),
-              segments: [
-                for (final t in _PortfolioTab.values)
-                  ButtonSegment(
-                    value: t,
-                    label: Text(t.label, maxLines: 1, softWrap: false),
+        for (var i = 0; i < _PortfolioTab.values.length; i++)
+          Semantics(
+            button: true,
+            selected: i == index,
+            label: FinanceCopy.openCard(_PortfolioTab.values[i].label),
+            excludeSemantics: true,
+            onTap: () => onGoTo(i),
+            child: InkResponse(
+              key: ValueKey('finance-dot-$i'),
+              onTap: () => onGoTo(i),
+              radius: 24,
+              child: SizedBox(
+                width: 48,
+                height: 48,
+                child: Center(
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    width: i == index ? 20 : 8,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      color: i == index
+                          ? scheme.primary
+                          : scheme.outlineVariant,
+                      borderRadius: BorderRadius.circular(4),
+                    ),
                   ),
-              ],
-              selected: {selected},
-              onSelectionChanged: (v) => onSelected(v.first),
+                ),
+              ),
             ),
           ),
-        ),
-        const FinancePrivacyControl(),
       ],
     );
   }
@@ -233,7 +501,7 @@ class _TabContent extends ConsumerWidget {
     final p = env.payload!;
     void retry() => ref.read(financePortfolioProvider.notifier).load();
     return switch (tab) {
-      _PortfolioTab.total => _TotalTab(env: env),
+      _PortfolioTab.total => const SizedBox.shrink(),
       _PortfolioTab.stocks => _StocksTab(p: p, env: env, onRetry: retry),
       _PortfolioTab.crypto => _CryptoTab(p: p, env: env, onRetry: retry),
       _PortfolioTab.dividends => _DividendsTab(p: p, env: env, onRetry: retry),
@@ -244,41 +512,6 @@ class _TabContent extends ConsumerWidget {
 
 Widget _failed(String title, VoidCallback onRetry) =>
     SectionMessage(title: title, onRetry: onRetry);
-
-class _GroupSummary extends StatelessWidget {
-  const _GroupSummary(this.totals);
-
-  final PortfolioTotals totals;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    return FinanceCard(
-      children: [
-        FinanceMetric(
-          label: FinanceCopy.valueNow,
-          value: PrivateMoney(totals.valueNow),
-          valueStyle: text.titleMedium,
-        ),
-        const SizedBox(height: SanctuarySpacing.sm),
-        FinanceMetricGrid(
-          children: [
-            FinanceMetric(
-              label: FinanceCopy.costActive,
-              value: PrivateMoney(totals.costActive),
-              valueStyle: text.bodyMedium,
-            ),
-            FinanceMetric(
-              label: FinanceCopy.unrealized,
-              value: ProfitLossText(pnl: totals.unrealized),
-              valueStyle: text.bodyMedium,
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-}
 
 class _StocksTab extends StatelessWidget {
   const _StocksTab({required this.p, required this.env, required this.onRetry});
@@ -296,8 +529,6 @@ class _StocksTab extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _GroupSummary(p.stocks),
-        financeGap,
         if (list.isEmpty)
           const SectionMessage(title: FinanceCopy.noStocks)
         else
@@ -362,8 +593,6 @@ class _CryptoTab extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _GroupSummary(p.crypto),
-        financeGap,
         _FxCard(p.fx),
         financeGap,
         if (list.isEmpty)
@@ -457,34 +686,9 @@ class _DividendsTab extends StatelessWidget {
     if (d == null || env.sectionFailed('dividends')) {
       return _failed(FinanceCopy.dividendsFailed, onRetry);
     }
-    final text = Theme.of(context).textTheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        FinanceCard(
-          children: [
-            FinanceMetric(
-              label: FinanceCopy.total,
-              caption: FinanceCopy.allHistory,
-              value: PrivateMoney(d.total),
-              valueStyle: text.titleMedium,
-            ),
-            if (d.bySymbol.isNotEmpty) ...[
-              const SizedBox(height: SanctuarySpacing.sm),
-              FinanceMetricGrid(
-                children: [
-                  for (final s in d.bySymbol)
-                    FinanceMetric(
-                      label: s.symbol,
-                      value: PrivateMoney(s.total),
-                      valueStyle: text.bodyMedium,
-                    ),
-                ],
-              ),
-            ],
-          ],
-        ),
-        financeGap,
         if (d.items.isEmpty)
           const SectionMessage(title: FinanceCopy.noDividends)
         else
@@ -527,21 +731,9 @@ class _RealizedTab extends StatelessWidget {
     if (r == null || env.sectionFailed('realized')) {
       return _failed(FinanceCopy.realizedFailed, onRetry);
     }
-    final text = Theme.of(context).textTheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        FinanceCard(
-          children: [
-            FinanceMetric(
-              label: FinanceCopy.total,
-              caption: FinanceCopy.allHistory,
-              value: ProfitLossText(pnl: r.total),
-              valueStyle: text.titleMedium,
-            ),
-          ],
-        ),
-        financeGap,
         if (r.items.isEmpty)
           const SectionMessage(title: FinanceCopy.noRealized)
         else

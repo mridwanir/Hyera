@@ -13,27 +13,41 @@ const _size = Size(400, 1500);
 Future<void> _expect(String name) =>
     expectLater(find.byType(HyeraApp), matchesGoldenFile('goldens/$name.png'));
 
-/// Ketuk tab di SegmentedButton (label yang sama muncul juga di ringkasan).
+const _groups = ['Total', 'Kripto', 'Saham', 'Dividen', 'Terealisasi'];
+
+/// Pindah kartu carousel S08b lewat titik indikator (kunci per indeks).
 Future<void> _tapTab(WidgetTester tester, String label) async {
-  final f = find.descendant(
-    of: find.byWidgetPredicate(
-      (w) => w is SegmentedButton,
-      skipOffstage: false,
-    ),
-    matching: find.text(label, skipOffstage: false),
+  final dot = find.byKey(
+    ValueKey('finance-dot-${_groups.indexOf(label)}'),
+    skipOffstage: false,
   );
-  await tester.ensureVisible(f.first);
+  await tester.ensureVisible(dot);
   await tester.pumpAndSettle();
-  await tester.tap(f.first);
+  await tester.tap(dot);
   await tester.pumpAndSettle();
 }
 
 Future<void> _tapText(WidgetTester tester, String text) async {
-  // Kontrol privasi berupa ikon mata (label lewat tooltip).
-  final f = text.endsWith(' angka') ? find.byTooltip(text) : find.text(text);
-  await tester.ensureVisible(f.first);
+  // Kontrol privasi berupa ikon mata (label lewat tooltip); pilih ikon kartu
+  // aktif (paling kanan di dalam viewport carousel).
+  final eye = text.endsWith(' angka');
+  final f = eye ? find.byTooltip(text) : find.text(text);
+  var target = f.first;
+  final pv = find.byType(PageView);
+  if (eye && pv.evaluate().isNotEmpty) {
+    final box = tester.getRect(pv.first);
+    var bestDx = double.negativeInfinity;
+    for (var i = 0; i < f.evaluate().length; i++) {
+      final c = tester.getCenter(f.at(i));
+      if (c.dx > box.left + 40 && c.dx < box.right - 10 && c.dx > bestDx) {
+        target = f.at(i);
+        bestDx = c.dx;
+      }
+    }
+  }
+  await tester.ensureVisible(target);
   await tester.pumpAndSettle();
-  await tester.tap(f.first);
+  await tester.tap(target);
   await tester.pumpAndSettle();
 }
 

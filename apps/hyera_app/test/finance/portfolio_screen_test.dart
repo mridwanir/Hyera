@@ -2,6 +2,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hyera_app/app/router.dart';
 import 'package:hyera_app/core/api/api_failure.dart';
@@ -9,6 +10,7 @@ import 'package:hyera_app/core/widgets/nav_keys.dart';
 import 'package:hyera_app/features/chat/presentation/chat_draft.dart';
 import 'package:hyera_app/features/demo/sample_copy.dart';
 import 'package:hyera_app/features/finance/application/finance_privacy.dart';
+import 'package:hyera_app/features/finance/presentation/finance_widgets.dart';
 import 'package:hyera_app/features/finance/presentation/portfolio_screen.dart';
 
 import 'fake_finance_repository.dart';
@@ -22,38 +24,61 @@ Finder _list() {
       : find.byType(ListView).last;
 }
 
-/// Ketuk tab di SegmentedButton (label yang sama muncul juga di ringkasan).
+const _groups = ['Total', 'Kripto', 'Saham', 'Dividen', 'Terealisasi'];
+
+/// Pindah kartu carousel S08b lewat titik indikator (kunci per indeks).
 Future<void> _tapTab(WidgetTester tester, String label) async {
-  final f = find.descendant(
-    of: find.byWidgetPredicate(
-      (w) => w is SegmentedButton,
-      skipOffstage: false,
-    ),
-    matching: find.text(label, skipOffstage: false),
+  final dot = find.byKey(
+    ValueKey('finance-dot-${_groups.indexOf(label)}'),
+    skipOffstage: false,
   );
-  // Daftar memuat malas: bila belum terbangun, gulir naik lalu turun.
-  for (var i = 0; i < 40 && f.evaluate().isEmpty; i++) {
-    await tester.drag(_list(), Offset(0, i < 20 ? 400 : -400));
+  // Daftar memuat malas: gulir sampai titik terbangun dan terlihat, lalu ketuk.
+  for (var i = 0; i < 60; i++) {
+    if (dot.evaluate().isEmpty) {
+      await tester.drag(_list(), Offset(0, i < 30 ? 400 : -400));
+      await tester.pumpAndSettle();
+      continue;
+    }
+    await tester.ensureVisible(dot);
     await tester.pumpAndSettle();
+    if (dot.evaluate().isNotEmpty) break;
   }
-  await tester.ensureVisible(f.first);
+  await tester.tap(dot);
   await tester.pumpAndSettle();
-  await tester.tap(f.first);
-  await tester.pumpAndSettle();
+}
+
+/// Ikon mata kartu yang sedang aktif: di dalam viewport carousel, paling kanan
+/// (kartu tetangga yang mengintip punya ikon di luar viewport atau di tepi kiri).
+Finder _onScreen(WidgetTester tester, Finder all) {
+  final pv = find.byType(PageView);
+  if (pv.evaluate().isEmpty) return all.first;
+  final box = tester.getRect(pv.first);
+  Finder? best;
+  var bestDx = double.negativeInfinity;
+  for (var i = 0; i < all.evaluate().length; i++) {
+    final c = tester.getCenter(all.at(i));
+    if (c.dx > box.left + 40 && c.dx < box.right - 10 && c.dx > bestDx) {
+      best = all.at(i);
+      bestDx = c.dx;
+    }
+  }
+  return best ?? all.first;
 }
 
 Future<void> _tapText(WidgetTester tester, String text) async {
   // Kontrol privasi berupa ikon mata (label lewat tooltip).
-  final f = text.endsWith(' angka') ? find.byTooltip(text) : find.text(text);
+  final eye = text.endsWith(' angka');
+  final f = eye ? find.byTooltip(text) : find.text(text);
   // ListView memuat malas: gulir sampai teksnya terbangun.
   for (var i = 0; i < 40 && f.evaluate().isEmpty; i++) {
     // Turun dulu, lalu naik (teks bisa berada di atas bagian yang terbangun).
     await tester.drag(_list(), Offset(0, i < 20 ? -300 : 300));
     await tester.pumpAndSettle();
   }
-  await tester.ensureVisible(f.first);
+  final target = eye ? _onScreen(tester, f) : f.first;
+  await tester.ensureVisible(target);
   await tester.pumpAndSettle();
-  await tester.tap(f.first);
+  await tester.tap(target);
   await tester.pumpAndSettle();
 }
 
@@ -83,12 +108,14 @@ FakeFinanceRepository _repoWith(Map<String, Object?> json) =>
 
 void main() {
   group('navigasi dan struktur', () {
-    testWidgets('kartu S08 → S08b; empat tab; Kembali ke S08', (tester) async {
+    testWidgets('kartu S08 → S08b; lima kartu carousel; Kembali ke S08', (
+      tester,
+    ) async {
       await pumpFinance(tester);
       await _openDetail(tester);
       expect(find.text('Detail portofolio'), findsOneWidget);
-      for (final t in ['Saham', 'Kripto', 'Dividen', 'Terealisasi']) {
-        expect(find.text(t), findsWidgets, reason: t);
+      for (var i = 0; i < 5; i++) {
+        expect(find.byKey(ValueKey('finance-dot-$i')), findsOneWidget);
       }
       await tester.tap(find.byKey(NavKeys.back));
       await tester.pumpAndSettle();
@@ -136,10 +163,10 @@ void main() {
     ) async {
       final p = await pumpFinance(tester, repo: sampleFixtureRepo());
       await _openDetail(tester);
-      expect(find.byTooltip('Tampilkan angka'), findsOneWidget);
+      expect(find.byTooltip('Tampilkan angka'), findsWidgets);
       expect(find.textContaining('11.800.000'), findsNothing);
       await _reveal(tester);
-      expect(find.byTooltip('Sembunyikan angka'), findsOneWidget);
+      expect(find.byTooltip('Sembunyikan angka'), findsWidgets);
       await _tapTab(tester, 'Kripto');
       await _tapTab(tester, 'Dividen');
       expect(p.container.read(financeHiddenProvider), isFalse);
@@ -163,7 +190,7 @@ void main() {
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       await tester.pumpAndSettle();
       expect(find.text('Rp 11.800.000'), findsNothing);
-      expect(find.byTooltip('Tampilkan angka'), findsOneWidget);
+      expect(find.byTooltip('Tampilkan angka'), findsWidgets);
     });
 
     testWidgets(
@@ -298,7 +325,13 @@ void main() {
       await _openDetail(tester);
       await _tapTab(tester, 'Saham');
       await _reveal(tester);
-      expect(find.text('DEMO-A'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(FinanceEntry),
+          matching: find.text('DEMO-A'),
+        ),
+        findsOneWidget,
+      );
       expect(find.text('40 lot'), findsOneWidget);
       expect(find.text('Rp 7.600.000'), findsOneWidget);
       expect(find.text('\u2212Rp 400.000 / \u22125,00%'), findsOneWidget);
@@ -339,8 +372,16 @@ void main() {
       expect(find.text('Harga belum ada'), findsOneWidget);
       expect(find.text('Nilai dan hasil posisi belum tersedia.'), findsNothing);
       expect(find.text('USD 100'), findsOneWidget); // rata-rata tetap tampil
-      expect(find.text('Rp 0'), findsNothing);
-      expect(find.textContaining('0,00%'), findsNothing);
+      // Posisi tanpa harga tidak memunculkan nol palsu (daftar posisi).
+      final entries = find.byType(FinanceEntry);
+      expect(
+        find.descendant(of: entries, matching: find.text('Rp 0')),
+        findsNothing,
+      );
+      expect(
+        find.descendant(of: entries, matching: find.textContaining('0,00%')),
+        findsNothing,
+      );
     });
 
     testWidgets('Kripto (fixture §9): nilai IDR dan persen dari server', (
@@ -623,6 +664,11 @@ void main() {
         findsOneWidget,
       );
       await _tapTab(tester, 'Kripto');
+      await tester.dragUntilVisible(
+        find.text('12.345.678,12345678 koin'),
+        _list(),
+        const Offset(0, -200),
+      );
       expect(find.text('12.345.678,12345678 koin'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
@@ -668,7 +714,7 @@ void main() {
 
   group('hierarki visual (H1–H6)', () {
     testWidgets(
-      'S08b langsung bertab: Total | Kripto | Saham | Dividen | Terealisasi',
+      'S08b: carousel 5 kartu, titik indikator, urutan, default Total',
       (tester) async {
         await pumpFinance(
           tester,
@@ -676,46 +722,46 @@ void main() {
           size: const Size(360, 800),
         );
         await _openDetail(tester);
-        final seg = find.byWidgetPredicate((w) => w is SegmentedButton);
-        expect(seg, findsOneWidget);
-        final labels = [
-          for (final t in [
-            'Total',
-            'Kripto',
-            'Saham',
-            'Dividen',
-            'Terealisasi',
-          ])
-            tester.getRect(
-              find.descendant(
-                of: seg,
-                matching: find.text(t, skipOffstage: false),
-              ),
-            ),
-        ];
-        // Urutan kiri → kanan sesuai keputusan owner.
-        for (var i = 1; i < labels.length; i++) {
-          expect(labels[i].left, greaterThan(labels[i - 1].left));
-        }
-        // Total (tab awal) dan Kripto terlihat tanpa menggulir; tab ada di atas
-        // lipatan layar.
-        expect(labels[0].bottom, lessThan(200));
-        expect(labels[1].right, lessThanOrEqualTo(360));
-        // Tab dapat digulir mendatar (5 tab) dan ikon mata ada di barisnya.
+        // Tanpa baris tab (SegmentedButton) lagi.
         expect(
-          find.ancestor(
-            of: seg,
-            matching: find.byWidgetPredicate(
-              (w) =>
-                  w is SingleChildScrollView &&
-                  w.scrollDirection == Axis.horizontal,
-            ),
-          ),
-          findsOneWidget,
+          find.byWidgetPredicate((w) => w is SegmentedButton),
+          findsNothing,
         );
-        expect(find.byTooltip('Tampilkan angka'), findsOneWidget);
-        // Kartu ringkasan terpisah di atas tab sudah dihapus: judul kartu
-        // "Portofolio" tidak muncul di S08b.
+        expect(find.byType(PageView), findsOneWidget);
+        // Titik: 5, tanpa teks "n/5".
+        final dots = [
+          for (var i = 0; i < 5; i++)
+            tester.getRect(find.byKey(ValueKey('finance-dot-$i'))),
+        ];
+        for (var i = 1; i < 5; i++) {
+          expect(dots[i].left, greaterThan(dots[i - 1].left));
+          expect(dots[i].width, greaterThanOrEqualTo(48));
+          expect(dots[i].height, greaterThanOrEqualTo(48));
+        }
+        expect(find.textContaining(RegExp(r'\d/5')), findsNothing);
+        // Default Total; kartu berikutnya mengintip di tepi.
+        final pv = tester.getRect(find.byType(PageView));
+        final total = tester.getRect(find.text('Total').first);
+        expect(total.left, lessThan(pv.left + 60));
+        // C4: viewportFraction 0.9, tepi kartu berikutnya mengintip (kartu 1
+        // lebih sempit dari viewport; kartu 2 sudah terbangun).
+        expect(
+          tester
+              .widget<PageView>(find.byType(PageView))
+              .controller!
+              .viewportFraction,
+          0.9,
+        );
+        expect(find.text('Kripto'), findsWidgets);
+        // Judul kartu kiri atas, ikon mata kanan atas pada kartu yang sama.
+        final eye = _onScreen(tester, find.byTooltip('Tampilkan angka'));
+        expect(
+          (tester.getRect(find.text('Total').first).center.dy -
+                  tester.getCenter(eye).dy)
+              .abs(),
+          lessThan(8),
+        );
+        // Kartu ringkasan lama di atas tab sudah dihapus.
         expect(
           find.descendant(
             of: find.byType(PortfolioScreen),
@@ -725,6 +771,101 @@ void main() {
         );
       },
     );
+
+    testWidgets('geser kartu dan ketuk titik pindah kartu tanpa request baru', (
+      tester,
+    ) async {
+      final p = await pumpFinance(tester, repo: sampleFixtureRepo());
+      await _openDetail(tester);
+      final before = p.repo.calls.length;
+      // Geser ke kartu berikutnya (Kripto): daftar bawah berganti.
+      await tester.drag(find.byType(PageView), const Offset(-300, 0));
+      await tester.pumpAndSettle();
+      expect(find.text('Kurs USD/IDR'), findsOneWidget);
+      await _tapTab(tester, 'Saham');
+      expect(find.text('Kurs USD/IDR'), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byType(FinanceEntry),
+          matching: find.text('DEMO-A'),
+        ),
+        findsOneWidget,
+      );
+      await _tapTab(tester, 'Terealisasi');
+      expect(find.text('DEMO-E · 8 Des 2026'), findsOneWidget);
+      await _tapTab(tester, 'Total');
+      expect(find.byType(FinanceEntry), findsNothing);
+      expect(p.repo.calls.length, before); // C7: tanpa request baru
+    });
+
+    testWidgets(
+      'semantik: "<judul>, kartu n dari 5", aksi geser, titik berlabel',
+      (tester) async {
+        final handle = tester.ensureSemantics();
+        await pumpFinance(tester, repo: sampleFixtureRepo());
+        await _openDetail(tester);
+        expect(find.bySemanticsLabel('Total, kartu 1 dari 5'), findsOneWidget);
+        expect(find.bySemanticsLabel('Buka Terealisasi'), findsOneWidget);
+        expect(find.bySemanticsLabel('Buka Kripto'), findsOneWidget);
+        final node = tester.getSemantics(
+          find.bySemanticsLabel('Total, kartu 1 dari 5'),
+        );
+        final data = node.getSemanticsData();
+        expect(data.customSemanticsActionIds, isNotNull);
+        final labels = [
+          for (final id in data.customSemanticsActionIds!)
+            CustomSemanticsAction.getAction(id)!.label,
+        ];
+        expect(labels, contains('Kartu berikutnya'));
+        expect(labels, isNot(contains('Kartu sebelumnya'))); // kartu pertama
+        // Jalankan aksi → kartu kedua aktif.
+        tester.semantics.performAction(
+          find.semantics.byLabel('Total, kartu 1 dari 5'),
+          SemanticsAction.customAction,
+          args: data.customSemanticsActionIds!.first,
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Kurs USD/IDR'), findsOneWidget);
+        handle.dispose();
+      },
+    );
+
+    testWidgets('reduced motion: titik melompat tanpa animasi', (tester) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      await pumpFinance(tester, repo: sampleFixtureRepo());
+      await _openDetail(tester);
+      await tester.tap(find.byKey(const ValueKey('finance-dot-3')));
+      await tester.pump(); // satu frame saja: sudah di kartu Dividen
+      expect(
+        find.text('DEMO-F · 9 Des 2026').evaluate().isNotEmpty ||
+            find.text('Belum ada catatan dividen').evaluate().isNotEmpty ||
+            find.byType(FinanceEntry).evaluate().isNotEmpty,
+        isTrue,
+      );
+      final pv = tester.widget<PageView>(find.byType(PageView));
+      expect(pv.controller!.page, 3.0);
+    });
+
+    testWidgets('teks 200% 360 dp: kartu tidak terpotong/overflow', (
+      tester,
+    ) async {
+      await pumpFinance(
+        tester,
+        repo: sampleFixtureRepo(),
+        size: const Size(360, 1600),
+        textScale: 2,
+      );
+      await _openDetail(tester);
+      await _reveal(tester);
+      for (final g in _groups) {
+        await _tapTab(tester, g);
+        expect(tester.takeException(), isNull, reason: g);
+      }
+    });
 
     testWidgets('satu headline per kartu: nilai terbesar di ringkasan', (
       tester,
@@ -751,7 +892,10 @@ void main() {
         await _openDetail(tester);
         await _tapTab(tester, 'Saham');
         await _reveal(tester);
-        final ticker = tester.getRect(find.text('DEMO-A'));
+        final entry = find.byType(FinanceEntry).first;
+        final ticker = tester.getRect(
+          find.descendant(of: entry, matching: find.text('DEMO-A')),
+        );
         final value = tester.getRect(find.text('Rp 7.600.000'));
         expect(
           (ticker.top - value.top).abs(),
