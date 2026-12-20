@@ -5,7 +5,7 @@
 
 | Atribut | Keterangan |
 | :--- | :--- |
-| Diperbarui | 18 Desember 2026 (tag terakhir: `app-v0.3.2` pada 18 Desember 2026) |
+| Diperbarui | 20 Desember 2026 (tag terakhir: `app-v0.4.0` pada 20 Desember 2026) |
 | Cara memperbarui | Pada commit yang sama dengan pembuatan tag: ubah baris versi itu menjadi `RELEASED` (tag, commit, tanggal), lalu perbarui bagian *Sedang berjalan* dan *Matrix kompatibilitas*. Lihat checklist "Sinkron dokumen" di [aturan-pengembangan.md](aturan-pengembangan.md). |
 | Cek otomatis | `sh scripts/check_docs_status.sh` mendaftar dokumen yang masih menyebut versi ber-tag sebagai belum rilis. |
 | Rincian rilis | [CHANGELOG.md](../CHANGELOG.md) · Temuan: [findings.md](findings.md) · Roadmap: [versioning.md](versioning.md) |
@@ -18,11 +18,11 @@ Kolom **commit** adalah commit yang ditunjuk tag (`git rev-list -n1 <tag>`). **T
 
 | Komponen | Versi | Status | Dokumen |
 | :--- | :--- | :--- | :--- |
-| Core | `v0.4.0` | Astrid MVP "Executive Morning": blueprint dan brief Fase 0 siap (registry, rencana harian beralasan, saran blok waktu, status proyek berbasis bukti); keputusan owner AS1–AS5 disetujui 15 Des 2026; Fase 1–3 live (registry, rencana harian + Morning Briefing, saran blok waktu) plus hotfix `F-ALANA-76..78` (17 Des 2026); Fase 4 pengamatan 7 hari setelah uji ulang owner; tag `v0.4.0` sesudahnya | [astrid.md](astrid/astrid.md), [agent-prompt-v0.4.0](astrid/agent-prompt-v0.4.0.md) |
+| Core | `v0.4.0` | Astrid "Executive Morning", diperluas 18 Des 2026 menjadi "Astrid Sekretaris" ([astrid.md §12](astrid/astrid.md)): registry, rencana harian beralasan + Morning Briefing, saran blok waktu, status proyek berbasis bukti. Keputusan owner AS1–AS5 disetujui 15 Des 2026; Fase 1–3 live, hotfix `F-ALANA-76..78` (17 Des 2026), tahap A–E live per 19 Des 2026. **Observasi 21–27 Des 2026**; tag `v0.4.0` sesudahnya | [astrid.md](astrid/astrid.md), [agent-prompt-v0.4.0](astrid/agent-prompt-v0.4.0.md) |
 | App | — | Tidak ada pekerjaan aktif (`app-v0.4.0` Finance dirilis 20 Des 2026). Berikutnya: VD-B37 Finance di Home, desain FCM | — |
 | Desain App | — | Tidak ada pekerjaan aktif. Kebutuhan kontrak terbuka `app-design-v2.0` di [progres](app/app-design-v2.0-progress.md) | — |
 
-Berikutnya ([ADR-ROADMAP-001](roadmap/ADR-ROADMAP-001-percepatan-dan-capability-mapping.md)): Astrid MVP "Executive Morning" (data untuk Home/Planner Aurora); uji `F-ALANA-58` dari App saat dipakai sehari-hari.
+Berikutnya: tag Astrid `v0.4.0` setelah observasi; selama observasi hanya rancangan ([ADR-ROADMAP-002](roadmap/ADR-ROADMAP-002-read-model-dan-app-first.md)): kartu Keuangan di Home (VD-B37, [draf](app/design/home-finance-card.md)) dan notifikasi ([draf](app/notification-design.md)). Sesudah tag: perencanaan mingguan lintas proyek ([ADR-ROADMAP-003](roadmap/ADR-ROADMAP-003-perencanaan-mingguan-lintas-proyek.md)). Uji `F-ALANA-58` dari App saat dipakai sehari-hari.
 
 ---
 
@@ -94,7 +94,7 @@ Berikutnya ([ADR-ROADMAP-001](roadmap/ADR-ROADMAP-001-percepatan-dan-capability-
 
 ## Matrix kompatibilitas
 
-Kombinasi yang teruji. Matrix rinci per rilis App (YAML, build number, bukti uji) tetap di [app/README.md §4](app/README.md).
+Kombinasi yang teruji. **Matrix ini kanonis** untuk semua rilis App. Matrix YAML di [app/README.md §4](app/README.md) dibekukan di `app-v0.2.2` dan hanya menjadi catatan historis.
 
 | App | Build Android | Gateway | Core | Kontrak API | `text_chat` | Bukti |
 | :--- | :---: | :--- | :--- | :--- | :---: | :--- |
