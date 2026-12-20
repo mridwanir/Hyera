@@ -67,7 +67,7 @@ Kategori UX dari owner dipetakan ke [action policy R0–R4](keamanan.md#111-acti
 ## 6. Komunikasi
 
 - Relevansi lebih penting dari frekuensi. Pesan proaktif ringkas, rapi, tidak bertentangan (`F-ALANA-60`).
-- Notifikasi, quiet hours, dan batching **belum ditetapkan**; dirancang di Astrid `v0.4.5`.
+- Notifikasi push mengikuti [ADR-ROADMAP-002](ADR-ROADMAP-002-read-model-dan-app-first.md) K3: push hanya sinyal (isi generik, tanpa agenda atau angka), Gateway pemilik transport (outbox, dedup, retry terbatas, jam tenang WIB), App mengambil inbox saat dibuka. Rancangan: [notification-design.md](../app/notification-design.md). Batching dan pengaturan check-in tetap bagian Astrid.
 - Satu identitas dan satu memori lintas Telegram dan App.
 
 ## 7. Model eksekusi engineering (target, belum aktif)
