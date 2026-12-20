@@ -351,6 +351,31 @@ class FinanceRow extends StatelessWidget {
   }
 }
 
+/// Baris label–nilai dengan batang di bawahnya (V1/V2/V6). Batang hanya
+/// menggandakan teks dan tidak masuk pohon semantik.
+class BarredRow extends StatelessWidget {
+  const BarredRow({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.bar,
+  });
+
+  final String label;
+  final Widget value;
+  final Widget bar;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      FinanceRow(label, value),
+      const SizedBox(height: SanctuarySpacing.xxs),
+      bar,
+    ],
+  );
+}
+
 /// Kartu solid berisi [children].
 class FinanceCard extends StatelessWidget {
   const FinanceCard({super.key, required this.children});

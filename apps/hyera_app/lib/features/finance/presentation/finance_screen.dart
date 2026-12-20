@@ -6,18 +6,21 @@ import '../../../app/router.dart';
 import '../../../core/api/api_failure.dart';
 import '../../../core/backend/repository_providers.dart';
 import '../../../core/theme/app_tokens.dart';
+import '../../../core/theme/sanctuary_theme.dart';
 import '../../../core/widgets/frosted_surface.dart';
 import '../../../core/widgets/hyera_icons.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../overview/presentation/aurora_page.dart';
 import '../../overview/presentation/soon_card.dart';
 import '../application/finance_controllers.dart';
+import '../application/finance_privacy.dart';
 import '../domain/decimal_format.dart';
 import '../domain/finance_models.dart';
 import 'finance_copy.dart';
 import 'finance_widgets.dart';
 import 'portfolio_widgets.dart';
 import 'transaction_detail_sheet.dart';
+import 'visual_scale.dart';
 
 /// S08 Finance (baca-saja, data nyata). Tanpa capability `finance_read`
 /// layar menampilkan "Finance belum aktif" (bukan data contoh).
@@ -220,22 +223,64 @@ class _SummarySection extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: SanctuarySpacing.sm),
-            FinanceMetricGrid(
-              children: [
-                FinanceMetric(
-                  label: FinanceCopy.income,
-                  value: PrivateMoney(p.income),
-                ),
-                FinanceMetric(
-                  label: FinanceCopy.expense,
-                  value: PrivateMoney(p.expense),
-                ),
-              ],
-            ),
+            _IncomeExpense(summary: p),
             if (env.isPartial) const FinanceNotice.partial(),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// V1: Pemasukan vs Pengeluaran dengan skala bersama (domain = nilai terbesar
+/// dari dua nilai valid). Bila salah satu tidak valid, tidak ada perbandingan:
+/// teks saja seperti sebelumnya. Tersamar: batang netral berpanjang tetap.
+class _IncomeExpense extends ConsumerWidget {
+  const _IncomeExpense({required this.summary});
+
+  final SummaryPayload summary;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final hidden = ref.watch(financeHiddenProvider);
+    final domain = hidden
+        ? null
+        : VisualDomain.maxOf([summary.income.amount, summary.expense.amount]);
+    final income = VisualScale.ratio(summary.income.amount, domain);
+    final expense = VisualScale.ratio(summary.expense.amount, domain);
+    final comparable = hidden || (income != null && expense != null);
+    if (!comparable) {
+      return FinanceMetricGrid(
+        children: [
+          FinanceMetric(
+            label: FinanceCopy.income,
+            value: PrivateMoney(summary.income),
+          ),
+          FinanceMetric(
+            label: FinanceCopy.expense,
+            value: PrivateMoney(summary.expense),
+          ),
+        ],
+      );
+    }
+    final scheme = Theme.of(context).colorScheme;
+    final second = SanctuaryTheme.of(context).chartSecondary;
+    Widget bar(VisualRatio? r, Color c) =>
+        hidden ? const RatioBar.placeholder() : RatioBar(ratio: r, color: c);
+    return Column(
+      children: [
+        BarredRow(
+          label: FinanceCopy.income,
+          value: PrivateMoney(summary.income),
+          bar: bar(income, scheme.primary),
+        ),
+        const SizedBox(height: SanctuarySpacing.xs),
+        BarredRow(
+          label: FinanceCopy.expense,
+          value: PrivateMoney(summary.expense),
+          bar: bar(expense, second),
+        ),
+      ],
     );
   }
 }
@@ -254,28 +299,45 @@ class _CategorySection extends ConsumerWidget {
     if (p == null || env!.status == ReadStatus.empty || p.byCategory.isEmpty) {
       return const SizedBox.shrink();
     }
+    // V2: urutan kategori = urutan server (tidak disortir ulang). Domain =
+    // pengeluaran valid terbesar; batang tidak harus menurun.
+    final domain = VisualDomain.maxOf([
+      for (final c in p.byCategory) c.expense.amount,
+    ]);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const FinanceSectionTitle(FinanceCopy.byCategory),
-        FinanceCard(children: [for (final c in p.byCategory) _CategoryRow(c)]),
+        FinanceCard(
+          children: [
+            for (final c in p.byCategory) _CategoryRow(c, domain: domain),
+          ],
+        ),
       ],
     );
   }
 }
 
-/// Daftar baris, **tanpa batang proporsi** (App tidak menghitung rasio).
-class _CategoryRow extends StatelessWidget {
-  const _CategoryRow(this.category);
+/// Baris kategori. Batang memakai `expense` saja; kategori tanpa pengeluaran
+/// (nol) atau dengan nilai tidak valid tidak diberi batang.
+class _CategoryRow extends ConsumerWidget {
+  const _CategoryRow(this.category, {required this.domain});
 
   final CategoryTotal category;
+  final VisualDomain? domain;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final hidden = ref.watch(financeHiddenProvider);
     final inc = DecimalText.tryParse(category.income.amount);
     final exp = DecimalText.tryParse(category.expense.amount);
     final showIncome = inc != null && !inc.isZero;
     final showExpense = (exp != null && !exp.isZero) || !showIncome;
+    final hasExpense = exp != null && !exp.isNegative && !exp.isZero;
+    final ratio = hidden || !hasExpense
+        ? null
+        : VisualScale.ratio(category.expense.amount, domain);
+    final showBar = hasExpense && (hidden || ratio != null);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Column(
@@ -286,6 +348,17 @@ class _CategoryRow extends StatelessWidget {
             FinanceRow(FinanceCopy.income, PrivateMoney(category.income)),
           if (showExpense)
             FinanceRow(FinanceCopy.expense, PrivateMoney(category.expense)),
+          if (showBar)
+            Padding(
+              padding: const EdgeInsets.only(top: SanctuarySpacing.xxs),
+              child: hidden
+                  ? const RatioBar.placeholder(size: BarSize.category)
+                  : RatioBar(
+                      ratio: ratio,
+                      color: SanctuaryTheme.of(context).chartSecondary,
+                      size: BarSize.category,
+                    ),
+            ),
         ],
       ),
     );

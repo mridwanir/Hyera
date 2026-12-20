@@ -20,6 +20,7 @@ class SanctuaryTheme extends ThemeExtension<SanctuaryTheme> {
     required this.warningContainer,
     required this.onWarningContainer,
     required this.success,
+    required this.chartSecondary,
   });
 
   /// Gradient latar layar (atas → bawah).
@@ -47,6 +48,9 @@ class SanctuaryTheme extends ThemeExtension<SanctuaryTheme> {
   /// Peran sukses/untung (kontras >= 4,5:1 pada surface kartu, terang dan
   /// gelap). Dipakai bersama tanda +/− agar makna tak hanya lewat warna.
   final Color success;
+
+  /// Warna kedua grafik Finance (pasangan `primary`; bukan untung/rugi).
+  final Color chartSecondary;
 
   factory SanctuaryTheme.fromPalette(SanctuaryPalette p) {
     final isDark = p.brightness == Brightness.dark;
@@ -82,6 +86,7 @@ class SanctuaryTheme extends ThemeExtension<SanctuaryTheme> {
       warningContainer: p.warningContainer,
       onWarningContainer: p.onWarningContainer,
       success: p.success,
+      chartSecondary: p.chartSecondary,
     );
   }
 
@@ -114,6 +119,7 @@ class SanctuaryTheme extends ThemeExtension<SanctuaryTheme> {
     Color? warningContainer,
     Color? onWarningContainer,
     Color? success,
+    Color? chartSecondary,
   }) {
     return SanctuaryTheme(
       backgroundGradient: backgroundGradient ?? this.backgroundGradient,
@@ -128,6 +134,7 @@ class SanctuaryTheme extends ThemeExtension<SanctuaryTheme> {
       warningContainer: warningContainer ?? this.warningContainer,
       onWarningContainer: onWarningContainer ?? this.onWarningContainer,
       success: success ?? this.success,
+      chartSecondary: chartSecondary ?? this.chartSecondary,
     );
   }
 
@@ -159,6 +166,7 @@ class SanctuaryTheme extends ThemeExtension<SanctuaryTheme> {
         t,
       )!,
       success: Color.lerp(success, other.success, t)!,
+      chartSecondary: Color.lerp(chartSecondary, other.chartSecondary, t)!,
     );
   }
 }

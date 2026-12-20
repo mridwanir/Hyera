@@ -63,6 +63,7 @@ class SanctuaryPalette {
     required this.warningContainer,
     required this.onWarningContainer,
     required this.info,
+    required this.chartSecondary,
     required this.disabledText,
     required this.disabledSurface,
     required this.cloud,
@@ -97,6 +98,10 @@ class SanctuaryPalette {
   final Color warningContainer;
   final Color onWarningContainer;
   final Color info;
+
+  /// Warna kedua grafik Finance (app-v0.4.2, FV-01): pasangan `primary` untuk
+  /// batang/segmen kedua. Bukan untung/rugi (itu `success`/`error`).
+  final Color chartSecondary;
   final Color disabledText;
   final Color disabledSurface;
   final Color cloud;
@@ -130,6 +135,7 @@ class SanctuaryPalette {
     warningContainer: Color(0xFFFBEBD3),
     onWarningContainer: Color(0xFF5A4065),
     info: Color(0xFF405C97),
+    chartSecondary: Color(0xFFA05C87),
     disabledText: Color(0xFF75647E),
     disabledSurface: Color(0xFFEDE5F0),
     cloud: Color(0xFFFFF9FF),
@@ -162,6 +168,7 @@ class SanctuaryPalette {
     warningContainer: Color(0xFF43361F),
     onWarningContainer: Color(0xFFFFD18B),
     info: Color(0xFFAFC5FF),
+    chartSecondary: Color(0xFFB96AAE),
     disabledText: Color(0xFFB2A1C0),
     disabledSurface: Color(0xFF3D304E),
     cloud: Color(0xFF67548B),
