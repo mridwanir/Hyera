@@ -19,9 +19,8 @@ Kolom **commit** adalah commit yang ditunjuk tag (`git rev-list -n1 <tag>`). **T
 | Komponen | Versi | Status | Dokumen |
 | :--- | :--- | :--- | :--- |
 | Core | `v0.4.0` | Astrid MVP "Executive Morning": blueprint dan brief Fase 0 siap (registry, rencana harian beralasan, saran blok waktu, status proyek berbasis bukti); keputusan owner AS1–AS5 disetujui 15 Des 2026; Fase 1–3 live (registry, rencana harian + Morning Briefing, saran blok waktu) plus hotfix `F-ALANA-76..78` (17 Des 2026); Fase 4 pengamatan 7 hari setelah uji ulang owner; tag `v0.4.0` sesudahnya | [astrid.md](astrid/astrid.md), [agent-prompt-v0.4.0](astrid/agent-prompt-v0.4.0.md) |
-| App | — | Tidak ada pekerjaan aktif (`app-v0.3.2` dirilis 18 Des 2026) | — |
+| App | — | Tidak ada pekerjaan aktif (`app-v0.4.0` Finance dirilis 20 Des 2026). Berikutnya: VD-B37 Finance di Home, desain FCM | — |
 | Desain App | — | Tidak ada pekerjaan aktif. Kebutuhan kontrak terbuka `app-design-v2.0` di [progres](app/app-design-v2.0-progress.md) | — |
-| App Finance | `app-v0.4.0` (usulan) | Layar S08 revisi + S08b Portofolio di atas `gateway-v0.4.0` (live). Brief agen App menyusul | [finance-portfolio-extension.md](app/design/finance-portfolio-extension.md), [gateway-v0.4-design.md](app/gateway-v0.4-design.md) |
 
 Berikutnya ([ADR-ROADMAP-001](roadmap/ADR-ROADMAP-001-percepatan-dan-capability-mapping.md)): Astrid MVP "Executive Morning" (data untuk Home/Planner Aurora); uji `F-ALANA-58` dari App saat dipakai sehari-hari.
 
@@ -65,6 +64,7 @@ Berikutnya ([ADR-ROADMAP-001](roadmap/ADR-ROADMAP-001-percepatan-dan-capability-
 
 | Versi | Isi | Status | Tag → commit | Tanggal | Dokumen bukti |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| `app-v0.4.0` | Finance baca-saja di atas `gateway-v0.4.0`: S08 ringkasan/kategori/transaksi (paging), kartu Portofolio, S08a detail transaksi, S08b pager 5 halaman (Total·Kripto·Saham·Dividen·Terealisasi) dengan bilah bawah; privasi D1–D3 (tersamar bawaan, ikon mata, reset saat latar belakang), +/− hijau/merah; tanpa data Finance di disk/log | RELEASED | `app-v0.4.0` → `9fc896b` | 2026-12-20 | [app/app-v0.4-progress.md](app/app-v0.4-progress.md), [design/finance-portfolio-extension.md](app/design/finance-portfolio-extension.md) §12–§14 |
 | `app-v0.3.2` | Voice note (rekam, Dengar ulang, kirim; transkrip di bubble) dan penyegaran Chat: jam di bubble, pemisah hari, tombol ke pesan terbaru dengan badge, kotak tulis gaya WhatsApp (mic ↔ Kirim, `F-APP-30`) | RELEASED | `app-v0.3.2` → `1d0d3a1` | 2026-12-18 | [app/app-v0.3-progress.md](app/app-v0.3-progress.md) |
 | `app-v0.3.1` | Lampiran (kamera, galeri, berkas; unggah dengan progres, Batal, Kirim ulang, polling 420 dtk) dan Bagikan dari aplikasi lain lewat kode native (teks, tautan, foto, PDF; `singleTask`, satu jendela) | RELEASED | `app-v0.3.1` → `ac52aaf` | 2026-12-16 | [app/app-v0.3-progress.md](app/app-v0.3-progress.md) |
 | `app-v0.3.0` | Aurora Shell: lima tujuan (Home · Planner · HYERA · Activity · More), drawer di Chat (menu kiri, tanpa tombol Kembali — keputusan owner), material Aurora + "Kurangi efek", Home dengan draf bersama Chat, placeholder "Segera hadir" + Mode contoh | RELEASED | `app-v0.3.0` → `c1112d5` | 2026-12-15 | [app/app-v0.3-progress.md](app/app-v0.3-progress.md) |
@@ -98,6 +98,7 @@ Kombinasi yang teruji. Matrix rinci per rilis App (YAML, build number, bukti uji
 
 | App | Build Android | Gateway | Core | Kontrak API | `text_chat` | Bukti |
 | :--- | :---: | :--- | :--- | :--- | :---: | :--- |
+| `app-v0.4.0` | 13 | `gateway-v0.4.0` | `v0.3.13` + Hyera App Read (Astrid `v0.4.0` live, belum tag) | `/api/v1` + `finance/*` (amplop baca, `gateway-v0.4` §4) | ✅ | uji HP owner 20 Des 2026: 12 butir fungsi lulus, UI fase4e diterima; 1039/1039 test, analyze bersih (diverifikasi supervisor) |
 | `app-v0.3.2` | 12 | `gateway-v0.3.0` | `v0.3.13` (+ Astrid `v0.4.0` live, belum tag) | `/api/v1` + unggah + `type: voice` (`gateway-v0.3` §4.4b–§4.4c) | ✅ | uji HP owner 17–18 Des 2026: voice note suara asli + transkrip benar, W1–W4, `F-APP-30`; belum diuji di perangkat (diterima owner): izin mic ditolak/permanen, batas 2:00, telepon masuk; 857/857 test; Core `v0.3.13` diuji owner lewat App 19 Des 2026 (jurnal investasi) |
 | `app-v0.3.1` | 11 | `gateway-v0.3.0` | `v0.3.12` (+ Astrid `v0.4.0` live, belum tag) | `/api/v1` + unggah (`gateway-v0.3` §4–§4.4c) | ✅ | uji HP owner 16 Des 2026: lampiran semua jenis, unggah 19 MB, mode pesawat + Kirim ulang, Bagikan termasuk dari WhatsApp (satu jendela, varian `singleTask`); 796/796 test |
 | `app-v0.3.0` | 10 | `gateway-v0.2.0` | `v0.3.12` | `/api/v1` (tidak berubah) | ✅ | uji HP owner Fase 4 dan header Chat 15 Des 2026 (frame p90 raster 5,6 ms); 671/671 test |

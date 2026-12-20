@@ -42,7 +42,7 @@ Seluruh perubahan tercatat mengikuti **HYERA Custom Versioning & Namespace Conve
 
 ---
 
-## [app-v0.4.0] — 2026-12-20 · App — Finance baca-saja + Portofolio (belum bertag; menunggu merge dan tag owner)
+## [app-v0.4.0] — 2026-12-20 · App — Finance baca-saja + Portofolio (tag `app-v0.4.0` → `9fc896b`)
 
 - **Finance baca-saja:** S08 Ringkasan (periode, Selisih, Pemasukan/Pengeluaran, kategori sebagai daftar, transaksi dengan paging), kartu Portofolio, S08a detail transaksi (hanya membuka Chat untuk mencatat; tanpa tulis dari App), keadaan per bagian (memuat/kosong/gagal/sebagian) dan Mode contoh. Data hanya di memori, tidak ada cache disk; tarik-untuk-muat-ulang.
 - **S08b Detail Portofolio:** pager halaman penuh Total · Kripto · Saham · Dividen · Terealisasi (P1–P7): tiap halaman = kartu ringkasan + daftarnya, bergulir sendiri (posisi gulir tersimpan), geser dari mana saja; bilah bawah menempel berisi titik indikator (bisa diketuk, 48 dp) dan "Bahas di Chat". Pindah halaman tanpa request baru; semantik "<judul>, halaman n dari 5" + aksi berikutnya/sebelumnya; Kurangi efek → lompat tanpa animasi.
