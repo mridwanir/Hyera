@@ -2,7 +2,7 @@
 
 | Atribut | Keterangan |
 | :--- | :--- |
-| Status | **DISETUJUI owner 7 Desember 2026 (GW9–GW20, §16, atas usulan supervisor dengan perubahan GW16, GW19, GW20).** Fase 0 selesai. Belum ada kode, migrasi, atau perubahan workflow. Fase 1 (spike) dimulai sesudah tag Core `v0.3.5`. |
+| Status | `DIRILIS` 7 Des 2026 (tag `gateway-v0.2.0`) · **DISETUJUI owner 7 Desember 2026 (GW9–GW20, §16, atas usulan supervisor dengan perubahan GW16, GW19, GW20).** Fase 0 selesai. Belum ada kode, migrasi, atau perubahan workflow. Fase 1 (spike) dimulai sesudah tag Core `v0.3.5`. |
 | Pasangan | `app-v0.1.4` (chat nyata di App) dan satu rilis Core kecil untuk adapter intake (usulan `v0.3.6`, GW17; `v0.3.5` sudah dipakai hotfix kategori & latensi 6 Des 2026) |
 | Dasar | [gateway-v0.1-design.md §10](gateway-v0.1-design.md) (garis besar dan kontrak inti PA), [api-v1-contract-draft.md §2–§3](api-v1-contract-draft.md), [ADR-APP-003](ADR-APP-003-identity-session-mapping.md), [ADR-APP-004](ADR-APP-004-async-jobs-idempotency-confirmation.md), [ADR-APP-005](ADR-APP-005-retention-cache-rollback.md), [alana/v0.3.4-design.md §7.1 dan §13](../alana/v0.3.4-design.md) |
 | Keputusan owner yang sudah berlaku | GW1 Tailscale, GW2 FastAPI 256 MB, GW3 pairing QR + token opaque, **GW4 satu memori dengan Telegram (`=session:personal:<chatId>`)**, D7 Alana (agen App mulai setelah `v0.3.4` ditutup; sudah ditutup 5 Des 2026) |

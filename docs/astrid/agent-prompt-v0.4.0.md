@@ -1,6 +1,6 @@
 # Prompt Eksekusi — HYERA Core `v0.4.0` Astrid: MVP "Executive Morning" (untuk agen workflow)
 
-> Status brief: SIAP DIJALANKAN (ditulis supervisor 15 Desember 2026). Keputusan AS1–AS5 [astrid.md §9](astrid.md) **disetujui owner 15 Desember 2026**; Fase 1 tetap dimulai setelah review supervisor atas Fase 0
+> Status brief: `BERJALAN` (semula: SIAP DIJALANKAN (ditulis supervisor 15 Desember 2026). Keputusan AS1–AS5 [astrid.md §9](astrid.md) **disetujui owner 15 Desember 2026**; Fase 1 tetap dimulai setelah review supervisor atas Fase 0)
 
 > Dokumen ini adalah **brief** yang dibaca agen workflow. Brief ini sudah memuat persetujuan owner untuk langkah di bagian **Wewenang**. Hal di luar itu tetap harus ditanyakan.
 

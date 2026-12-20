@@ -1,7 +1,7 @@
 # app-v0.3.0 "Aurora Shell" — Progres
 
 Branch `feat/app-v0.3.0` (lokal, belum di-push). Brief: `agent-prompt-app-v0.3.0.md`.
-Status: **Dirilis** sebagai `app-v0.3.0` (15 Des 2026), `app-v0.3.1` (16 Des 2026), dan `app-v0.3.2` (18 Des 2026); tag dan commit di [status.md](../status.md). Semula per 2026-12-15: Fase 5 selesai, berhenti sebelum merge/tag.
+Status: `DIRILIS` 15–18 Des 2026 (tag `app-v0.3.0`, `app-v0.3.1`, `app-v0.3.2`) · **Dirilis** sebagai `app-v0.3.0` (15 Des 2026), `app-v0.3.1` (16 Des 2026), dan `app-v0.3.2` (18 Des 2026); tag dan commit di [status.md](../status.md). Semula per 2026-12-15: Fase 5 selesai, berhenti sebelum merge/tag.
 
 ## Selesai
 

@@ -5,7 +5,7 @@
 | Brief | [agent-prompt-app-v0.4.0.md](agent-prompt-app-v0.4.0.md) (CNO-017, Task `APP-0400-01`) |
 | Branch | `feat/app-v0.4.0` (lokal, belum di-push) |
 | Basis | `4ce6699` |
-| Status | **Dirilis 20 Desember 2026** (tag `app-v0.4.0` → `9fc896b`). Fase 0–5 selesai; versi `0.4.0+13`, APK rilis dibuat |
+| Status | `DIRILIS` 20 Des 2026 (tag `app-v0.4.0`) · **Dirilis 20 Desember 2026** (tag `app-v0.4.0` → `9fc896b`). Fase 0–5 selesai; versi `0.4.0+13`, APK rilis dibuat |
 
 ## Hasil akhir (Fase 5)
 

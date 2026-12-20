@@ -157,9 +157,9 @@ Sumber utama: [alya/v0.2.5-baseline-inventory.md §9](alya/v0.2.5-baseline-inven
 | F-ALANA-106 | Instruksi konfirmasi PA memuat label `action_type=investment_sell` untuk konfirmasi HAPUS/KOREKSI/TUKAR (tipe pending dipinjam tanpa migrasi); kosmetik, model bisa mengira ini penjualan. Draf: kalimat prompt Cluster (tanpa PA); opsi rancangan PA hanya dokumen; uji harness 4483–4484 | P3 | live (go-live 19 Des 2026, CNO-013; regresi baca eks. 4498/4500/4502; jalur tulis pasca-Fase 2H belum diuji manual owner, keputusan owner, diamati saat tulis berikutnya) | v0.3.13 | v0.3.13 (fase-2h) | [v0.3.13-design §16.12](alana/v0.3.13-design.md) |
 | F-ALANA-107 | Kandidat: PA menjawab permintaan hapus transaksi dari ingatan obrolan tanpa memanggil tool (eks. 4399), sehingga status hapus bisa tidak sesuai sheet. Hanya dicatat; tidak diperbaiki di Fase 2H | P3 | open | v0.3.13 | — | [v0.3.13-design §16.12](alana/v0.3.13-design.md) |
 | F-ALANA-108 | Permintaan fitur owner (App, 20 Des 2026, eks. 4766): "bikinin pdf dari portofolio aset aku". HYERA menjawab jujur bahwa tool ekspor hanya mendukung laporan cashflow (cakupan `v0.3.7` E1: "portofolio menyusul"). Backlog: `kind` baru `portfolio_report` di `Hyera Tool - Export Document` (PDF lewat Google Docs, angka dari proyeksi deterministik Hyera App Read/Investment Query, validasi angka identik dengan sumber, file di `Hyera/Ekspor/`, tanpa angka di log). Dikerjakan setelah observasi Astrid | P2 | backlog | — | — | [v0.3.7-design](alana/v0.3.7-design.md) E1 |
-| F-ALANA-76 | Tool Google Calendar (getAll) di cluster Workspace memakai `$fromAI('Fields')`; model mengisi nama field tak valid, Google 400 "Invalid field selection" berulang (eks `3643`/`3644`) | P1 | resolved (hotfix 17 Des 2026) | hotfix-76-78 | hotfix-76-78 | [hotfix-76-78](astrid/hotfix-76-78.md) |
-| F-ALANA-77 | Pertanyaan pengetahuan umum yang mirip judul agenda ("keamanan informasi itu apa?") memicu baca Calendar, bukan jawaban langsung | P2 | resolved (hotfix 17 Des 2026) | hotfix-76-78 | hotfix-76-78 | [hotfix-76-78](astrid/hotfix-76-78.md) |
-| F-ALANA-78 | Event multi-hari yang dipecah dua: hanya event pertama masuk konfirmasi, kedua hilang setelah "ya" | P2 | resolved (hotfix 17 Des 2026) | hotfix-76-78 | hotfix-76-78 | [hotfix-76-78](astrid/hotfix-76-78.md) |
+| F-ALANA-76 | Tool Google Calendar (getAll) di cluster Workspace memakai `$fromAI('Fields')`; model mengisi nama field tak valid, Google 400 "Invalid field selection" berulang (eks `3643`/`3644`) | P1 | resolved (menunggu tag `v0.4.0`; hotfix 17 Des 2026) | hotfix-76-78 | hotfix-76-78 | [hotfix-76-78](astrid/hotfix-76-78.md) |
+| F-ALANA-77 | Pertanyaan pengetahuan umum yang mirip judul agenda ("keamanan informasi itu apa?") memicu baca Calendar, bukan jawaban langsung | P2 | resolved (menunggu tag `v0.4.0`; hotfix 17 Des 2026) | hotfix-76-78 | hotfix-76-78 | [hotfix-76-78](astrid/hotfix-76-78.md) |
+| F-ALANA-78 | Event multi-hari yang dipecah dua: hanya event pertama masuk konfirmasi, kedua hilang setelah "ya" | P2 | resolved (menunggu tag `v0.4.0`; hotfix 17 Des 2026) | hotfix-76-78 | hotfix-76-78 | [hotfix-76-78](astrid/hotfix-76-78.md) |
 
 ## 3. Gateway (`gateway-v0.x`)
 
@@ -222,7 +222,7 @@ Dihitung dari kolom *Status* tabel di atas (kata pertama; `live`, `live-uji-owne
 | Komponen | open | resolved | resolved (menunggu tag) | deferred | perlu verifikasi | backlog | Total |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | Alya | 2 | 15 | 0 | 1 | 0 | 0 | 18 |
-| Alana | 28 | 62 | 16 | 0 | 1 | 1 | 108 |
+| Alana | 28 | 59 | 19 | 0 | 1 | 1 | 108 |
 | Gateway | 0 | 9 | 0 | 0 | 0 | 0 | 9 |
 | App | 1 | 27 | 0 | 1 | 0 | 0 | 29 |
 

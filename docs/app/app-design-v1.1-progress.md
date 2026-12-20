@@ -5,7 +5,7 @@
 | Brief | [agent-prompt-app-design-v0.2.md](agent-prompt-app-design-v0.2.md) |
 | Scope | [app-v0.2-scope.md](app-v0.2-scope.md) §2 (S1–S5 disetujui 8 Des 2026) |
 | Branch | `claude/app-v0-2-design-ac0fb9` (worktree `.claude/worktrees/app-v0-2-design-ac0fb9`) |
-| Status | **Dirilis 8 Desember 2026 (tag `app-design-v1.1`).** Selesai (8 Des 2026): owner menyetujui R1–R7 dan meminta R8 (Chat tanpa nav bawah); R8 sudah dirancang. Siap untuk brief agen App. |
+| Status | `DIRILIS` 8 Des 2026 (tag `app-design-v1.1`) · **Dirilis 8 Desember 2026 (tag `app-design-v1.1`).** Selesai (8 Des 2026): owner menyetujui R1–R7 dan meminta R8 (Chat tanpa nav bawah); R8 sudah dirancang. Siap untuk brief agen App. |
 | Baseline | `main` @ `37df7da`; App `app-v0.1.5`; desain `app-design-v1.0` |
 
 ## 1. Survei kondisi chat sekarang (tahap 1, hanya baca)

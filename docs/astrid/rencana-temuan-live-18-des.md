@@ -1,6 +1,6 @@
 # Rencana perbaikan temuan live owner 18 Des 2026 (F-ALANA-72 App, 79, 80)
 
-Status: **rencana saja, belum ada perubahan workflow, database, atau kode.** Menunggu review supervisor sebelum Fase 4 (7 hari).
+Status: `HISTORIS` (rencana dijalankan tahap A–E 18–19 Des 2026; hasil di [astrid.md §12](astrid.md) dan [findings.md](../findings.md)) · **rencana saja, belum ada perubahan workflow, database, atau kode.** Menunggu review supervisor sebelum Fase 4 (7 hari).
 Dasar: briefing eks `3708`, PA `3711`–`3731`; pembacaan read-only workflow live dan `tests/alana/astrid_core.js` pada 18 Des 2026.
 
 ## 0. Ringkasan

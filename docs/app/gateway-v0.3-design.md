@@ -2,7 +2,7 @@
 
 | Atribut | Keterangan |
 | :--- | :--- |
-| Status | **Rancangan disetujui owner 13 Desember 2026 (GW21–GW28, §11).** Spike Fase 1 selesai (§9.1); uji unggah Tailscale saat deploy (keputusan owner). Brief: [gateway](agent-prompt-gateway-v0.3.0.md), [Core v0.3.12](../alana/agent-prompt-v0.3.12.md) |
+| Status | `DIRILIS` 15 Des 2026 (tag `gateway-v0.3.0`) · **Rancangan disetujui owner 13 Desember 2026 (GW21–GW28, §11).** Spike Fase 1 selesai (§9.1); uji unggah Tailscale saat deploy (keputusan owner). Brief: [gateway](agent-prompt-gateway-v0.3.0.md), [Core v0.3.12](../alana/agent-prompt-v0.3.12.md) |
 | Keputusan owner yang sudah ada | 13 Des 2026: **ikuti alur Telegram**; gateway menitipkan berkas sementara, n8n mengambilnya seperti mengunduh dari Telegram; maks **20 MB** per berkas; dihapus segera setelah diproses, paling lama **24 jam** bila gagal |
 | Pasangan | App: `app-v0.3.x` (lampiran, berbagi dari aplikasi lain, voice note) mengikuti desain Aurora `app-design-v2.0` Slice A (D8–D10). Core: rilis kecil `v0.3.12` "pintu berkas App" |
 | Acuan | [gateway-v0.2-design.md](gateway-v0.2-design.md) (transport, job, idempotency), [ADR-APP-002](ADR-APP-002-api-gateway-security.md), [ADR-APP-005](ADR-APP-005-retention-cache-rollback.md), Core [v0.3.0](../alana/v0.3.0-implementation-fase2-6.md)/[v0.3.2](../alana/v0.3.2-design.md)/[v0.3.3](../alana/v0.3.3-design.md)/[v0.3.4](../alana/v0.3.4-design.md), [keamanan.md §11](../roadmap/keamanan.md) |

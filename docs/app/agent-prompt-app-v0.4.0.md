@@ -17,7 +17,7 @@ Sesi Claude Code baru dengan worktree sendiri dari `main` terbaru (minimal `def5
 | 1 (mode plan) | `Baca docs/app/agent-prompt-app-v0.4.0.md beserta sumber kebenarannya, jalankan Fase 0, lalu STOP dan laporkan rencana. Jangan mengubah kode.` |
 | 2 (inti) | `Kerjakan app-v0.4.0 sesuai brief mulai Fase 1. Berhenti di titik STOP dan Kondisi Berhenti.` |
 
-Supervisor dapat mengirim ASSIGNMENT lewat protokol CNO (`backups/cno/ACP-v1.0.md` di checkout utama). Bila ada, ikuti ASSIGNMENT itu dan kirim CHECKPOINT di setiap STOP.
+Supervisor dapat mengirim ASSIGNMENT lewat protokol CNO ([panduan pilot](../proses/panduan-pilot-supervisor.md); `backups/cno/ACP-v1.0.md` di checkout utama adalah arsip lokal, tidak wajib). Bila ada, ikuti ASSIGNMENT itu dan kirim CHECKPOINT di setiap STOP.
 
 ---
 

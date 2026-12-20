@@ -2,7 +2,7 @@
 
 | Atribut | Keterangan |
 | :--- | :--- |
-| Status | **Dijalankan 19 Des 2026** (go-live produksi, [§7](#7-go-live-produksi-core-appread-02-19-des-2026--selesai)); dipakai `gateway-v0.4.0` sejak 20 Des 2026. Semula: draf, dibangun dan diuji di TEMP 19 Des 2026. §5 tetap sebagai catatan prosedur |
+| Status | `DIJALANKAN` 19 Des 2026 · **Dijalankan 19 Des 2026** (go-live produksi, [§7](#7-go-live-produksi-core-appread-02-19-des-2026--selesai)); dipakai `gateway-v0.4.0` sejak 20 Des 2026. Semula: draf, dibangun dan diuji di TEMP 19 Des 2026. §5 tetap sebagai catatan prosedur |
 | Dasar | [gateway-v0.4-design.md](../gateway-v0.4-design.md) §3–§5, §8, §10; [agent-prompt-gateway-v0.4.0.md](../agent-prompt-gateway-v0.4.0.md) §3; addendum CNO-015-SUP-02 |
 | Isi paket | `hyera_app_read.json` (impor n8n, nonaktif), kode node `hyera_app_read_verify_node.js` dan `hyera_app_read_project_node.js` (dihasilkan, jangan diedit tangan), sumber logika `tests/alana/app_read_core.js`, uji `tests/alana/test_app_read_core.js` (30 tes) |
 | Dibangun ulang dengan | `node tests/alana/build_app_read_node_code.js && node tests/alana/build_app_read_workflow.js` |

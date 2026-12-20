@@ -1,8 +1,10 @@
 # Audit Konsistensi Dokumen — 20 Desember 2026 (DOC-STEW-00 Fase 0)
 
+<!-- check-docs-status: abaikan-berkas (laporan ini sengaja mengutip teks status lama) -->
+
 | Atribut | Keterangan |
 | :--- | :--- |
-| Status | **Laporan audit (read-only).** Tidak ada dokumen lain yang diubah. Perbaikan dikerjakan bertahap di Fase 1 setelah keputusan SUP/owner (§4) |
+| Status | `HISTORIS` (semua temuan ditutup 20 Des 2026, §7–§8; pemeliharaan lanjut lewat [aturan §10](../aturan-pengembangan.md#10-sinkron-dokumen-saat-rilis) dan `scripts/check_docs_status.sh`) · **Laporan audit (read-only).** Tidak ada dokumen lain yang diubah. Perbaikan dikerjakan bertahap di Fase 1 setelah keputusan SUP/owner (§4) |
 | Penulis | Documentation Steward (DOC), Cycle CNO-018, Task DOC-STEW-00 |
 | Basis | `origin/main` `2087620`, branch `docs/steward-audit-01` |
 | Cakupan | `README.md`, `CHANGELOG.md`, `docs/**/*.md` (kecuali `docs/Openrouter/`), dibandingkan dengan git tag, `apps/hyera_app/pubspec.yaml`, `apps/hyera_app/lib/core/config/app_config.dart`, `services/gateway/gateway/{__init__,app,internal}.py` |
@@ -157,3 +159,18 @@ Dikerjakan sesuai ASSIGNMENT `CNO-018-SUP-03` (keputusan SUP K1–K9) dan izin o
 | DOC-29 | P2 | `docs/app/design/README.md:1, 3` | Judul "Pure Sanctuary v1.0" dan "**Sedang dirancang:** `app-design-v2.0` *Aurora Hybrid*", padahal `app-design-v2.0` sudah di-tag (`7793327`, 15 Des 2026) | ditunda (di luar daftar batch) |
 
 **Cek tautan ulang** (pemeriksa diperbaiki: fence empat backtick, kode inline, garis bawah di anchor): 145 berkas `.md`, **0 tautan atau anchor rusak**.
+
+## 8. Status perbaikan (DOC-STEW-02, 20 Desember 2026)
+
+Dikerjakan sesuai ASSIGNMENT `CNO-018-SUP-04` (owner menyetujui G1–G6), branch `docs/steward-02` dari `c491f28`, satu commit per butir: B1 `1aeea93`, B2 `69ac7b6`, B3 `1b2da83`, B4 `d4f4ae0`, B5 `ab7655a`, B6 `53f4657`, B7 (commit yang memuat bagian ini).
+
+| ID | Status | Butir | Catatan |
+| :--- | :--- | :--- | :--- |
+| DOC-16 | diperbaiki | B7 | `F-ALANA-76`–`78` → `resolved (menunggu tag v0.4.0; hotfix 17 Des 2026)`; ringkasan Alana 28/59/19/0/1 + backlog 1 = 108 |
+| DOC-19 | diperbaiki | B3 | [app/api-v1.md](../app/api-v1.md) diturunkan dari kode; selisih kode vs desain S1–S4 dicatat di sana |
+| DOC-21 | diperbaiki | B4 | Basis `2087620`: 13 baris tertangkap (skrip lama: 1), termasuk DOC-02/05/06/07/09; HEAD: 0. Laporan ini diberi penanda `abaikan-berkas` |
+| DOC-23 | diperbaiki | B6 | Rujukan `backups/cno/` diberi label "arsip lokal, tidak wajib"; panduan pilot = acuan berlaku. Memindahkan ACP penuh ke repo tetap keputusan owner |
+| DOC-24 | diperbaiki | B6 | Aturan §9.2 (kepemilikan area baru) dan §9.4 (CNO/ACP, role DOC) |
+| DOC-29 | diperbaiki | B7 | Judul dan status `docs/app/design/README.md`: `app-design-v2.0` dirilis 15 Des 2026 |
+
+Usulan struktur §5: G1 indeks [docs/README.md](../README.md) (B1); G2 konvensi header di [aturan §1 butir 6](../aturan-pengembangan.md#1-dokumentasi-dan-pencatatan-progres), diterapkan ke 51 baris Status (B2); G3 arsip di tempat (B2); G4 kontrak berlaku (B3); G5 sinkron rilis sebagai langkah DOC (B5); G6 (B6). **Semua 29 temuan DOC-01..29 sudah ditutup.**

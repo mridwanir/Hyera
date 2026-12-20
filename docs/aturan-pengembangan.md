@@ -23,7 +23,15 @@
 3. **Kegagalan dan insiden juga dicatat.** Tulis kronologi, akar masalah, perbaikan, dan bukti uji ulang (contoh: insiden "iya" di §9.8 rancangan 025-04). Kesalahan sendiri, termasuk yang langsung dibatalkan, tetap ditulis.
 4. **Temuan diberi ID per komponen dan didaftarkan di [findings.md](findings.md)** pada commit yang sama dengan dokumen asalnya: `F-ALANA-xx` (Core), `F-GW-xx` (Gateway), `F-APP-xx` (App); ID Alya `F1`–`F18` sudah ditutup penomorannya. Status: open, resolved, deferred (ditunda atas keputusan owner), atau perlu verifikasi. Ambil nomor berikutnya dari catatan penomoran di `findings.md`; jangan memakai ulang ID.
 5. **Jangan menulis yang direncanakan seolah sudah jadi.** Status mengikuti [versioning.md §2.2](versioning.md#22-status-lifecycle); `VERIFIED` hanya setelah owner menyatakannya.
-6. **Peran dokumen dihormati** ([versioning.md §14.2–14.3](versioning.md#142-peran-dokumen)): arah produk di `versioning.md`, detail implementasi di blueprint codename, fakta implementasi di export workflow dan bukti eksekusi.
+6. **Header status dokumen (konvensi sejak 20 Desember 2026).** Dokumen versi, rancangan, progres, desain, runbook, dan rencana memakai tabel header dengan baris `Status`, `Diperbarui`, dan `Pemilik`. Baris `Status` **diawali** salah satu kata kunci berikut (dalam backtick), lalu boleh diikuti rincian bebas:
+   - `DRAF`: rancangan, belum disetujui owner.
+   - `DISETUJUI`: disetujui owner atau supervisor, belum dibangun atau belum dirilis.
+   - `BERJALAN`: sedang dibangun, sudah live tetapi belum di-tag, atau dokumen hidup.
+   - `DIRILIS <tanggal> (tag …)`: versinya sudah punya Git tag. Tanggal = tanggal tag di [status.md](status.md).
+   - `HISTORIS (digantikan oleh …)`: tidak berlaku lagi, dipertahankan untuk riwayat.
+   - Brief, runbook deploy, dan dokumen go-live: `SIAP` → `DIJALANKAN <tanggal>`.
+   Pengecualian: ADR tetap memakai `Proposed` / `Accepted` / `Superseded`; blueprint codename (`alya.md`, `alana.md`, `docs/app/README.md`) dan [status.md](status.md) memakai status rilis (`RELEASED`, `VERIFIED`, …) sesuai §10. **Arsip di tempat:** dokumen lama tidak dipindah, cukup diberi `HISTORIS`, supaya tautan tetap utuh. Indeks semua dokumen: [docs/README.md](README.md).
+7. **Peran dokumen dihormati** ([versioning.md §14.2–14.3](versioning.md#142-peran-dokumen)): arah produk di `versioning.md`, detail implementasi di blueprint codename, fakta implementasi di export workflow dan bukti eksekusi.
 
 ## 2. Alur kerja dan persetujuan owner
 
@@ -134,7 +142,10 @@ Sebelum agen paralel mulai, supervisor menetapkan siapa yang boleh mengubah file
 | Workflow n8n (server), `workflows/`, `db/migrations/`, `services/gateway/`, `docker-compose.yml` | Supervisor |
 | `docs/alana/` rancangan versi berjalan, `CHANGELOG.md`, [status.md](status.md) | Supervisor |
 | `apps/hyera_app/`, dokumen `docs/app/` yang disebut brief App | Agen App |
-| Dokumen tata kelola (`README.md`, `versioning.md`, `aturan-pengembangan.md`, [findings.md](findings.md)) | Agen dokumentasi, bila ditugaskan; selain itu supervisor |
+| Dokumen tata kelola (`README.md`, `versioning.md`, `aturan-pengembangan.md`, [findings.md](findings.md)) | Documentation Steward (DOC), bila ditugaskan; selain itu supervisor |
+| `docs/astrid/` rancangan versi berjalan, `docs/roadmap/` (ADR, rencana) | Supervisor |
+| `docs/app/design/` | Supervisor (isi dari paket App Design lewat owner); agen App untuk bagian yang disebut brief |
+| `docs/proses/`, indeks [docs/README.md](README.md), kontrak [docs/app/api-v1.md](app/api-v1.md) (sinkron dengan kode) | DOC, bila ditugaskan; keputusan isi tetap supervisor atau owner |
 
 Contoh format tabel kepemilikan untuk instruksi paralel:
 
@@ -149,13 +160,21 @@ Contoh format tabel kepemilikan untuk instruksi paralel:
 3. **Dijalankan:** agen bekerja dari brief; penyimpangan wewenang dicatat sebagai temuan (`F-APP-xx`, `F-ALANA-xx`, …).
 4. **Arsip:** sesudah tag hasilnya dibuat, tambahkan satu baris di bawah judul brief: `> Status brief: DIJALANKAN <tanggal>, hasil: <tag/commit>`. Isi brief lain tidak diubah, sehingga tautan dan riwayat tetap utuh. Brief yang sedang berjalan tidak diberi baris ini.
 
+### 9.4 Koordinasi agen (CNO/ACP) dan Documentation Steward
+
+1. Koordinasi antarsesi Claude Code (ASSIGNMENT, CHECKPOINT, izin tetap owner) mengikuti [proses/panduan-pilot-supervisor.md](proses/panduan-pilot-supervisor.md). **Panduan itu acuan repo yang berlaku**; draf ACP v1.0 di `backups/cno/` adalah arsip lokal, tidak wajib dibaca.
+2. **Documentation Steward (DOC)** adalah role agen yang menjaga dokumen tetap akurat, konsisten, dan sesuai kode serta status rilis: audit, sinkron dokumen setelah tag (§10 butir 3–8), indeks `docs/README.md`, dan `scripts/check_docs_status.sh`. DOC bekerja di worktree sendiri, hanya commit lokal, dan tidak push, merge, atau tag. Menyentuh berkas milik supervisor hanya bila ASSIGNMENT menyebutnya.
+3. Izin tetap owner terikat pada satu Task ID dan nama sesi supervisor (panduan §4); Task baru memerlukan izin baru yang ditempel owner di sesi agen.
+
 ## 10. Sinkron dokumen saat rilis
 
-Dikerjakan oleh pembuat tag (biasanya supervisor), pada commit yang sama dengan atau tepat sebelum tag dibuat. Tanggal, tag, commit, dan hasil uji **hanya** ditulis di `status.md`, `CHANGELOG.md`, dan dokumen rancangan/progres versi itu; tempat lain cukup status satu kata dan tautan.
+**Pembagian (sejak 20 Desember 2026):** butir 1–2 (`status.md`, `CHANGELOG.md`) dikerjakan pembuat tag (biasanya supervisor) pada commit yang sama dengan atau tepat sebelum tag dibuat. Butir 3–8 dikerjakan **Documentation Steward (DOC)**: setelah tag dibuat, supervisor mengirim ASSIGNMENT pendek ke DOC ([panduan pilot §6](proses/panduan-pilot-supervisor.md#6-siklus-kerja)); DOC mengerjakan butir 3–8 dalam satu commit dan melaporkan keluaran `sh scripts/check_docs_status.sh` di CHECKPOINT. Bila DOC tidak tersedia, pembuat tag mengerjakan semuanya.
+
+Dikerjakan oleh pembuat tag (biasanya supervisor), pada commit yang sama dengan atau tepat sebelum tag dibuat (kecuali bila dibagi seperti di atas). Tanggal, tag, commit, dan hasil uji **hanya** ditulis di `status.md`, `CHANGELOG.md`, dan dokumen rancangan/progres versi itu; tempat lain cukup status satu kata dan tautan.
 
 - [ ] [status.md](status.md): baris versi menjadi `RELEASED` dengan tag, commit, dan tanggal; perbarui *Sedang berjalan* dan *Matrix kompatibilitas*
 - [ ] `CHANGELOG.md`: pindahkan entri versi itu dari `[Unreleased]` ke bagian rilisnya sendiri
-- [ ] Header dokumen rancangan/progres versi itu: status `Dirilis <tanggal> (tag …)`
+- [ ] Header dokumen rancangan/progres versi itu: baris Status diawali `` `DIRILIS` <tanggal> (tag …) `` (konvensi §1 butir 6)
 - [ ] Status satu kata (`PLANNED` → `IN PROGRESS` → `RELEASED`) di baris versi itu pada blueprint codename (`alana.md` §6, `docs/app/README.md` baris *Status*); tanpa tanggal atau tag
 - [ ] Root `README.md` baris *Versi saat ini* dan *Sedang berjalan*: hanya nama versi, tautan tetap ke `status.md`
 - [ ] [findings.md](findings.md): temuan yang ditutup atau dibawa ke versi berikutnya
