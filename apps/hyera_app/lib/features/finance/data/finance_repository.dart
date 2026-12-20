@@ -210,3 +210,102 @@ class SessionAwareFinanceRepository implements FinanceRepository {
     }
   }
 }
+
+/// Cache memori bersama (app-v0.4.1, desain §7): `summary(period)` dan
+/// `portfolio` dipakai bersama Home dan S08. Hanya memori, tanpa disk.
+///
+/// - TTL dihitung dari waktu ambil asli ([ttl]), tidak diperpanjang saat dibaca.
+/// - Single-flight per kunci: panggilan serentak menunggu Future yang sama.
+/// - `noCache: true` melewati cache lalu menggantikan entri.
+/// - [dispose] (ganti sesi, logout, `401`) membuang entri dan membuat respons
+///   yang datang kemudian tidak ditulis ke cache.
+/// - `transactions`/`transaction` tidak di-cache.
+class CachingFinanceRepository implements FinanceRepository {
+  CachingFinanceRepository(
+    this._inner, {
+    this.ttl = const Duration(minutes: 5),
+    DateTime Function()? now,
+  }) : _now = now ?? DateTime.now;
+
+  final FinanceRepository _inner;
+  final Duration ttl;
+  final DateTime Function() _now;
+
+  final _entries = <String, _CacheEntry>{};
+  final _inFlight = <String, Future<Object?>>{};
+  int _epoch = 0;
+
+  /// Membuang semua entri dan menandai respons yang sedang jalan sebagai basi.
+  void dispose() {
+    _epoch++;
+    _entries.clear();
+    _inFlight.clear();
+  }
+
+  @override
+  Future<ReadEnvelope<SummaryPayload>> summary(
+    FinancePeriod period, {
+    bool noCache = false,
+  }) => _cached(
+    'summary:${period.wire}',
+    noCache,
+    (nc) => _inner.summary(period, noCache: nc),
+  );
+
+  @override
+  Future<ReadEnvelope<PortfolioPayload>> portfolio({bool noCache = false}) =>
+      _cached('portfolio', noCache, (nc) => _inner.portfolio(noCache: nc));
+
+  @override
+  Future<ReadEnvelope<TransactionsPayload>> transactions(
+    FinancePeriod period, {
+    String? cursor,
+    int limit = 30,
+    bool noCache = false,
+  }) => _inner.transactions(
+    period,
+    cursor: cursor,
+    limit: limit,
+    noCache: noCache,
+  );
+
+  @override
+  Future<ReadEnvelope<FinanceTransaction>> transaction(String ref) =>
+      _inner.transaction(ref);
+
+  Future<ReadEnvelope<T>> _cached<T>(
+    String key,
+    bool noCache,
+    Future<ReadEnvelope<T>> Function(bool noCache) fetch,
+  ) {
+    if (!noCache) {
+      final hit = _entries[key];
+      if (hit != null && _now().difference(hit.fetchedAt) < ttl) {
+        return Future.value(hit.envelope as ReadEnvelope<T>);
+      }
+      final running = _inFlight[key];
+      if (running != null) return running as Future<ReadEnvelope<T>>;
+    }
+    final epoch = _epoch;
+    final future = fetch(noCache).then((env) {
+      if (epoch != _epoch) throw ApiFailure.fromCode(ApiErrorCode.unknown);
+      _entries[key] = _CacheEntry(env, _now());
+      return env;
+    });
+    late final Future<ReadEnvelope<T>> tracked;
+    tracked = future.whenComplete(() {
+      if (epoch == _epoch && identical(_inFlight[key], tracked)) {
+        _inFlight.remove(key);
+      }
+    });
+    _inFlight[key] = tracked;
+    return tracked;
+  }
+}
+
+class _CacheEntry {
+  const _CacheEntry(this.envelope, this.fetchedAt);
+
+  final Object envelope;
+  final DateTime fetchedAt;
+}
