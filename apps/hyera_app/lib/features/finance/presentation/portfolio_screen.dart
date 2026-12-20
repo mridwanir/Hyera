@@ -13,8 +13,9 @@ import 'finance_widgets.dart';
 import 'portfolio_widgets.dart';
 
 enum _PortfolioTab {
-  stocks(FinanceCopy.stocks),
+  total(FinanceCopy.totalTab),
   crypto(FinanceCopy.crypto),
+  stocks(FinanceCopy.stocks),
   dividends(FinanceCopy.dividends),
   realized(FinanceCopy.realized);
 
@@ -33,7 +34,7 @@ class PortfolioScreen extends ConsumerStatefulWidget {
 }
 
 class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
-  var _tab = _PortfolioTab.stocks;
+  var _tab = _PortfolioTab.total;
 
   Future<void> _refresh() async {
     final outcome = await ref.read(financePortfolioProvider.notifier).refresh();
@@ -63,6 +64,7 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
     final List<Widget> content;
     if (env == null) {
       content = [
+        const FinancePrivacyFallbackRow(),
         if (s.error == null)
           const SectionSkeleton(lines: 5)
         else
@@ -73,11 +75,12 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
           ),
       ];
     } else if (env.status == ReadStatus.empty) {
-      content = const [SectionMessage(title: FinanceCopy.noPortfolio)];
+      content = const [
+        FinancePrivacyFallbackRow(),
+        SectionMessage(title: FinanceCopy.noPortfolio),
+      ];
     } else {
       content = [
-        _Overview(env: env),
-        financeGap,
         _TabBar(selected: _tab, onSelected: (t) => setState(() => _tab = t)),
         financeGap,
         _TabContent(tab: _tab, env: env),
@@ -89,15 +92,15 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
       title: FinanceCopy.portfolioDetail,
       detail: true,
       onRefresh: _refresh,
-      children: [const FinancePrivacyControl(), ...content],
+      children: content,
     );
   }
 }
 
 // --- Ringkasan -------------------------------------------------------------
 
-class _Overview extends StatelessWidget {
-  const _Overview({required this.env});
+class _TotalTab extends StatelessWidget {
+  const _TotalTab({required this.env});
 
   final ReadEnvelope<PortfolioPayload> env;
 
@@ -111,11 +114,6 @@ class _Overview extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return FinanceCard(
       children: [
-        Semantics(
-          header: true,
-          child: Text(FinanceCopy.portfolio, style: text.titleMedium),
-        ),
-        const SizedBox(height: SanctuarySpacing.xs),
         // Tingkat 1: satu angka utama.
         ValueHeadline(
           label: noneValued ? FinanceCopy.valueNow : valueLabel(p.coverage),
@@ -179,8 +177,8 @@ class _Overview extends StatelessWidget {
   }
 }
 
-/// Empat tab terbaca penuh pada layar normal (tanpa menggulir); pada teks besar
-/// jatuh ke baris yang dapat digulir mendatar.
+/// Lima tab (Total | Kripto | Saham | Dividen | Terealisasi) dalam baris yang
+/// dapat digulir mendatar, dengan ikon mata privasi di ujung kanan.
 class _TabBar extends StatelessWidget {
   const _TabBar({required this.selected, required this.onSelected});
 
@@ -189,34 +187,35 @@ class _TabBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
-    final compact = scale <= 1.15;
     final text = Theme.of(context).textTheme;
-    final button = SegmentedButton<_PortfolioTab>(
-      showSelectedIcon: false,
-      style: compact
-          ? ButtonStyle(
-              padding: const WidgetStatePropertyAll(
-                EdgeInsets.symmetric(horizontal: 4),
+    return Row(
+      children: [
+        Expanded(
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: SegmentedButton<_PortfolioTab>(
+              showSelectedIcon: false,
+              style: ButtonStyle(
+                padding: const WidgetStatePropertyAll(
+                  EdgeInsets.symmetric(horizontal: 10),
+                ),
+                textStyle: WidgetStatePropertyAll(text.labelMedium),
+                visualDensity: VisualDensity.compact,
               ),
-              textStyle: WidgetStatePropertyAll(text.labelMedium),
-              visualDensity: VisualDensity.compact,
-            )
-          : null,
-      segments: [
-        for (final t in _PortfolioTab.values)
-          ButtonSegment(
-            value: t,
-            label: Text(t.label, maxLines: 1, softWrap: false),
+              segments: [
+                for (final t in _PortfolioTab.values)
+                  ButtonSegment(
+                    value: t,
+                    label: Text(t.label, maxLines: 1, softWrap: false),
+                  ),
+              ],
+              selected: {selected},
+              onSelectionChanged: (v) => onSelected(v.first),
+            ),
           ),
+        ),
+        const FinancePrivacyControl(),
       ],
-      selected: {selected},
-      onSelectionChanged: (v) => onSelected(v.first),
-    );
-    if (compact) return SizedBox(width: double.infinity, child: button);
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: button,
     );
   }
 }
@@ -234,6 +233,7 @@ class _TabContent extends ConsumerWidget {
     final p = env.payload!;
     void retry() => ref.read(financePortfolioProvider.notifier).load();
     return switch (tab) {
+      _PortfolioTab.total => _TotalTab(env: env),
       _PortfolioTab.stocks => _StocksTab(p: p, env: env, onRetry: retry),
       _PortfolioTab.crypto => _CryptoTab(p: p, env: env, onRetry: retry),
       _PortfolioTab.dividends => _DividendsTab(p: p, env: env, onRetry: retry),
@@ -328,7 +328,6 @@ class _StockRow extends StatelessWidget {
         title: s.symbol,
         value: const Text(FinanceCopy.priceMissing),
         details: [lots, avg],
-        note: FinanceCopy.positionValueMissing,
       );
     }
     return FinanceEntry(
@@ -399,9 +398,8 @@ class _FxCard extends StatelessWidget {
           ),
           valueStyle: text.titleSmall,
         ),
-        Text(FinanceCopy.fxHelp, style: captionStyle(context)),
         if (fx!.asOf != null)
-          Text(formatDateTime(fx!.asOf!), style: captionStyle(context)),
+          Text(formatShortDateTime(fx!.asOf!), style: captionStyle(context)),
       ],
     );
   }
@@ -427,7 +425,6 @@ class _CryptoRow extends StatelessWidget {
         title: c.symbol,
         value: const Text(FinanceCopy.priceMissing),
         details: [qty, avg],
-        note: FinanceCopy.positionValueMissing,
       );
     }
     return FinanceEntry(

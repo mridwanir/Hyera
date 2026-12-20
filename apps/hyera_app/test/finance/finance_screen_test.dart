@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hyera_app/core/api/api_failure.dart';
 import 'package:hyera_app/core/session/session_controller.dart';
+import 'package:hyera_app/core/theme/app_tokens.dart';
 import 'package:hyera_app/features/finance/application/finance_privacy.dart';
 import 'package:hyera_app/features/finance/domain/finance_models.dart';
 import 'package:hyera_app/features/finance/presentation/finance_widgets.dart';
@@ -15,7 +16,8 @@ import 'fake_finance_repository.dart';
 import 'finance_harness.dart';
 
 Future<void> _tapText(WidgetTester tester, String text) async {
-  final f = find.text(text);
+  // Kontrol privasi berupa ikon mata (label lewat tooltip).
+  final f = text.endsWith(' angka') ? find.byTooltip(text) : find.text(text);
   await tester.ensureVisible(f.first);
   await tester.pumpAndSettle();
   await tester.tap(f.first);
@@ -43,7 +45,7 @@ void main() {
     testWidgets('bawaan tersamar: tanpa nominal asli di layar', (tester) async {
       await pumpFinance(tester);
       expect(find.text('Rp ••••'), findsWidgets);
-      expect(find.text('Tampilkan angka'), findsOneWidget);
+      expect(find.byTooltip('Tampilkan angka'), findsOneWidget);
       expect(find.textContaining('7.391'), findsNothing);
       expect(find.textContaining('2.150.000'), findsNothing);
       expect(find.textContaining('45.000'), findsNothing);
@@ -276,11 +278,11 @@ void main() {
       expect(find.text('Rp ••••'), findsWidgets);
       final inSheet = find.descendant(
         of: find.byType(TransactionDetailSheet),
-        matching: find.text('Tampilkan angka'),
+        matching: find.byTooltip('Tampilkan angka'),
       );
       await tester.tap(inSheet);
       await tester.pumpAndSettle();
-      expect(find.text('Rp 45.000'), findsWidgets);
+      expect(find.text('\u2212Rp 45.000'), findsWidgets);
     });
 
     testWidgets('halaman 2 lewat Muat lainnya, lalu akhir daftar', (
@@ -504,5 +506,133 @@ void main() {
   test('Money null tidak menjadi nol (sanity model)', () {
     const m = Money('0', 'IDR', 0);
     expect(m.amount, '0');
+  });
+
+  group('ikon mata privasi (U1)', () {
+    testWidgets('ikon di dalam kartu Ringkasan; tanpa tombol teks terpisah', (
+      tester,
+    ) async {
+      await pumpFinance(tester);
+      expect(find.byIcon(Icons.visibility_outlined), findsOneWidget);
+      expect(find.byTooltip('Tampilkan angka'), findsOneWidget);
+      // Tidak ada TextButton "Tampilkan angka".
+      expect(find.text('Tampilkan angka'), findsNothing);
+      final inCard = find.descendant(
+        of: find.byType(Card).evaluate().isEmpty
+            ? find.byType(Scaffold)
+            : find.byType(Scaffold),
+        matching: find.byTooltip('Tampilkan angka'),
+      );
+      expect(inCard, findsOneWidget);
+      // Sebaris dengan judul "Ringkasan".
+      final title = tester.getRect(find.text('Ringkasan'));
+      final eye = tester.getRect(find.byTooltip('Tampilkan angka'));
+      expect((title.center.dy - eye.center.dy).abs(), lessThan(8));
+      expect(eye.left, greaterThanOrEqualTo(title.left));
+    });
+
+    testWidgets('area sentuh 48 dp; ikon berganti; semantik/tooltip sama', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await pumpFinance(tester);
+      final size = tester.getSize(find.byTooltip('Tampilkan angka'));
+      expect(size.width, greaterThanOrEqualTo(48));
+      expect(size.height, greaterThanOrEqualTo(48));
+      expect(find.bySemanticsLabel('Tampilkan angka'), findsOneWidget);
+      await tester.tap(find.byTooltip('Tampilkan angka'));
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.visibility_off_outlined), findsOneWidget);
+      expect(find.byTooltip('Sembunyikan angka'), findsOneWidget);
+      expect(find.bySemanticsLabel('Sembunyikan angka'), findsOneWidget);
+      handle.dispose();
+    });
+
+    testWidgets('kartu Ringkasan gagal: kontrol cadangan tetap ada', (
+      tester,
+    ) async {
+      final repo = defaultRepo()
+        ..onSummary = (_, _) async =>
+            throw ApiFailure.fromCode(ApiErrorCode.readUnavailable);
+      await pumpFinance(tester, repo: repo);
+      expect(find.byTooltip('Tampilkan angka'), findsOneWidget);
+    });
+  });
+
+  group('tanda dan warna (U2)', () {
+    Color? colorOf(WidgetTester tester, String text) =>
+        tester.widget<Text>(find.text(text).first).style?.color;
+
+    testWidgets('transaksi terlihat: pemasukan + hijau, pengeluaran − merah', (
+      tester,
+    ) async {
+      await pumpFinance(tester);
+      await _tapText(tester, 'Tampilkan angka');
+      final income = find.byWidgetPredicate(
+        (w) => w is Text && (w.data ?? '').startsWith('+Rp'),
+      );
+      final expense = find.byWidgetPredicate(
+        (w) => w is Text && (w.data ?? '').startsWith('\u2212Rp'),
+      );
+      expect(income, findsWidgets);
+      expect(expense, findsWidgets);
+      expect(
+        tester.widget<Text>(income.first).style?.color,
+        SanctuaryPalette.light.success,
+      );
+      expect(
+        tester.widget<Text>(expense.first).style?.color,
+        SanctuaryPalette.light.error,
+      );
+    });
+
+    testWidgets('portofolio: tanpa kata Untung/Rugi; rugi merah', (
+      tester,
+    ) async {
+      await pumpFinance(tester, repo: sampleFixtureRepo());
+      await _tapText(tester, 'Tampilkan angka');
+      expect(find.textContaining('Untung'), findsNothing);
+      expect(find.textContaining('Rugi'), findsNothing);
+      expect(colorOf(tester, '\u2212Rp 200.000'), SanctuaryPalette.light.error);
+    });
+
+    testWidgets('semantik terlihat membaca plus/minus', (tester) async {
+      final handle = tester.ensureSemantics();
+      await pumpFinance(tester, repo: sampleFixtureRepo());
+      await _tapText(tester, 'Tampilkan angka');
+      expect(find.bySemanticsLabel(RegExp(r'minus Rp 200\.000')), findsWidgets);
+      expect(find.bySemanticsLabel(RegExp(r'plus Rp ')), findsWidgets);
+      handle.dispose();
+    });
+
+    testWidgets('tersamar: tanpa tanda dan tanpa warna', (tester) async {
+      final handle = tester.ensureSemantics();
+      await pumpFinance(tester, repo: sampleFixtureRepo());
+      expect(find.textContaining('+'), findsNothing);
+      expect(find.textContaining('\u2212'), findsNothing);
+      expect(find.bySemanticsLabel(RegExp('plus|minus')), findsNothing);
+      for (final w in tester.widgetList<Text>(find.textContaining('••••'))) {
+        final c = w.style?.color;
+        expect(c, isNot(SanctuaryPalette.light.success));
+        expect(c, isNot(SanctuaryPalette.light.error));
+      }
+      handle.dispose();
+    });
+
+    testWidgets('gelap: kontras token sukses/galat ≥ 4,5:1 pada surface', (
+      tester,
+    ) async {
+      double lum(Color c) => c.computeLuminance();
+      double ratio(Color a, Color b) {
+        final hi = lum(a) > lum(b) ? lum(a) : lum(b);
+        final lo = lum(a) > lum(b) ? lum(b) : lum(a);
+        return (hi + 0.05) / (lo + 0.05);
+      }
+
+      for (final p in [SanctuaryPalette.light, SanctuaryPalette.dark]) {
+        expect(ratio(p.success, p.surface), greaterThanOrEqualTo(4.5));
+        expect(ratio(p.error, p.surface), greaterThanOrEqualTo(4.5));
+      }
+    });
   });
 }

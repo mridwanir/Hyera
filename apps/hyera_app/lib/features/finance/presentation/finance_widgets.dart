@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_tokens.dart';
+import '../../../core/theme/sanctuary_theme.dart';
 import '../../../core/util/date_format.dart';
 import '../application/finance_privacy.dart';
 import '../domain/decimal_format.dart';
@@ -16,6 +17,20 @@ String formatDateTime(DateTime t) {
   final hh = l.hour.toString().padLeft(2, '0');
   final mm = l.minute.toString().padLeft(2, '0');
   return '${formatDate(l)}, $hh.$mm';
+}
+
+/// `19 Des, 16.00` (waktu lokal, tanpa tahun) untuk keterangan ringkas.
+String formatShortDateTime(DateTime t) {
+  final l = t.toLocal();
+  final hh = l.hour.toString().padLeft(2, '0');
+  final mm = l.minute.toString().padLeft(2, '0');
+  return '${formatDateShort(l)}, $hh.$mm';
+}
+
+/// `2026-12-18` → `18 Des`; teks lain dikembalikan apa adanya.
+String formatIsoShort(String iso) {
+  final d = DateTime.tryParse(iso);
+  return d == null ? iso : formatDateShort(d);
 }
 
 /// `2026-12-18` → `18 Des 2026`; teks lain dikembalikan apa adanya.
@@ -93,10 +108,10 @@ class PrivateMoney extends StatelessWidget {
   }
 }
 
-/// Untung/rugi (D2). Tersembunyi: label netral + nilai tersamar, tanpa
-/// tanda dan tanpa warna. Terlihat: `Untung +Rp … / +…%`, `Rugi −Rp … / −…%`,
-/// nol aktual `Tidak ada untung/rugi`, tidak tersedia `Belum tersedia`.
-/// Makna tidak hanya lewat warna; rugi tetap bernada tenang.
+/// Untung/rugi. Terlihat: hanya tanda `+`/`−` dengan warna sukses/galat (tanpa
+/// kata "Untung"/"Rugi"); nol aktual tanpa tanda dan netral; tidak tersedia
+/// `Belum tersedia`. Pembaca layar membaca "plus"/"minus" (makna tidak hanya
+/// dari warna). Tersamar (D2): tanpa tanda, tanpa warna, "Nilai disembunyikan".
 class ProfitLossText extends ConsumerWidget {
   const ProfitLossText({super.key, this.pnl, this.pct, this.style});
 
@@ -117,47 +132,146 @@ class ProfitLossText extends ConsumerWidget {
         if (pct != null) Masked.percent,
       ];
       return Semantics(
-        label: '${FinanceCopy.profitLoss}: ${FinanceCopy.hiddenValue}',
+        label: FinanceCopy.hiddenValue,
         excludeSemantics: true,
-        child: Text(
-          '${FinanceCopy.profitLoss} ${parts.join(' / ')}',
-          style: style,
-        ),
+        child: Text(parts.join(' / '), style: style),
       );
     }
     final basis = DecimalText.tryParse(pnl?.amount ?? pct!);
     if (basis == null) return Text(FinanceCopy.unavailable, style: style);
-    if (basis.isZero) return Text(FinanceCopy.noProfitLoss, style: style);
-    final scheme = Theme.of(context).colorScheme;
-    final label = basis.isPositive ? FinanceCopy.profit : FinanceCopy.loss;
     final money = pnl == null
         ? null
         : formatAmount(pnl.amount, pnl.currency, showPlus: true);
     final percent = pct == null ? null : formatPercent(pct, showSign: true);
-    return Text(
-      '$label ${[?money, ?percent].join(' / ')}',
-      style: (style ?? const TextStyle()).copyWith(
-        color: basis.isPositive ? scheme.primary : scheme.onSurfaceVariant,
+    final shown = [?money, ?percent].join(' / ');
+    return SignedText(
+      shown,
+      sign: basis.isZero ? 0 : (basis.isPositive ? 1 : -1),
+      style: style,
+    );
+  }
+}
+
+/// Teks bertanda: warna sukses (+) / galat (−) / netral (0) dan semantik
+/// "plus"/"minus". Teks [shown] sudah memuat tandanya.
+class SignedText extends StatelessWidget {
+  const SignedText(this.shown, {super.key, required this.sign, this.style});
+
+  final String shown;
+
+  /// 1 positif, −1 negatif, 0 netral.
+  final int sign;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final color = switch (sign) {
+      > 0 => SanctuaryTheme.of(context).success,
+      < 0 => scheme.error,
+      _ => null,
+    };
+    final spoken = shown
+        .replaceAll('+', '${FinanceCopy.plus} ')
+        .replaceAll(minusSign, '${FinanceCopy.minus} ');
+    return Semantics(
+      label: spoken,
+      excludeSemantics: true,
+      child: Text(
+        shown,
+        style: (style ?? const TextStyle()).copyWith(color: color),
       ),
     );
   }
 }
 
-/// Tombol privasi (komponen sama di S08 dan S08b).
+/// Jumlah transaksi: pemasukan `+` hijau, pengeluaran `−` merah (arah dari
+/// jenis transaksi di server; App tidak menghitung). Tersamar: nilai tersamar
+/// tanpa tanda dan tanpa warna.
+class TransactionAmountText extends ConsumerWidget {
+  const TransactionAmountText(
+    this.money,
+    this.type, {
+    super.key,
+    this.style,
+    this.textAlign,
+  });
+
+  final Money? money;
+  final TransactionType type;
+  final TextStyle? style;
+  final TextAlign? textAlign;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final m = money;
+    if (m == null || ref.watch(financeHiddenProvider)) {
+      return PrivateMoney(m, style: style, textAlign: textAlign);
+    }
+    final d = DecimalText.tryParse(m.amount);
+    if (d == null) return PrivateMoney(m, style: style, textAlign: textAlign);
+    final income = type == TransactionType.income;
+    final String shown;
+    final int sign;
+    if (d.isZero) {
+      shown = formatAmount(m.amount, m.currency);
+      sign = 0;
+    } else if (d.isNegative) {
+      shown = formatAmount(m.amount, m.currency);
+      sign = -1;
+    } else if (income) {
+      shown = formatAmount(m.amount, m.currency, showPlus: true);
+      sign = 1;
+    } else {
+      shown = '$minusSign${formatAmount(m.amount, m.currency)}';
+      sign = -1;
+    }
+    return Align(
+      alignment: Alignment.topRight,
+      child: SignedText(shown, sign: sign, style: style),
+    );
+  }
+}
+
+/// Tombol privasi berikon mata (komponen sama di S08, S08b, S08a). Satu status
+/// global. Area sentuh 48 dp; semantik dan tooltip: "Tampilkan angka" /
+/// "Sembunyikan angka".
 class FinancePrivacyControl extends ConsumerWidget {
   const FinancePrivacyControl({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final hidden = ref.watch(financeHiddenProvider);
-    return Align(
-      alignment: Alignment.centerRight,
-      child: TextButton(
-        onPressed: ref.read(financeHiddenProvider.notifier).toggle,
-        child: Text(hidden ? FinanceCopy.show : FinanceCopy.hide),
+    final label = hidden ? FinanceCopy.show : FinanceCopy.hide;
+    final toggle = ref.read(financeHiddenProvider.notifier).toggle;
+    return Semantics(
+      container: true,
+      button: true,
+      label: label,
+      onTap: toggle,
+      excludeSemantics: true,
+      child: IconButton(
+        onPressed: toggle,
+        tooltip: label,
+        constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+        icon: Icon(
+          hidden ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+        ),
       ),
     );
   }
+}
+
+/// Baris kontrol privasi cadangan, hanya bila tidak ada kartu yang memuatnya
+/// (memuat/gagal/kosong).
+class FinancePrivacyFallbackRow extends StatelessWidget {
+  const FinancePrivacyFallbackRow({super.key});
+
+  @override
+  Widget build(BuildContext context) => const Align(
+    alignment: Alignment.centerRight,
+    child: FinancePrivacyControl(),
+  );
 }
 
 /// Judul bagian.
@@ -317,15 +431,16 @@ class SectionMessage extends StatelessWidget {
   }
 }
 
-/// Catatan ringkas bernada tenang (H4): ikon info + satu baris caption; detail
-/// sebagai teks kedua yang lebih kecil. Tanpa blok berlatar di tengah kartu.
+/// Catatan ringkas bernada tenang: ikon info + satu baris caption. Tanpa blok
+/// berlatar; penjelasan panjang hanya di semantik.
 class FinanceNotice extends StatelessWidget {
   const FinanceNotice(this.title, {super.key, this.body});
 
   final String title;
+
+  /// Penjelasan panjang: hanya untuk pembaca layar (tidak tampil).
   final String? body;
 
-  /// "Sebagian data belum tersedia. Data yang tersedia tetap ditampilkan."
   const FinanceNotice.partial({super.key})
     : title = FinanceCopy.partialTitle,
       body = FinanceCopy.partialBody;
@@ -334,40 +449,23 @@ class FinanceNotice extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final muted = theme.colorScheme.onSurfaceVariant;
-    final text = theme.textTheme;
     return Padding(
       padding: const EdgeInsets.only(top: SanctuarySpacing.xs),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 1),
-            child: ExcludeSemantics(
-              child: Icon(Icons.info_outline, size: 16, color: muted),
-            ),
-          ),
-          const SizedBox(width: SanctuarySpacing.xs),
-          Expanded(
-            child: Text.rich(
-              TextSpan(
-                children: [
-                  TextSpan(
-                    text: title,
-                    style: text.bodySmall?.copyWith(
-                      color: muted,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  if (body != null)
-                    TextSpan(
-                      text: '\n$body',
-                      style: text.labelSmall?.copyWith(color: muted),
-                    ),
-                ],
+      child: Semantics(
+        label: body == null ? title : '$title. $body',
+        excludeSemantics: true,
+        child: Row(
+          children: [
+            Icon(Icons.info_outline, size: 16, color: muted),
+            const SizedBox(width: SanctuarySpacing.xs),
+            Expanded(
+              child: Text(
+                title,
+                style: theme.textTheme.bodySmall?.copyWith(color: muted),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

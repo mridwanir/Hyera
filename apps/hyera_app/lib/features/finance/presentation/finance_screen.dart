@@ -103,6 +103,9 @@ class _FinanceBodyState extends ConsumerState<FinanceBody> {
   @override
   Widget build(BuildContext context) {
     final period = ref.watch(financePeriodProvider);
+    final summaryEnv = ref.watch(financeSummaryProvider(period)).data;
+    final summaryCard =
+        summaryEnv != null && summaryEnv.status != ReadStatus.empty;
     // Reload dari awal setelah 409: kembali ke awal bagian Transaksi.
     ref.listen(
       financeTransactionsProvider(period).select((s) => s.staleNotice),
@@ -121,7 +124,8 @@ class _FinanceBodyState extends ConsumerState<FinanceBody> {
       detail: true,
       onRefresh: () => _refresh(period),
       children: [
-        const FinancePrivacyControl(),
+        // Kontrol privasi ada di kartu Ringkasan; cadangan bila kartu tak ada.
+        if (!summaryCard) const FinancePrivacyFallbackRow(),
         // Dapat digulir mendatar pada layar sempit atau teks 200%.
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
@@ -180,13 +184,25 @@ class _SummarySection extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     return FrostedSurface(
       child: Padding(
-        padding: const EdgeInsets.all(SanctuarySpacing.md),
+        padding: const EdgeInsets.fromLTRB(
+          SanctuarySpacing.md,
+          SanctuarySpacing.xxs,
+          SanctuarySpacing.xxs,
+          SanctuarySpacing.md,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Semantics(
-              header: true,
-              child: Text(FinanceCopy.summary, style: text.titleMedium),
+            Row(
+              children: [
+                Expanded(
+                  child: Semantics(
+                    header: true,
+                    child: Text(FinanceCopy.summary, style: text.titleMedium),
+                  ),
+                ),
+                const FinancePrivacyControl(),
+              ],
             ),
             Text(
               '${formatIsoDate(p.from)} – ${formatIsoDate(p.to)}',
@@ -394,7 +410,7 @@ class TransactionRow extends StatelessWidget {
         ? FinanceCopy.incomeType
         : FinanceCopy.expenseType;
     final title = t.description ?? t.category ?? typeLabel;
-    final sub = [typeLabel, ?t.category, formatIsoDate(t.date)].join(' · ');
+    final sub = [?t.category, formatIsoShort(t.date)].join(' · ');
     final ref = t.ref;
     return Padding(
       padding: const EdgeInsets.only(bottom: SanctuarySpacing.xs),
@@ -423,8 +439,9 @@ class TransactionRow extends StatelessWidget {
                     flex: 4,
                     child: Align(
                       alignment: Alignment.topRight,
-                      child: PrivateMoney(
+                      child: TransactionAmountText(
                         t.amount,
+                        t.type,
                         style: text.bodyMedium,
                         textAlign: TextAlign.end,
                       ),
@@ -444,19 +461,9 @@ class _LogViaChat extends StatelessWidget {
   const _LogViaChat();
 
   @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(FinanceCopy.logViaChatHint, style: text.bodySmall),
-        const SizedBox(height: SanctuarySpacing.xs),
-        OutlinedButton(
-          // Hanya membuka Chat: tanpa draf, tanpa instruksi otomatis.
-          onPressed: () => context.go(AppRoutes.chat),
-          child: const Text(FinanceCopy.logViaChat),
-        ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => OutlinedButton(
+    // Hanya membuka Chat: tanpa draf, tanpa instruksi otomatis.
+    onPressed: () => context.go(AppRoutes.chat),
+    child: const Text(FinanceCopy.logViaChat),
+  );
 }

@@ -39,14 +39,20 @@ class TransactionDetailSheet extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Semantics(
-              header: true,
-              child: Text(
-                FinanceCopy.transactionDetail,
-                style: text.titleMedium,
-              ),
+            Row(
+              children: [
+                Expanded(
+                  child: Semantics(
+                    header: true,
+                    child: Text(
+                      FinanceCopy.transactionDetail,
+                      style: text.titleMedium,
+                    ),
+                  ),
+                ),
+                const FinancePrivacyControl(),
+              ],
             ),
-            const FinancePrivacyControl(),
             async.when(
               loading: () => const SectionSkeleton(),
               error: (e, _) => SectionMessage(
@@ -88,7 +94,7 @@ class _Detail extends StatelessWidget {
               : FinanceCopy.expenseType,
         ),
       ),
-      FinanceRow(FinanceCopy.amount, PrivateMoney(t.amount)),
+      FinanceRow(FinanceCopy.amount, TransactionAmountText(t.amount, t.type)),
       if (t.category != null)
         FinanceRow(FinanceCopy.category, Text(t.category!)),
       if (t.account != null) FinanceRow(FinanceCopy.account, Text(t.account!)),

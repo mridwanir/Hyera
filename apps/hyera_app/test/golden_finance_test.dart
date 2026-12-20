@@ -29,7 +29,8 @@ Future<void> _tapTab(WidgetTester tester, String label) async {
 }
 
 Future<void> _tapText(WidgetTester tester, String text) async {
-  final f = find.text(text);
+  // Kontrol privasi berupa ikon mata (label lewat tooltip).
+  final f = text.endsWith(' angka') ? find.byTooltip(text) : find.text(text);
   await tester.ensureVisible(f.first);
   await tester.pumpAndSettle();
   await tester.tap(f.first);
@@ -94,6 +95,7 @@ void main() {
         size: _size,
       );
       await openDetail(tester);
+      await _tapTab(tester, 'Saham');
       await _expect('finance_s08b_stocks_hidden_$t');
     });
 
@@ -105,8 +107,21 @@ void main() {
         size: _size,
       );
       await openDetail(tester);
+      await _tapTab(tester, 'Saham');
       await _tapText(tester, 'Tampilkan angka');
       await _expect('finance_s08b_stocks_visible_$t');
+    });
+
+    testWidgets('golden S08b Total terlihat $t', (tester) async {
+      await pumpFinance(
+        tester,
+        repo: sampleFixtureRepo(),
+        brightness: b,
+        size: _size,
+      );
+      await openDetail(tester);
+      await _tapText(tester, 'Tampilkan angka');
+      await _expect('finance_s08b_total_visible_$t');
     });
 
     testWidgets('golden S08b Kripto terlihat $t', (tester) async {

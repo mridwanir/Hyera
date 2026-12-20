@@ -12,7 +12,7 @@ import 'finance_widgets.dart';
 String valueLabel(PortfolioCoverage c) {
   if (c.total > 0 && c.valued == 0) return FinanceCopy.valueUnavailable;
   if (c.isPartial) {
-    return 'Nilai terukur · ${c.valued} dari ${c.total} posisi';
+    return '${FinanceCopy.valueNow} · ${c.valued}/${c.total} posisi';
   }
   return FinanceCopy.valueNow;
 }
@@ -40,10 +40,10 @@ Widget? portfolioNotice(ReadEnvelope<PortfolioPayload> env) {
 String priceTimeLine(ReadEnvelope<PortfolioPayload> env) {
   final t = env.sourceAsOf['prices'];
   if (t == null) return FinanceCopy.priceTimeUnknown;
-  final time = formatDateTime(t);
+  final time = formatShortDateTime(t);
   return env.freshness == Freshness.stale
       ? '${FinanceCopy.priceStale} · $time'
-      : '${FinanceCopy.priceTime}: $time';
+      : '${FinanceCopy.priceTime} $time';
 }
 
 /// Headline nilai: label cakupan (caption redup) di atas nilai besar, atau
