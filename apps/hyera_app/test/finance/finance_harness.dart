@@ -9,6 +9,7 @@ import 'package:hyera_app/features/demo/sample_mode.dart';
 import 'package:hyera_app/features/finance/application/finance_controllers.dart';
 import 'package:hyera_app/features/finance/data/finance_repository.dart';
 import 'package:hyera_app/features/finance/data/sample_finance_repository.dart';
+import 'package:hyera_app/features/home/presentation/home_screen.dart';
 
 import '../helpers/test_overrides.dart';
 import 'fake_finance_repository.dart';
@@ -107,6 +108,8 @@ Future<Pumped> pumpFinanceBackend(
         InMemoryBoolPreferenceStore({if (sample) sampleModeKey: true}),
       ),
       if (!sample) financeBackendRepositoryProvider.overrideWithValue(fake),
+      // Sapaan Home bergantung jam; kunci supaya golden tidak berubah per jam.
+      homeClockProvider.overrideWithValue(() => DateTime(2026, 12, 7, 9)),
     ],
   );
   addTearDown(container.dispose);
