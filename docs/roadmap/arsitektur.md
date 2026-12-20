@@ -44,7 +44,7 @@ flowchart TD
     E[Schedule and consented events] --> G
     G --> O[Supervisor and Job Planner]
     O --> P[Policy and Approval Gateway]
-    P --> H[Hermes runtime - conditional Athena]
+    P --> H[Hermes runtime - conditional Angela]
     H --> X
     H --> V
     P --> W[Workspace and Goal Specialist]
@@ -85,14 +85,14 @@ flowchart TD
 | Client stack | Belum ada App | Flutter, Riverpod, GoRouter, Dio, Flutter Secure Storage | Minimal App v0.1–v0.2; plugin media/push kemudian, Drift hanya bila perlu. |
 | Unified API | Telegram workflow ingress | Lightweight private gateway (FastAPI kandidat), versioned API, async jobs | Wajib security gate sebelum App v0.2; tidak menunggu Hermes. |
 | Native extensions | Belum ada | Kotlin + Pigeon/MethodChannel jika plugin tidak cukup | PoC khusus pada HP target sebelum komitmen system assistant/hotword. |
-| Smart home | Belum ada hardware | Home Assistant, BARDI preferred | Brielle/Blair conditional; beli setelah SKU compatibility. |
-| Agent runtime | n8n AI Agent / specialist sub-workflows | Hermes Agent (Athena), Agents SDK/API atau custom services sebagai alternatif | CONDITIONAL; PoC Athena, reuse Brianna/Catrine setelah benchmark. |
-| MCP | Eksperimen historis; dua export baru `availableInMCP: true` | Personal read-only tool gateway Athena | Scope eksplisit dan autentikasi; jangan mengekspos seluruh instance. |
+| Smart home | Belum ada hardware | Home Assistant, BARDI preferred | Beverly/Blair conditional; beli setelah SKU compatibility. |
+| Agent runtime | n8n AI Agent / specialist sub-workflows | Hermes Agent (Angela), Agents SDK/API atau custom services sebagai alternatif | CONDITIONAL; PoC Angela, reuse Brianna/Catrine setelah benchmark. |
+| MCP | Eksperimen historis; dua export baru `availableInMCP: true` | Personal read-only tool gateway Angela | Scope eksplisit dan autentikasi; jangan mengekspos seluruh instance. |
 | System execution | n8n integration nodes | Sandbox/job runner | Wajib approval, least privilege, audit. |
 | Privacy mode | Self-hosted workflow + cloud tools/model | Local inference opsional | Self-hosted tidak otomatis berarti semua data lokal. |
 | Deployment | Docker Compose (dokumen awal Windows/Ubuntu) | Staging, pinned versions, backup/recovery | Verifikasi konfigurasi aktual sebelum perubahan. |
 
-### 10.3a Arsitektur target Athena — hybrid runtime (conditional)
+### 10.3a Arsitektur target Angela — hybrid runtime (conditional)
 
 ```mermaid
 flowchart TD

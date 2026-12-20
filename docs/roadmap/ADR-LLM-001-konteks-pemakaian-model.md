@@ -20,7 +20,7 @@ Tiga konteks, masing-masing dengan aturan sendiri:
 | **Contoh** | Agent PA n8n, sapaan pesan proaktif, OCR, embedding, harness uji n8n | Owner menjalankan Claude Code/Codex di laptop sambil mengawasi; supervisor dan agen worktree; penyusunan brief | HYERA memulai job coding di worker tanpa owner menunggu di depan layar |
 | **Siapa memulai** | Sistem (jadwal, pesan masuk) | Owner | HYERA, atas job spec yang disetujui owner |
 | **Autentikasi** | **API key** provider | Langganan owner (ChatGPT Business, Claude Pro) | Kandidat utama: Claude Code dengan langganan Pro owner lewat `claude setup-token`, mode **non-`--bare`**. Cadangan: Codex CLI (bersyarat). API key bila langganan tidak memenuhi. |
-| **Pemisahan key/proyek** | Proyek provider + key terpisah: **produksi**, **uji agen**, **PoC Athena**; masing-masing dengan batas biaya bulanan | Tidak berlaku | Diputuskan saat pilot |
+| **Pemisahan key/proyek** | Proyek provider + key terpisah: **produksi**, **uji agen**, **PoC Angela**; masing-masing dengan batas biaya bulanan | Tidak berlaku | Diputuskan saat pilot |
 | **Pengendalian biaya** | Batas bulanan per proyek; harness wajib: satu kasus per jalan Agent, batas jumlah jalan, perkiraan panggilan model sebelum mulai, berhenti saat "Max iterations" | Kuota langganan; putaran eksplorasi boleh model lebih murah, putaran penentu lulus memakai model produksi | Batas per job (`--max-budget-usd` atau setara), batas iterasi, satu job aktif, timeout. Budget/alert provider belum tentu hard limit, jadi penghentian ditegakkan worker. |
 | **Data** | Data owner nyata; minimisasi, redaksi secret; dokumen = data tidak tepercaya | Repo owner; tanpa secret, `.env`, keystore | Repo allowlist; tanpa kredensial pribadi, keystore, atau kredensial push |
 | **Isolasi** | Server, jaringan Docker privat | Worktree per agen; owner mengawasi | Akun Windows terpisah (G1), folder kerja allowlist, setelan yang menolak hook/MCP proyek, sandbox CLI sebagai lapis kedua |
@@ -51,10 +51,10 @@ Tiga konteks, masing-masing dengan aturan sendiri:
 
 ## Konsekuensi
 
-- **Owner:** tiga API key terpisah (produksi, uji agen, PoC Athena) **sudah disiapkan 13 Des 2026**. Pemasangan:
+- **Owner:** tiga API key terpisah (produksi, uji agen, PoC Angela; label key yang sudah dibuat tetap "PoC Athena", ADR-ROADMAP-004) **sudah disiapkan 13 Des 2026**. Pemasangan:
   - key **produksi** = key yang sudah ada di kredensial n8n `OpenAI account` (dipakai 11 workflow) dan `OPENAI_API_KEY` di `.env` server; tidak diganti (keputusan owner 13 Des 2026), cukup dipastikan berada di proyek produksi dengan batas biaya bulanan;
   - key **uji agen** terpasang 13 Des 2026 sebagai kredensial n8n terpisah `OpenAI - uji agen` (`BWHvFrYRnpuY3ctu`); setiap workflow `TEMP` yang memanggil model **wajib** memakai kredensial ini, bukan `OpenAI account`;
-  - key **PoC Athena** tidak dipasang di n8n; dipakai di lingkungan PoC Hermes saat Track A dimulai.
+  - key **PoC Angela** tidak dipasang di n8n; dipakai di lingkungan PoC Hermes saat Track A dimulai.
   Nilai key tidak pernah ditulis di repo, dokumen, atau chat.
 - **Supervisor:** menyalin aturan G.1 ke setiap brief harness; memeriksa pemakaian API setelah putaran uji besar.
-- **Revisi:** ADR ini diperbarui setelah pilot Brianna `v1.3.1` (status konteks 3) dan setelah Athena go/no-go (bila Hermes membutuhkan aturan sendiri).
+- **Revisi:** ADR ini diperbarui setelah pilot Brianna `v1.3.1` (status konteks 3) dan setelah Angela go/no-go (bila Hermes membutuhkan aturan sendiri).

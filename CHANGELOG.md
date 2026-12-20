@@ -332,7 +332,7 @@ Tiga tag dirilis bersama: chat teks App → `gateway-v0.2.0` → n8n Core `v0.3.
 
 ## [Tata kelola] — 2026-11-30 · Dokumentasi pasca-lock `v0.2.5` (tanpa tag)
 
-- Mengesahkan [docs/versioning.md](docs/versioning.md) (revisi 30 November 2026) sebagai master roadmap resmi pasca-lock `v0.2.5`, mencakup arah **Core v0.3 Alana**, **App Track paralel (`app-v0.1`–`app-v0.5`)**, **Athena v0.7** (*conditional*), serta **Brielle v1.7 / Blair v1.8** (*conditional*).
+- Mengesahkan [docs/versioning.md](docs/versioning.md) (revisi 30 November 2026) sebagai master roadmap resmi pasca-lock `v0.2.5`, mencakup arah **Core v0.3 Alana**, **App Track paralel (`app-v0.1`–`app-v0.5`)**, **Athena v0.7** (*conditional*; kini Angela, ADR-ROADMAP-004), serta **Brielle v1.7 / Blair v1.8** (Brielle kini Beverly, ADR-ROADMAP-004) (*conditional*).
 - Menyelaraskan [README.md](README.md) dan menambahkan `CHANGELOG.md`.
 - Memperketat [.gitignore](.gitignore) untuk mengabaikan `.mcp.json`, `docs/auth/`, dan `docs/Openrouter/` sambil tetap mengizinkan `.env.example` di masa depan.
 

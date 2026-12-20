@@ -176,7 +176,7 @@ Export Personal Assistant v0.2.2 menyimpan `=={{ $('Domain Router').first().json
 
 - **ALYA-025-03:** bind reply menggunakan `telegram_message_id`, chat/thread, task ID dan key efektif yang sama antara reactive, Check-in, dan Weekly Review; jangan hanya bergantung pada window 12. Jangan menghapus atau menambah awalan `=` secara otomatis.
 - **ALYA-025-09:** backup tabel `hyera_chat_histories` beserta session ID persis byte-for-byte dan restore ke staging. Cocokkan count, sampel riwayat dan lookup dari ketiga jalur. Jangan trim/replace prefix ketika export/import. Migrasi nama key (jika diinginkan) harus melalui ADR, mapping collision-safe, verifikasi dan rollback terpisah.
-- Hermes menggunakan namespace/session miliknya sendiri. Athena akan membuat mapping eksplisit antara session HYERA dan Hermes; key legacy tidak diubah demi format header Hermes. Chat memory Postgres tetap otoritatif untuk percakapan Telegram HYERA pada pilot.
+- Hermes menggunakan namespace/session miliknya sendiri. Angela akan membuat mapping eksplisit antara session HYERA dan Hermes; key legacy tidak diubah demi format header Hermes. Chat memory Postgres tetap otoritatif untuk percakapan Telegram HYERA pada pilot.
 
 ---
 

@@ -6,7 +6,7 @@
 
 **Supervised Autonomous Chief of Staff** — target: HYERA mengelola tujuan kompleks melalui specialist agents, mempertahankan job state, memeriksa hasil, dan meminta persetujuan hanya ketika diperlukan. Istilah *Chief of Staff* menggambarkan pengelolaan kehidupan dan proyek pengguna, bukan pengelolaan suatu instansi.
 
-Arsitektur supervisor–specialist sudah ada sejak Alya; Catrine tidak memperkenalkannya kembali. Era ini meningkatkan kualitas orkestrasi, lifecycle pekerjaan, dan tingkat autonomi yang dapat dipertanggungjawabkan. Specialty agents dapat tetap berupa n8n sub-workflow jika memenuhi kebutuhan. Bila Athena go, gunakan kemampuan delegasi dan job runtime Hermes setelah memenuhi contract, evidence, cost dan recovery gate Catrine. Jangan membangun parallel executor hanya untuk menduplikasi kemampuan yang sudah terbukti.
+Arsitektur supervisor–specialist sudah ada sejak Alya; Catrine tidak memperkenalkannya kembali. Era ini meningkatkan kualitas orkestrasi, lifecycle pekerjaan, dan tingkat autonomi yang dapat dipertanggungjawabkan. Specialty agents dapat tetap berupa n8n sub-workflow jika memenuhi kebutuhan. Bila Angela go, gunakan kemampuan delegasi dan job runtime Hermes setelah memenuhi contract, evidence, cost dan recovery gate Catrine. Jangan membangun parallel executor hanya untuk menduplikasi kemampuan yang sudah terbukti.
 
 ### 8.1 🧩 v2.0 Catrine — Advanced Autonomous Orchestration
 
@@ -18,7 +18,7 @@ Arsitektur supervisor–specialist sudah ada sejak Alya; Catrine tidak memperken
 | v2.0.1 — Shared Agent State | Job ID, step ID, dependency graph, checkpoints, artifact refs, scoped memory; data contract antar-agent. | Beberapa agent dapat bekerja pada satu job tanpa salah konteks; state yang sudah selesai tidak dikerjakan ulang. |
 | v2.0.2 — Parallel & Durable Execution | Queue, concurrency cap, per-step timeout, bounded retry, cancel, resume, resource budget, dead-letter handling. | Simulasi restart/timeout/retry tidak menggandakan tindakan eksternal; job gagal dapat dihentikan atau dipulihkan. |
 | v2.0.3 — Result Validation & Synthesis | Schema validation, deterministic verification, source provenance, conflict handling, independent review untuk high-impact output. | Hasil tidak valid ditolak/ditandai; final answer membedakan completed, partial, blocked dan failed. |
-| v2.0.4 — Runtime Integration & Evaluation | Evaluasi n8n-only vs Hermes (hasil Athena) vs custom runtime/Agents SDK untuk job tertentu; MCP adapter dengan izin terbatas; tracing lintas runtime. | Pilihan teknologi didasarkan pada benchmark, maintainability dan biaya; tidak perlu migrasi jika n8n memenuhi SLO. |
+| v2.0.4 — Runtime Integration & Evaluation | Evaluasi n8n-only vs Hermes (hasil Angela) vs custom runtime/Agents SDK untuk job tertentu; MCP adapter dengan izin terbatas; tracing lintas runtime. | Pilihan teknologi didasarkan pada benchmark, maintainability dan biaya; tidak perlu migrasi jika n8n memenuhi SLO. |
 
 **Job lifecycle usulan:**
 
@@ -47,20 +47,20 @@ stateDiagram-v2
 
 ### 8.2 💼 v2.1 Celine — Personal Wealth & Financial Specialist
 
-**Dependensi:** Amara, Bridget (jika predictive data cukup), Catrine. Amara membangun data dan perhitungan; Celine menggunakan fondasi tersebut untuk investigasi dan analisis multi-step. Tidak ada autonomous money movement.
+**Dependensi:** Amara, Bernadette (jika predictive data cukup), Catrine. Amara membangun data dan perhitungan; Celine menggunakan fondasi tersebut untuk investigasi dan analisis multi-step. Tidak ada autonomous money movement.
 
 | Sub-versi | Micro-goals | Acceptance criteria |
 | :--- | :--- | :--- |
 | v2.1.0 — Financial Specialist Agent | Delegasi analisis cashflow, budget, net worth, return dan goal kepada specialist; baca tool deterministik yang sama dengan Amara. | Agent tidak menghitung ulang angka dengan LLM; fakta dan asumsi dapat ditelusuri; hasil konsisten dengan laporan rutin. |
 | v2.1.1 — Financial Investigation | Menelusuri anomali pengeluaran, biaya berulang, perbedaan saldo dan gap transaksi; candidate explanations, bukan tuduhan. | Setiap temuan memiliki sumber; pengguna dapat menolak atau memperbaiki matching; tidak ada perubahan ledger tanpa izin. |
 | v2.1.2 — Personalized Wealth Research | Ringkasan aset, biaya produk, risiko, diversifikasi dan informasi pasar dari sumber yang diizinkan; bedakan edukasi dengan rekomendasi personal. | Harga/berita mencantumkan timestamp; risiko, ketidakpastian, keterbatasan data dinyatakan; tidak ada buy/sell otomatis. |
-| v2.1.3 — Financial Plan Review | Analisis beberapa horizon, kebutuhan dana, skenario cash buffer, target tabungan, trade-off; hasil dapat diteruskan ke Daphne. | Skenario dapat direproduksi dengan asumsi yang sama; pengguna menentukan prioritas dan keputusan akhir. |
+| v2.1.3 — Financial Plan Review | Analisis beberapa horizon, kebutuhan dana, skenario cash buffer, target tabungan, trade-off; hasil dapat diteruskan ke Diandra. | Skenario dapat direproduksi dengan asumsi yang sama; pengguna menentukan prioritas dan keputusan akhir. |
 
 **DoD:** HYERA dapat membantu memahami penyebab perubahan keuangan dan opsi perencanaan tanpa mengarang data, memberi kepastian return, atau mengambil alih keputusan finansial.
 
 ### 8.3 🔎 v2.2 Clara — Research & Information Intelligence
 
-**Dependensi:** Alana, knowledge memory Bianca, controlled tools Catrine. Web research adalah perluasan yang dapat diujicoba lebih awal bila memang dibutuhkan; keluarga Clara mematangkan research workflow. Bila Athena go, reuse web/browser research Hermes dengan provenance dan untrusted-content policy; Clara berfokus pada kualitas bukti, bukan membuat browser engine baru.
+**Dependensi:** Alana, knowledge memory Bianca, controlled tools Catrine. Web research adalah perluasan yang dapat diujicoba lebih awal bila memang dibutuhkan; keluarga Clara mematangkan research workflow. Bila Angela go, reuse web/browser research Hermes dengan provenance dan untrusted-content policy; Clara berfokus pada kualitas bukti, bukan membuat browser engine baru.
 
 | Sub-versi | Micro-goals | Acceptance criteria |
 | :--- | :--- | :--- |
@@ -86,7 +86,7 @@ stateDiagram-v2
 
 ### 8.5 🛡️ v2.4 Charlotte — Advanced Agent Evaluation & Governance [NEW]
 
-Jika hybrid aktif, cakup tracing lintas n8n–Hermes, policy enforcement di gateway, provenance skills, budget per job dan evaluasi kegagalan antar-runtime. Governance minimum tetap wajib sejak Alya/Athena.
+Jika hybrid aktif, cakup tracing lintas n8n–Hermes, policy enforcement di gateway, provenance skills, budget per job dan evaluasi kegagalan antar-runtime. Governance minimum tetap wajib sejak Alya/Angela.
 
 **Dependensi:** observability Aurel, approval Bella, job lifecycle Catrine, specialist agents. Governance dasar sudah berlaku sejak Alya, bukan baru dimulai di Charlotte.
 
@@ -101,7 +101,7 @@ Jika hybrid aktif, cakup tracing lintas n8n–Hermes, policy enforcement di gate
 
 ### 8.6 🔒 v2.5 Cassandra — Private AI & Local Inference
 
-Jika Athena go, evaluasi provider lokal yang kompatibel dengan Hermes dan n8n, serta uji egress semua tool/backends. Agent runtime self-hosted bukan bukti inferensi atau tool processing sepenuhnya lokal.
+Jika Angela go, evaluasi provider lokal yang kompatibel dengan Hermes dan n8n, serta uji egress semua tool/backends. Agent runtime self-hosted bukan bukti inferensi atau tool processing sepenuhnya lokal.
 
 **Status:** CONDITIONAL. **Dependensi:** workload dan privacy assessment, hardware feasibility, evaluation Charlotte. Privasi dasar tidak menunggu versi ini. Cassandra tidak menjanjikan 100% offline untuk workflow yang bergantung pada layanan cloud.
 

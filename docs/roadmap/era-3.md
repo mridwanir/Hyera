@@ -8,7 +8,7 @@
 
 ### 9.1 ⚙️ v3.0 Danielle — Governed Self-Optimization
 
-**Dependensi:** Catrine, Charlotte, Brianna (controlled changes), Aurel. Self-optimization berarti rekomendasi dan perbaikan teruji, bukan agent yang bebas menulis ulang dirinya sendiri. Bila Athena go, mekanisme learned skills Hermes dapat menjadi sumber kandidat perbaikan; perubahan memory/skill yang berdampak pada perilaku wajib review, diff, test dan rollback. Tool file/terminal tidak boleh menjadi jalan memintas approval.
+**Dependensi:** Catrine, Charlotte, Brianna (controlled changes), Aurel. Self-optimization berarti rekomendasi dan perbaikan teruji, bukan agent yang bebas menulis ulang dirinya sendiri. Bila Angela go, mekanisme learned skills Hermes dapat menjadi sumber kandidat perbaikan; perubahan memory/skill yang berdampak pada perilaku wajib review, diff, test dan rollback. Tool file/terminal tidak boleh menjadi jalan memintas approval.
 
 | Sub-versi | Micro-goals | Acceptance criteria |
 | :--- | :--- | :--- |
@@ -32,9 +32,9 @@
 
 **DoD:** HYERA dapat mengganti atau menambah sumber data tanpa kehilangan kendali atas data pribadi atau memerlukan rewrite arsitektur inti.
 
-### 9.3 🔮 v3.2 Daphne — Personal Strategic Decision Intelligence
+### 9.3 🔮 v3.2 Diandra — Personal Strategic Decision Intelligence
 
-**Dependensi:** Amara, Astrid, Celine, Clara, Bridget bila tersedia, Catrine. Fokus membantu pengguna menimbang pilihan, bukan menentukan keputusan yang harus diambil.
+**Dependensi:** Amara, Astrid, Celine, Clara, Bernadette bila tersedia, Catrine. Fokus membantu pengguna menimbang pilihan, bukan menentukan keputusan yang harus diambil.
 
 | Sub-versi | Micro-goals | Acceptance criteria |
 | :--- | :--- | :--- |

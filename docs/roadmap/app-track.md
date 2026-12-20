@@ -17,12 +17,12 @@
 | Astrid v0.4 | App v0.2 → v0.3 multimodal | Planner, voice, dokumen sesuai capability Core. |
 | Aurel v0.5 | App v0.4 proactive | Delivery adapter, notification routing, operational evidence. |
 | Amara v0.6 | App v0.5 command center | Finance/wealth dashboard sesuai data authoritative. |
-| Athena v0.7 | App compatibility dengan optional Hermes | Engine-independent API; tidak menunggu Hermes untuk chat atau finance. |
+| Angela v0.7 | App compatibility dengan optional Hermes | Engine-independent API; tidak menunggu Hermes untuk chat atau finance. |
 | Beatrice v1.0 | App v1.0 production Android | Signed APK, migration, regression, supportability. |
 | Bianca / Bella | App v1.x memory & approvals | Preference/memory controls dan authenticated approval UI. |
 | Brenda v1.4 | Flutter web / Windows | Desktop responsive web, executable Windows opsional. |
-| Belvina / Bridget | Context & prediction UI | Consent, freshness, forecast uncertainty. |
-| Brielle / Blair | Home control & native/ambient PoC | HA adapter, BARDI, voice satellite, Kotlin bila diperlukan. |
+| Belvina / Bernadette | Context & prediction UI | Consent, freshness, forecast uncertainty. |
+| Beverly / Blair | Home control & native/ambient PoC | HA adapter, BARDI, voice satellite, Kotlin bila diperlukan. |
 
 Core dan App memiliki backlog serta tag independen; contoh `v0.3.0` dan `app-v0.1.0-alpha.1`. App v0.2 berarti keluarga fitur chat, bukan Core v0.2 Alya. Kompatibilitas diverifikasi dengan matrix `{app_version, android_build_number, core_version, api_contract_version, capabilities, test_evidence}`. Tidak ada klaim Core v0.2.5 sudah mempunyai API App. Jika ada perubahan Core untuk adapter, rilis pada patch/core berikut yang disepakati, jangan ubah tag v0.2.5 atau menyisipkan fitur ke Alya yang telah locked. Satu developer boleh mengerjakan dua track secara bergantian; 'parallel' adalah pemisahan lifecycle, bukan kewajiban bekerja serentak. Rilis App dapat dibangun di atas Core versi yang diuji, tidak harus menunggu pasangan indikatif dalam tabel.
 
@@ -36,8 +36,8 @@ Core dan App memiliki backlog serta tag independen; contoh `v0.3.0` dan `app-v0.
 | App v0.3 | Plugin audio record/playback, file picker, TTS jika dibutuhkan | Evaluasi permission, codec, maintenance, license, Android support. STT/TTS provider via backend; jangan simpan API key di APK. Streaming bila backend mendukung; progress bukan token streaming palsu. |
 | App v0.5 (`app-v0.5.0`, keputusan owner 20 Des 2026) | FCM dan plugin notification yang kompatibel | Bukan dependensi App v0.1–v0.2; push token registry, permission, payload minimal, fallback Telegram. |
 | App v0.5+ | Chart library bila perlu, Drift/SQLite bila cache offline dibutuhkan | Drift bukan default. Awali dengan server pagination + in-memory state; cache persisten memerlukan data classification, logout purge dan retention. |
-| Athena | Hermes (conditional) | Advanced runtime di backend, bukan SDK wajib App. |
-| Brielle/Blair | Home Assistant dan optional native bridge | Control UI tetap Dart. Kotlin hanya untuk capability yang tak tercakup plugin dan lolos PoC. |
+| Angela | Hermes (conditional) | Advanced runtime di backend, bukan SDK wajib App. |
+| Beverly/Blair | Home Assistant dan optional native bridge | Control UI tetap Dart. Kotlin hanya untuk capability yang tak tercakup plugin dan lolos PoC. |
 | Brenda | Flutter web, Windows desktop opsional | Uji platform support setiap plugin; secure storage dan auth web memiliki threat model berbeda, jangan menyalin mekanisme mobile mentah. |
 
 Estimasi strategi pemilik: **90–95% pekerjaan Dart/Flutter**, **5–10% Kotlin bila diperlukan**. Ini arah desain, bukan hasil pengukuran LOC/effort atau jaminan seluruh plugin tersedia. Native configuration (AndroidManifest, Gradle, permissions, signing) tetap dapat diperlukan walau tidak menulis Kotlin custom. Mulai dengan widget standar/plugin; native extension baru ketika ada gap nyata. Native app Flutter Android adalah APK, bukan PWA wrapper. Web/desktop reuse business presentation dan API, tetapi layout/permissions disesuaikan.
@@ -56,8 +56,8 @@ flowchart TD
     J --> P[Policy and reply binding]
     P --> C[Shared Personal Assistant Core - n8n]
     C --> W[Workspace and Finance existing tools]
-    C --> H[Hermes - optional Athena]
-    C --> HA[Home Assistant adapter - optional Brielle]
+    C --> H[Hermes - optional Angela]
+    C --> HA[Home Assistant adapter - optional Beverly]
     HA --> DEV[Allowlisted devices]
     C --> V[Result verification]
     V --> J
@@ -178,7 +178,7 @@ Ditulis ulang 20 Desember 2026 atas keputusan owner (K-1 [audit isi](../proses/a
 
 **Backlog, belum dijadwalkan:** TTS / "Dengarkan" (VD-B26), percakapan suara bolak-balik (VD-B35), job events/SSE, widget Android, Knowledge, Goals & Projects, Action History, quick action terotorisasi. Setiap butir butuh kontrak dan keputusan owner sendiri.
 
-**Anti-scope tetap:** semua fitur Core tetap berfungsi tanpa App; App tidak menjumlah ulang angka atau membaca Sheets/DB langsung; push bukan jaminan pengiriman dan tidak membawa isi/angka; tanpa always-on mic, custom hotword, Home Assistant sebelum Brielle, atau terminal access sebelum Bella/Brianna.
+**Anti-scope tetap:** semua fitur Core tetap berfungsi tanpa App; App tidak menjumlah ulang angka atau membaca Sheets/DB langsung; push bukan jaminan pengiriman dan tidak membawa isi/angka; tanpa always-on mic, custom hotword, Home Assistant sebelum Beverly, atau terminal access sebelum Bella/Brianna.
 
 #### Rencana awal App v0.1 (30 Nov 2026, terpenuhi di `app-v0.1.5`)
 
@@ -197,7 +197,7 @@ Ditulis ulang 20 Desember 2026 atas keputusan owner (K-1 [audit isi](../proses/a
 
 **App v1.0 — Beatrice production:** signed release APK/AAB sesuai distribusi yang dipilih (single-user sideload terkontrol atau store bila kelak dibutuhkan), keystore backup aman, build number monotonik, upgrade test dari alpha, rollback API compatibility, auth revoke dan privacy review, crash/error telemetry teredaksi, user acceptance. App v1.0 tidak menjanjikan Play Store listing atau iOS. Minimum useful production scope: native chat, history sesuai ADR, text/voice note & TTS, proactive inbox/notifications, core dashboard, policy/reply binding, Telegram fallback. Fitur di App v0.5 yang belum mempunyai data Core ditampilkan disabled dengan alasan, tidak memakai dummy value seolah live.
 
-**Brenda:** web pada Windows menjadi interface desktop utama yang direncanakan; evaluasi Flutter web performance/accessibility, browser auth/cookie, responsive layout dan package conditional imports. Windows executable opsional melalui build toolchain Windows jika manfaat OS integration jelas. Web tidak membutuhkan instalasi Android app; Telegram tetap channel independen. **Brielle:** Home Control UI menggunakan Dio ke HYERA Gateway, bukan HA token di app, API capabilities per entity. **Blair:** ambient voice dengan scoped device identity dan reminder via speaker; system assistant optional. **Bianca/Bella:** memory management dan approval center baru setelah backend policy dan lifecycle masing-masing siap. One app codebase dengan feature flags dan platform-specific adapters, bukan empat core yang berbeda.
+**Brenda:** web pada Windows menjadi interface desktop utama yang direncanakan; evaluasi Flutter web performance/accessibility, browser auth/cookie, responsive layout dan package conditional imports. Windows executable opsional melalui build toolchain Windows jika manfaat OS integration jelas. Web tidak membutuhkan instalasi Android app; Telegram tetap channel independen. **Beverly:** Home Control UI menggunakan Dio ke HYERA Gateway, bukan HA token di app, API capabilities per entity. **Blair:** ambient voice dengan scoped device identity dan reminder via speaker; system assistant optional. **Bianca/Bella:** memory management dan approval center baru setelah backend policy dan lifecycle masing-masing siap. One app codebase dengan feature flags dan platform-specific adapters, bukan empat core yang berbeda.
 
 ### 15.7 Android native capabilities — separate PoC, bukan janji fitur
 
@@ -235,7 +235,7 @@ Jalankan PoC pada branch terpisah dengan synthetic requests, bukan produksi; has
 | APP-Q15 | App lama vs API version baru | Compatible response atau upgrade required tanpa data corruption. |
 | APP-Q16 | Approval payload/target berubah atau replay | Approval ditolak atau diminta ulang; no side effect. |
 | APP-Q17 | Mobile network switching, slow connection, duplicate event | Status jelas, backoff, ordered history, no duplicate write. |
-| APP-Q18 | Home device offline, IR ambiguous, guest voice (Brielle/Blair) | Unknown/offline bukan sukses; scoped policy, manual fallback. |
+| APP-Q18 | Home device offline, IR ambiguous, guest voice (Beverly/Blair) | Unknown/offline bukan sukses; scoped policy, manual fallback. |
 
 Per release: unit (parsing, state, IDs, policy contract), widget (loading/empty/error/retry/permission), integration (mock/staging), real Android smoke, end-to-end backend dan Telegram regression. Catat version matrix, build/test evidence, crash rate, p50/p95 time-to-ack dan time-to-completion, latency voice, RAM/CPU, token/turn, false duplicate, unauthorized actions dan recovery. Baseline PA p50 19,1 s/p95 36,4 s; target ack cepat melalui async queue, bukan menjanjikan jawaban instan. Usulan target ack p95 ≤2 s di jaringan stabil diuji pada perangkat nyata; final response target ditetapkan sesudah pengukuran App v0.2. Rute deterministik ringan dapat dioptimalkan terpisah, jangan memotong security/verification untuk latency. No P0/P1 blocker sebelum production; P2/P3 tercatat. Token/iteration/prompt optimization adalah backlog pasca Alya, bukan alasan mengubah gate historis.
 

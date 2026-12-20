@@ -15,7 +15,7 @@ Setelah `v0.3.10` dan `app-v0.2.2` (13 Des 2026), keluarga Alana praktis selesai
 ## Keputusan
 
 1. **Astrid MVP "Executive Morning" adalah pekerjaan produk utama berikutnya (D1).** Executive Morning adalah fondasi planning system dengan model data siap multi-proyek: registry (`v0.4.2`) → daily plan beralasan (`v0.4.0`/`v0.4.3`) → saran time block (`v0.4.1`). MVP read-only + saran; penulisan kalender tidak termasuk.
-2. **Athena PoC berjalan paralel sebagai R&D terisolasi (D1).** Track A (runtime) dengan API key khusus PoC dan data sintetis; benchmark wajib ATH-B01, B02, B03, B05. Didahului baseline resource server ≥ 7 hari. Track B tahap awal hanya kajian dokumen ([ADR-LLM-001](ADR-LLM-001-konteks-pemakaian-model.md)).
+2. **Angela PoC berjalan paralel sebagai R&D terisolasi (D1).** Track A (runtime) dengan API key khusus PoC dan data sintetis; benchmark wajib ATH-B01, B02, B03, B05. Didahului baseline resource server ≥ 7 hari. Track B tahap awal hanya kajian dokumen ([ADR-LLM-001](ADR-LLM-001-konteks-pemakaian-model.md)).
 3. **HYERA proyek pertama di registry (D4).** Perilaku multi-proyek diuji dengan proyek sintetis **hanya di harness**, tidak di registry live.
 4. **Laptop bukan worker otomatis sampai prasyarat Brianna `v1.3.2` (D5).** Arah worker masa depan: laptop owner dengan akun Windows terpisah (G1, §Konsekuensi).
 5. **Brianna dirumuskan ulang** sebagai *controlled orchestration of existing coding CLIs*. HYERA tidak membangun coding agent; bridge, isolasi, approval, dan pengumpulan bukti tetap dibangun HYERA.
@@ -39,7 +39,7 @@ Setelah `v0.3.10` dan `app-v0.2.2` (13 Des 2026), keluarga Alana praktis selesai
 | Stage | Pekerjaan | Gate keluar |
 | :--- | :--- | :--- |
 | 0 ✅ | Rilis `v0.3.9`/`v0.3.10`, `app-v0.2.1`/`app-v0.2.2`, `app-design-v1.3`; diagnosis F3 | Tag dan status sinkron (13 Des 2026) |
-| 1 | Core `v0.3.11` (`F-ALANA-11`, `F-ALANA-06b`) → Astrid MVP; Athena Track A paralel setelah baseline + API key; Design Lab (daily plan, briefing, rescheduling, registry di App) | Acceptance Astrid MVP (bawah); laporan go/no-go Athena → ADR-ATHENA-001 |
+| 1 | Core `v0.3.11` (`F-ALANA-11`, `F-ALANA-06b`) → Astrid MVP; Angela Track A paralel setelah baseline + API key; Design Lab (daily plan, briefing, rescheduling, registry di App) | Acceptance Astrid MVP (bawah); laporan go/no-go Angela → ADR-ANGELA-001 |
 | 2 | Brianna `v1.3.0` read-only + `v1.3.1` pilot di repo dummy (interaktif); `F-ALANA-56` | ADR-BRIANNA-001 |
 | 3 | Approval terikat aksi (subset Bella), sandbox, allowlist, isolasi kredensial | Uji escape/secret/timeout lulus |
 | 4–5 | Eksekusi terawasi, durable jobs, orkestrasi multi-proyek adaptif | Setelah Stage 3 terbukti |
@@ -57,7 +57,7 @@ Setelah `v0.3.10` dan `app-v0.2.2` (13 Des 2026), keluarga Alana praktis selesai
 
 | Alternatif | Alasan ditolak |
 | :--- | :--- |
-| Athena/Hermes dulu, Astrid sesudahnya | Manfaat langsung untuk owner paling cepat datang dari Astrid di infrastruktur yang sudah ada; Hermes masih kondisional. |
+| Angela/Hermes dulu, Astrid sesudahnya | Manfaat langsung untuk owner paling cepat datang dari Astrid di infrastruktur yang sudah ada; Hermes masih kondisional. |
 | Membangun runtime coding sendiri | CLI resmi sudah mencakup pemahaman kode, edit, dan test; yang unik bagi HYERA adalah scope, approval, bukti, dan integrasi personal. |
 | Tiga blueprint baru di luar roadmap | Roadmap tetap satu sumber; percepatan dicatat di ADR ini tanpa penomoran ulang. |
 
@@ -65,7 +65,7 @@ Setelah `v0.3.10` dan `app-v0.2.2` (13 Des 2026), keluarga Alana praktis selesai
 
 - Supervisor menulis brief Core `v0.3.11` lalu rancangan Astrid Fase 0 (`docs/astrid/astrid.md` saat Astrid dimulai).
 - **G1 (disetujui owner 13 Des 2026):** worker engineering masa depan = laptop owner dengan **akun Windows terpisah**, tanpa akses keystore rilis Android, kredensial pribadi, dan kredensial push; folder kerja allowlist. Tidak ada yang dipasang sebelum prasyarat `v1.3.2`. Detail di [era-1.md §7.4](era-1.md).
-- Owner perlu menyiapkan API key terpisah per keperluan dengan batas biaya bulanan sebelum Athena Track A ([ADR-LLM-001](ADR-LLM-001-konteks-pemakaian-model.md)).
+- Owner perlu menyiapkan API key terpisah per keperluan dengan batas biaya bulanan sebelum Angela Track A ([ADR-LLM-001](ADR-LLM-001-konteks-pemakaian-model.md)).
 - Urutan bisa diubah lewat ADR baru (reversibilitas tinggi).
 
 ---
@@ -82,7 +82,7 @@ Tujuh kemampuan inti (`HYERA-COLLAB-010` §10) dipetakan ke milestone yang sudah
 | **Delegation** | Menyerahkan pekerjaan ke agen dengan scope yang disetujui | — | Bella `v1.2`, Brianna `v1.3.1`–`v1.3.2`, Chloe `v2.3` | Job spec + hash disetujui owner; scope berubah = approval baru |
 | **Execution** | Agen mengerjakan pekerjaan dalam batas | Tool tulis personal ber-konfirmasi (R1/R2) | Brianna `v1.3.2`–`v1.3.5`, Catrine `v2.0` | Akses di luar scope, secret, dan push diblokir secara teknis |
 | **Verification** | Memeriksa bukti sebelum melapor | Praktik supervisor (laporan agen bukan bukti) | Brianna `v1.3.3`, Charlotte `v2.4`, [kualitas.md](kualitas.md) | Diff, log test, dan artifact tersedia; gagal tidak diklaim sukses |
-| **Adaptation** | Menyesuaikan rencana saat kondisi berubah | — | Astrid (replanning ber-konfirmasi), Bridget `v1.6`, Era 2 | Replanning lewat konfirmasi; alasan perubahan tercatat |
+| **Adaptation** | Menyesuaikan rencana saat kondisi berubah | — | Astrid (replanning ber-konfirmasi), Bernadette `v1.6`, Era 2 | Replanning lewat konfirmasi; alasan perubahan tercatat |
 
 ## Lampiran B — Catatan rumusan Brianna
 
