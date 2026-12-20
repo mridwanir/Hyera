@@ -170,7 +170,7 @@ Contoh format tabel kepemilikan untuk instruksi paralel:
 
 **Pembagian (sejak 20 Desember 2026):** butir 1–2 (`status.md`, `CHANGELOG.md`) dikerjakan pembuat tag (biasanya supervisor) pada commit yang sama dengan atau tepat sebelum tag dibuat. Butir 3–8 dikerjakan **Documentation Steward (DOC)**: setelah tag dibuat, supervisor mengirim ASSIGNMENT pendek ke DOC ([panduan pilot §6](proses/panduan-pilot-supervisor.md#6-siklus-kerja)); DOC mengerjakan butir 3–8 dalam satu commit dan melaporkan keluaran `sh scripts/check_docs_status.sh` di CHECKPOINT. Bila DOC tidak tersedia, pembuat tag mengerjakan semuanya.
 
-Dikerjakan oleh pembuat tag (biasanya supervisor), pada commit yang sama dengan atau tepat sebelum tag dibuat (kecuali bila dibagi seperti di atas). Tanggal, tag, commit, dan hasil uji **hanya** ditulis di `status.md`, `CHANGELOG.md`, dan dokumen rancangan/progres versi itu; tempat lain cukup status satu kata dan tautan.
+Tanggal, tag, commit, dan hasil uji **hanya** ditulis di `status.md`, `CHANGELOG.md`, dan dokumen rancangan/progres versi itu; tempat lain cukup status satu kata dan tautan.
 
 - [ ] [status.md](status.md): baris versi menjadi `RELEASED` dengan tag, commit, dan tanggal; perbarui *Sedang berjalan* dan *Matrix kompatibilitas*
 - [ ] `CHANGELOG.md`: pindahkan entri versi itu dari `[Unreleased]` ke bagian rilisnya sendiri
