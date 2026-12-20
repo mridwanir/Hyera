@@ -2,7 +2,7 @@
 
 | Atribut | Keterangan |
 | :--- | :--- |
-| Status | `DRAF` · Draf rancangan supervisor (20 Des 2026), direvisi setelah tinjauan System Architect (`HYERA-COLLAB-027`, §7). Menunggu keputusan owner H1'–H3' |
+| Status | `DISETUJUI` · Rancangan supervisor 20 Des 2026, direvisi setelah tinjauan System Architect (`HYERA-COLLAB-027`, §7). **Keputusan owner H1'–H3' disetujui 20 Des 2026**; §7 menggantikan §2–§4 bila bertentangan |
 | Target | `app-v0.4.1` (App saja). Tidak ada perubahan Gateway maupun Core |
 | Basis | [screen-specifications.md](screen-specifications.md) S03 Home (dua kartu ringkas "Planner" dan "Keuangan", saat ini "Segera hadir"), [finance-portfolio-extension.md](finance-portfolio-extension.md) §12–§14, `gateway-v0.4.0` `GET /api/v1/finance/summary` dan `/portfolio` |
 | Pemicu | Catatan owner 20 Des 2026: Finance baru bisa dibuka lewat More dan drawer Chat, belum ada di Home |
@@ -92,3 +92,6 @@ Status tetap: tanpa disk/polling, tidak memblokir sapaan/Chat, `null` ≠ 0, tan
 | H1' | Memuat saat ditampilkan (bukan otomatis) | Ya |
 | H2' | Mata Home per layar (tidak ikut Finance) | Ya |
 | H3' | Nilai portofolio ikut tampil di kartu | Ya (request kedua hanya setelah ketuk mata) |
+
+
+**Disetujui owner 20 Des 2026:** H1' (muat saat angka ditampilkan), H2' (mata Home per layar), H3' (nilai portofolio di kartu).

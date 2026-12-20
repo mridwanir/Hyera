@@ -2,7 +2,7 @@
 
 | Atribut | Keterangan |
 | :--- | :--- |
-| Status | `DRAF` · Draf rancangan supervisor (20 Des 2026), **direvisi setelah tinjauan System Architect (`HYERA-COLLAB-027`)**, lihat §10. Menunggu keputusan owner N1–N6 |
+| Status | `DISETUJUI` · Rancangan supervisor 20 Des 2026, direvisi setelah tinjauan System Architect (`HYERA-COLLAB-027`, §10). **Keputusan owner N1–N3 (§10.3) disetujui 20 Des 2026** |
 | Basis | [ADR-ROADMAP-002](../roadmap/ADR-ROADMAP-002-read-model-dan-app-first.md) K2 (App-first) dan K3 (FCM: push hanya sinyal, Gateway pemilik transport, App mengambil inbox saat resume). Juga `HYERA-COLLAB-023` (invalidasi cache berbasis event, terpisah dari FCM), [app-track.md](../roadmap/app-track.md) App v0.4 (token registry, izin, payload minimal, fallback Telegram), dan [ADR-APP-005](ADR-APP-005-retention-cache-rollback.md) (outbox ditunda) |
 | Target | `gateway-v0.5.0` + `app-v0.5.0` (ditetapkan owner 20 Des 2026, [app-track §15.5](../roadmap/app-track.md#155-detailed-app-roadmap-v01v05)). Bagian Core baru dikerjakan **setelah tag Astrid `v0.4.0`** |
 
@@ -147,3 +147,6 @@ Pesan proaktif sudah tersimpan di `hyera_messages` dan tampil di App (sub-workfl
 | N1 | Dependensi `firebase_messaging` + proyek Firebase + service account | Ya; disiapkan owner saat N-B |
 | N2 | Jam tenang 21–06, pengecualian `reply_ready` (hanya dari App), expiry/grouping, dua channel, layar kunci generik | Ya |
 | N3 | Scope: N-A/N-B dirancang dan dibangun setelah keputusan ini; N-C setelah tag Astrid (opsi a/b ditentukan saat brief); App-first C keputusan terpisah | Ya |
+
+
+**Disetujui owner 20 Des 2026:** N1 (Firebase), N2 (jam tenang 21–06, pengecualian `reply_ready` dari App, layar kunci generik, dua channel), N3 (N-A/N-B setelah keputusan ini; N-C setelah tag Astrid; App-first C terpisah).
