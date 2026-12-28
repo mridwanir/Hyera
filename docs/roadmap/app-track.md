@@ -4,7 +4,7 @@
 
 ## 15. HYERA App — Parallel Development Track
 
-**Status:** `DIRILIS` sampai `app-v0.4.0` dan `gateway-v0.4.0` (tag dan tanggal: [status.md](../status.md)); berikutnya [§15.5](#155-detailed-app-roadmap-v01v05). **Baseline awal:** Core v0.2.5 released. **Product direction:** Android-first, cross-platform by design, native capabilities when needed. Aplikasi merupakan interface HYERA, bukan runtime agent atau duplikasi business logic. Telegram tetap aktif selama dan setelah pengembangan.
+**Status:** `DIRILIS` sampai `app-v0.4.1` dan `gateway-v0.4.0` (tag dan tanggal: [status.md](../status.md)); berikutnya [§15.5](#155-detailed-app-roadmap-v01v05). **Baseline awal:** Core v0.2.5 released. **Product direction:** Android-first, cross-platform by design, native capabilities when needed. Aplikasi merupakan interface HYERA, bukan runtime agent atau duplikasi business logic. Telegram tetap aktif selama dan setelah pengembangan.
 
 ### 15.1 Strategi sequencing dan component releases
 
@@ -165,13 +165,12 @@ Ditulis ulang 20 Desember 2026 atas keputusan owner (K-1 [audit isi](../proses/a
 | App v0.1 — Flutter Foundation | `app-v0.1.0`–`app-v0.1.5` | Proyek Flutter, shell, repository + mock, pairing QR + token opaque, chat teks nyata ke Core, gate `APP-G01`–`G08` | `DIRILIS` |
 | App v0.2 — Conversational Interface | `app-v0.2.0`–`app-v0.2.2` | Chat andal, balas pesan tertentu, chip sumber ([ruang lingkup](../app/app-v0.2-scope.md)) | `DIRILIS` |
 | App v0.3 — Aurora, lampiran, suara | `app-v0.3.0`–`app-v0.3.2` | Aurora Shell lima tujuan, lampiran + Bagikan, voice note | `DIRILIS` |
-| App v0.4 — Finance | `app-v0.4.0` | Finance baca-saja: S08, S08a, S08b pager Portofolio di atas `gateway-v0.4.0` | `DIRILIS` |
+| App v0.4 — Finance | `app-v0.4.0`–`app-v0.4.1` | Finance baca-saja: S08, S08a, S08b pager Portofolio di atas `gateway-v0.4.0`; kartu Keuangan di Home (VD-B37) + `F-APP-31` | `DIRILIS` |
 
 #### Berikutnya
 
 | Rilis | Isi | Prasyarat dan acuan |
 | :--- | :--- | :--- |
-| `app-v0.4.1` | Kartu Keuangan di Home (VD-B37) + perbaikan `F-APP-31` (subjudul More) | [home-finance-card.md](../app/design/home-finance-card.md); data dari `/finance/*` yang ada |
 | `app-v0.5.0` | Notifikasi FCM + inbox proaktif, bersama `gateway-v0.5.0` | [notification-design.md](../app/notification-design.md), [ADR-ROADMAP-002](ADR-ROADMAP-002-read-model-dan-app-first.md) K3; dependensi Firebase minta OK owner saat brief |
 | `app-v0.5.x` | Home dan Planner dari read model Astrid (TodayPlan, Upcoming, ProjectSummary) | Setelah tag Astrid `v0.4.0`; pola baca terpadu ADR-ROADMAP-002 |
 | sesudahnya | Activity | Mengikuti read model yang sama (ADR-ROADMAP-002, urutan kerja butir 2) |

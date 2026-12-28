@@ -212,11 +212,12 @@ Sumber utama: [app/app-v0.1-progress.md](app/app-v0.1-progress.md) (bagian Temua
 | F-APP-27 | Item riwayat tidak membawa `source_status`: setelah App dibuka ulang, catatan `partial` hilang dan jawaban `error`/`empty_source` ikut diurai | P3 | open (butuh perubahan kontrak) | app-v0.2.2 | — | [app-v0.2-progress](app/app-v0.2-progress.md) |
 | F-APP-29 | Proses: APK uji Fase 4 dibangun tanpa `.env.device` sehingga App jalan dalam mode contoh (mock); owner diminta pairing ulang dan kode asli ditolak | P2 | resolved (build ulang fase4b; checklist build: `.env.device` wajib untuk APK owner) | app-v0.3.2 | app-v0.3.2 | [app-v0.3-progress](app/app-v0.3-progress.md) |
 | F-APP-30 | Setelah keyboard ditutup dengan Back, tombol kanan tetap Kirim (mic tidak kembali) karena kolom tetap fokus | P2 | resolved | app-v0.3.2 | app-v0.3.2 | [app-v0.3-progress](app/app-v0.3-progress.md) |
-| F-APP-31 | More: modul live (Finance) bersubjudul "Segera hadir" karena subjudul hanya membedakan Mode contoh, bukan API ada (S07). Teks keputusan SUP: Finance "Pemasukan, pengeluaran, dan portofolio.", Pengaturan "Akun, perangkat, dan tampilan." Perbaikan oleh agen App di `app-v0.4.1` bersama VD-B37 | P2 | open | app-v0.4.0 | — | [audit-isi ISI-13/14](proses/audit-isi-2026-12-20.md#32-b--desain-app-vs-app-nyata) |
+| F-APP-31 | More: modul live (Finance) bersubjudul "Segera hadir" karena subjudul hanya membedakan Mode contoh, bukan API ada (S07). Teks keputusan SUP: Finance "Pemasukan, pengeluaran, dan portofolio.", Pengaturan "Akun, perangkat, dan tampilan." Perbaikan oleh agen App di `app-v0.4.1` bersama VD-B37 | P2 | resolved | app-v0.4.0 | app-v0.4.1 | [audit-isi ISI-13/14](proses/audit-isi-2026-12-20.md#32-b--desain-app-vs-app-nyata), [app-v0.4-progress](app/app-v0.4-progress.md), [CHANGELOG](../CHANGELOG.md) |
+| F-APP-32 | S08 mengirim 3 baca Finance paralel; gateway membatasi 2 baca bersamaan per perangkat, sehingga baca ketiga dijawab `503` `read_unavailable` + `Retry-After` dan bagian itu gagal dimuat (tanpa ulangan). Perbaikan: App membatasi 2 baca Finance bersamaan (antrean FIFO) dan mengulang satu kali setelah `503` `read_unavailable` dengan `Retry-After` (jeda dari header, bawaan 1 dtk, maks 3 dtk); `503` lain dan `504` tidak diulang | — | resolved | app-v0.4.1 | app-v0.4.1 | [app-v0.4-progress](app/app-v0.4-progress.md), [CHANGELOG](../CHANGELOG.md) |
 
 ---
 
-## Ringkasan per 20 Desember 2026
+## Ringkasan per 29 Desember 2026
 
 Dihitung dari kolom *Status* tabel di atas (kata pertama; `live`, `live-uji-owner`, `ditutup`, `wontfix` dihitung `resolved`).
 
@@ -225,6 +226,6 @@ Dihitung dari kolom *Status* tabel di atas (kata pertama; `live`, `live-uji-owne
 | Alya | 2 | 15 | 0 | 1 | 0 | 0 | 18 |
 | Alana | 28 | 59 | 19 | 0 | 1 | 1 | 108 |
 | Gateway | 0 | 9 | 0 | 0 | 0 | 0 | 9 |
-| App | 2 | 27 | 0 | 1 | 0 | 0 | 30 |
+| App | 1 | 29 | 0 | 1 | 0 | 0 | 31 |
 
-Catatan penomoran: ID terakhir yang terpakai `F-ALANA-108`, `F-GW-09`, `F-APP-31`. **ID berikutnya: `F-ALANA-109`, `F-GW-10`, `F-APP-32`.** `F-ALANA-75` dicadangkan di [uji-live-owner-17-des](astrid/uji-live-owner-17-des.md) dan belum terpakai; `F-APP-28` hanya kandidat, didaftarkan sebagai `F-ALANA-64`. Bila sebuah temuan lintas komponen, pakai ID komponen yang memperbaikinya dan sebut ID terkait.
+Catatan penomoran: ID terakhir yang terpakai `F-ALANA-108`, `F-GW-09`, `F-APP-32`. **ID berikutnya: `F-ALANA-109`, `F-GW-10`, `F-APP-33`.** `F-ALANA-75` dicadangkan di [uji-live-owner-17-des](astrid/uji-live-owner-17-des.md) dan belum terpakai; `F-APP-28` hanya kandidat, didaftarkan sebagai `F-ALANA-64`. Bila sebuah temuan lintas komponen, pakai ID komponen yang memperbaikinya dan sebut ID terkait.

@@ -1,6 +1,8 @@
 # Prompt Eksekusi — HYERA App `app-v0.4.1`: Kartu Keuangan di Home + F-APP-31 (untuk agen App)
 
-> Status brief: `SIAP` (20 Desember 2026, ditulis supervisor)
+> Status brief: DIRILIS (dirilis sebagai `app-v0.4.1`, tag → `39e4ad0`, 20 Desember 2026)
+
+> Status brief semula: `SIAP` (20 Desember 2026, ditulis supervisor)
 
 > Dokumen ini adalah **brief** yang dibaca agen App. Persetujuan owner untuk langkah di bagian **Wewenang** sudah termuat di sini. Di luar itu, tetap tanyakan dulu.
 

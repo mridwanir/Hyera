@@ -10,7 +10,7 @@ Seluruh perubahan tercatat mengikuti **HYERA Custom Versioning & Namespace Conve
 - Observasi 21–27 Des 2026; tag `v0.4.0` sesudahnya. Rincian: [docs/astrid/astrid.md](docs/astrid/astrid.md), status: [docs/status.md](docs/status.md).
 ---
 
-## [app-v0.4.1] — 2026-12-20 · App — Kartu Keuangan di Home (belum di-tag)
+## [app-v0.4.1] — 2026-12-20 · App — Kartu Keuangan di Home (tag `app-v0.4.1` → `39e4ad0`)
 
 - **Kartu Keuangan di Home (VD-B37):** menggantikan kartu "Segera hadir" bila `finance_read` aktif. Tersamar `Rp ••••` bawaan dan **tanpa request saat Home tampil**; ketuk mata memuat selisih bulan ini dan nilai portofolio, paralel dan mandiri (keadaan memuat/kosong/parsial/gagal per bagian, coba lagi per bagian). Ketuk kartu membuka Finance. Angka dari server apa adanya; `null` ≠ Rp 0; tanda dan warna hanya saat terlihat; TalkBack "Nilai disembunyikan". Mode contoh memakai angka fiktif tanpa request.
 - **Mata per layar (H2'):** mata Home terpisah dari Finance/Detail; angka tersamar lagi saat keluar dari Home (pindah tab atau rute), App ke latar belakang, sesi baru, dan logout. Membuka Finance dari Home tidak membawa status "terlihat".
