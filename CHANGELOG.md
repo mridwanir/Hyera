@@ -10,6 +10,14 @@ Seluruh perubahan tercatat mengikuti **HYERA Custom Versioning & Namespace Conve
 - Observasi 21–27 Des 2026; tag `v0.4.0` sesudahnya. Rincian: [docs/astrid/astrid.md](docs/astrid/astrid.md), status: [docs/status.md](docs/status.md).
 ---
 
+## [app-v0.4.2] — 2026-12-29 · App — Visualisasi Finance (belum di-tag)
+
+- **Visualisasi Finance (V1–V4, V6):** ringkasan (V1) dan per kategori dengan urutan server (V2); donat (V3, hanya bila data kelompok konsisten dengan total server, selain itu fallback teks); batang divergen (V4, skala per halaman, catatan skala sekali per halaman); mini-batang Masuk/Keluar di kartu Keuangan Home (V6). Semua digambar dari data yang sudah diterima App, tanpa request tambahan, tanpa dependensi baru. Tanda, warna, dan semantik plus/minus tetap seperti app-v0.4.0; tersamar tidak menampilkan nominal baru.
+- **Token warna:** `chartSecondary` (terang `#A05C87`, gelap `#B96AAE`), dijaga test kontras dan jarak warna.
+- **Bukti:** `flutter analyze` bersih, **1183 test lulus** (1100 lama tidak dilemahkan, 83 baru); golden layar Finance/Home yang mendapat visual diperbarui. Uji HP owner 29 Desember 2026: lulus dan sesuai. **Log gateway: menunggu pemeriksaan** (belum diklaim lulus). Versi `0.4.2+15`.
+
+---
+
 ## [app-v0.4.1] — 2026-12-20 · App — Kartu Keuangan di Home (belum di-tag)
 
 - **Kartu Keuangan di Home (VD-B37):** menggantikan kartu "Segera hadir" bila `finance_read` aktif. Tersamar `Rp ••••` bawaan dan **tanpa request saat Home tampil**; ketuk mata memuat selisih bulan ini dan nilai portofolio, paralel dan mandiri (keadaan memuat/kosong/parsial/gagal per bagian, coba lagi per bagian). Ketuk kartu membuka Finance. Angka dari server apa adanya; `null` ≠ Rp 0; tanda dan warna hanya saat terlihat; TalkBack "Nilai disembunyikan". Mode contoh memakai angka fiktif tanpa request.
