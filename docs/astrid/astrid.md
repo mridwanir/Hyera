@@ -149,3 +149,17 @@ Pemakaian nyata 16–18 Des menunjukkan model "kapasitas fokus N menit" dan jawa
 | Tetap berlaku | Peringkat prioritas deterministik (§5), maks 3 prioritas di briefing, item terblokir tidak dijadwalkan, kalender gagal → tidak menyimpulkan jam kosong, semua tulis lewat konfirmasi deterministik |
 
 Brief pelaksanaan: [agent-prompt-v0.4.0-tahap-E.md](agent-prompt-v0.4.0-tahap-E.md). Acceptance §8 tetap, dengan kalimat "kapasitas" dibaca sebagai "jam kosong dan peringatan padat".
+
+## 13. Hasil observasi dan backlog perbaikan (29 Desember 2026)
+
+Observasi 21–27 Des 2026 **tidak lulus** §8 (target "berguna" ≥ 5 dari 7 hari tidak tercapai; owner menilai briefing belum berguna). Tag `v0.4.0` ditahan sampai owner memutuskan. Usulan 1 dan 2 (**tahap 1**) disetujui owner 29 Des 2026 dan akarnya sudah diverifikasi: [brief](agent-prompt-jadwal-menuruti-owner.md). Usulan 3–5 (**tahap 2**) masih **backlog**; akarnya belum diverifikasi.
+
+| # | Usulan | Temuan |
+| :--- | :--- | :--- |
+| 1 | Hal baru bisa langsung dijadwalkan tanpa task; jam mengikuti permintaan owner; task lain tidak ikut dimasukkan | `F-ALANA-109`, `F-ALANA-112` |
+| 2 | Acara yang diceritakan owner ditawarkan masuk Calendar, lalu agenda yang bentrok ditawarkan digeser | `F-ALANA-110`, `F-ALANA-116` |
+| 3 | Bisa melihat hari lampau: agenda dan task selesai pada tanggal itu | `F-ALANA-111` |
+| 4 | "Tugas terbuka" dijawab dengan daftar tugas saja | `F-ALANA-113` |
+| 5 | Briefing ringkas: satu baris bila tidak ada yang baru; item sama tidak diulang tiap hari | `F-ALANA-114` |
+
+Usulan uji ulang: permintaan nyata dari tabel temuan, menggantikan penilaian "berguna/kurang" harian.
