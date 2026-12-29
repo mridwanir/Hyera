@@ -176,6 +176,7 @@ Sumber utama: [app/gateway-v0.2-progress.md § Temuan](app/gateway-v0.2-progress
 | F-GW-07 | `docker-compose.yml` tidak meneruskan env chat | — | resolved (blok `hyera-gateway` diperbarui) | gateway-v0.2.0 | gateway-v0.2.0 | [gateway-v0.2-progress](app/gateway-v0.2-progress.md) |
 | F-GW-08 | Prepared statement ditolak pooler Supabase (`DuplicatePreparedStatement`); diperbaiki `prepare_threshold=None` (`3dfb312`). ID ini yang dirujuk kode, CHANGELOG, dan v0.3.6-design. | P1 | resolved | gateway-v0.2.0 | gateway-v0.2.0 | [v0.3.6-design §B.2](alana/v0.3.6-design.md), `services/gateway/gateway/db.py` |
 | F-GW-09 | Bila `GATEWAY_N8N_URL` salah, job gagal `core_unavailable` ±2 dtk sesudah dikirim; catatan operasional (sebelumnya tercatat ganda sebagai `F-GW-08` di progres gateway, dipisah 8 Des 2026) | — | resolved (catatan, tanpa perubahan kode) | gateway-v0.2.0 | gateway-v0.2.0 | [gateway-v0.2-progress](app/gateway-v0.2-progress.md) |
+| F-GW-10 | `docker logs --since …` pada `hyera-gateway` tidak menampilkan baris apa pun sesudah 20 Des 2026 22.20 UTC, padahal `--tail` menampilkan baris terbaru dan layanan sehat. Dugaan (belum dibuktikan): berkas log rusak di titik itu sehingga pembacaan dari awal berhenti. Pakai `--tail N`. Tanpa dampak ke App | P3 | open | gateway-v0.4.0 | — | [app-v0.4-progress](app/app-v0.4-progress.md) |
 
 ## 4. App (`app-v0.1.x`)
 
@@ -214,6 +215,7 @@ Sumber utama: [app/app-v0.1-progress.md](app/app-v0.1-progress.md) (bagian Temua
 | F-APP-30 | Setelah keyboard ditutup dengan Back, tombol kanan tetap Kirim (mic tidak kembali) karena kolom tetap fokus | P2 | resolved | app-v0.3.2 | app-v0.3.2 | [app-v0.3-progress](app/app-v0.3-progress.md) |
 | F-APP-31 | More: modul live (Finance) bersubjudul "Segera hadir" karena subjudul hanya membedakan Mode contoh, bukan API ada (S07). Teks keputusan SUP: Finance "Pemasukan, pengeluaran, dan portofolio.", Pengaturan "Akun, perangkat, dan tampilan." Perbaikan oleh agen App di `app-v0.4.1` bersama VD-B37 | P2 | resolved | app-v0.4.0 | app-v0.4.1 | [audit-isi ISI-13/14](proses/audit-isi-2026-12-20.md#32-b--desain-app-vs-app-nyata), [app-v0.4-progress](app/app-v0.4-progress.md), [CHANGELOG](../CHANGELOG.md) |
 | F-APP-32 | S08 mengirim 3 baca Finance paralel; gateway membatasi 2 baca bersamaan per perangkat, sehingga baca ketiga dijawab `503` `read_unavailable` + `Retry-After` dan bagian itu gagal dimuat (tanpa ulangan). Perbaikan: App membatasi 2 baca Finance bersamaan (antrean FIFO) dan mengulang satu kali setelah `503` `read_unavailable` dengan `Retry-After` (jeda dari header, bawaan 1 dtk, maks 3 dtk); `503` lain dan `504` tidak diulang | — | resolved | app-v0.4.1 | app-v0.4.1 | [app-v0.4-progress](app/app-v0.4-progress.md), [CHANGELOG](../CHANGELOG.md) |
+| F-APP-33 | Test `repository_busy_test.dart` ("3 baca paralel: paling banyak 2 bersamaan") kadang gagal saat suite penuh dijalankan dengan konkurensi bawaan; lulus sendiri dan dengan `-j 2`. Dugaan: jeda waktu nyata 20 ms terlalu pendek. Hanya test, bukan perilaku App | P3 | open | app-v0.4.1 | — | [app-v0.4-progress](app/app-v0.4-progress.md) |
 
 ---
 
@@ -225,7 +227,7 @@ Dihitung dari kolom *Status* tabel di atas (kata pertama; `live`, `live-uji-owne
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | Alya | 2 | 15 | 0 | 1 | 0 | 0 | 18 |
 | Alana | 28 | 59 | 19 | 0 | 1 | 1 | 108 |
-| Gateway | 0 | 9 | 0 | 0 | 0 | 0 | 9 |
-| App | 1 | 29 | 0 | 1 | 0 | 0 | 31 |
+| Gateway | 1 | 9 | 0 | 0 | 0 | 0 | 10 |
+| App | 2 | 29 | 0 | 1 | 0 | 0 | 32 |
 
-Catatan penomoran: ID terakhir yang terpakai `F-ALANA-108`, `F-GW-09`, `F-APP-32`. **ID berikutnya: `F-ALANA-109`, `F-GW-10`, `F-APP-33`.** `F-ALANA-75` dicadangkan di [uji-live-owner-17-des](astrid/uji-live-owner-17-des.md) dan belum terpakai; `F-APP-28` hanya kandidat, didaftarkan sebagai `F-ALANA-64`. Bila sebuah temuan lintas komponen, pakai ID komponen yang memperbaikinya dan sebut ID terkait.
+Catatan penomoran: ID terakhir yang terpakai `F-ALANA-108`, `F-GW-10`, `F-APP-33`. **ID berikutnya: `F-ALANA-109`, `F-GW-11`, `F-APP-34`.** `F-ALANA-75` dicadangkan di [uji-live-owner-17-des](astrid/uji-live-owner-17-des.md) dan belum terpakai; `F-APP-28` hanya kandidat, didaftarkan sebagai `F-ALANA-64`. Bila sebuah temuan lintas komponen, pakai ID komponen yang memperbaikinya dan sebut ID terkait.

@@ -1,6 +1,6 @@
 # Finance Visualization Extension (V1–V4, V6)
 
-> Status: `DISETUJUI` (20 Desember 2026). Owner menyetujui FV-D1–FV-D4 dan urutan kategori (pilihan A). Penyesuaian teknis A1–A6 diterima Desain App.
+> Status: `DIRILIS` 29 Desember 2026 (tag `app-v0.4.2`; V5 dan V7 tetap backlog) · semula `DISETUJUI` (20 Desember 2026). Owner menyetujui FV-D1–FV-D4 dan urutan kategori (pilihan A). Penyesuaian teknis A1–A6 diterima Desain App.
 
 | Item | Nilai |
 | :--- | :--- |

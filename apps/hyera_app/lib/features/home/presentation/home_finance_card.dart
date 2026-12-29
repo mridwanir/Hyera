@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/router.dart';
 import '../../../core/backend/repository_providers.dart';
 import '../../../core/theme/app_tokens.dart';
+import '../../../core/theme/sanctuary_theme.dart';
 import '../../../core/widgets/aurora_copy.dart';
 import '../../../core/widgets/frosted_surface.dart';
 import '../../../core/widgets/hyera_icons.dart';
@@ -15,6 +16,7 @@ import '../../finance/domain/decimal_format.dart';
 import '../../finance/domain/finance_models.dart';
 import '../../finance/presentation/finance_copy.dart';
 import '../../finance/presentation/finance_widgets.dart';
+import '../../finance/presentation/visual_scale.dart';
 import '../../overview/presentation/soon_card.dart';
 import '../application/home_finance_controllers.dart';
 import '../application/home_finance_privacy.dart';
@@ -185,6 +187,14 @@ class _LiveCard extends ConsumerWidget {
                         state: summary,
                         onRetry: summaryNotifier.reveal,
                       ),
+                      // V6: Masuk/Keluar dari ringkasan yang sama (tanpa
+                      // request tambahan). Nominal hanya di tata letak lebar
+                      // penuh/satu kolom/teks besar/Mode contoh.
+                      _FlowBars(
+                        hidden: hidden,
+                        state: summary,
+                        withAmounts: showIcon,
+                      ),
                       const SizedBox(height: SanctuarySpacing.xs),
                       Text(
                         FinanceCopy.homePortfolio,
@@ -332,6 +342,126 @@ class _NetValue extends StatelessWidget {
         ),
         if (env.isPartial) const _PartialMark(),
       ],
+    );
+  }
+}
+
+/// V6: dua mini-batang Masuk/Keluar (5–7 dp). Tersamar: batang netral
+/// berpanjang tetap. Data tidak ada, gagal, kosong, atau salah satu nilai
+/// tidak valid: tidak ada batang (tidak pernah digambar sebagai nol).
+class _FlowBars extends StatelessWidget {
+  const _FlowBars({
+    required this.hidden,
+    required this.state,
+    required this.withAmounts,
+  });
+
+  final bool hidden;
+  final ReadState<SummaryPayload> state;
+  final bool withAmounts;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final second = SanctuaryTheme.of(context).chartSecondary;
+    final payload = state.data?.payload;
+    final empty = state.data?.status == ReadStatus.empty;
+    SummaryPayload? p;
+    VisualRatio? inRatio;
+    VisualRatio? outRatio;
+    if (!hidden) {
+      if (payload == null || empty) return const SizedBox.shrink();
+      p = payload;
+      final domain = VisualDomain.maxOf([p.income.amount, p.expense.amount]);
+      inRatio = VisualScale.ratio(p.income.amount, domain);
+      outRatio = VisualScale.ratio(p.expense.amount, domain);
+      if (inRatio == null || outRatio == null) return const SizedBox.shrink();
+    }
+    Widget bar(VisualRatio? r, Color c) => hidden
+        ? const RatioBar.placeholder(size: BarSize.mini)
+        : RatioBar(ratio: r, color: c, size: BarSize.mini);
+    return Padding(
+      padding: const EdgeInsets.only(top: SanctuarySpacing.xs),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _FlowRow(
+            label: FinanceCopy.flowIn,
+            money: p?.income,
+            hidden: hidden,
+            withAmount: withAmounts,
+            bar: bar(inRatio, scheme.primary),
+          ),
+          const SizedBox(height: SanctuarySpacing.xs),
+          _FlowRow(
+            label: FinanceCopy.flowOut,
+            money: p?.expense,
+            hidden: hidden,
+            withAmount: withAmounts,
+            bar: bar(outRatio, second),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _FlowRow extends StatelessWidget {
+  const _FlowRow({
+    required this.label,
+    required this.money,
+    required this.hidden,
+    required this.withAmount,
+    required this.bar,
+  });
+
+  final String label;
+  final Money? money;
+  final bool hidden;
+  final bool withAmount;
+  final Widget bar;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = Theme.of(context).textTheme.bodySmall;
+    final m = money;
+    // Pembaca layar selalu mendapat nominal server saat terlihat, juga di
+    // kartu setengah lebar yang tidak menampilkan nominal.
+    final spoken = hidden || m == null
+        ? '$label: ${FinanceCopy.hiddenValue}'
+        : '$label: ${formatAmount(m.amount, m.currency)}';
+    return Semantics(
+      container: true,
+      label: spoken,
+      excludeSemantics: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: _OneLine(child: Text(label, style: style)),
+              ),
+              // Tersamar: hanya label dan batang netral; nominal tidak diganti
+              // topeng agar kartu tidak menambah 'Rp ••••' baru.
+              if (withAmount && !hidden) ...[
+                const SizedBox(width: SanctuarySpacing.xs),
+                Flexible(
+                  child: _OneLine(
+                    child: PrivateMoney(
+                      m,
+                      style: style,
+                      hiddenState: homeFinanceHiddenProvider,
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+          const SizedBox(height: SanctuarySpacing.xxs),
+          bar,
+        ],
+      ),
     );
   }
 }

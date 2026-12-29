@@ -351,6 +351,31 @@ class FinanceRow extends StatelessWidget {
   }
 }
 
+/// Baris label–nilai dengan batang di bawahnya (V1/V2/V6). Batang hanya
+/// menggandakan teks dan tidak masuk pohon semantik.
+class BarredRow extends StatelessWidget {
+  const BarredRow({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.bar,
+  });
+
+  final String label;
+  final Widget value;
+  final Widget bar;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      FinanceRow(label, value),
+      const SizedBox(height: SanctuarySpacing.xxs),
+      bar,
+    ],
+  );
+}
+
 /// Kartu solid berisi [children].
 class FinanceCard extends StatelessWidget {
   const FinanceCard({super.key, required this.children});
@@ -567,10 +592,14 @@ class FinanceEntry extends StatelessWidget {
     required this.value,
     this.details = const [],
     this.note,
+    this.bar,
   });
 
   final String title;
   final Widget value;
+
+  /// Batang hasil (V4) di bawah detail; hanya menggandakan teks.
+  final Widget? bar;
 
   /// Pasangan label-nilai kecil (label di atas nilai).
   final List<Widget> details;
@@ -609,6 +638,10 @@ class FinanceEntry extends StatelessWidget {
               runSpacing: SanctuarySpacing.xs,
               children: details,
             ),
+          ],
+          if (bar != null) ...[
+            const SizedBox(height: SanctuarySpacing.xs),
+            bar!,
           ],
           if (note != null) ...[
             const SizedBox(height: SanctuarySpacing.xxs),

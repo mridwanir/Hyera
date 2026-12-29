@@ -29,6 +29,9 @@ abstract final class FinanceCopy {
   static const homeFailed = 'Belum bisa dimuat';
   static const homeEmpty = 'Belum ada catatan bulan ini';
   static const homeOpen = 'Buka Finance';
+  // V6 (app-v0.4.2): mini-batang di kartu Home.
+  static const flowIn = 'Masuk';
+  static const flowOut = 'Keluar';
 
   // Keadaan.
   static const partialTitle = 'Sebagian data belum tersedia.';
@@ -94,6 +97,12 @@ abstract final class FinanceCopy {
   static const lotsLeft = 'Lot';
   static const coinsLeft = 'Koin';
   static const profitLoss = 'Hasil';
+  // V4 (app-v0.4.2).
+  static const scaleNote =
+      'Panjang batang memakai skala yang sama dalam halaman ini.';
+  static const resultUnavailable = 'Hasil belum tersedia';
+  // V3 (app-v0.4.2): legenda donat Saham/Kripto.
+  static const allocation = 'Saham dan Kripto';
   // Semantik pembaca layar untuk tanda (makna tidak hanya dari warna).
   static const plus = 'plus';
   static const minus = 'minus';

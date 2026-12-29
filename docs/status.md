@@ -5,7 +5,7 @@
 
 | Atribut | Keterangan |
 | :--- | :--- |
-| Diperbarui | 29 Desember 2026 (tag terakhir: `app-v0.4.1` pada 20 Desember 2026) |
+| Diperbarui | 29 Desember 2026 (tag terakhir: `app-v0.4.2` pada 29 Desember 2026) |
 | Cara memperbarui | Pada commit yang sama dengan pembuatan tag: ubah baris versi itu menjadi `RELEASED` (tag, commit, tanggal), lalu perbarui bagian *Sedang berjalan* dan *Matrix kompatibilitas*. Lihat checklist "Sinkron dokumen" di [aturan-pengembangan.md](aturan-pengembangan.md). |
 | Cek otomatis | `sh scripts/check_docs_status.sh` mendaftar dokumen yang masih menyebut versi ber-tag sebagai belum rilis. |
 | Rincian rilis | [CHANGELOG.md](../CHANGELOG.md) · Temuan: [findings.md](findings.md) · Roadmap: [versioning.md](versioning.md) |
@@ -19,7 +19,7 @@ Kolom **commit** adalah commit yang ditunjuk tag (`git rev-list -n1 <tag>`). **T
 | Komponen | Versi | Status | Dokumen |
 | :--- | :--- | :--- | :--- |
 | Core | `v0.4.0` | Astrid "Executive Morning", diperluas 18 Des 2026 menjadi "Astrid Sekretaris" ([astrid.md §12](astrid/astrid.md)): registry, rencana harian beralasan + Morning Briefing, saran blok waktu, status proyek berbasis bukti. Keputusan owner AS1–AS5 disetujui 15 Des 2026; Fase 1–3 live, hotfix `F-ALANA-76..78` (17 Des 2026), tahap A–E live per 19 Des 2026. **Observasi 21–27 Des 2026**; tag `v0.4.0` sesudahnya | [astrid.md](astrid/astrid.md), [agent-prompt-v0.4.0](astrid/agent-prompt-v0.4.0.md) |
-| App | `app-v0.4.2` | Visualisasi Finance (V1–V4, V6: batang pemasukan/pengeluaran dan kategori, donat Saham/Kripto, batang hasil, mini-batang Home); brief SIAP 20 Des 2026, sedang dikerjakan agen App. `app-v0.4.1` dirilis 20 Des (tag → `39e4ad0`). Rancangan notifikasi (`gateway-v0.5.0`/`app-v0.5.0`) disetujui | [agent-prompt-app-v0.4.2.md](app/agent-prompt-app-v0.4.2.md), [finance-visualization-extension.md](app/design/finance-visualization-extension.md), [notification-design.md](app/notification-design.md) |
+| App | — | Tidak ada rilis App yang sedang dikerjakan; `app-v0.4.2` dirilis 29 Des. Rancangan notifikasi (`gateway-v0.5.0`/`app-v0.5.0`) disetujui | [notification-design.md](app/notification-design.md) |
 | Desain App | — | Tidak ada pekerjaan aktif. Kebutuhan kontrak terbuka `app-design-v2.0` di [progres](app/app-design-v2.0-progress.md) | — |
 
 Berikutnya: tag Astrid `v0.4.0` setelah observasi; selama observasi hanya rancangan ([ADR-ROADMAP-002](roadmap/ADR-ROADMAP-002-read-model-dan-app-first.md)): kartu Keuangan di Home (VD-B37, [rancangan](app/design/home-finance-card.md); dirilis di `app-v0.4.1`) dan notifikasi ([draf](app/notification-design.md)). Sesudah tag: perencanaan mingguan lintas proyek ([ADR-ROADMAP-003](roadmap/ADR-ROADMAP-003-perencanaan-mingguan-lintas-proyek.md)). Uji `F-ALANA-58` dari App saat dipakai sehari-hari.
@@ -64,6 +64,7 @@ Berikutnya: tag Astrid `v0.4.0` setelah observasi; selama observasi hanya rancan
 
 | Versi | Isi | Status | Tag → commit | Tanggal | Dokumen bukti |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| `app-v0.4.2` | Visualisasi Finance: batang pemasukan/pengeluaran dan per kategori, donat Saham/Kripto, batang hasil per posisi, mini-batang di kartu Keuangan Home; tanpa request atau dependensi baru | RELEASED | `app-v0.4.2` | 2026-12-29 | [app/app-v0.4-progress.md](app/app-v0.4-progress.md), [design/finance-visualization-extension.md](app/design/finance-visualization-extension.md) |
 | `app-v0.4.1` | Kartu Keuangan di Home (VD-B37): tersamar bawaan tanpa request saat Home tampil, ketuk mata memuat selisih bulan ini dan nilai portofolio, mata Home terpisah dari Finance; cache memori bersama 5 menit untuk S08; `F-APP-31` (subjudul More), `F-APP-32` (batas 2 baca Finance + satu ulangan `503` dengan `Retry-After`) | RELEASED | `app-v0.4.1` → `39e4ad0` | 2026-12-20 | [app/app-v0.4-progress.md](app/app-v0.4-progress.md), [design/home-finance-card.md](app/design/home-finance-card.md) |
 | `app-v0.4.0` | Finance baca-saja di atas `gateway-v0.4.0`: S08 ringkasan/kategori/transaksi (paging), kartu Portofolio, S08a detail transaksi, S08b pager 5 halaman (Total·Kripto·Saham·Dividen·Terealisasi) dengan bilah bawah; privasi D1–D3 (tersamar bawaan, ikon mata, reset saat latar belakang), +/− hijau/merah; tanpa data Finance di disk/log | RELEASED | `app-v0.4.0` → `9fc896b` | 2026-12-20 | [app/app-v0.4-progress.md](app/app-v0.4-progress.md), [design/finance-portfolio-extension.md](app/design/finance-portfolio-extension.md) §12–§14 |
 | `app-v0.3.2` | Voice note (rekam, Dengar ulang, kirim; transkrip di bubble) dan penyegaran Chat: jam di bubble, pemisah hari, tombol ke pesan terbaru dengan badge, kotak tulis gaya WhatsApp (mic ↔ Kirim, `F-APP-30`) | RELEASED | `app-v0.3.2` → `1d0d3a1` | 2026-12-18 | [app/app-v0.3-progress.md](app/app-v0.3-progress.md) |
@@ -99,6 +100,7 @@ Kombinasi yang teruji. **Matrix ini kanonis** untuk semua rilis App. Matrix YAML
 
 | App | Build Android | Gateway | Core | Kontrak API | `text_chat` | Bukti |
 | :--- | :---: | :--- | :--- | :--- | :---: | :--- |
+| `app-v0.4.2` | 15 | `gateway-v0.4.0` | `v0.3.13` + Hyera App Read (Astrid `v0.4.0` live, belum tag) | `/api/v1` + `finance/*`; tanpa perubahan kontrak | ✅ | uji HP owner dan log gateway 29 Des 2026 lulus; 1183 test lulus, `flutter analyze` bersih; gateway/Core/workflow tidak berubah ([CHANGELOG](../CHANGELOG.md)) |
 | `app-v0.4.1` | 14 | `gateway-v0.4.0` | `v0.3.13` + Hyera App Read (Astrid `v0.4.0` live, belum tag) | `/api/v1` + `finance/*` (amplop baca, `gateway-v0.4` §4); tanpa perubahan kontrak | ✅ | uji HP owner 20 Des 2026 lulus; 1100 test lulus, `flutter analyze` bersih; gateway/Core/workflow tidak berubah ([CHANGELOG](../CHANGELOG.md)) |
 | `app-v0.4.0` | 13 | `gateway-v0.4.0` | `v0.3.13` + Hyera App Read (Astrid `v0.4.0` live, belum tag) | `/api/v1` + `finance/*` (amplop baca, `gateway-v0.4` §4) | ✅ | uji HP owner 20 Des 2026: 12 butir fungsi lulus, UI fase4e diterima; 1039/1039 test, analyze bersih (diverifikasi supervisor) |
 | `app-v0.3.2` | 12 | `gateway-v0.3.0` | `v0.3.13` (+ Astrid `v0.4.0` live, belum tag) | `/api/v1` + unggah + `type: voice` (`gateway-v0.3` §4.4b–§4.4c) | ✅ | uji HP owner 17–18 Des 2026: voice note suara asli + transkrip benar, W1–W4, `F-APP-30`; belum diuji di perangkat (diterima owner): izin mic ditolak/permanen, batas 2:00, telepon masuk; 857/857 test; Core `v0.3.13` diuji owner lewat App 19 Des 2026 (jurnal investasi) |

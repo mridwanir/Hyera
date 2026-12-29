@@ -1,6 +1,6 @@
 # Prompt Eksekusi — HYERA App `app-v0.4.2`: Visualisasi Finance (untuk agen App)
 
-> Status brief: `SIAP` (20 Desember 2026, ditulis supervisor)
+> Status brief: DIRILIS (dirilis sebagai `app-v0.4.2`, 29 Desember 2026)
 
 > Dokumen ini adalah **brief** yang dibaca agen App. Persetujuan owner untuk langkah di bagian **Wewenang** sudah termuat di sini. Di luar itu, tetap tanyakan dulu.
 

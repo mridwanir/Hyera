@@ -221,11 +221,21 @@ void main() {
       }
     });
 
+    // app-v0.4.2: SATU pengecualian, helper geometri teraudit (rasio untuk
+    // menggambar saja; lihat visual_scale_test.dart).
+    const geometryHelper = 'features/finance/presentation/visual_scale.dart';
+    bool isGeometryHelper(File f) =>
+        f.path.replaceAll('\\', '/').endsWith(geometryHelper);
+
+    test('pengecualian pola double tepat satu berkas', () {
+      expect(files.where(isGeometryHelper), hasLength(1));
+    });
+
     test('tanpa double/num/NumberFormat untuk angka Finance', () {
       final pattern = RegExp(
         r'\b(double|NumberFormat|num\.parse|double\.parse|int\.parse|toStringAsFixed)\b',
       );
-      for (final f in files) {
+      for (final f in files.where((f) => !isGeometryHelper(f))) {
         // `double.infinity` hanya konstanta tata letak, bukan angka Finance.
         final text = code(f).replaceAll('double.infinity', '');
         expect(pattern.hasMatch(text), isFalse, reason: f.path);
